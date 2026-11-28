@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><script>try{if(!window.claude&&window.parent&&window.parent.claude)window.claude=window.parent.claude}catch(e){}</script><style id="nx-brand">
 :root{--nx-navy:#1F3A5F;--nx-green:#355E3B;--nx-clay:#A59782;--nx-soft:#F3F1EC}
-</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Center Activity Generator v5</title><style>:root{--navy:#1F3A5F;--green:#355E3B;--clay:#A59782;--soft:#F3F1EC;--line:#E3DED4;--gy:#66717C;--tp:#7E705B}
+</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Center Activity Generator v6</title><style>:root{--navy:#1F3A5F;--green:#355E3B;--clay:#A59782;--soft:#F3F1EC;--line:#E3DED4;--gy:#66717C;--tp:#7E705B}
 *{box-sizing:border-box}
 html,body{margin:0;font-family:'Century Gothic','Trebuchet MS',Arial,sans-serif;color:var(--navy);background:var(--soft)}
 header.app{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--navy);color:#fff}
@@ -23,13 +23,13 @@ select,input[type=text],input[type=number],textarea{font:inherit;width:100%;padd
 .msg{margin:10px 0 0;font-size:13px;color:var(--green);font-weight:700;min-height:1em}.msg.warn{color:#9a3b2e}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2f7fd0;outline-offset:2px}
 </style></head><body>
-<header class="app"><h1>Numerics <span>Center Activity Generator</span></h1><small>v4 · 2026</small></header>
+<header class="app"><h1>Numerics <span>Center Activity Generator</span></h1><small>2026</small></header>
 <div class="layout"><aside class="panel"><h2>Make centers</h2>
 <div class="field"><span class="label">Centers for</span><div class="seg" id="kind"></div></div>
 <div id="numFields"><div class="field"><span class="label">Number</span><select id="num"></select></div>
 <div class="field"><span class="label">Lesson type</span><div class="seg" id="mode"></div></div>
 <div class="field"><span class="label">Level</span><div class="seg" id="level"></div></div>
-<div class="field checks"><span class="label">Centers</span><label><input type="checkbox" id="c_build"> Build It (mat, number cards, recording sheet)</label><label><input type="checkbox" id="c_parts"> Parts Match or Take Away Match</label><label><input type="checkbox" id="c_nb"> Number Neighbours</label><label><input type="checkbox" id="c_memory"> Memory Match</label><label><input type="checkbox" id="c_story"> Story Cards</label></div></div>
+<div class="field checks"><span class="label">Centers</span><label><input type="checkbox" id="c_build"> Build It (mat, number cards, recording sheet)</label><label><input type="checkbox" id="c_parts"> Parts Match or Take Away Match</label><label><input type="checkbox" id="c_nb"> Number Neighbours</label><label><input type="checkbox" id="c_memory"> Memory Match</label><label><input type="checkbox" id="c_story"> Story Cards</label></div><div class="field checks"><span class="label">Card games (regular deck, no face cards; Ace is 1)</span><label><input type="checkbox" id="c_gmake"> Make the Number (I Have, Do You Have)</label><label><input type="checkbox" id="c_gnot"> Number or Not</label><label><input type="checkbox" id="c_gclear"> Clear the Board</label><label><input type="checkbox" id="c_gbingo"> Bingo (with a teacher calling sheet)</label><p class="note" id="gNote" style="margin:4px 0 0">Card games use numbers 3 to 20. Memory is Memory Match above.</p></div></div>
 <div id="pvFields" style="display:none"><div class="field"><span class="label">Level</span><div class="seg" id="pvg"></div></div>
 <div class="field checks"><span class="label">Place value centers</span><label><input type="checkbox" id="p_match"> Structure Match (numeral, picture, structure name, parts name, number name)</label><label><input type="checkbox" id="p_build"> Build It (place value mat, number cards, recording sheet)</label><label><input type="checkbox" id="p_show"> Place Value Show Down (partner compare game)</label><label><input type="checkbox" id="p_bundle"> Bundle or Unbundle (task cards, recording sheet)</label></div></div>
 <button type="button" class="action alt" id="newset">New cards</button>
@@ -126,7 +126,7 @@ async function downloadPrintable(filename,title,pagesHtml){await saveFile(filena
 function showPreview(el,pagesHtml){const root=el.shadowRoot||el.attachShadow({mode:'open'});root.innerHTML=`<style>${PAGE_CSS.replace(/@page\{[^}]*\}/,'')} :host{display:block}.wrap{background:#eee;padding:4px 0;border-radius:10px}</style><div class="wrap">${pagesHtml}</div>`}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script><script>/* Numerics Center Activity Generator: printable centers matched to the lesson's number */
-const st={kind:'num',pvg:1,pc:{match:true,build:true,show:true,bundle:true},n:5,mode:'build',level:'core',seed:Math.floor(Math.random()*997),c:{build:true,parts:true,nb:true,memory:true,story:true}};
+const st={kind:'num',pvg:1,pc:{match:true,build:true,show:true,bundle:true},n:5,mode:'build',level:'core',seed:Math.floor(Math.random()*997),c:{build:true,parts:true,nb:true,memory:true,story:true,gmake:true,gnot:true,gclear:true,gbingo:true}};
 const $=id=>document.getElementById(id);
 const LEVELS={support:'Support',core:'Core',challenge:'Challenge'};
 const WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
@@ -166,6 +166,21 @@ function centres(){const n=st.n,lv=st.level,c=cap(n),r=rng(st.seed*13+n),ri=(a,b
  if(st.c.memory){const pool=nums.length>=3?nums:[1,2,3].filter(x=>x<=c);const pick=mix(pool,st.seed+4).slice(0,Math.min(8,pool.length)).sort((a,b)=>a-b);
   ins.push(instr('Memory Match',['Mix the cards. Lay them face down.','Turn over two cards.','If the number and picture match, keep them.'],'This is ___. I see ___.','memory cards, a partner'));
   const cards=pick.flatMap(k=>[lv==='challenge'?big(WORDS[k]):big(String(k)),k<=6&&lv!=='core'&&k>=1?dice(k,90):numPic(k,k<=5?.9:k<=10?.95:.75)]);pages.push(pagesOf('Memory Match · Cards',mix(cards,st.seed+5),4,1.8,20))}
+
+ /* Card games with a regular deck: pairs that make n */
+ const gOn=st.c.gmake||st.c.gnot||st.c.gclear||st.c.gbingo;
+ if(gOn&&n>=3){const lo2=Math.max(1,n-10),hi2=Math.min(10,n-1),vals=[...Array(hi2-lo2+1)].map((_,i)=>lo2+i);
+  const cn=v=>v===1?'Ace':String(v),keep=vals.length===1?`only the ${cn(vals[0])}s`:`${cn(vals[0])} to ${cn(vals[vals.length-1])}`;
+  const brk=st.mode==='break',both=st.mode==='both',p=vals[Math.floor(vals.length/2)],q=n-p;
+  const sayPair=brk?`${n} take away ${p} is ${q}.`:both?`${p} and ${q} make ${n}. ${n} take away ${p} is ${q}.`:`${p} and ${q} make ${n}.`;
+  const deck=`a deck of cards with ${keep} (take out the other cards)`;
+  if(st.c.gmake)ins.push(instr(`Make ${n}`,['Deal 5 cards each. Put the rest face down in a pile.',`On your turn, ask: “I have ${p}. Do you have ${q}?”`,`If your partner has it, they give it to you. Lay the pair down and say it.`,'If not, take a card from the pile.','The player with the most pairs at the end wins.'],sayPair,`${deck}, a partner`));
+  if(st.c.gnot)ins.push(instr(`${n} or Not ${n}`,['Share the cards. Keep your pile face down.','You and your partner turn over one card at the same time.',`If the two cards make ${n}, the first to say “${n}!” keeps both.`,`If not, both say “Not ${n}.” Put the cards at the bottom.`,'The player with the most cards at the end wins.'],`${n}! ${sayPair}`,`${deck}, a partner`));
+  if(st.c.gclear)ins.push(instr('Clear the Board',['Lay 10 cards face up. This is the board.',`Take away two cards that make ${n}. Say it.`,'Fill the gaps from the pile.',`No pair makes ${n}? Put a new card on top of each card on the board.`,'Clear the whole board to win.'],sayPair,`${deck}, a partner if you like`));
+  if(st.c.gbingo){ins.push(instr(`${n} Bingo`,['Lay out a grid of 9, 12 or 16 cards face up.',`Your teacher calls a number.`,`Find a card that makes ${n} with it. Turn it face down.`,'Make a line or the 4 corners to win.'],`${p} and ${q} make ${n}.`,`${deck}`));
+   let calls=[];for(let k=0;calls.length<Math.max(12,vals.length*2);k++){let r=mix(vals,st.seed+31+k);if(calls.length&&r[0]===calls[calls.length-1]&&r.length>1)r.push(r.shift());calls=calls.concat(r)}calls=calls.slice(0,Math.max(12,vals.length*2));
+   pages.push(`<section class="pg">${head(`${n} Bingo · Teacher calling sheet`)}<p style="font-size:14px;margin:0 0 10px">Call each number in order. Students turn over the card that makes ${n} with it. Tick as you go.</p><table><tr><th style="width:.6in">Call</th><th>Say</th><th style="width:1.4in">Students turn over</th><th style="width:.6in">✓</th></tr>${calls.map((v,i)=>`<tr><td style="text-align:center;font-weight:800">${i+1}</td><td style="font-size:20px;font-weight:800">${v}</td><td style="font-size:20px;text-align:center">${n-v}</td><td></td></tr>`).join('')}</table>${foot}</section>`)}
+ }
  if(st.c.story){const brk=st.mode==='break';const objs=mix(OBJ,st.seed+6);const ss=[...Array(6)].map((_,i)=>{const w=n<=5?ri(2,5):ri(Math.max(2,Math.min(n,3)),n),a=ri(1,w-1),b=w-a,o=objs[i];
    const t=brk||(st.mode==='both'&&i%2)?`There are ${cnt(w,o[0])}. ${a} go away. How many are left?`:`You have ${cnt(a,o[0])}. You get ${b} more. How many now?`;
    const ans=t.startsWith('There')?b:w;return {t,ans,emo:o[1]}});
