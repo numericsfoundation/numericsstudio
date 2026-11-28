@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numerics · Parts Board v4</title>
+<link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quick-fire classroom drill, big and calm, one card changes at a time
+   IDEA: UFLI's blending board: a row of flip cards; flip one, students say it
+   PICTURE: three large flip cards, part and part make whole
+   COLOUR and TYPE: Numerics navy, putty, clay; red and yellow parts; Century Gothic / Questrial
+   LAYOUT: control bar, then the card row scaled to the screen, teacher steppers below each card */
+:root{color-scheme:light;--navy:#1F3A5F;--green:#355E3B;--putty:#EAE3D8;--clay:#A59782;--taupe:#D8CFC2;--silver:#B9BFC5;--ink:#24303f;--red:#D64545;--yellow:#F2C230}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font-family:'Century Gothic','Questrial',system-ui,sans-serif;color:var(--ink);background:#f4f1ec;overflow-x:clip;display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 16px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand b{font-size:20px;letter-spacing:.3px}
+.brand span{font-size:15px;opacity:.85}
+.grp{display:flex;align-items:center;gap:6px;font-size:14px}
+.grp>label{opacity:.8;margin-right:2px}
+.seg{display:flex;flex-wrap:wrap;background:rgba(255,255,255,.12);border-radius:10px;padding:3px}
+.seg button,.btn{font:inherit;font-size:14px;border:0;cursor:pointer;min-height:38px;border-radius:8px}
+.seg button{background:transparent;color:#fff;padding:0 11px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy);font-weight:700}
+.seg button:disabled{opacity:.35;cursor:default}
+.btn{background:rgba(255,255,255,.14);color:#fff;padding:0 14px}
+.btn.go{background:var(--green);font-weight:700;padding:0 18px}
+.btn:hover{filter:brightness(1.15)}
+button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+#wrap{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:12px;overflow:hidden}
+#holder{position:relative}
+#stage{position:absolute;left:0;top:0;width:1280px;height:640px;transform-origin:0 0;background:#fff;border-radius:18px;box-shadow:0 2px 14px rgba(31,58,95,.12);user-select:none;-webkit-user-select:none}
+.slot{position:absolute;top:90px;width:330px}
+.card{width:330px;height:350px;perspective:1400px;cursor:pointer}
+.inner{position:relative;width:100%;height:100%;transition:transform .45s ease;transform-style:preserve-3d}
+.card.hid .inner{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;background:#fff;border:3px solid var(--navy);overflow:hidden}
+.face::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:var(--band)}
+.back{transform:rotateX(180deg);background:var(--putty);color:var(--navy);font-size:150px;font-weight:700}
+.face svg{display:block}
+.num{font-size:190px;font-weight:700;color:var(--navy);line-height:1}
+.card.flick .inner{animation:flick .42s ease}
+@keyframes flick{0%{transform:rotateX(0)}45%{transform:rotateX(-90deg)}55%{transform:rotateX(-90deg)}100%{transform:rotateX(0)}}
+@media (prefers-reduced-motion:reduce){.inner{transition:none}.card.flick .inner{animation:none}}
+.lab{text-align:center;font-size:22px;color:#6b7280;margin-top:10px}
+.steps{display:flex;justify-content:center;gap:12px;margin-top:10px}
+.steps button{width:56px;height:48px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-size:24px;cursor:pointer}
+.steps button:disabled{border-color:var(--silver);color:var(--silver);cursor:default}
+.join{position:absolute;top:90px;height:350px;width:110px;display:flex;align-items:center;justify-content:center;color:var(--navy);font-size:36px}
+.join.sym{font-size:84px;font-weight:700}
+footer{font-size:12px;color:#7a8290;text-align:center;padding:0 0 8px}
+.keys{font-size:13px;opacity:.75}
+@media(max-width:700px){.brand span,.keys{display:none}}
+
+#helpbox{position:fixed;inset:0;background:rgba(20,30,45,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+#helpbox[hidden]{display:none}
+#helpbox .panel{background:#fff;color:var(--ink);border-radius:16px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:22px 26px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#helpbox h2{margin:0 0 6px;color:var(--navy);font-size:22px}
+#helpbox h3{margin:16px 0 4px;color:var(--green);font-size:16px}
+#helpbox ol,#helpbox ul{margin:4px 0;padding-left:22px;line-height:1.5;font-size:15px}
+#helpbox p{font-size:14px;color:#5b6573;margin:12px 0 0}
+#helpbox .close{float:right;font:inherit;font-size:15px;min-height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--navy);color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>Numerics</b><span>Parts Board</span></div>
+  <div class="grp"><label>Level</label><div class="seg" id="grade"><button data-v="P" aria-pressed="true">Primary</button><button data-v="G1" aria-pressed="false">Grade 1</button></div></div>
+  <div class="grp"><label>Numbers</label><div class="seg" id="range"></div></div>
+  <div class="grp"><label>Mode</label><div class="seg" id="mode"><button data-v="build" aria-pressed="true">Build</button><button data-v="break" aria-pressed="false">Break</button></div></div>
+  <div class="grp"><label>Cards show</label><div class="seg" id="face"></div></div>
+  <div class="grp"><button class="btn go" id="flip">Flip one</button><button class="btn" id="reveal">Reveal</button><button class="btn" id="fs">Full screen</button><button class="btn" id="help">How to use</button><span class="keys">→ flip · space reveal</span></div>
+</header>
+<div id="wrap"><div id="holder"><div id="stage">
+  <div class="slot" style="left:40px" id="s0"></div>
+  <div class="join" style="left:370px" id="j0"></div>
+  <div class="slot" style="left:480px" id="s1"></div>
+  <div class="join" style="left:810px" id="j1"></div>
+  <div class="slot" style="left:920px" id="s2"></div>
+</div></div></div>
+<div id="helpbox" hidden><div class="panel" role="dialog" aria-label="How to use"><button class="close">Close</button>
+<h2>How to use the Parts Board</h2>
+<h3>Set up</h3><ol><li>Pick the <b>Level</b> and the <b>Numbers</b> range.</li><li>Pick the <b>Mode</b>: Build hides the whole; Break shows the whole and hides one part.</li><li>Pick what the cards show, or Mixed.</li></ol>
+<h3>Running it</h3><ul><li><b>Flip one</b> (or the → key) changes one card. Students say the hidden card.</li><li><b>Reveal</b> (or the space bar, or tap the card) turns it face up to check.</li><li>Use <b>▲ ▼</b> under a card to choose the next value yourself.</li></ul>
+<p>Routines and scripts are in the Numerics Digital Tools Teacher Guide.</p></div></div>
+<footer>© 2026 Numerics. All rights reserved. · Parts Board v4</footer>
+<script>
+{
+// ===== Numerics shared drawing (counters, cubes, rods, frames) =====
+const C = { navy:'#1F3A5F', green:'#355E3B', putty:'#EAE3D8', clay:'#A59782', taupe:'#D8CFC2', silver:'#B9BFC5', red:'#D64545', yellow:'#F2C230', ink:'#24303f' };
+const ROD = {1:'#F7F5F0',2:'#D7373F',3:'#78B843',4:'#9B59B6',5:'#F2D024',6:'#2E7D32',7:'#2B2B2B',8:'#8B5A2B',9:'#2F6FD6',10:'#F28C28'};
+const PART_COL = { red:C.red, yellow:C.yellow, white:'#ffffff', navy:C.navy };
+
+function hexRGB(h){ h=h.replace('#',''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
+function rgbHex(a){ return '#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join(''); }
+function mix(h,t,amt){ const a=hexRGB(h), b=hexRGB(t); return rgbHex(a.map((v,i)=>v+(b[i]-v)*amt)); }
+function lum(h){ const [r,g,b]=hexRGB(h); return (0.299*r+0.587*g+0.114*b)/255; }
+
+function counterSVG(col, d){
+  const f = PART_COL[col]||col, s = mix(f,'#000000',.25), r=d/2;
+  return `<svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}"><circle cx="${r}" cy="${r}" r="${r-2}" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="${r}" cy="${r}" r="${r*0.62}" fill="none" stroke="${mix(f,'#ffffff',.35)}" stroke-width="2"/></svg>`;
+}
+function cubeSVG(col, s){
+  const f = PART_COL[col]||col, st = col==='white' ? '#9aa1a8' : mix(f,'#000000',.28), n=s*0.34, top=s*0.14;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><rect x="${(s-n)/2}" y="1" width="${n}" height="${top+3}" rx="2" fill="${f}" stroke="${st}" stroke-width="1.5"/><rect x="2" y="${top}" width="${s-4}" height="${s-top-2}" rx="5" fill="${f}" stroke="${st}" stroke-width="2"/><rect x="${s*0.22}" y="${top+s*0.12}" width="${s*0.56}" height="${s*0.5}" rx="3" fill="none" stroke="${col==='white'?'#e2e5e8':mix(f,'#ffffff',.3)}" stroke-width="1.5"/></svg>`;
+}
+function rodSVG(n, u, h){
+  const f = ROD[n], st = n===1 ? '#9aa1a8' : mix(f,'#000000',.3);
+  const line = n===1 ? '#d5d8dc' : (n===7 ? '#6d6d6d' : mix(f,'#ffffff',.45));
+  const w = n*u; let lines='';
+  for(let k=1;k<n;k++) lines += `<line x1="${k*u}" y1="3" x2="${k*u}" y2="${h-3}" stroke="${line}" stroke-width="1.5"/>`;
+  const tc = lum(f) > .6 ? C.ink : '#ffffff';
+  const fs = Math.min(h*0.58, 30);
+  const hw = fs*0.62*String(n).length + 8;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="4" fill="${f}" stroke="${st}" stroke-width="2"/>${lines}<rect x="${(w-hw)/2}" y="3" width="${hw}" height="${h-6}" fill="${f}"/><text x="${w/2}" y="${h/2}" dy=".35em" text-anchor="middle" font-family="Century Gothic,Questrial,sans-serif" font-weight="700" font-size="${fs}" fill="${tc}">${n}</text></svg>`;
+}
+// dice spot positions (fractions of the die square)
+const DIE_SPOTS = { TL:[.25,.25], TR:[.75,.25], C:[.5,.5], BL:[.25,.75], BR:[.75,.75] };
+const DIE_PAT = {0:[],1:['C'],2:['TL','BR'],3:['TL','C','BR'],4:['TL','TR','BL','BR'],5:['TL','TR','C','BL','BR']};
+// ten frame fill order: five-wise, top row left to right, then bottom row
+function tenIndex(i){ return { r: Math.floor(i/5), c: i%5 }; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// ===== Parts Board =====
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), holder = $('#holder');
+const S = { grade:'P', range:'5', mode:'build', face:'num', a:3, b:2, hidden:2, faces:['num','num','num'] };
+const ROLE = ['red','yellow','navy'], BAND = [C.red, C.yellow, C.navy];
+const FACE_NAMES = { num:'Numerals', path:'Five path', ten:'Ten frame', dice:'Dice', rods:'Rods', mixed:'Mixed' };
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+
+function lim(){
+  const z = S.mode==='break' ? 1 : 0; // Break never shows or hides a part of 0
+  if (S.range==='5') return {pmin:z,pmax:5,wmin:Math.max(1,2*z),wmax:5};
+  if (S.range==='10') return {pmin:z,pmax:10,wmin:Math.max(1,2*z),wmax:10};
+  return {pmin:1,pmax:10,wmin:11,wmax:20};
+}
+function facesFor(){
+  if (S.range==='5') return ['num','path','dice','rods','mixed'];
+  if (S.range==='10') return ['num','ten','dice','rods','mixed'];
+  return ['num','ten','rods','mixed'];
+}
+const realFaces = () => facesFor().filter(f => f!=='mixed');
+const vals = () => [S.a, S.b, S.a+S.b];
+
+// ---- card faces ----
+function faceHTML(kind, v, role){
+  if (kind==='num') return `<div class="num">${v}</div>`;
+  const W = 300, H = 300; let h = '';
+  if (kind==='path'){
+    const s = 56, x0 = (W-5*s)/2, y = 110, d = 44;
+    for (let i=0;i<5;i++){
+      h += `<rect x="${x0+i*s}" y="${y}" width="${s}" height="${s}" fill="#fff" stroke="${C.navy}" stroke-width="3"/>`;
+      h += `<text x="${x0+i*s+s/2}" y="${y+s+30}" text-anchor="middle" font-size="22" fill="${C.navy}" font-family="Century Gothic,Questrial,sans-serif">${i+1}</text>`;
+      if (i<v) h += `<g transform="translate(${x0+i*s+(s-d)/2},${y+(s-d)/2})">${counterSVG(role,d)}</g>`;
+    }
+  } else if (kind==='ten'){
+    const s = 50, d = 40, frames = v>10 ? 2 : 1, gap = 22, th = frames*2*s + (frames-1)*gap;
+    const x0 = (W-5*s)/2, y0 = (H-th)/2 + 6;
+    for (let k=0;k<frames;k++){
+      const fy = y0 + k*(2*s+gap);
+      for (let i=0;i<10;i++){
+        const p = tenIndex(i), x = x0+p.c*s, y = fy+p.r*s;
+        h += `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#fff" stroke="${C.navy}" stroke-width="2.5"/>`;
+        if (k*10+i < v) h += `<g transform="translate(${x+(s-d)/2},${y+(s-d)/2})">${counterSVG(role,d)}</g>`;
+      }
+      h += `<rect x="${x0}" y="${fy}" width="${5*s}" height="${2*s}" fill="none" stroke="${C.navy}" stroke-width="4"/>`;
+    }
+  } else if (kind==='dice'){
+    const two = v>5, ds = two ? 128 : 170, gap = 18, tot = two ? 2*ds+gap : ds;
+    const x0 = (W-tot)/2, y0 = (H-ds)/2 + 6;
+    [two ? 5 : v, two ? v-5 : null].forEach((n,k) => {
+      if (n===null) return;
+      const dx = x0 + k*(ds+gap);
+      h += `<rect x="${dx}" y="${y0}" width="${ds}" height="${ds}" rx="22" fill="#fff" stroke="${C.navy}" stroke-width="3"/>`;
+      for (const key of DIE_PAT[n]){ const [fx,fy] = DIE_SPOTS[key]; h += `<circle cx="${dx+fx*ds}" cy="${y0+fy*ds}" r="${ds*0.095}" fill="${C.navy}"/>`; }
+    });
+  } else if (kind==='rods'){
+    const u = 27, rh = 46, x0 = (W-10*u)/2;
+    const draw = (n, y) => `<g transform="translate(${x0},${y})">${rodSVG(n,u,rh)}</g>`;
+    if (v===0) h += `<rect x="${x0}" y="${(H-rh)/2}" width="${u}" height="${rh}" rx="4" fill="none" stroke="${C.silver}" stroke-width="2" stroke-dasharray="5 4"/>`;
+    else if (v<=10) h += draw(v, (H-rh)/2 + 6);
+    else { h += draw(10, H/2 - rh - 6); h += draw(v-10, H/2 + 12); }
+  }
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${h}</svg>`;
+}
+
+function slotHTML(i){
+  return `<div class="card" data-i="${i}" style="--band:${BAND[i]}"><div class="inner"><div class="face front"></div><div class="face back">?</div></div></div>
+    <div class="lab">${i<2?'part':'whole'}</div>
+    <div class="steps"><button data-i="${i}" data-d="-1" aria-label="Smaller">▼</button><button data-i="${i}" data-d="1" aria-label="Bigger">▲</button></div>`;
+}
+[0,1,2].forEach(i => $('#s'+i).innerHTML = slotHTML(i));
+
+function paint(i){
+  const v = vals()[i];
+  $(`#s${i} .front`).innerHTML = faceHTML(S.faces[i], v, ROLE[i]);
+  $(`#s${i} .card`).setAttribute('aria-label', S.hidden===i ? 'hidden card' : `${i<2?'part':'whole'} ${v}`);
+}
+function render(anim=[]){
+  const L = lim();
+  [0,1,2].forEach(i => {
+    const card = $(`#s${i} .card`);
+    if (anim.includes(i) && S.hidden!==i){
+      card.classList.remove('flick'); void card.offsetWidth; card.classList.add('flick');
+      setTimeout(() => paint(i), 190);
+    } else if (S.hidden===i && !card.classList.contains('hid')) {
+      setTimeout(() => paint(i), 460); // repaint after it has turned face down
+    } else paint(i);
+    card.classList.toggle('hid', S.hidden===i);
+  });
+  // joining words
+  const [j0, j1] = S.grade==='G1' && S.range==='10' ? ['+','='] : S.grade==='G1' ? ['and','make'] : ['and','make'];
+  $('#j0').textContent = j0; $('#j1').textContent = j1;
+  $('#j0').classList.toggle('sym', j0.length===1); $('#j1').classList.toggle('sym', j1.length===1);
+  // steppers
+  const [a,b,w] = vals();
+  const set = (i,d,on) => { const el = $(`.steps button[data-i="${i}"][data-d="${d}"]`); el.disabled = !on; };
+  if (S.mode==='build'){
+    set(0,-1, a>L.pmin && a-1+b>=L.wmin); set(0,1, a<L.pmax && a+1+b<=L.wmax);
+    set(1,-1, b>L.pmin && a+b-1>=L.wmin); set(1,1, b<L.pmax && a+b+1<=L.wmax);
+    set(2,-1,false); set(2,1,false);
+  } else {
+    const sh = S.hidden===0 ? 1 : 0, sv = vals()[sh], lo = Math.max(L.pmin, w-L.pmax), hi = Math.min(L.pmax, w-L.pmin);
+    set(sh,-1, sv>lo); set(sh,1, sv<hi); set(1-sh,-1,false); set(1-sh,1,false);
+    set(2,-1, w>L.wmin); set(2,1, w<L.wmax);
+  }
+}
+
+// ---- state changes ----
+function setShown(sh, s, w){ if (sh===0){ S.a = s; S.b = w-s; } else { S.b = s; S.a = w-s; } }
+function fresh(){
+  const L = lim(), opts = [];
+  for (let a=L.pmin;a<=L.pmax;a++) for (let b=L.pmin;b<=L.pmax;b++) if (a+b>=L.wmin && a+b<=L.wmax && a+b>0) opts.push([a,b]);
+  [S.a, S.b] = rnd(opts);
+  S.faces = [0,1,2].map(() => S.face==='mixed' ? rnd(realFaces()) : S.face);
+  S.hidden = S.mode==='build' ? 2 : rnd([0,1]);
+  render([0,1,2]);
+}
+function flipOne(){
+  const L = lim(), [a,b,w] = vals();
+  if (S.mode==='build'){
+    for (const i of rnd([[0,1],[1,0]])){
+      const other = i===0 ? b : a, cur = i===0 ? a : b, c = [];
+      for (let v=L.pmin; v<=L.pmax; v++) if (v!==cur && v+other>=L.wmin && v+other<=L.wmax && v+other>0) c.push(v);
+      if (!c.length) continue;
+      const v = rnd(c); if (i===0) S.a = v; else S.b = v;
+      if (S.face==='mixed') S.faces[i] = rnd(realFaces());
+      S.hidden = 2; render([i]); return;
+    }
+  } else {
+    const hid = rnd([0,1]), sh = 1-hid, cur = vals()[sh], c = [];
+    for (let s=Math.max(L.pmin, w-L.pmax); s<=Math.min(L.pmax, w-L.pmin); s++) if (s!==cur) c.push(s);
+    if (!c.length) return;
+    setShown(sh, rnd(c), w);
+    if (S.face==='mixed') S.faces[sh] = rnd(realFaces());
+    S.hidden = hid; render([sh]);
+  }
+}
+function reveal(){ if (S.hidden!==null){ S.hidden = null; render(); } }
+
+$('#stage').addEventListener('click', e => {
+  const st = e.target.closest('.steps button');
+  if (st && !st.disabled){
+    const i = +st.dataset.i, d = +st.dataset.d, L = lim();
+    if (S.mode==='build'){ if (i===0) S.a += d; else S.b += d; S.hidden = 2; render([i]); }
+    else {
+      const sh = S.hidden===0 ? 1 : 0;
+      if (i===2){
+        const w = S.a+S.b+d, sv = vals()[sh];
+        setShown(sh, Math.max(Math.max(L.pmin, w-L.pmax), Math.min(Math.min(L.pmax, w-L.pmin), sv)), w);
+        if (S.hidden===null) S.hidden = 1-sh;
+        render([2, sh]);
+      } else { setShown(sh, vals()[sh]+d, S.a+S.b); if (S.hidden===null) S.hidden = 1-sh; render([sh]); }
+    }
+    return;
+  }
+  const card = e.target.closest('.card');
+  if (card && +card.dataset.i===S.hidden) reveal();
+});
+
+// ---- controls ----
+function seg(el, items, cur){ el.innerHTML = items.map(([v,t]) => `<button data-v="${v}" aria-pressed="${v===cur}">${t}</button>`).join(''); }
+function buildControls(){
+  const ranges = S.grade==='P' ? [['5','to 5'],['10','to 10']] : [['10','to 10'],['20','11 to 20']];
+  if (!ranges.some(r => r[0]===S.range)) S.range = ranges[0][0];
+  seg($('#range'), ranges, S.range);
+  if (!facesFor().includes(S.face)) S.face = 'num';
+  seg($('#face'), facesFor().map(f => [f, FACE_NAMES[f]]), S.face);
+  for (const x of $('#grade').children) x.setAttribute('aria-pressed', x.dataset.v===S.grade);
+  for (const x of $('#mode').children) x.setAttribute('aria-pressed', x.dataset.v===S.mode);
+}
+const onSeg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fn(b.dataset.v); buildControls(); fresh(); } });
+onSeg('#grade', v => S.grade = v);
+onSeg('#range', v => S.range = v);
+onSeg('#mode', v => S.mode = v);
+onSeg('#face', v => S.face = v);
+$('#flip').onclick = flipOne;
+$('#reveal').onclick = reveal;
+$('#fs').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch(_){ $('#fs').disabled = true; $('#fs').textContent = 'Full screen not available here'; } };
+document.addEventListener('keydown', e => {
+  if (e.key==='ArrowRight' || e.key==='Enter'){ e.preventDefault(); flipOne(); }
+  else if (e.key===' '){ e.preventDefault(); reveal(); }
+});
+
+// ---- fit ----
+let scale = 1;
+function fit(){
+  const wrap = $('#wrap');
+  const avW = wrap.clientWidth - 24, avH = window.innerHeight - wrap.getBoundingClientRect().top - 40;
+  scale = Math.max(0.25, Math.min(avW/1280, Math.max(avH,280)/640));
+  stage.style.transform = `scale(${scale})`;
+  holder.style.width = 1280*scale+'px'; holder.style.height = 640*scale+'px';
+}
+const ro = new ResizeObserver(fit); ro.observe(document.body);
+window.addEventListener('resize', fit);
+
+buildControls(); fresh(); fit();
+
+
+const hb = document.querySelector('#helpbox');
+document.querySelector('#help').onclick = () => { hb.hidden = false; hb.querySelector('.close').focus(); };
+hb.addEventListener('click', e => { if (e.target===hb || e.target.closest('.close')) hb.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key==='Escape') hb.hidden = true; }, true);
+}
+</script>
+</body>
+</html>

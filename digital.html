@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numerics · Digital Tools</title>
+<style>
+/* VOICE calm classroom tool switcher · IDEA a tray of three mats · PICTURE the tool itself · COLOUR sea blue on white · TYPE Century Gothic · LAYOUT pill row over full-height tool */
+:root{--sea:#3D7EA6;--nv:#1F3A5F;--soft:#F3F1EC}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:'Century Gothic','Trebuchet MS',Arial,sans-serif;background:#fff;color:var(--nv)}
+.bar{height:56px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;background:var(--soft);border-bottom:1px solid #E3DED4;flex-wrap:wrap}
+.bar button{font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--sea);background:#fff;color:var(--sea);cursor:pointer}
+.bar button[aria-selected="true"]{background:var(--sea);color:#fff}
+.bar button:focus-visible{outline:3px solid #2f7fd0;outline-offset:2px}
+.wrap{position:absolute;top:56px;left:0;right:0;bottom:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
+iframe.on{display:block}
+@media(max-width:600px){.bar{height:auto;padding:8px}.wrap{top:104px}.bar button{font-size:13px;padding:6px 12px}}
+</style>
+</head>
+<body>
+<div class="bar" role="tablist">
+  <button type="button" role="tab" data-f="mat-beginner.html">Part-Whole Mat (Beginner)</button>
+  <button type="button" role="tab" data-f="mat-intermediate.html">Part-Whole Mat (Intermediate)</button>
+  <button type="button" role="tab" data-f="parts-board.html">Parts Board</button>
+</div>
+<div class="wrap" id="wrap"></div>
+<script>
+{
+  const frames={}, wrap=document.getElementById('wrap'), btns=[...document.querySelectorAll('.bar button')];
+  function show(f){
+    btns.forEach(b=>b.setAttribute('aria-selected',b.dataset.f===f?'true':'false'));
+    if(!frames[f]){const fr=document.createElement('iframe');fr.src=f+'?v=v67';fr.title=f;fr.setAttribute('allow','fullscreen; clipboard-write');fr.setAttribute('allowfullscreen','');wrap.appendChild(fr);frames[f]=fr;}
+    Object.entries(frames).forEach(([k,fr])=>fr.classList.toggle('on',k===f));
+  }
+  btns.forEach(b=>b.onclick=()=>show(b.dataset.f));
+  show(btns[0].dataset.f);
+}
+</script>
+</body>
+</html>

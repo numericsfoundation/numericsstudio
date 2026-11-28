@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numerics · Part-Whole Mat (Intermediate) v4</title>
+<link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm classroom tool, big targets, nothing on screen that tells the answer
+   IDEA: a printed UFLI-style work mat laid on a desk, with a tray of manipulatives
+   PICTURE: the number bond mat itself: whole on top, two parts below, sentence strip
+   COLOUR and TYPE: Numerics navy, hunter green, putty, clay; Century Gothic / Questrial
+   LAYOUT: thin control bar, then the mat scaled to fit the screen, tray at the right */
+:root{color-scheme:light;--navy:#1F3A5F;--green:#355E3B;--putty:#EAE3D8;--clay:#A59782;--taupe:#D8CFC2;--silver:#B9BFC5;--ink:#24303f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font-family:'Century Gothic','Questrial',system-ui,sans-serif;color:var(--ink);background:#f4f1ec;overflow-x:clip;display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 16px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand b{font-size:20px;letter-spacing:.3px}
+.brand span{font-size:15px;opacity:.85}
+.grp{display:flex;align-items:center;gap:6px;font-size:14px}
+.grp>label{opacity:.8;margin-right:2px}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:10px;padding:3px}
+.seg button,.btn,.step{font:inherit;font-size:14px;border:0;cursor:pointer;min-height:38px;border-radius:8px}
+.seg button{background:transparent;color:#fff;padding:0 12px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy);font-weight:700}
+.seg button:disabled{opacity:.35;cursor:default}
+.btn{background:rgba(255,255,255,.14);color:#fff;padding:0 14px}
+.btn:hover,.seg button:not([aria-pressed=true]):not(:disabled):hover{background:rgba(255,255,255,.24)}
+.btn[aria-pressed=true]{background:var(--green)}
+.step{width:38px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1}
+.wholeval{min-width:38px;text-align:center;font-size:22px;font-weight:700}
+button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+#sentence{background:var(--putty);color:var(--navy);text-align:center;font-size:22px;padding:8px;display:none}
+#sentence.on{display:block}
+#sentence b{font-size:28px}
+#wrap{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:12px;overflow:hidden}
+#holder{position:relative}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#fff;border-radius:18px;box-shadow:0 2px 14px rgba(31,58,95,.12);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#matsvg{position:absolute;left:0;top:0}
+.tok{position:absolute;left:0;top:0;cursor:grab;touch-action:none}
+.tok.drag{cursor:grabbing;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+.tok svg{display:block}
+.tile{display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--navy);border-radius:10px;color:var(--navy);box-shadow:0 2px 0 var(--navy)}
+.tile.num{font-weight:700;font-size:38px}
+.tile.word{font-size:24px;font-weight:400}
+.tile.sym{font-size:38px;font-weight:700}
+#tray{position:absolute;left:1000px;top:0;width:280px;height:720px;background:var(--putty);border-left:2px solid var(--taupe)}
+#tabs{display:flex;gap:6px;padding:14px 12px 8px}
+#tabs button{flex:1;font:inherit;font-size:15px;min-height:44px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:10px;cursor:pointer}
+#tabs button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:700}
+.pane{position:absolute;left:0;top:70px;width:280px;bottom:0;padding:8px 16px}
+.pane[hidden]{display:none}
+.spawn{cursor:grab;touch-action:none;display:inline-block}
+.prow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:14px}
+.hint{font-size:14px;color:#5b6573;line-height:1.4;margin:6px 0 12px}
+.rodlist{display:flex;flex-direction:column;gap:9px;align-items:flex-start}
+.numgrid{display:grid;grid-template-columns:repeat(4,52px);gap:8px;margin-bottom:14px}
+.numgrid .tile{width:52px;height:52px;font-size:28px}
+.wordrow{display:flex;flex-wrap:wrap;gap:8px}
+.wordrow .tile{height:52px;padding:0 12px;font-size:20px}
+.wordrow .tile.sym{font-size:30px;width:52px;padding:0}
+footer{font-size:12px;color:#7a8290;text-align:center;padding:0 0 8px}
+@media(max-width:700px){.brand span{display:none}header{gap:8px}}
+
+#helpbox{position:fixed;inset:0;background:rgba(20,30,45,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+#helpbox[hidden]{display:none}
+#helpbox .panel{background:#fff;color:var(--ink);border-radius:16px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:22px 26px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#helpbox h2{margin:0 0 6px;color:var(--navy);font-size:22px}
+#helpbox h3{margin:16px 0 4px;color:var(--green);font-size:16px}
+#helpbox ol,#helpbox ul{margin:4px 0;padding-left:22px;line-height:1.5;font-size:15px}
+#helpbox p{font-size:14px;color:#5b6573;margin:12px 0 0}
+#helpbox .close{float:right;font:inherit;font-size:15px;min-height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--navy);color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>Numerics</b><span>Part-Whole Mat · Intermediate</span></div>
+  <div class="grp" id="gradeGrp" hidden><label>Level</label><div class="seg" id="grade"><button data-v="P" aria-pressed="true">Primary</button><button data-v="G1" aria-pressed="false">Grade 1</button></div></div>
+  <div class="grp"><label>Whole</label><button class="step" id="wDown" aria-label="Smaller whole">−</button><span class="wholeval" id="wVal">5</span><button class="step" id="wUp" aria-label="Bigger whole">+</button></div>
+  <div class="grp"><label>Whole shows</label><div class="seg" id="frame"></div></div>
+  <div class="grp"><button class="btn" id="undo">Undo</button><button class="btn" id="clear">Clear mat</button><button class="btn" id="say" aria-pressed="false">Number sentence</button><button class="btn" id="fs">Full screen</button><button class="btn" id="help">How to use</button></div>
+</header>
+<div id="sentence" aria-live="polite"></div>
+<div id="wrap"><div id="holder"><div id="stage">
+  <svg id="matsvg" width="1000" height="720"></svg>
+  <div id="toks"></div>
+  <div id="tray">
+    <div id="tabs"><button data-p="cnt" aria-pressed="true">Counters</button><button data-p="rod" aria-pressed="false">Rods</button><button data-p="num" aria-pressed="false">Numbers</button></div>
+    <div class="pane" id="p-cnt"></div>
+    <div class="pane" id="p-rod" hidden></div>
+    <div class="pane" id="p-num" hidden></div>
+  </div>
+</div></div></div>
+<div id="helpbox" hidden><div class="panel" role="dialog" aria-label="How to use"><button class="close">Close</button>
+<h2>How to use the Part-Whole Mat</h2>
+<h3>Set up</h3><ol><li>Set <b>Whole</b> with − and +. The whole's squares get a darker border.</li><li>Pick what the whole shows.</li><li>Pick <b>Primary</b> or <b>Grade 1</b>. Grade 1 goes to 20 and adds + − = tiles.</li><li>Press <b>Clear mat</b> before each new whole.</li></ol>
+<h3>On the mat</h3><ul><li><b>Drag</b> counters, cubes, rods and tiles from the tray. Counters and cubes snap into the whole's squares; tiles snap into the sentence strip and the number bond boxes.</li><li><b>Tap</b> a tray item to drop it in the next empty spot.</li><li><b>Tap a counter</b> to flip it red or yellow. <b>Tap a cube</b> to colour it red, yellow, then white.</li><li><b>Drag back to the tray</b> to put something away. <b>Undo</b> takes back the last move.</li></ul>
+<h3>Teacher check</h3><ul><li><b>Number sentence</b> shows the sentence for what is built. Keep it off while students answer.</li></ul>
+<p>Routines and scripts are in the Numerics Digital Tools Teacher Guide.</p></div></div>
+<footer>© 2026 Numerics. All rights reserved. · Part-Whole Mat (Intermediate) v4</footer>
+<script>
+{
+// ===== Numerics shared drawing (counters, cubes, rods, frames) =====
+const C = { navy:'#1F3A5F', green:'#355E3B', putty:'#EAE3D8', clay:'#A59782', taupe:'#D8CFC2', silver:'#B9BFC5', red:'#D64545', yellow:'#F2C230', ink:'#24303f' };
+const ROD = {1:'#F7F5F0',2:'#D7373F',3:'#78B843',4:'#9B59B6',5:'#F2D024',6:'#2E7D32',7:'#2B2B2B',8:'#8B5A2B',9:'#2F6FD6',10:'#F28C28'};
+const PART_COL = { red:C.red, yellow:C.yellow, white:'#ffffff', navy:C.navy };
+
+function hexRGB(h){ h=h.replace('#',''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
+function rgbHex(a){ return '#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join(''); }
+function mix(h,t,amt){ const a=hexRGB(h), b=hexRGB(t); return rgbHex(a.map((v,i)=>v+(b[i]-v)*amt)); }
+function lum(h){ const [r,g,b]=hexRGB(h); return (0.299*r+0.587*g+0.114*b)/255; }
+
+function counterSVG(col, d){
+  const f = PART_COL[col]||col, s = mix(f,'#000000',.25), r=d/2;
+  return `<svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}"><circle cx="${r}" cy="${r}" r="${r-2}" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="${r}" cy="${r}" r="${r*0.62}" fill="none" stroke="${mix(f,'#ffffff',.35)}" stroke-width="2"/></svg>`;
+}
+function cubeSVG(col, s){
+  const f = PART_COL[col]||col, st = col==='white' ? '#9aa1a8' : mix(f,'#000000',.28), n=s*0.34, top=s*0.14;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><rect x="${(s-n)/2}" y="1" width="${n}" height="${top+3}" rx="2" fill="${f}" stroke="${st}" stroke-width="1.5"/><rect x="2" y="${top}" width="${s-4}" height="${s-top-2}" rx="5" fill="${f}" stroke="${st}" stroke-width="2"/><rect x="${s*0.22}" y="${top+s*0.12}" width="${s*0.56}" height="${s*0.5}" rx="3" fill="none" stroke="${col==='white'?'#e2e5e8':mix(f,'#ffffff',.3)}" stroke-width="1.5"/></svg>`;
+}
+function rodSVG(n, u, h){
+  const f = ROD[n], st = n===1 ? '#9aa1a8' : mix(f,'#000000',.3);
+  const line = n===1 ? '#d5d8dc' : (n===7 ? '#6d6d6d' : mix(f,'#ffffff',.45));
+  const w = n*u; let lines='';
+  for(let k=1;k<n;k++) lines += `<line x1="${k*u}" y1="3" x2="${k*u}" y2="${h-3}" stroke="${line}" stroke-width="1.5"/>`;
+  const tc = lum(f) > .6 ? C.ink : '#ffffff';
+  const fs = Math.min(h*0.58, 30);
+  const hw = fs*0.62*String(n).length + 8;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="4" fill="${f}" stroke="${st}" stroke-width="2"/>${lines}<rect x="${(w-hw)/2}" y="3" width="${hw}" height="${h-6}" fill="${f}"/><text x="${w/2}" y="${h/2}" dy=".35em" text-anchor="middle" font-family="Century Gothic,Questrial,sans-serif" font-weight="700" font-size="${fs}" fill="${tc}">${n}</text></svg>`;
+}
+// dice spot positions (fractions of the die square)
+const DIE_SPOTS = { TL:[.25,.25], TR:[.75,.25], C:[.5,.5], BL:[.25,.75], BR:[.75,.75] };
+const DIE_PAT = {0:[],1:['C'],2:['TL','BR'],3:['TL','C','BR'],4:['TL','TR','BL','BR'],5:['TL','TR','C','BL','BR']};
+// ten frame fill order: five-wise, top row left to right, then bottom row
+function tenIndex(i){ return { r: Math.floor(i/5), c: i%5 }; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+const CFG = {"max": 10, "frames": ["ten", "dice2", "path10"], "counter": 46, "unit": 40, "startWhole": 10, "grades": true};
+// ===== Part-Whole Mat =====
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), holder = $('#holder'), toksEl = $('#toks'), svg = $('#matsvg');
+const WB = {x:170,y:20,w:680,h:250}, PA = {x:30,y:330,w:450,h:230}, PB = {x:520,y:330,w:450,h:230};
+const SLOTS = [0,1,2,3,4].map(i => ({x:30+i*193, y:596, w:178, h:96}));
+const BOND = [WB,PA,PB].map(b => ({x:b.x+b.w-76, y:b.y+10, w:66, h:66}));
+const D = CFG.counter, U = CFG.unit, RH = Math.round(U*0.86);
+const S = { grade:'P', whole:CFG.startWhole, frame:CFG.frames[0], toks:[], say:false };
+let nid = 1, hist = ['[]'], scale = 1;
+
+// ---- frames ----
+function frameCells(){
+  const big = S.grade==='G1' && S.whole>10;
+  const f = big ? 'ten2' : S.frame, w = S.whole;
+  const cx = WB.x + WB.w/2, cy = WB.y + 34 + (WB.h-34)/2;
+  const cells = []; let extra = { kind:f, dice:[], numbered:false };
+  const sq = (x,y,s,a,label) => cells.push({cx:x,cy:y,s,active:a,shape:'sq',label});
+  if (f==='path5' || f==='path10'){
+    const n = f==='path5'?5:10, s = f==='path5'?80:56, y = cy-12, x0 = cx - n*s/2 + s/2;
+    for(let i=0;i<n;i++) sq(x0+i*s, y, s, i<w, i+1);
+    extra.numbered = true;
+  } else if (f==='ten' || f==='ten2'){
+    const s = f==='ten'?60:52, frames = f==='ten'?1:2, gap = 40;
+    const fw = 5*s, total = frames*fw + (frames-1)*gap;
+    for(let k=0;k<frames;k++){
+      const fx = cx - total/2 + k*(fw+gap), fy = cy - s;
+      for(let i=0;i<10;i++){ const p = tenIndex(i); sq(fx+p.c*s+s/2, fy+p.r*s+s/2, s, k*10+i < w); }
+    }
+  } else if (f==='dice1' || f==='dice2'){
+    const n = f==='dice1'?1:2, ds = f==='dice1'?200:196, gap = 34, total = n*ds+(n-1)*gap;
+    for(let k=0;k<n;k++){
+      const dx = cx - total/2 + k*(ds+gap), dy = cy - ds/2;
+      extra.dice.push({x:dx,y:dy,s:ds});
+      const inDie = Math.max(0, Math.min(5, w - k*5)), pat = DIE_PAT[inDie];
+      for (const key of ['TL','TR','C','BL','BR']){
+        const [fx,fy] = DIE_SPOTS[key];
+        cells.push({cx:dx+fx*ds, cy:dy+fy*ds, s:D*1.1, active:pat.includes(key), shape:'spot'});
+      }
+    }
+  }
+  return {cells, extra};
+}
+
+function drawMat(){
+  const {cells, extra} = frameCells();
+  const thick = CFG.max<=5 ? 4 : 3;
+  let h = '';
+  // connecting lines (number bond)
+  const wbB = [WB.x+WB.w/2, WB.y+WB.h];
+  for (const p of [PA,PB]) h += `<line x1="${wbB[0]}" y1="${wbB[1]}" x2="${p.x+p.w/2}" y2="${p.y}" stroke="${C.navy}" stroke-width="4"/>`;
+  const box = (b,label) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="20" fill="#fbfaf7" stroke="${C.navy}" stroke-width="3"/><text x="${b.x+18}" y="${b.y+30}" font-size="20" fill="${C.navy}" font-family="Century Gothic,Questrial,sans-serif">${label}</text>`;
+  h += box(WB,'whole') + box(PA,'part') + box(PB,'part');
+  for (const b of BOND) h += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12" fill="#fff" stroke="${C.silver}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  for (const s of SLOTS) h += `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="14" fill="#fff" stroke="${C.silver}" stroke-width="2" stroke-dasharray="7 6"/>`;
+  // frame
+  for (const d of extra.dice) h += `<rect x="${d.x}" y="${d.y}" width="${d.s}" height="${d.s}" rx="22" fill="#fff" stroke="${C.navy}" stroke-width="3"/>`;
+  if (extra.kind==='ten' || extra.kind==='ten2'){
+    // outer frame lines drawn by cells; inactive cells faded
+  }
+  for (const c of cells){
+    if (c.shape==='sq'){
+      const x=c.cx-c.s/2, y=c.cy-c.s/2;
+      h += c.active
+        ? `<rect x="${x}" y="${y}" width="${c.s}" height="${c.s}" fill="#fff" stroke="${C.navy}" stroke-width="${thick}"/>`
+        : `<rect x="${x+1}" y="${y+1}" width="${c.s-2}" height="${c.s-2}" fill="#f6f6f4" stroke="${C.silver}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+      if (c.label) h += `<text x="${c.cx}" y="${c.cy+c.s/2+24}" text-anchor="middle" font-size="20" fill="${c.active?C.navy:'#9aa1a8'}" font-family="Century Gothic,Questrial,sans-serif">${c.label}</text>`;
+    } else {
+      h += `<circle cx="${c.cx}" cy="${c.cy}" r="${D*0.5}" fill="none" stroke="${c.active?C.navy:C.silver}" stroke-width="${c.active?2.5:1.5}" ${c.active?'':'stroke-dasharray="4 4"'}/>`;
+    }
+  }
+  // redraw active square borders on top so shared edges stay navy
+  for (const c of cells) if (c.shape==='sq' && c.active) h += `<rect x="${c.cx-c.s/2}" y="${c.cy-c.s/2}" width="${c.s}" height="${c.s}" fill="none" stroke="${C.navy}" stroke-width="${thick}"/>`;
+  svg.innerHTML = h;
+  S.cells = cells;
+}
+
+// ---- tokens ----
+function tokSize(t){
+  if (t.type==='counter' || t.type==='cube') return [D,D];
+  if (t.type==='rod') return [t.n*U, RH];
+  if (t.type==='num') return [64,64];
+  if (t.type==='sym') return [64,64];
+  return [Math.max(64, t.text.length*13+34), 64];
+}
+function tokHTML(t){
+  if (t.type==='counter') return counterSVG(t.col, D);
+  if (t.type==='cube') return cubeSVG(t.col, D);
+  if (t.type==='rod') return rodSVG(t.n, U, RH);
+  const [w,h] = tokSize(t);
+  return `<div class="tile ${t.type}" style="width:${w}px;height:${h}px">${esc(t.text)}</div>`;
+}
+function render(){
+  toksEl.innerHTML = S.toks.map(t => `<div class="tok" data-tok="${t.id}" style="transform:translate(${t.x}px,${t.y}px)">${tokHTML(t)}</div>`).join('');
+  if (S.say) saySentence();
+}
+function commit(){ hist.push(JSON.stringify(S.toks)); if (hist.length>200) hist.shift(); render(); }
+
+function makeTok(spec){
+  const [type, v] = spec.split(':');
+  const t = { id:nid++, type, x:0, y:0 };
+  if (type==='counter' || type==='cube') t.col = v;
+  else if (type==='rod') t.n = +v;
+  else t.text = v;
+  return t;
+}
+const centre = t => { const [w,h]=tokSize(t); return [t.x+w/2, t.y+h/2]; };
+const inside = (p,b,pad=0) => p[0]>=b.x-pad && p[0]<=b.x+b.w+pad && p[1]>=b.y-pad && p[1]<=b.y+b.h+pad;
+function occupiedCell(c, self){
+  return S.toks.some(t => t!==self && (t.type==='counter'||t.type==='cube') && Math.hypot(centre(t)[0]-c.cx, centre(t)[1]-c.cy) < 6);
+}
+function occupiedSlot(s, self){ return S.toks.some(t => t!==self && ['num','word','sym'].includes(t.type) && inside(centre(t), s)); }
+function place(t, cx, cy){ const [w,h]=tokSize(t); t.x = cx-w/2; t.y = cy-h/2; }
+
+function drop(t){
+  const p = centre(t), [w,h] = tokSize(t);
+  if (p[0] > 1000) { S.toks = S.toks.filter(x => x!==t); return; }
+  if (t.type==='counter' || t.type==='cube'){
+    let best=null, bd=1e9;
+    for (const c of S.cells){ const d = Math.hypot(p[0]-c.cx, p[1]-c.cy); if (d < Math.max(c.s, D)*0.75 && d < bd && !occupiedCell(c,t)){ bd=d; best=c; } }
+    if (best) { place(t, best.cx, best.cy); return; }
+  } else if (t.type==='rod'){
+    t.x = Math.round(t.x/(U/2))*(U/2); t.y = Math.round(t.y/(U/2))*(U/2);
+  } else {
+    for (const s of [...BOND, ...SLOTS]) if (inside(p, s, 26) && !occupiedSlot(s,t)) { place(t, s.x+s.w/2, s.y+s.h/2); return; }
+  }
+  t.x = Math.max(0, Math.min(1000-w, t.x)); t.y = Math.max(0, Math.min(720-h, t.y));
+}
+// tap on a tray item: put it somewhere sensible
+function autoPlace(t){
+  if (t.type==='counter' || t.type==='cube'){
+    const c = S.cells.find(c => c.active && !occupiedCell(c,t)) || S.cells.find(c => !occupiedCell(c,t));
+    if (c) return place(t, c.cx, c.cy);
+    return place(t, PA.x+PA.w/2, PA.y+PA.h/2);
+  }
+  if (t.type==='rod'){
+    const [w,h] = tokSize(t), others = S.toks.filter(o => o!==t && o.type==='rod');
+    for (const b of [PA,PB]) for (let y=b.y+56; y+h<=b.y+b.h-8; y+=h+14){
+      const x = b.x+30;
+      if (!others.some(o => { const [ow,oh]=tokSize(o); return o.x < x+w && o.x+ow > x && o.y < y+h && o.y+oh > y; })){ t.x = x; t.y = y; return drop(t); }
+    }
+    t.x = PA.x+30; t.y = PA.y+56; return drop(t);
+  }
+  const s = SLOTS.find(s => !occupiedSlot(s,t)) || SLOTS[0];
+  place(t, s.x+s.w/2, s.y+s.h/2);
+}
+
+// ---- pointer ----
+let drag = null;
+function pt(e){ const r = stage.getBoundingClientRect(); return [(e.clientX-r.left)/scale, (e.clientY-r.top)/scale]; }
+stage.addEventListener('pointerdown', e => {
+  const el = e.target.closest('[data-tok],[data-spawn]'); if (!el) return;
+  e.preventDefault();
+  const p = pt(e); let t, fresh = false;
+  if (el.dataset.spawn){ t = makeTok(el.dataset.spawn); place(t, p[0], p[1]); S.toks.push(t); fresh = true; render(); }
+  else { t = S.toks.find(x => x.id == el.dataset.tok); S.toks = S.toks.filter(x => x!==t); S.toks.push(t); render(); }
+  const node = toksEl.querySelector(`[data-tok="${t.id}"]`); node.classList.add('drag');
+  drag = { t, node, ox:p[0]-t.x, oy:p[1]-t.y, sx:p[0], sy:p[1], moved:false, fresh };
+  try { stage.setPointerCapture(e.pointerId); } catch(_){}
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = pt(e);
+  if (Math.hypot(p[0]-drag.sx, p[1]-drag.sy) > 6) drag.moved = true;
+  drag.t.x = p[0]-drag.ox; drag.t.y = p[1]-drag.oy;
+  drag.node.style.transform = `translate(${drag.t.x}px,${drag.t.y}px)`;
+});
+function endDrag(){
+  if (!drag) return;
+  const {t, moved, fresh} = drag; drag = null;
+  if (!moved && fresh) autoPlace(t);
+  else if (!moved){
+    if (t.type==='counter') t.col = t.col==='red' ? 'yellow' : 'red';
+    else if (t.type==='cube') t.col = {white:'red', red:'yellow', yellow:'white'}[t.col];
+  } else drop(t);
+  commit();
+}
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+
+// ---- tray ----
+function buildTray(){
+  const cnt = $('#p-cnt'), rod = $('#p-rod'), num = $('#p-num');
+  cnt.innerHTML = `<div class="prow"><span class="spawn" data-spawn="counter:red">${counterSVG('red', 64)}</span><span class="spawn" data-spawn="counter:yellow">${counterSVG('yellow', 64)}</span></div>
+    <p class="hint">Tap a counter on the mat to flip it.</p>
+    <div class="prow"><span class="spawn" data-spawn="cube:white">${cubeSVG('white', 64)}</span></div>
+    <p class="hint">Tap a cube on the mat to colour it red, then yellow, then white.</p>
+    <p class="hint">Drag anything back to the tray to put it away.</p>`;
+  const pu = CFG.max<=5 ? 40 : 22;
+  let rods = ''; for (let n=1;n<=CFG.max;n++) rods += `<span class="spawn" data-spawn="rod:${n}">${rodSVG(n, pu, Math.round(pu*0.9)+4)}</span>`;
+  rod.innerHTML = `<div class="rodlist">${rods}</div><p class="hint">Rods keep the same size on the mat and line up end to end.</p>`;
+  const top = S.grade==='G1' ? 20 : CFG.max;
+  let nums = ''; for (let n=0;n<=top;n++) nums += `<span class="spawn" data-spawn="num:${n}"><span class="tile num">${n}</span></span>`;
+  const words = S.grade==='G1' ? ['+','−','=','and','make','take away'] : ['and','make','take away'];
+  num.innerHTML = `<div class="numgrid">${nums}</div><div class="wordrow">${words.map(w => `<span class="spawn" data-spawn="${w.length===1?'sym':'word'}:${w}"><span class="tile ${w.length===1?'sym':'word'}">${w}</span></span>`).join('')}</div>`;
+}
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  for (const x of $('#tabs').children) x.setAttribute('aria-pressed', x===b);
+  for (const p of ['cnt','rod','num']) $('#p-'+p).hidden = p !== b.dataset.p;
+});
+
+// ---- controls ----
+const FRAME_NAMES = { path5:'Five path', dice1:'Dice', ten:'Ten frame', dice2:'Dice', path10:'Number path' };
+function buildControls(){
+  $('#frame').innerHTML = CFG.frames.map(f => `<button data-v="${f}" aria-pressed="${f===S.frame}">${FRAME_NAMES[f]}</button>`).join('');
+  const big = S.grade==='G1' && S.whole>10;
+  for (const b of $('#frame').children){ b.disabled = big; if (big) b.setAttribute('aria-pressed', false); }
+  $('#wVal').textContent = S.whole;
+  const top = S.grade==='G1' ? 20 : CFG.max;
+  $('#wDown').disabled = S.whole<=1; $('#wUp').disabled = S.whole>=top;
+}
+$('#frame').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; S.frame = b.dataset.v; buildControls(); drawMat(); render(); });
+$('#wDown').onclick = () => { if (S.whole>1){ S.whole--; buildControls(); drawMat(); render(); } };
+$('#wUp').onclick = () => { const top = S.grade==='G1'?20:CFG.max; if (S.whole<top){ S.whole++; buildControls(); drawMat(); render(); } };
+if (CFG.grades){
+  $('#gradeGrp').hidden = false;
+  $('#grade').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; S.grade = b.dataset.v;
+    for (const x of $('#grade').children) x.setAttribute('aria-pressed', x===b);
+    if (S.grade==='P' && S.whole>10) S.whole = 10;
+    buildControls(); buildTray(); drawMat(); render();
+  });
+}
+$('#undo').onclick = () => { if (hist.length>1){ hist.pop(); S.toks = JSON.parse(hist[hist.length-1]); render(); } };
+$('#clear').onclick = () => { if (!S.toks.length) return; S.toks = []; commit(); };
+$('#say').onclick = () => { S.say = !S.say; $('#say').setAttribute('aria-pressed', S.say); $('#sentence').classList.toggle('on', S.say); saySentence(); fit(); };
+$('#fs').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch(_){ $('#fs').disabled = true; $('#fs').textContent = 'Full screen not available here'; } };
+
+// ---- number sentence (teacher check) ----
+function qty(t){ return t.type==='rod' ? t.n : (t.type==='counter'||t.type==='cube') ? 1 : 0; }
+function saySentence(){
+  const el = $('#sentence'); if (!S.say) return;
+  const objs = S.toks.filter(t => qty(t));
+  const inW = objs.filter(t => inside(centre(t), WB));
+  let a, b;
+  if (inW.length){
+    const red = inW.filter(t => t.col==='red').length, yel = inW.filter(t => t.col==='yellow').length, oth = inW.length-red-yel;
+    if ((!red || !yel) && !oth){ el.innerHTML = `The whole shows <b>${inW.length}</b>. Flip some counters to show two parts.`; return; }
+    if (!red && !yel){ el.innerHTML = `The whole shows <b>${inW.reduce((s,t)=>s+qty(t),0)}</b>. Colour the parts to see a sentence.`; return; }
+    a = red; b = yel + oth;
+    if (inW.some(t=>t.type==='rod')){ a = inW.filter(t=>t.type==='rod')[0].n; b = inW.reduce((s,t)=>s+qty(t),0)-a; }
+  } else {
+    a = objs.filter(t => inside(centre(t), PA)).reduce((s,t)=>s+qty(t),0);
+    b = objs.filter(t => inside(centre(t), PB)).reduce((s,t)=>s+qty(t),0);
+    if (!a && !b){ el.textContent = 'Build on the mat to see the number sentence.'; return; }
+  }
+  const w = a+b;
+  if (S.grade==='G1' && w<=10) el.innerHTML = `<b>${a}</b> + <b>${b}</b> = <b>${w}</b>`;
+  else if (S.grade==='G1') el.innerHTML = `<b>${a}</b> and <b>${b}</b> make <b>${w}</b>`;
+  else el.innerHTML = `<b>${a}</b> and <b>${b}</b> make <b>${w}</b>`;
+}
+
+// ---- fit to screen ----
+function fit(){
+  const wrap = $('#wrap');
+  const avW = wrap.clientWidth - 24, avH = window.innerHeight - wrap.getBoundingClientRect().top - 40;
+  scale = Math.max(0.25, Math.min(avW/1280, Math.max(avH,300)/720));
+  stage.style.transform = `scale(${scale})`;
+  holder.style.width = 1280*scale+'px'; holder.style.height = 720*scale+'px';
+}
+const ro = new ResizeObserver(fit); ro.observe(document.body);
+window.addEventListener('resize', fit);
+
+buildControls(); buildTray(); drawMat(); render(); fit();
+
+
+const hb = document.querySelector('#helpbox');
+document.querySelector('#help').onclick = () => { hb.hidden = false; hb.querySelector('.close').focus(); };
+hb.addEventListener('click', e => { if (e.target===hb || e.target.closest('.close')) hb.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key==='Escape') hb.hidden = true; }, true);
+}
+</script>
+</body>
+</html>

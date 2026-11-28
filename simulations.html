@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numerics · Simulation Slide Generator v6</title>
+<style>
+/* VOICE: calm, clear classroom page that reads well on a projector
+   IDEA: a part-whole work mat on a classroom table
+   PICTURE: the parts themselves: counters, cubes, rods, dots, numerals
+   COLOUR and TYPE: Numerics putty ground, white mat, navy ink, red and yellow parts; Century Gothic
+   LAYOUT: one card per pair of parts, Build first, then each Break */
+:root{color-scheme:light;--bg:#F3F1EC;--mat:#fff;--ink:#1F3A5F;--soft:#66717C;--line:#E3DED4;--tray:#F7F5F0;--a:#d7262e;--b:#f2c230;--bt:#a87400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Century Gothic','Trebuchet MS',Arial,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1100px;margin:auto;padding-inline:max(5vw,16px)}
+header{padding-top:18px}
+.tag{font-size:14px;color:var(--soft);margin:0}
+.seqn{font-size:20px;font-weight:500;margin:10px 0 0;color:var(--a)}
+.tag a{color:inherit}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:6px 0 8px;text-wrap:balance}
+.lede{margin:0 0 18px;color:var(--soft);max-width:70ch}
+nav,.num{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+nav a,.num button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);color:var(--ink);text-decoration:none;background:var(--mat);font:inherit;font-size:16px;cursor:pointer}
+.num button{padding:0}
+nav a[aria-current=page],.num button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.num span{font-weight:500;margin-right:4px}
+a:focus-visible,button:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+main{display:grid;gap:22px;padding-top:8px;padding-bottom:40px}
+.combo{background:var(--mat);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,28px)}
+.combo h2{font-size:22px;margin:0 0 14px}
+.combo h2 small{font-size:15px;font-weight:400;color:var(--soft);margin-left:8px}
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.step{border-radius:14px;background:var(--tray);padding:16px;display:grid;gap:12px;align-content:start;container-type:inline-size}
+.kind{font-size:14px;color:var(--soft);margin:0;font-weight:500}
+.say{font-size:15px;font-weight:400;margin:0;line-height:1.5;display:grid;gap:4px}
+.ln{display:block}
+.nm{font-weight:700;font-size:1.75em;line-height:1}
+.prior{color:var(--soft)}
+.eq{font-size:32px;font-weight:700;margin:0;white-space:nowrap}
+.vis{min-height:160px;display:grid;place-items:center}
+.A{color:var(--a)}.B{color:var(--b)}
+/* number bond */
+.bond{position:relative;width:220px;height:184px}
+.bond>svg{position:absolute;inset:0;width:100%;height:100%}
+.bond line{stroke:var(--ink);stroke-width:3}
+.c{position:absolute;border-radius:50%;border:3px solid var(--ink);background:var(--mat);display:grid;place-items:center;font-weight:700}
+.whole{width:68px;height:68px;left:76px;top:0;font-size:34px}
+.p{width:92px;height:92px;top:92px;font-size:36px}
+.p.l{left:0}.p.r{right:0}
+.p.B b{color:var(--bt)}
+.dots{display:grid;gap:4px}
+.dx{position:relative}
+.dx .x{inset:-18%;width:136%;height:136%;stroke-width:11}
+.dots:has(.dx){gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;background:currentColor;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.x{position:absolute;inset:14%;width:72%;height:72%;stroke:var(--ink);stroke-width:9;stroke-linecap:round;fill:none}
+/* mats and trays */
+.mat{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.area{border-radius:12px;padding:10px 12px 14px;display:grid;gap:8px;justify-items:center;background:var(--mat);border:2px solid var(--line)}
+.area.out{border-style:dashed;background:transparent}
+.area span{font-size:13px;color:var(--soft)}
+.none{font-size:15px;color:var(--soft);font-style:italic;align-self:center}
+/* counters on a frame */
+.frame{display:grid;grid-template-columns:repeat(5,var(--f));border:3px solid var(--ink);border-radius:6px;background:var(--mat);--f:clamp(30px,8cqw,42px)}
+.cell{position:relative;width:var(--f);height:var(--f);border:1.5px solid var(--ink);display:grid;place-items:center}
+.ctr{width:76%;height:76%;border-radius:50%;background:currentColor;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 0 0 1px rgba(0,0,0,.2)}
+.loose{display:flex;flex-wrap:wrap;gap:4px;max-width:180px;justify-content:center;min-height:30px}
+.loose .ctr{width:26px;height:26px}
+/* cubes */
+.train{display:flex;gap:12px;min-height:30px;align-items:center}
+.part{display:flex}
+.cube{position:relative;--s:clamp(20px,7cqw,32px);width:var(--s);height:var(--s);margin-right:1px;border-radius:3px;background:currentColor;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28),inset -3px -3px 0 rgba(0,0,0,.14),inset 2px 2px 0 rgba(255,255,255,.3)}
+.cube::before{content:"";position:absolute;inset:22%;border-radius:2px;background:currentColor;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.2),inset 1px 1px 0 rgba(255,255,255,.35)}
+.part .cube:last-child::after{content:"";position:absolute;left:100%;top:30%;width:16%;height:40%;border-radius:0 2px 2px 0;background:currentColor;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
+.part{gap:0}
+/* rods */
+.rods{display:grid;gap:6px;justify-items:center;--u:min(26px,calc((100cqw - 40px)/10))}
+.rodrow{display:flex;min-height:24px}
+.rod{position:relative;height:24px;width:calc(var(--u) * var(--n));border-radius:3px;border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),inset 0 3px 0 rgba(255,255,255,.3)}
+.rod{display:grid;place-items:center}
+.rn{font-size:15px;font-weight:700;font-style:normal;line-height:1}
+.ghost .rn{color:var(--soft)}
+.vh{visibility:hidden}
+.rodwhole{font-size:28px;font-weight:700;line-height:1}
+.xr{inset:0;width:100%;height:100%;stroke-width:4}
+.cube .x,.cell .x{stroke-width:12}
+/* pictorial models */
+.models{display:grid;gap:14px;justify-items:center;width:100%}
+.model{display:grid;gap:6px;justify-items:center;width:100%}
+.mlbl{font-size:13px;color:var(--soft)}
+.Bt{color:var(--bt)}
+.bar{width:min(100%,240px);display:grid;gap:0}
+.bw{border:3px solid var(--ink);border-radius:6px 6px 0 0;height:42px;display:grid;place-items:center;font-weight:700;font-size:24px;background:var(--mat)}
+.bp{display:flex;margin-top:-3px}
+.seg{position:relative;border:3px solid var(--ink);height:42px;display:grid;place-items:center;background:var(--mat);overflow:hidden}
+.seg+.seg{margin-left:-3px}
+.bp .seg:first-child{border-bottom-left-radius:6px}.bp .seg:last-child{border-bottom-right-radius:6px}
+.bl{display:flex;gap:4px;font-weight:700;font-size:20px;text-align:center;padding-top:4px}
+/* symbolic */
+.sym{display:grid;gap:6px;justify-items:start;width:100%}
+.sym .mlbl{margin-top:4px}
+
+.pick[hidden]{display:none}
+.pick{display:grid;gap:10px;margin:8px 0 18px;padding:16px;border-radius:16px;background:var(--mat);border:1px solid var(--line)}
+.prow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center}
+.pl{font-weight:500;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);color:var(--ink);background:var(--mat);font:inherit;font-size:16px;cursor:pointer}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.symm{justify-items:start}
+.ghost{border:2.5px dashed var(--soft);background:transparent!important;color:var(--soft);display:grid;place-items:center;font-weight:700}
+.gcube{min-width:46px;height:clamp(18px,7cqw,30px);border-radius:4px;padding:0 8px;font-size:16px}
+.rod.ghost{box-shadow:none}
+.ghostc{border-style:dashed!important;border-color:var(--soft)!important;color:var(--soft);font-size:34px}
+.ghostseg{border-style:dashed!important;color:var(--soft);font-weight:700;font-size:20px}
+.box{display:inline-block;width:.8em;height:.95em;border:3px solid var(--ink);border-radius:4px;vertical-align:-.12em}
+details{margin-bottom:14px;max-width:72ch}summary{cursor:pointer;font-weight:500;color:var(--ink);min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){.prow{grid-template-columns:1fr;gap:4px}}
+
+.playbar{display:flex;gap:10px;align-items:center;margin:-6px 0 18px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:24px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-size:17px;font-weight:500;cursor:pointer}
+.btn.ghostb{background:var(--mat);color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+#stage{background:var(--mat);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,32px);display:grid;gap:18px;margin-bottom:40px}
+#stage[hidden]{display:none}
+.stagehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.stagehead .count{color:var(--soft);font-size:15px}
+.stagekind{font-size:15px;color:var(--soft);font-weight:500;margin:0}
+.stagevis{display:grid;place-items:center;min-height:300px;zoom:1.6;container-type:inline-size}
+.stagevis .models{width:300px}
+main[hidden]{display:none}
+@media(max-width:600px){.stagevis{zoom:1.15}}
+.stagesay{font-size:clamp(17px,2.4vw,22px);font-weight:400;margin:0;min-height:2.8em;text-align:center;display:grid;gap:4px;align-content:start}
+.stagesay .ln{transition:opacity .4s}
+.stagecue{font-size:17px;color:var(--soft);font-style:italic;text-align:center;margin:0;min-height:1.4em}
+.stagectl{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.hid{opacity:0}
+@keyframes popin{0%{transform:scale(0);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes flipin{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes drawx{from{stroke-dashoffset:260}to{stroke-dashoffset:0}}
+@keyframes liftaway{from{transform:translateY(0);opacity:1}to{transform:translateY(-36px);opacity:0}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.simtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.simtabs button{font:inherit;font-weight:700;font-size:16px;min-height:46px;padding:0 18px;border-radius:999px;border:2px solid #6E7780;background:#fff;color:#6E7780;cursor:pointer}
+.simtabs button[aria-pressed=true]{background:#6E7780;color:#fff}
+.simtabs button:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+.soon{background:var(--mat);border:1px solid var(--line);border-radius:18px;padding:28px;margin:0 0 30px}.soon[hidden]{display:none}
+.soon h2{margin:0 0 8px;font-size:26px}.soon p{margin:0 0 8px;color:var(--soft);max-width:65ch}.soonnote{font-weight:700;color:#6E7780!important}
+.sg[hidden],#stage2[hidden]{display:none}
+.sg{margin-bottom:6px}
+#stage2{background:var(--mat);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,32px);display:grid;gap:16px;margin-bottom:40px}
+.qbox{height:400px;border-radius:14px;border:1px solid var(--line);position:relative;overflow:hidden;transition:background .3s;background:#fff}
+.place{position:absolute;inset:18px;display:flex;justify-content:center;align-items:center}
+.scl{transform-origin:center;transition:transform .2s}
+.amt{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.drow{display:flex;gap:14px}
+.dt2{display:block;width:36px;height:36px;border-radius:50%}
+.arr{position:relative}.arr .dt2{position:absolute}
+.scat{position:relative;width:302px;height:222px}.scat .dt2{position:absolute}
+.die{width:104px;height:104px;border:4px solid #1F3A5F;border-radius:18px;background:#fff;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:10px}
+.die span{display:grid;place-items:center}.pip{display:block;width:20px;height:20px;border-radius:50%;background:#1F3A5F}
+.dd{gap:22px}
+.dframe{border:3px solid #B9BFC5;border-radius:24px;padding:16px;background:#fff}
+.fr2.vert{display:flex;flex-direction:column-reverse;width:max-content}
+.fr2{display:grid;grid-template-columns:repeat(5,56px);border:3px solid #1F3A5F;border-radius:6px;background:#fff}
+.c2{width:56px;height:56px;border:1.5px solid #1F3A5F;display:grid;place-items:center}
+.ct2{display:block;width:42px;height:42px;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.gp1 .pb{opacity:.18}
+.gp3 .fr2{outline:4px solid #1F3A5F;outline-offset:6px;border-radius:6px}
+.hidebox{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:400;color:var(--ink);text-align:center;padding:20px}
+.hidebox .nm{font-size:1.7em}
+.anslbl{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:26px;color:var(--ink);z-index:2}.anslbl .nm{font-size:1.8em}
+.qbox .place{top:70px}
+.ans{display:inline-flex;align-items:center;gap:16px}
+.thumb{width:150px;height:150px;fill:#1F3A5F}.thumb.down{transform:rotate(180deg)}
+.aw{font-size:40px;font-weight:700}.aw.big{font-size:64px}
+.hint{font-size:15px;color:var(--soft)}
+#say2{justify-items:center}#say2:empty{display:none}
+.sayit{font-size:16px;color:var(--soft);margin-top:6px}
+.die.empty{opacity:.35}
+.c2.inw{border:4px solid #1F3A5F}
+.tens{gap:28px}
+@media (prefers-reduced-motion:no-preference){.ct2.pop,.die.pop{animation:popin .5s ease both}}
+
+#meas{position:fixed;left:-6000px;top:0;width:840px;pointer-events:none}
+#meas *{animation:none!important;transition:none!important}
+#meas .msay{height:160px;display:grid;align-content:center;justify-items:center;gap:4px;font-size:22px;color:var(--ink);text-align:center}
+#meas .msay .nm{font-weight:700;font-size:1.6em;line-height:1}
+#meas .mbox{height:400px;border:0}
+#meas .bbwrap{container-type:inline-size;width:420px;display:grid;justify-items:center}
+.exmsg{flex-basis:100%;color:var(--ink)!important;font-weight:700}
+.simbar{display:flex;align-items:center;gap:14px;padding:14px max(5vw,16px);background:#6E7780;color:#fff}.simbar[hidden]{display:none}.simbar b{display:block;font-size:24px}.simbar span{font-size:14px;opacity:.9}
+footer{padding-bottom:32px;font-size:14px;color:var(--soft)}
+@media(prefers-reduced-motion:no-preference){.combo{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+/* presenter: the simulation fills the screen; clicker or arrow keys move it */
+body.presenting::before{content:'';position:fixed;inset:0;background:#fff;z-index:8999}
+section.present{position:fixed!important;left:50%;top:50%;z-index:9000;margin:0!important;width:1000px;min-height:700px;max-width:none!important;box-sizing:border-box;border:0!important;border-radius:0!important;transform:translate(-50%,-50%) scale(var(--pz,1));transform-origin:center;align-content:center}
+section.present .stagectl{opacity:.15;transition:opacity .3s}section.present .stagectl:hover,section.present .stagectl:focus-within{opacity:1}
+</style>
+</head><body>
+<div class="simbar" id="simbar" hidden><svg viewBox="0 0 100 80" width="58" height="46" aria-hidden="true"><rect x="6" y="14" width="62" height="28" rx="3" stroke="#fff" stroke-width="5" fill="none"/><path d="M24 14v28M37 14v28M50 14v28" stroke="#fff" stroke-width="3"/><circle cx="15" cy="28" r="5" fill="#fff"/><circle cx="30.5" cy="28" r="5" fill="#fff"/><path d="M74 44l20 13-20 13z" fill="#fff"/><path d="M10 58h50" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><div><b>Simulation Slide Generator</b><span>Play a simulation in class, or create it as a PowerPoint (with Morph) or a video</span></div></div>
+<header>
+<nav class="simtabs" id="simtabs" aria-label="Simulations">
+<button type="button" data-sim="sub" aria-pressed="false">Subitizing</button>
+<button type="button" data-sim="grp" aria-pressed="false">Groupitizing</button>
+<button type="button" data-sim="vis" aria-pressed="false">Visualizing</button>
+<button type="button" data-sim="bb" aria-pressed="true">Build and Break</button>
+<button type="button" data-sim="mt" aria-pressed="false">More than Ten</button>
+<button type="button" data-sim="pv" aria-pressed="false">Place Value</button>
+<button type="button" data-sim="eq" aria-pressed="false">Balancing Equations</button>
+<button type="button" data-sim="est" aria-pressed="false">Estimation to the Whole</button>
+</nav>
+<section class="soon" id="soon" hidden><h2 id="soonh"></h2><p id="soonp"></p><p class="soonnote">This simulation is coming next.</p></section>
+
+<div class="pick">
+<div class="prow"><span class="pl">1 · Number</span><div class="opts" id="o-n"></div></div>
+<div class="prow"><span class="pl">2 · Sequence</span><div class="opts" id="o-q"></div></div>
+<div class="prow"><span class="pl">3 · Focus</span><div class="opts" id="o-f"></div></div>
+<div class="prow"><span class="pl">4 · Method</span><div class="opts" id="o-m"></div></div>
+<div class="prow"><span class="pl">5 · Representation</span><div class="opts" id="o-r"></div></div>
+</div>
+</header>
+<div style="max-width:1100px;margin:auto;padding-inline:max(5vw,16px)"><section class="sg" id="subUI" hidden>
+<div class="pick">
+<div class="prow"><span class="pl">1 · Number</span><div class="opts" id="s-n"></div></div>
+<div class="prow"><span class="pl">2 · Question</span><div class="opts" id="s-q"></div></div>
+<div class="prow"><span class="pl">3 · Representation</span><div class="opts" id="s-r"></div></div>
+<div class="prow"><span class="pl">4 · Look time</span><div class="opts" id="s-t"></div></div>
+<div class="prow"><span class="pl">5 · Blank time</span><div class="opts" id="s-w"></div></div>
+</div>
+<div class="playbar"><button type="button" class="btn" id="s-play">Play Simulation</button><span class="hint" id="s-hint"></span></div>
+</section>
+<section class="sg" id="grpUI" hidden>
+<div class="pick">
+<div class="prow"><span class="pl">1 · Numbers to</span><div class="opts" id="g-n"></div></div>
+<div class="prow"><span class="pl">2 · Representation</span><div class="opts" id="g-r"></div></div>
+<div class="prow"><span class="pl">3 · Look time</span><div class="opts" id="g-t"></div></div>
+<div class="prow"><span class="pl">4 · Answer time</span><div class="opts" id="g-w"></div></div>
+</div>
+<div class="playbar"><button type="button" class="btn" id="g-play">Play Simulation</button><span class="hint" id="g-hint"></span></div>
+</section>
+<section class="sg" id="visUI" hidden>
+<div class="pick">
+<div class="prow"><span class="pl">1 · Numbers to</span><div class="opts" id="v-n"></div></div>
+<div class="prow"><span class="pl">2 · Representation</span><div class="opts" id="v-r"></div></div>
+<div class="prow"><span class="pl">3 · Step time</span><div class="opts" id="v-w"></div></div>
+</div>
+<div class="playbar"><button type="button" class="btn" id="v-play">Play Simulation</button><span class="hint">The whole, one part, what is the other part, then the other part. 10 looks.</span></div>
+</section>
+<section class="sg" id="mtUI" hidden>
+<div class="pick">
+<div class="prow"><span class="pl">1 · Number</span><div class="opts" id="m-n"></div></div>
+<div class="prow"><span class="pl">2 · Show</span><div class="opts" id="m-f"></div></div>
+<div class="prow"><span class="pl">3 · Step time</span><div class="opts" id="m-w"></div></div>
+</div>
+<div class="playbar"><button type="button" class="btn" id="m-play">Play Simulation</button><span class="hint" id="m-hint"></span></div>
+</section>
+<section id="stage2" hidden aria-live="polite">
+<div class="stagehead"><p class="stagekind" id="k2"></p><span class="count" id="c2"></span></div>
+<p class="stagesay" id="say2"></p>
+<div class="qbox" id="vis2"></div>
+<div class="stagectl"><button type="button" class="btn ghostb" id="b2">Back</button><button type="button" class="btn" id="p2">Pause</button><button type="button" class="btn ghostb" id="n2">Next</button><button type="button" class="btn ghostb fsbtn" data-st="stage2">Full screen</button><button type="button" class="btn ghostb" id="x2">Close</button></div>
+</section>
+</div>
+<div style="max-width:1100px;margin:auto;padding-inline:max(5vw,16px)"><div class="playbar" id="bbplay"><button type="button" class="btn" id="play">Play Simulation</button><span class="hint" style="font-size:15px;color:var(--soft)">Plays your choices one step at a time.</span></div>
+<section id="stage" hidden aria-live="polite">
+<div class="stagehead"><p class="stagekind" id="skind"></p><span class="count" id="scount"></span></div>
+<p class="stagesay" id="ssay"></p>
+<p class="stagecue" id="scue"></p>
+<div class="stagevis" id="svis"></div>
+<div class="stagectl"><button type="button" class="btn ghostb" id="sback">Back</button><button type="button" class="btn" id="spause">Pause</button><button type="button" class="btn ghostb" id="snext">Next</button><button type="button" class="btn ghostb fsbtn" data-st="stage">Full screen</button><button type="button" class="btn ghostb" id="sexit">Close</button></div>
+</section>
+</div>
+<main id="combos"></main>
+<footer>
+<details><summary>About Build and Break</summary>
+<p>Every number is made of two parts. Choose one of three sequences:</p>
+<p><b>Building from the Whole:</b> start with the whole and 0, then break off one more each time, through to 0 and the whole (4 and 0, 3 and 1, 2 and 2, 1 and 3, 0 and 4).</p>
+<p><b>Building with 1:</b> each number is the number before and 1 (1 is 1 and 0, 2 is 1 and 1, 3 is 2 and 1, 4 is 3 and 1).</p>
+<p><b>Building from the Middle:</b> start with the parts that are the same or almost the same, then work out to the whole and 0 (4 is 2 and 2, 3 and 1, 4 and 0).</p>
+<p>Red is the first part said and yellow the second. Rods use the standard Cuisenaire colours. On the concrete stage a part taken away is removed; on the pictorial stage it is crossed out; a missing part is an empty dashed shape.</p>
+</details>
+<p>© 2026 Numerics. All rights reserved.</p>
+</footer>
+<script>
+try{if(window.self===window.top)document.getElementById('simbar').hidden=false}catch(e){document.getElementById('simbar').hidden=false}
+{
+const ROD={1:'#f3f3f0',2:'#d62828',3:'#7cc242',4:'#9b3f99',5:'#f4d000',6:'#1f7a3a',7:'#222222',8:'#8b5a2b',9:'#2563c9',10:'#f08a1c'};
+const SEQS=[['whole','Building from the Whole'],['one','Building with 1'],['middle','Building from the Middle']];
+const FOCI=[['build','Build'],['break','Break'],['both','Build and Break'],['miss','Missing part']];
+const METHODS=[['concrete','Concrete'],['pictorial','Pictorial'],['symbolic','Symbolic']];
+const REPS={concrete:[['counters','Counters'],['cubes','Cubes'],['rods','Rods']],pictorial:[['dots','Dot bond'],['nums','Numeral bond'],['bar','Bar model']],symbolic:[['expr','Expression'],['eq','Equations']]};
+const S={n:4,q:'middle',f:'both',m:'concrete',r:'counters'};
+const main=document.getElementById('combos');
+const X='<svg class="x" viewBox="0 0 100 100" aria-hidden="true"><path d="M12 12L88 88M88 12L12 88"/></svg>';
+const XR='<svg class="x xr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M4 8L96 92M96 8L4 92"/></svg>';
+const pairs=n=>{const r=[];for(let a=Math.ceil(n/2);a<=n;a++)r.push([a,n-a]);return r};
+const cols=k=>k<=3?Math.max(k,1):k==4?2:k<=6?3:k<=8?4:5;
+const dots=k=>`<div class="dots" style="grid-template-columns:repeat(${cols(k)},12px)">${'<i class="dot"></i>'.repeat(k)}</div>`;
+const dotsX=k=>`<div class="dots" style="grid-template-columns:repeat(${cols(k)},12px)">${`<i class="dot dx">${X}</i>`.repeat(k)}</div>`;
+const none=t=>`<span class="none">${t}</span>`;
+const tray=inner=>`<div class="mat"><div class="area">${inner}</div></div>`;
+/* s = {taken:'A'|'B'} for a break, {miss:'A'|'B'} for a missing part, {} for a build */
+/* concrete: a part taken away is removed (s.show keeps it for the animation, marked .tk) */
+function counters(n,a,b,s){
+  const size=n<=5?5:10;let cells='';
+  for(let i=0;i<size;i++){
+    const cls=i<a?'A':i<a+b?'B':'';
+    const tk=cls&&cls===s.taken;
+    const show=cls&&cls!==s.miss&&(!tk||s.show);
+    cells+=`<div class="cell">${show?`<i class="ctr ${cls}${tk?' tk':''}"></i>`:''}</div>`;
+  }
+  return tray(`<div class="frame" role="img" aria-label="Frame with ${size} spaces">${cells}</div>`);
+}
+function cubes(n,a,b,s){
+  const part=(k,cls)=>{if(!k)return '';if(s.miss===cls)return '<div class="ghost gcube">?</div>';const tk=s.taken===cls;return `<div class="part ${cls}${tk?(s.show?' tk':' vh'):''}">${'<i class="cube"></i>'.repeat(k)}</div>`};
+  const inner=part(a,'A')+part(b,'B');
+  const left=s.taken?(s.taken==='A'?b:a):a+b;
+  return tray(`<div class="train">${inner}${left?'':none(a+b?'nothing left':'no cubes')}</div>`);
+}
+function rods(n,a,b,s){
+  const rod=(k,cls)=>{if(!k)return '';if(s.miss===cls)return `<i class="rod ghost" style="--n:${k}"><span class="rn">?</span></i>`;const tk=s.taken===cls;return `<i class="rod${tk?(s.show?' tk':' vh'):''}" style="--n:${k};background:${ROD[k]}"><span class="rn" style="color:${[1,3,5,10].includes(k)?'#1b2a41':'#fff'}">${k}</span></i>`};
+  const inner=rod(a,'A')+rod(b,'B');
+  const left=s.taken?(s.taken==='A'?b:a):a+b;
+  return tray(`<div class="rods"><div class="rodrow">${inner}</div>${left?'':none('nothing left')}</div>`);
+}
+function bond(n,a,b,s,mode){
+  const part=(k,cls,side)=>{
+    if(s.miss===cls) return `<div class="c p ${side} ghostc">?</div>`;
+    const inner=mode==='nums'?`<b>${k}</b>`:(k?dots(k):'');
+    return `<div class="c p ${side} ${cls}">${inner}${s.taken===cls?X:''}</div>`;
+  };
+  return `<div class="bond" role="img" aria-label="Number bond, whole ${n}">
+    <svg viewBox="0 0 220 184" aria-hidden="true"><line x1="110" y1="34" x2="46" y2="138"/><line x1="110" y1="34" x2="174" y2="138"/></svg>
+    <div class="c whole">${n}</div>${part(a,'A','l')}${part(b,'B','r')}</div>`;
+}
+function bar(n,a,b,s){
+  const seg=(k,cls)=>{if(!k)return '';if(s.miss===cls)return `<div class="seg ghostseg" style="flex:${k} 1 0">?</div>`;return `<div class="seg ${cls}" style="flex:${k} 1 0">${s.taken===cls?dotsX(k):dots(k)}</div>`};
+  const lbl=(k,cls)=>`<span class="${cls==='A'?'A':'Bt'}" style="flex:${k?k+' 1 0':'0 0 auto'}">${s.miss===cls?'?':k}</span>`;
+  return `<div class="bar" role="img" aria-label="Bar model, whole ${n}"><div class="bw">${n}</div><div class="bp">${seg(a,'A')}${seg(b,'B')}</div><div class="bl">${lbl(a,'A')}${lbl(b,'B')}</div></div>`;
+}
+const A=v=>`<span class="A">${v}</span>`, Bt=v=>`<span class="Bt">${v}</span>`, BOX='<span class="box" aria-label="missing number"></span>';
+function sym(n,a,b,s,which){
+  let expr,eqs;
+  if(s.taken){const t=s.taken==='A'?A(a):Bt(b), l=s.taken==='A'?Bt(b):A(a);expr=`${n} − ${t}`;eqs=[`${n} − ${t} = ${l}`,`${l} = ${n} − ${t}`];}
+  else{const pa=s.miss==='A'?BOX:A(a), pb=s.miss==='B'?BOX:Bt(b);expr=`${pa} + ${pb}`;eqs=[`${n} = ${pa} + ${pb}`,`${pa} + ${pb} = ${n}`];}
+  return which==='expr'?`<p class="eq">${expr}</p>`:eqs.map(e=>`<p class="eq">${e}</p>`).join('');
+}
+function draw(rep,n,a,b,s){
+  switch(rep){
+    case 'counters':return counters(n,a,b,s);case 'cubes':return cubes(n,a,b,s);case 'rods':return rods(n,a,b,s);
+    case 'dots':return bond(n,a,b,s,'dots');case 'nums':return bond(n,a,b,s,'nums');case 'bar':return bar(n,a,b,s);
+    case 'expr':return sym(n,a,b,s,'expr');case 'eq':return sym(n,a,b,s,'eq');
+  }
+}
+const NM=v=>`<b class="nm">${v}</b>`;
+function sentHTML(n,a,b,s){
+  const pa=s.miss==='A'?NM('___'):NM(a), pb=s.miss==='B'?NM('___'):NM(b);
+  const build=`<span class="ln${s.taken?' prior':''}">${NM(n)} is made of ${pa} and ${pb}.</span>`;
+  if(!s.taken) return build;
+  const tk=s.taken==='A'?a:b,l=s.taken==='A'?b:a;
+  return build+`<span class="ln newl">If I take away ${NM(tk)}</span><span class="ln newl">${NM(l)} is left.</span>`;
+}
+function step(kind,n,a,b,s){
+  const reps=S.r==='all'?REPS[S.m]:REPS[S.m].filter(r=>r[0]===S.r);
+  const vis=reps.map(([k,lab])=>`<div class="model">${reps.length>1?`<span class="mlbl">${lab}</span>`:''}${draw(k,n,a,b,s)}</div>`).join('');
+  return `<div class="step"><p class="kind">${kind}</p><p class="say">${sentHTML(n,a,b,s)}</p><div class="models ${S.m==='symbolic'?'symm':''}">${vis}</div></div>`;
+}
+function items(n){
+  if(S.q==='one'){const r=[];for(let k=1;k<=n;k++)r.push(k===1?[1,1,0]:[k,k-1,1]);return r}
+  if(S.q==='whole'){const r=[];for(let a=n;a>=0;a--)r.push([n,a,n-a]);return r}
+  const r=[];for(let a=Math.ceil(n/2);a<=n;a++)r.push([n,a,n-a]);return r;
+}
+function render(){
+  const n=S.n;
+  
+  const list=items(n);
+  const first={whole:'start with the whole',one:'start with 1',middle:'start in the middle'}[S.q];
+  main.innerHTML=list.map(([w,a,b],i)=>{
+    const st=[];
+    if(S.f==='build'||S.f==='both') st.push(step('Build',w,a,b,{}));
+    if(S.f==='break'||S.f==='both'){st.push(step('Break',w,a,b,{taken:'A'}));if(a!==b)st.push(step('Break',w,a,b,{taken:'B'}));}
+    if(S.f==='miss'){st.push(step('Missing part',w,a,b,{miss:'B'}));if(a!==b)st.push(step('Missing part',w,a,b,{miss:'A'}));}
+    const note=i===0?first:`${i+1} of ${list.length}`;
+    const head=S.f==='miss'?`Parts of ${w}`:`${w} is made of ${a} and ${b}`;
+    return `<section class="combo"><h2>${head}<small>${note}</small></h2><div class="steps">${st.join('')}</div></section>`;
+  }).join('');
+  opts();
+  const hs=`n${S.n}-${S.q}-${S.f}-${S.m}-${S.r}`;
+  try{if(location.hash.slice(1)!==hs) history.replaceState(null,'','#'+hs)}catch(e){}
+}
+function chips(id,list,key){
+  document.getElementById(id).innerHTML=list.map(([v,l])=>`<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${String(S[key])===String(v)}">${l}</button>`).join('');
+}
+function opts(){
+  chips('o-n',Array.from({length:10},(_,i)=>[i+1,String(i+1)]),'n');
+  chips('o-q',SEQS,'q');chips('o-f',FOCI,'f');chips('o-m',METHODS,'m');
+  chips('o-r',[...REPS[S.m],['all','All']],'r');
+}
+document.querySelector('.pick').addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn||!btn.dataset.k)return;
+  const k=btn.dataset.k,v=btn.dataset.v;
+  if(k==='n')S.n=+v;else S[k]=v;
+  if(k==='m')S.r=REPS[v][0][0];
+  render();
+});
+
+/* ---------- play mode ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage=document.getElementById('stage'),svis=document.getElementById('svis'),ssay=document.getElementById('ssay'),scue=document.getElementById('scue'),skind=document.getElementById('skind'),scount=document.getElementById('scount');
+let PL=[],pi=0,playing=false,timer=null,tmrs=[];
+function sentence(n,a,b,s){
+  if(s.taken){const t=s.taken==='A'?a:b,l=s.taken==='A'?b:a;return `If I take away ${t}, ${l} is left.`}
+  if(s.miss==='A')return `${n} is made of ___ and ${b}.`;
+  if(s.miss==='B')return `${n} is made of ${a} and ___.`;
+  return `${n} is made of ${a} and ${b}.`;
+}
+function visHTML(n,a,b,s){
+  const reps=S.r==='all'?REPS[S.m]:REPS[S.m].filter(r=>r[0]===S.r);
+  return `<div class="models ${S.m==='symbolic'?'symm':''}">${reps.map(([k,lab])=>`<div class="model">${reps.length>1?`<span class="mlbl">${lab}</span>`:''}${draw(k,n,a,b,s)}</div>`).join('')}</div>`;
+}
+function buildPlaylist(){
+  const out=[];let prevBuild=null;
+  items(S.n).forEach(([w,a,b])=>{
+    const pb=prevBuild;
+    if(S.f==='build'||S.f==='both'){out.push({kind:'Build',w,a,b,s:{},prev:pb});}
+    if(S.f==='break'||S.f==='both'){out.push({kind:'Break',w,a,b,s:{taken:'A'}});if(a!==b)out.push({kind:'Break',w,a,b,s:{taken:'B'}});}
+    if(S.f==='miss'){out.push({kind:'Missing part',w,a,b,s:{miss:'B'}});if(a!==b)out.push({kind:'Missing part',w,a,b,s:{miss:'A'}});}
+    prevBuild={w,a,b};
+  });
+  return out;
+}
+const anim=(el,name,dur,delay)=>{el.style.animation=RM?'none':`${name} ${dur}s ease ${delay}s both`};
+function later(fn,ms){tmrs.push(setTimeout(fn,RM?0:ms))}
+function clearT(){tmrs.forEach(clearTimeout);tmrs=[];clearTimeout(timer)}
+function revealSel(){
+  const r=S.r;
+  if(r==='counters')return '.ctr';if(r==='cubes')return '.cube,.ghost';if(r==='rods')return '.rod';
+  if(r==='dots')return '.whole,.p,.dot';if(r==='nums')return '.whole,.p';if(r==='bar')return '.bw,.seg,.dot,.bl span';
+  if(r==='expr'||r==='eq')return '.eq';
+  return '.ctr,.cube,.rod,.whole,.p,.bw,.seg,.bl span,.eq,.ghost';
+}
+function showStep(){
+  clearT();
+  const st=PL[pi];const {w,a,b,s}=st;
+  skind.textContent=st.kind;scount.textContent=`Step ${pi+1} of ${PL.length}`;
+  document.getElementById('sback').disabled=pi===0;document.getElementById('snext').disabled=pi>=PL.length-1;
+  ssay.innerHTML=sentHTML(w,a,b,s);scue.textContent='';const lines=[...ssay.querySelectorAll('.ln')];const fresh=st.kind==='Break'?lines.filter(l=>l.classList.contains('newl')):(st.kind==='Build'?lines:[]);fresh.forEach(l=>l.style.opacity=0);
+  let t=0.3;
+  if(st.kind==='Build'){
+    const p=st.prev;const concrete=(S.r==='counters'||S.r==='cubes');
+    svis.innerHTML=visHTML(w,a,b,{});
+    const sameWhole=p&&p.w===w&&Math.abs(p.a-a)===1;
+    const plusOne=p&&p.w===w-1&&S.q==='one';
+    if(concrete&&(sameWhole||plusOne)){
+      const els=[...svis.querySelectorAll(S.r==='counters'?'.ctr':'.cube')];
+      if(sameWhole){scue.textContent='Move one over.';const idx=a>p.a?a-1:a;if(els[idx])anim(els[idx],'flipin',.7,.4);t=1.3;}
+      else{scue.textContent='Add one.';if(w>2&&els[w-2])anim(els[w-2],'flipin',.7,.3);if(els[w-1])anim(els[w-1],'popin',.5,1.0);t=1.7;}
+    }else{
+      const els=[...svis.querySelectorAll(revealSel())];
+      const d=els.length>12?0.12:0.22;
+      els.forEach((el,i)=>anim(el,'popin',.4,0.2+i*d));
+      t=0.6+els.length*d;
+    }
+  }else if(st.kind==='Break'){
+    scue.textContent='Take away a part.';
+    if(S.m==='concrete'){
+      svis.innerHTML=visHTML(w,a,b,{...s,show:true});
+      const tks=[...svis.querySelectorAll('.tk')];
+      tks.forEach(el=>anim(el,'liftaway',.7,.6));
+      t=1.5;
+    }else{
+      svis.innerHTML=visHTML(w,a,b,s);
+      svis.querySelectorAll('.x path').forEach((p,i)=>{p.style.strokeDasharray=260;anim(p,'drawx',.5,0.5+i*0.08)});
+      t=1.4;
+    }
+  }else{
+    svis.innerHTML=visHTML(w,a,b,s);
+    scue.textContent='What is the missing part?';
+    later(()=>{
+      const cls=s.miss;svis.innerHTML=visHTML(w,a,b,{});
+      const sel={counters:`.ctr.${cls}`,cubes:`.part.${cls} .cube`,dots:`.p.${cls}`,nums:`.p.${cls}`,bar:`.seg.${cls}`}[S.r];
+      let els=sel?[...svis.querySelectorAll(sel)]:[];
+      if(S.r==='rods'){const rs=[...svis.querySelectorAll('.rod')];els=[cls==='A'?rs[0]:rs[rs.length-1]].filter(Boolean)}
+      if(S.m==='symbolic'||S.r==='all')els=[...svis.querySelectorAll('.eq,.p.'+cls+',.seg.'+cls+',.ctr.'+cls)];
+      els.forEach((el,i)=>anim(el,'popin',.45,i*0.06));
+      ssay.innerHTML=sentHTML(w,a,b,{});scue.textContent='';
+    },2600);
+    t=3.2;
+  }
+  later(()=>{fresh.forEach(l=>l.style.opacity=1)},t*1000);
+  if(playing) timer=setTimeout(()=>{if(pi<PL.length-1){pi++;showStep()}else{setPlaying(false)}},RM?3000:(t*1000+2600));
+}
+function setPlaying(v){playing=v;document.getElementById('spause').textContent=v?'Pause':'Play';if(!v)clearTimeout(timer)}
+function openStage(){PL=buildPlaylist();pi=0;stage.hidden=false;main.hidden=true;setPlaying(true);showStep();stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
+function closeStage(){clearT();setPlaying(false);stage.hidden=true;main.hidden=false}
+document.getElementById('play').addEventListener('click',openStage);
+document.getElementById('sexit').addEventListener('click',closeStage);
+document.getElementById('snext').addEventListener('click',()=>{if(pi<PL.length-1){pi++;showStep()}});
+document.getElementById('sback').addEventListener('click',()=>{if(pi>0){pi--;showStep()}});
+document.getElementById('spause').addEventListener('click',()=>{if(playing){setPlaying(false);clearTimeout(timer)}else{if(pi>=PL.length-1)pi=0;setPlaying(true);showStep()}});
+document.querySelector('.pick').addEventListener('click',e=>{if(e.target.closest('button')&&!stage.hidden)closeStage()});
+
+const SIMS={pv:['Place Value','Bundling and unbundling tens and ones, step by step.'],eq:['Balancing Equations','Keeping both sides equal, step by step.'],est:['Estimation to the Whole','Estimating how close an amount is to a whole, step by step.']};
+document.getElementById('simtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.sim;
+ document.querySelectorAll('#simtabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ if(k!=='bb')closeStage();if(window.close2)window.close2();
+ const bb=k==='bb';document.querySelector('header .pick').hidden=!bb;document.getElementById('bbplay').parentElement.hidden=!bb;document.getElementById('combos').hidden=!bb;document.querySelector('footer details').hidden=!bb;
+ document.getElementById('subUI').hidden=k!=='sub';document.getElementById('grpUI').hidden=k!=='grp';document.getElementById('visUI').hidden=k!=='vis';document.getElementById('mtUI').hidden=k!=='mt';
+ const soon=!!SIMS[k];document.getElementById('soon').hidden=!soon;
+ if(soon){document.getElementById('soonh').textContent=SIMS[k][0];document.getElementById('soonp').textContent=SIMS[k][1]}});
+const m=/^#n(\d+)-(whole|one|middle)-(build|break|both|miss)-(concrete|pictorial|symbolic)-(\w+)$/.exec(location.hash);
+if(m){const n=+m[1];if(n>=1&&n<=10)S.n=n;S.q=m[2];S.f=m[3];S.m=m[4];if(m[5]==='all'||REPS[S.m].some(r=>r[0]===m[5]))S.r=m[5];else S.r=REPS[S.m][0][0];}
+window.__bb={items,visHTML,sentHTML,S};
+render();
+}
+
+/* ---------- Subitizing and Groupitizing ---------- */
+{
+const NV='#1F3A5F';
+const SS={n:3,q:'not',r:'dots',t:2,w:1};
+const GS={n:5,r:'frame',t:2,w:2};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const N2=v=>`<b class="nm">${v}</b>`;
+const THU='<svg class="thumb" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 28h11v29H6z"/><path d="M21 57h25c3 0 5-2 6-4l7-17c1-4-1-7-5-7H41l2-10c1-5-2-9-6-9h-2L21 28z"/></svg>';
+const THD=THU.replace('class="thumb"','class="thumb down"');
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8]};
+const COLS=['#2F6B6E','#9C7430','#6E4E63'];
+const BGS=['#DCE8F2','#EFE6D2','#E3EEDF'];
+const POS=[['flex-start','flex-start'],['flex-end','flex-end'],['flex-start','flex-end'],['flex-end','flex-start']];
+
+/* amount pictures: one colour for a whole on its own */
+function dotsArr(n,c){const top=Math.min(n,5),bot=n-top;const row=k=>`<div class="drow">${`<i class="dt2" style="background:${c}"></i>`.repeat(k)}</div>`;return `<div class="amt">${row(top)}${bot?row(bot):''}</div>`}
+function scatter(n,c,pos){return `<div class="scat">${pos.map(([x,y])=>`<i class="dt2" style="background:${c};left:${x}px;top:${y}px"></i>`).join('')}</div>`}
+function scatterPos(n){const out=[];let guard=0;while(out.length<n&&guard<5000){guard++;const x=rnd(0,266),y=rnd(0,186);if(out.every(([a,b])=>(a-x)**2+(b-y)**2>48*48))out.push([x,y])}return out}
+function die(k,cls){return `<div class="die${cls?' '+cls:''}">${Array.from({length:9},(_,i)=>`<span>${(PIPS[k]||[]).includes(i)?'<i class="pip"></i>':''}</span>`).join('')}</div>`}
+function dice(n){return n<=5?`<div class="drow dd">${die(n)}</div>`:`<div class="drow dd dframe">${die(5)+die(n-5)}</div>`}
+function frame(n,c,parts,vert,cells){const size=n<=5&&(!parts||parts[0]+parts[1]<=5)?5:10;let h='';for(let i=0;i<size;i++){let col=null,cls='';if(parts){if(i<parts[0]){col='#d7262e';cls='pa'}else if(i<parts[0]+parts[1]){col='#f2c230';cls='pb'}}else if(cells?cells.includes(i):i<n)col=c;h+=`<div class="c2">${col?`<i class="ct2 ${cls}" style="background:${col}"></i>`:''}</div>`}return `<div class="fr2${vert&&size===5?' vert':''}">${h}</div>`}
+
+/* varied dot arrangements (unit grid), turned 0/90/180/270 */
+const ROWS=(ks)=>{const out=[];ks.forEach((k,i)=>{for(let j=0;j<k;j++)out.push([j-(k-1)/2,i])});return out};
+const ARR={
+1:[[[0,0]]],
+2:[[[0,0],[1,0]],[[0,0],[1,1]]],
+3:[[[1,0],[0,1],[2,1]]],
+4:[[[0,0],[1,0],[0,1],[1,1]],[[1,0],[0,1],[2,1],[1,2]],ROWS([3,1]),[[0,0],[1,0],[2,0],[3,0]]],
+5:[[[0,0],[2,0],[1,1],[0,2],[2,2]],[[1,0],[0,1],[2,1],[0,2],[2,2]],[[1,0],[0,1],[1,1],[2,1],[1,2]],ROWS([3,2]),ROWS([5])],
+6:[ROWS([2,2,2]),ROWS([1,2,3]),ROWS([3,3]),ROWS([5,1]),[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]],
+7:[ROWS([4,3]),ROWS([5,2]),ROWS([2,3,2]),ROWS([1,2,4]),ROWS([3,1,3])],
+8:[ROWS([4,4]),ROWS([5,3]),[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2]],ROWS([3,2,3]),[[0,0],[1,0],[0,1],[1,1],[3,0],[4,0],[3,1],[4,1]]],
+9:[ROWS([3,3,3]),ROWS([5,4]),ROWS([2,3,4]),ROWS([4,1,4])],
+10:[ROWS([5,5]),ROWS([1,2,3,4]),ROWS([4,2,4]),ROWS([3,4,3]),[[0,0],[2,0],[1,1],[0,2],[2,2],[4,0],[6,0],[5,1],[4,2],[6,2]]]
+};
+function arrange(n){const pts=pick(ARR[n]).map(p=>p.slice());const r=rnd(0,3);for(let i=0;i<r;i++)pts.forEach(p=>{const x=p[0];p[0]=-p[1];p[1]=x});return pts}
+function dotsArrange(pts,c){const S=50,D=36;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const mx=Math.min(...xs),my=Math.min(...ys);const w=(Math.max(...xs)-mx)*S+D,h=(Math.max(...ys)-my)*S+D;return `<div class="arr" style="width:${w}px;height:${h}px">${pts.map(([x,y])=>`<i class="dt2" style="background:${c};left:${(x-mx)*S}px;top:${(y-my)*S}px"></i>`).join('')}</div>`}
+function amountHTML(it){
+  const c=it.col||NV;let inner;
+  if(it.rep==='dice')inner=dice(it.n);else if(it.rep==='frame')inner=frame(it.n,c,null,it.vert,it.cells);else if(it.rep==='scatter')inner=scatter(it.n,c,it.pos);else inner=dotsArrange(it.pts||arrange(it.n),c);
+  const sc=it.scale||1,p=it.place||['center','center'];
+  return `<div class="place" style="justify-content:${p[1]};align-items:${p[0]}"><div class="scl" style="transform:scale(${sc})">${inner}</div></div>`;
+}
+
+/* ----- subitizing playlist ----- */
+function closeSet(N){const max=N<=5?5:10;const c=[N-1,N+1].filter(v=>v>=1&&v<=max);const far=[N-2,N+2].filter(v=>v>=1&&v<=max);return {c,far}}
+function noRun(arr,key){for(let t=0;t<200;t++){shuffle(arr);let ok=true;for(let i=2;i<arr.length;i++)if(key(arr[i])===key(arr[i-1])&&key(arr[i])===key(arr[i-2])){ok=false;break}if(ok)return arr}return arr}
+function subRep(){return SS.r==='mixed'?pick(['dots','dice','frame','scatter']):SS.r}
+function mkItem(n,extra){const it=Object.assign({n,rep:subRep()},extra||{});if(it.rep==='scatter')it.pos=scatterPos(n);if(it.rep==='dots')it.pts=arrange(n);if(it.rep==='frame'){it.vert=Math.random()<.5;if(n<=5&&SS.n<=5)it.cells=shuffle([0,1,2,3,4]).slice(0,n).sort((a,b)=>a-b)}return it}
+function changeOne(ex,d){
+  const it=JSON.parse(JSON.stringify(ex));it.n=ex.n+d;
+  if(it.rep==='dots'&&it.pts){
+    if(d<0)it.pts.pop();
+    else{const has=(x,y)=>it.pts.some(p=>Math.abs(p[0]-x)<.01&&Math.abs(p[1]-y)<.01);const cand=[];it.pts.forEach(([x,y])=>[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{if(!has(x+a,y+b))cand.push([x+a,y+b])}));it.pts.push(pick(cand))}
+  }else if(it.rep==='frame'&&it.cells){
+    if(d<0)it.cells.splice(rnd(0,it.cells.length-1),1);
+    else{const free=[0,1,2,3,4].filter(i=>!it.cells.includes(i));if(free.length)it.cells.push(pick(free))}
+  }else if(it.rep==='scatter'&&it.pos){
+    if(d<0)it.pos.pop();
+    else{let g=0;while(g++<3000){const x=rnd(0,266),y=rnd(0,186);if(it.pos.every(([a,b])=>(a-x)**2+(b-y)**2>48*48)){it.pos.push([x,y]);break}}}
+  }
+  return it;
+}
+const CHG={bigger:it=>{it.scale=1.45},smaller:it=>{it.scale=.6},colour:it=>{it.col=pick(COLS)},background:it=>{it.bg=pick(BGS)},location:it=>{it.place=pick(POS);it.scale=.8}};
+const CHGNAME={bigger:'Bigger',smaller:'Smaller',colour:'Colour',background:'Background',location:'Location'};
+function subPlaylist(){
+  const N=SS.n,T=SS.t*1000,steps=[];
+  const items=[];
+  if(SS.q==='not'){
+    /* 1 Sameness: all N, each look different (arrangement, size, colour, background, location) */
+    [null,...shuffle(['bigger','smaller','colour','background','location']).slice(0,2)].forEach(k=>{const it=mkItem(N,{chg:k});if(k)CHG[k](it);items.push(it)});
+    /* 2 Difference: N, then the same picture with one dot added or taken away */
+    const maxN=N<=5?5:10;
+    const ops=[];if(N+1<=maxN)ops.push(1);if(N-1>=1)ops.push(-1);
+    const seq=ops.length===2?[1,-1]:[ops[0],ops[0]];
+    seq.forEach(d=>{const ex=mkItem(N);items.push(ex);items.push(changeOne(ex,d))});
+    const {c,far}=closeSet(N);const pool=c.length?c:far;const mixed=[];
+    /* 10 looks in all: 3 sameness + 4 difference + 3 mixed (at least one N and one not N) */
+    const yesN=Math.random()<.5?1:2;
+    for(let i=0;i<yesN;i++)mixed.push(N);
+    for(let i=0;i<3-yesN;i++)mixed.push(Math.random()<.75||!far.length?pick(pool):pick(far));
+    noRun(mixed,v=>v===N).forEach(v=>{const k=Math.random()<.6?pick(Object.keys(CHG)):null;const it=mkItem(v,{mixed:true,chg:k});if(k)CHG[k](it);items.push(it)});
+  }else{
+    const A=N-1,B=N,mixed=[A,A,A,A,A,B,B,B,B,B];
+    noRun(mixed,v=>v).forEach(v=>items.push(mkItem(v,{mixed:true})));
+  }
+  const q=`<span class="ln">`+(SS.q==='not'?`${N2(N)} or not ${N2(N)}?`:`${N2(N-1)} or ${N2(N)}?`)+`</span>`;
+  items.forEach((it,i)=>{
+    const IX={item:i+1,items:items.length};
+    const sec=it.mixed?'Mixed':(it.chg?'Change: '+CHGNAME[it.chg]:'Look');
+    steps.push({...IX,kind:'',vis:amountHTML(it),bg:it.bg,say:'',look:T,afterSay:'',hideText:'',blank:SS.w});
+    /* no answer step: the teacher gives the answer during the blank */
+  });
+  return steps;
+}
+
+/* ----- groupitizing playlist ----- */
+function grpPlaylist(){
+  const max=GS.n,T=GS.t*1000,steps=[];let last=null;
+  for(let i=0;i<10;i++){
+    let w=max<2?1:rnd(2,max);if(max>2){let g=0;while(w===last&&g++<20)w=rnd(2,max)}last=w;
+    const rep=GS.r==='mixed'?(i%2?'dice':'frame'):GS.r;
+    let a;if(w===1)a=1;else if(rep==='dice')a=rnd(Math.max(1,w-5),Math.min(5,w-1));else a=rnd(1,w-1);
+    const b=w-a;const vert=Math.random()<.5;
+    const pic=st=>{
+      if(rep==='dice')return `<div class="place"><div class="drow dd gp${st}">${die(a,'pa')}${b?die(b,'pb'):'<div class="die pb empty"></div>'}</div></div>`;
+      return `<div class="place"><div class="gp${st}">${frame(w,null,[a,b],vert)}</div></div>`;
+    };
+    const IX={item:i+1,items:10};
+    steps.push({...IX,kind:'Quick look',vis:pic(0),say:'',look:T,afterSay:'',hideText:`What's the first part?`,blank:1,preBlank:true});
+    steps.push({...IX,kind:'First part',vis:pic(1),say:`<span class="ln">${N2(a)}</span>`,wait:GS.w});
+    steps.push({...IX,kind:'Second part',vis:pic(2),say:`<span class="ln">${N2(a)} and ${N2(b)}</span>`,wait:GS.w});
+    steps.push({...IX,kind:'The whole',vis:pic(3),say:`<span class="ln">${N2(a)} and ${N2(b)} make ${N2(w)}.</span><span class="ln sayit">Say it with me.</span>`,wait:GS.w});
+  }
+  return steps;
+}
+
+/* ----- player ----- */
+const st2=document.getElementById('stage2'),vis2=document.getElementById('vis2'),say2=document.getElementById('say2'),k2=document.getElementById('k2'),c2=document.getElementById('c2');
+const B2=document.getElementById('b2'),P2b=document.getElementById('p2'),N2b=document.getElementById('n2');
+let PL2=[],q2=0,play2=false,evs=[],ticker=null;
+/* a scheduled clock: events run when their time comes, even if the browser paused timers for a while */
+const sched=(ms,fn)=>evs.push({t:performance.now()+ms,fn});
+function tick(){const now=performance.now();const due=evs.filter(e=>e.t<=now);if(!due.length)return;evs=evs.filter(e=>e.t>now);due.forEach(e=>e.fn())}
+const clr2=()=>{evs=[]};
+function startClock(){if(!ticker)ticker=setInterval(tick,100)}
+function stopClock(){clearInterval(ticker);ticker=null}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+/* slide one counter from a cell of the first ten frame into a cell of the second */
+function slide(m){
+  const fr=vis2.querySelectorAll('.fr2');if(fr.length<2)return;
+  const src=fr[0].children[m.from],dst=fr[1].children[m.to];const c=dst&&dst.querySelector('.ct2');if(!src||!c)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const a=src.getBoundingClientRect(),b=dst.getBoundingClientRect(),z=(dst.offsetWidth?b.width/dst.offsetWidth:1)||1;
+  c.style.transition='none';c.style.transform=`translate(${(a.left-b.left)/z}px,${(a.top-b.top)/z}px)`;c.style.background='#d7262e';c.style.position='relative';c.style.zIndex=3;
+  const lbl=vis2.querySelector('.anslbl');if(lbl){lbl.style.transition='none';lbl.style.opacity=0}
+  c.getBoundingClientRect();
+  if(lbl)lbl.style.transition='opacity .4s ease 1.1s';
+  requestAnimationFrame(()=>{c.style.transition='transform .9s ease-in-out, background-color .2s linear .9s';c.style.transform='translate(0,0)';c.style.background='#f2c230';if(lbl)lbl.style.opacity=1});
+}
+function show2(){
+  clr2();const s=PL2[q2];
+  k2.textContent=s.kind;c2.textContent=s.item?`Look ${s.item} of ${s.items}`:`Step ${q2+1} of ${PL2.length}`;
+  B2.disabled=q2===0;N2b.disabled=q2>=PL2.length-1;
+  const wait=s.look?(s.blank||1)*1000:Math.max(1000,(s.wait||0)*1000);
+  const reveal=()=>{say2.innerHTML=s.say;vis2.innerHTML=s.vis;vis2.style.background=s.bg||'';if(s.move)slide(s.move)};
+  let t0=0;
+  if(s.look){
+    say2.innerHTML='';vis2.innerHTML='';vis2.style.background='';
+    t0=s.preBlank?900:0;
+    if(t0)sched(t0,reveal);else reveal();
+    sched(t0+s.look,()=>{vis2.innerHTML=`<div class="hidebox">${s.hideText}</div>`;vis2.style.background='';say2.innerHTML=s.afterSay});
+    t0+=s.look;
+  }else reveal();
+  if(play2){sched(t0+wait,()=>{if(q2<PL2.length-1){q2++;show2()}else setPlay2(false)});evs[evs.length-1].adv=true}
+}
+function setPlay2(v){play2=v;P2b.textContent=v?'Pause':'Play';if(!v)evs=evs.filter(e=>!e.adv)}
+function open2(list){PL2=list;q2=0;st2.hidden=false;startClock();setPlay2(true);show2();st2.scrollIntoView({behavior:'smooth',block:'start'})}
+function close2(){clr2();setPlay2(false);stopClock();st2.hidden=true}
+window.close2=close2;
+B2.onclick=()=>{if(q2>0){q2--;show2()}};
+N2b.onclick=()=>{if(q2<PL2.length-1){q2++;show2()}};
+P2b.onclick=()=>{if(play2)setPlay2(false);else{if(q2>=PL2.length-1)q2=0;setPlay2(true);show2()}};
+document.getElementById('x2').onclick=close2;
+
+/* ----- pickers ----- */
+function chips2(id,list,obj,key){
+  const el=document.getElementById(id);
+  el.innerHTML=list.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(obj[key])===String(v)}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;obj[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;drawPickers();close2()};
+}
+function drawPickers(){
+  if(SS.n===1)SS.q='not';
+  chips2('s-n',Array.from({length:10},(_,i)=>[i+1,String(i+1)]),SS,'n');
+  const qs=[['not',`${SS.n} or not ${SS.n}`]];if(SS.n>1)qs.push(['pair',`${SS.n-1} or ${SS.n}`]);
+  chips2('s-q',qs,SS,'q');
+  chips2('s-r',[['dots','Dots'],['scatter','Scattered dots'],['dice','Dice'],['frame',SS.n<=5?'Five path':'Ten frame'],['mixed','Mixed']],SS,'r');
+  chips2('s-t',[[2,'2 seconds'],[5,'5 seconds']],SS,'t');
+  chips2('s-w',[[1,'1 second'],[2,'2 seconds'],[5,'5 seconds']],SS,'w');
+  document.getElementById('s-hint').textContent=SS.q==='not'?'Same: '+SS.n+' shown 3 ways. Difference: '+SS.n+', then the same picture with one dot added or taken away (2 pairs). Then 3 mixed. 10 looks.':'A mixed set of ten quick looks.';
+  chips2('g-n',Array.from({length:9},(_,i)=>[i+2,String(i+2)]),GS,'n');
+  chips2('g-r',[['frame','Five path or ten frame'],['dice','Two dice'],['mixed','Mixed']],GS,'r');
+  chips2('g-t',[[2,'2 seconds'],[5,'5 seconds']],GS,'t');
+  chips2('g-w',[[2,'2 seconds'],[5,'5 seconds']],GS,'w');
+  document.getElementById('g-hint').textContent=`Ten quick looks at two parts, wholes from 2 to ${GS.n}.`;
+}
+drawPickers();
+document.getElementById('s-play').onclick=()=>open2(subPlaylist());
+document.getElementById('g-play').onclick=()=>open2(grpPlaylist());
+
+/* ----- Visualizing: the whole is N, this is one part, what is the other part? ----- */
+const VS={n:5,r:'frame',w:2};
+function frameW(w,a,showB,vert){
+  const size=w<=5?5:10;let h='';
+  for(let i=0;i<size;i++){
+    const inW=i<w;let col=null;
+    if(i<a)col='#d7262e';else if(showB&&i<w)col='#f2c230';
+    h+=`<div class="c2${inW?' inw':''}">${col?`<i class="ct2${showB&&i>=a&&i<w?' pop':''}" style="background:${col}"></i>`:''}</div>`;
+  }
+  return `<div class="fr2${vert&&size===5?' vert':''}">${h}</div>`;
+}
+function visPlaylist(){
+  const max=VS.n,steps=[];let last=null;
+  for(let i=0;i<10;i++){
+    let w=max<2?2:rnd(2,max);if(max>2){let g=0;while(w===last&&g++<20)w=rnd(2,max)}last=w;
+    const rep=VS.r==='mixed'?(i%2?'dice':'frame'):VS.r;
+    let a=rep==='dice'?rnd(Math.max(1,w-5),Math.min(5,w-1)):rnd(1,w-1);const b=w-a;const vert=w<=5&&Math.random()<.5;
+    const IX={item:i+1,items:10};
+    const pic=(st)=>{
+      if(rep==='dice')return `<div class="place"><div class="drow dd">${st>=1?die(a,'pa'):'<div class="die"></div>'}${st>=3?die(b,'pb pop'):'<div class="die"></div>'}</div></div>`;
+      return `<div class="place">${frameW(w,st>=1?a:0,st>=3,vert)}</div>`;
+    };
+    const txt=h=>`<div class="anslbl">${h}</div>`;
+    steps.push({...IX,kind:'',vis:pic(0)+txt(`The whole is ${N2(w)}.`),say:'',wait:VS.w});
+    steps.push({...IX,kind:'',vis:pic(1)+txt(`This is one part.`),say:'',wait:VS.w});
+    steps.push({...IX,kind:'',vis:pic(2)+txt(`What is the other part?`),say:'',wait:VS.w});
+    steps.push({...IX,kind:'',vis:pic(3)+txt(`${N2(a)} and ${N2(b)} make ${N2(w)}.`),say:'',wait:VS.w});
+  }
+  return steps;
+}
+
+/* ----- More than Ten: 10 and more, 9 and more, 8 and more ----- */
+const MS={n:15,f:10,w:2};
+function tens(first,more,mode,popAt){
+  /* mode 'whole' = all one colour; else first part red, more yellow */
+  const fr=(k,col,start,popIdx)=>{let h='';for(let i=0;i<10;i++){const on=i<k;h+=`<div class="c2">${on?`<i class="ct2${i===popIdx?' pop':''}" style="background:${col}"></i>`:''}</div>`}return `<div class="fr2">${h}</div>`};
+  const c1=mode==='whole'?'#1F3A5F':'#d7262e',c2c=mode==='whole'?'#1F3A5F':'#f2c230';
+  return `<div class="place"><div class="drow tens">${fr(first,c1)}${fr(more,c2c,0,popAt)}</div></div>`;
+}
+function mtPlaylist(){
+  const nums=MS.n==='mixed'?shuffle([11,12,13,14,15,16,17,18,19,20]):[MS.n];
+  const steps=[];const txt=h=>`<div class="anslbl">${h}</div>`;
+  nums.forEach((n,i)=>{
+    const IX={item:i+1,items:nums.length};
+    steps.push({...IX,kind:'',vis:tens(10,n-10,'whole')+txt(`This is ${N2(n)}.`),say:'',wait:MS.w});
+    steps.push({...IX,kind:'',vis:tens(10,n-10,'parts')+txt(`This is ${N2(10)} and ${N2(n-10)} more.`),say:'',wait:MS.w});
+    [9,8].forEach(f=>{
+      if(MS.f>f)return;           /* only as far as the chosen focus */
+      if(f<n-f)return;            /* only to the half: the first part stays the larger part */
+      steps.push({...IX,kind:'',vis:tens(f,n-f,'parts')+txt(`This is ${N2(f)} and ${N2(n-f)} more.`),say:'',wait:MS.w,move:{from:f,to:n-f-1}});
+    });
+  });
+  return steps;
+}
+
+/* ----- pickers for the two new simulations ----- */
+function drawPickers2(){
+  chips2('v-n',Array.from({length:9},(_,i)=>[i+2,String(i+2)]),VS,'n');
+  chips2('v-r',[['frame','Five path or ten frame'],['dice','Two dice'],['mixed','Mixed']],VS,'r');
+  chips2('v-w',[[2,'2 seconds'],[5,'5 seconds']],VS,'w');
+  chips2('m-n',[...Array.from({length:10},(_,i)=>[i+11,String(i+11)]),['mixed','Mixed']],MS,'n');
+  chips2('m-f',[[10,'10 and more'],[9,'9 and more'],[8,'8 and more']],MS,'f');
+  chips2('m-w',[[2,'2 seconds'],[5,'5 seconds']],MS,'w');
+  document.getElementById('m-hint').textContent=MS.f===10?'Shows the number, then 10 and more.':MS.f===9?'Shows 10 and more, then moves one over to 9 and more.':'Shows 10 and more, 9 and more, then 8 and more (only while the first part is the larger part).';
+}
+const _dp=drawPickers;drawPickers=function(){_dp();drawPickers2()};
+drawPickers();
+document.getElementById('v-play').onclick=()=>open2(visPlaylist());
+document.getElementById('m-play').onclick=()=>open2(mtPlaylist());
+}
+
+/* ----- presenter: full screen, clicker and keyboard ----- */
+{
+const visibleStage=()=>['stage2','stage'].map(id=>document.getElementById(id)).find(el=>el&&!el.hidden);
+function fit(el){const r=Math.min(innerWidth/1000,innerHeight/Math.max(700,el.offsetHeight+20));el.style.setProperty('--pz',r.toFixed(3))}
+function present(el,on){el.classList.toggle('present',on);document.body.classList.toggle('presenting',on);document.querySelectorAll('.fsbtn').forEach(b=>b.textContent=on?'Exit full screen':'Full screen');
+  if(on){fit(el);const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen().catch(()=>{})}
+  else{el.style.removeProperty('--pz');if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}}
+document.querySelectorAll('.fsbtn').forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.st);present(el,!el.classList.contains('present'))});
+addEventListener('resize',()=>{const el=document.querySelector('section.present');if(el)fit(el)});
+const ro=new ResizeObserver(()=>{const el=document.querySelector('section.present');if(el)fit(el)});['stage','stage2'].forEach(id=>{const el=document.getElementById(id);if(el)ro.observe(el)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){const el=document.querySelector('section.present');if(el)present(el,false)}});
+/* closing a simulation also leaves full screen */
+['x2','sexit'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{const el=document.querySelector('section.present');if(el)present(el,false)})});
+const click=id=>{const b=document.getElementById(id);if(b&&!b.disabled)b.click()};
+document.addEventListener('keydown',e=>{const st=visibleStage();if(!st||e.altKey||e.ctrlKey||e.metaKey)return;if(e.target.closest('input,select,textarea'))return;
+  const two=st.id==='stage2',K=e.key;
+  if(['ArrowRight','PageDown','ArrowDown','n','N'].includes(K)){e.preventDefault();click(two?'n2':'snext')}
+  else if(['ArrowLeft','PageUp','ArrowUp'].includes(K)){e.preventDefault();click(two?'b2':'sback')}
+  else if(K===' '||K==='k'||K==='K'){e.preventDefault();click(two?'p2':'spause')}
+  else if(K==='f'||K==='F'){e.preventDefault();present(st,!st.classList.contains('present'))}
+  else if(K==='Escape'&&st.classList.contains('present')){present(st,false)}});
+}
+</script>
+
+</body></html>

@@ -1,0 +1,2155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numerics · Symbolic Practice Generator v11</title>
+
+<style>
+  body{
+    font-family: 'Century Gothic', Arial, sans-serif;
+    margin: 0;
+    color:#111;
+    background:#fff;
+  }
+
+  button, select, input{ font-family: inherit; }
+
+  .page{
+    padding: 26px 30px 40px 30px;
+  }
+
+  h1{
+    text-align:center;
+    margin: 6px 0 4px 0;
+    font-size: 34px;
+    font-weight: 700;
+    color:#1F3A5F;
+  }
+
+  .subtitle{
+    text-align:center;
+    font-size: 14px;
+    max-width: 980px;
+    margin: 0 auto 18px auto;
+  }
+
+  .section{
+    border: 1px solid #999;
+    padding: 14px 12px 16px 12px;
+    margin: 0 auto 18px auto;
+    max-width: 1220px;
+  }
+
+  .sectionTitle{
+    text-align:center;
+    font-weight: 700;
+    margin: 2px 0 14px 0;
+  }
+
+  .modeRow{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top: 8px;
+  }
+
+  .modeBtn{
+    padding:10px 14px;
+    border:1px solid #777;
+    background:#fff;
+    cursor:pointer;
+    border-radius:12px;
+    font-size:14px;
+    min-width: 220px;
+  }
+
+  .modeBtn.active{
+    background:#2F6B6E;
+    color:#fff;
+  }
+
+  .opRow{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top: 10px;
+  }
+
+  .opBtn{
+    min-width: 140px;
+    padding:8px 12px;
+    border:1px solid #777;
+    background:#fff;
+    cursor:pointer;
+    border-radius:12px;
+    font-size:13px;
+  }
+
+  .opBtn.active{
+    background:#2F6B6E;
+    color:#fff;
+  }
+
+  .designGrid{
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    align-items:start;
+    justify-items:center;
+    margin-top: 14px;
+  }
+
+  .designCard{
+    width: 100%;
+    max-width: 360px;
+    border:1px solid #ddd;
+    border-radius:12px;
+    padding:12px;
+    box-sizing:border-box;
+    text-align:center;
+  }
+
+  .designCardTitle{
+    font-weight:700;
+    margin-bottom:10px;
+  }
+
+  .choiceRow{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .choice{
+    min-width:44px;
+    height:32px;
+    padding: 0 12px;
+    border:1px solid #777;
+    background:#fff;
+    cursor:pointer;
+    font-size:13px;
+    border-radius:10px;
+  }
+
+  .choice.active{
+    background:#2F6B6E;
+    color:#fff;
+  }
+
+  select{
+    width: 100%;
+    max-width: 320px;
+    padding: 8px 10px;
+    border-radius:10px;
+    border:1px solid #777;
+    font-size:13px;
+    background:#fff;
+  }
+
+  .generateWrap{
+    text-align:center;
+    margin-top: 14px;
+  }
+
+  .generateBtn{
+    background:#1F3A5F;
+    color:#fff;
+    border:none;
+    padding:10px 18px;
+    font-size:14px;
+    cursor:pointer;
+    border-radius:10px;
+  }
+
+  .hint{
+    font-size:12px;
+    margin-top:10px;
+    text-align:center;
+    max-width: 900px;
+    margin-left:auto;
+    margin-right:auto;
+    line-height:1.45;
+  }
+
+  .subCardTitle{
+    font-weight:700;
+    margin-top:14px;
+    margin-bottom:6px;
+    font-size:13px;
+  }
+
+  .selectLayout{
+    display:grid;
+    grid-template-columns: 1fr 520px;
+    gap: 22px;
+    align-items:start;
+    justify-content:center;
+  }
+
+  .twoGrids{
+    display:flex;
+    flex-direction:column;
+    gap: 26px;
+  }
+
+  .gridPanel{
+    width: 100%;
+  }
+
+  .panelTitle{
+    text-align:center;
+    font-weight:700;
+    margin: 0 0 10px 0;
+  }
+
+  .gridWrap{
+    display:flex;
+    justify-content:center;
+    overflow-x:auto;
+    padding: 0 4px;
+  }
+
+  table{
+    border-collapse: separate;
+    border-spacing: 10px 8px;
+  }
+
+  th, td{
+    text-align:center;
+    vertical-align: middle;
+    padding: 0;
+  }
+
+  .corner{
+    width: 46px;
+    height: 28px;
+  }
+
+  .colHeader,
+  .rowHeader{
+    background:#1F3A5F;
+    color:#fff;
+    border-radius:4px;
+    font-weight:700;
+    font-size:12px;
+    line-height:28px;
+    user-select:none;
+  }
+
+  .colHeader{ width:68px; height:28px; }
+  .rowHeader{ width:46px; height:28px; }
+
+  .cell{
+    width:68px;
+    height:28px;
+    border:1px solid #cfcfcf;
+    border-radius:4px;
+    font-size:12px;
+    line-height:28px;
+    cursor:pointer;
+    user-select:none;
+    background:#fff;
+  }
+
+  .cell.selected{
+    background:#1f3a8a;
+    color:#fff;
+    border-color:#1f3a8a;
+  }
+
+  .cell.levelSelected{
+    outline: 3px solid #111;
+    outline-offset: -3px;
+  }
+
+  .cell.disabled{
+    background:#f2f2f2;
+    border-color:#e2e2e2;
+    cursor: default;
+    color: transparent;
+  }
+
+  .levelsBox{
+    border:1px solid #cfcfcf;
+    padding: 10px 10px 12px 10px;
+    border-radius:8px;
+    width: 520px;
+    box-sizing:border-box;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .levelsTitle{
+    font-weight:700;
+    text-align:left;
+    margin-bottom:10px;
+  }
+
+  .levelsSubtitle{
+    font-weight:700;
+    margin-top:12px;
+    margin-bottom:6px;
+    font-size:13px;
+  }
+
+  .levelRow{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin: 8px 0;
+    font-size:13px;
+  }
+
+  .levelRow input{
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+  }
+
+  .buttonRow{
+    display:flex;
+    justify-content:center;
+    gap: 12px;
+    margin-top: 14px;
+    flex-wrap:wrap;
+  }
+
+  .btn{
+    padding:6px 14px;
+    border:1px solid #777;
+    background:#fff;
+    cursor:pointer;
+    border-radius:8px;
+    font-size:13px;
+  }
+
+  @media (max-width: 1100px){
+    .selectLayout{
+      grid-template-columns: 1fr;
+      justify-items:center;
+    }
+    .levelsBox{
+      width: min(900px, 100%);
+    }
+    .designGrid{
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+<style id="matchingMultiStyles">.matchingNumberChoices{display:grid;grid-template-columns:repeat(5,minmax(48px,1fr));gap:8px;margin:10px auto;max-width:420px}.matchingNumberChoice{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #aaa;border-radius:8px;padding:8px 4px;cursor:pointer;font-size:15px}.matchingNumberChoice input{width:18px;height:18px;accent-color:#1f3a8a}@media(max-width:450px){.matchingNumberChoices{grid-template-columns:repeat(5,minmax(0,1fr))}}</style>
+<!-- Numerics copy guard: blocks right-click, image dragging, text selection outside fields, and save/view-source/dev-tools shortcuts -->
+<style id="nx-guard-css">
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
+  img,svg,canvas{-webkit-user-drag:none}
+</style>
+<script id="nx-guard">
+(function(){
+  function isField(t){ return t && t.closest && t.closest('input,textarea,select,[contenteditable]'); }
+  function guard(doc){
+    if(!doc || doc.__nxGuard) return; doc.__nxGuard = true;
+    doc.addEventListener('contextmenu', function(e){ e.preventDefault(); }, true);
+    doc.addEventListener('dragstart', function(e){ if(!isField(e.target)) e.preventDefault(); }, true);
+    doc.addEventListener('selectstart', function(e){ if(!isField(e.target)) e.preventDefault(); }, true);
+    doc.addEventListener('copy', function(e){ if(!isField(e.target)) e.preventDefault(); }, true);
+    doc.addEventListener('keydown', function(e){
+      var k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
+      if (k === 'f12' ||
+          (mod && (k === 's' || k === 'u')) ||
+          (mod && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) ||
+          (e.metaKey && e.altKey && (k === 'i' || k === 'j' || k === 'c' || k === 'u'))) {
+        e.preventDefault(); e.stopPropagation();
+      }
+    }, true);
+  }
+  function guardFrame(f){
+    function go(){ try { guard(f.contentDocument); } catch(_){} }
+    f.addEventListener('load', go); go();
+  }
+  guard(document);
+  function scan(root){ (root.querySelectorAll ? root.querySelectorAll('iframe') : []).forEach(guardFrame); if (root.tagName === 'IFRAME') guardFrame(root); }
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType===1) scan(n); }); }); })
+    .observe(document.documentElement, {childList:true, subtree:true});
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ scan(document); }); else scan(document);
+})();
+</script>
+</head>
+
+<body>
+<div class="page">
+
+<h1>Symbolic Practice Generator</h1>
+<div class="subtitle">
+Select addition or subtraction facts, then generate printable practice sheets or flashcards.
+</div>
+
+<div class="section bbKeep">
+  <div class="sectionTitle">Design</div>
+
+  <div class="modeRow">
+    <button class="modeBtn active" type="button" id="modePractice" onclick="setMode('practice')">Practice sheet</button>
+    <button class="modeBtn" type="button" id="modeFlash" onclick="setMode('flashcards')">Flashcards with answer backs</button>
+    <button class="modeBtn" type="button" id="modeMatching" onclick="setMode('matching')">Matching Cards</button>
+    <button class="modeBtn" type="button" id="modeBB" onclick="setMode('bb')">Build and Break Within a Number</button>
+  </div>
+
+  <div id="matchingOptions" class="designCard" style="display:none;max-width:700px;margin:16px auto 0">
+    <div class="designCardTitle">Flashcards: Matching Cards</div>
+    <label for="matchingNumbers">Numbers</label>
+    <div id="matchingNumbers" class="matchingNumberChoices" role="group" aria-label="Select matching card numbers">
+      <label class="matchingNumberChoice"><input type="checkbox" class="matchingNumber" value="1" > 1</label>
+      <label class="matchingNumberChoice"><input type="checkbox" class="matchingNumber" value="2" > 2</label>
+      <label class="matchingNumberChoice"><input type="checkbox" class="matchingNumber" value="3" checked> 3</label>
+      <label class="matchingNumberChoice"><input type="checkbox" class="matchingNumber" value="4" > 4</label>
+      <label class="matchingNumberChoice"><input type="checkbox" class="matchingNumber" value="5" > 5</label>
+      <label class="matchingNumberChoice"><input type="checkbox" class="matchingNumber" value="6" > 6</label>
+      <label class="matchingNumberChoice"><input type="checkbox" class="matchingNumber" value="7" > 7</label>
+      <label class="matchingNumberChoice"><input type="checkbox" class="matchingNumber" value="8" > 8</label>
+      <label class="matchingNumberChoice"><input type="checkbox" class="matchingNumber" value="9" > 9</label>
+      <label class="matchingNumberChoice"><input type="checkbox" class="matchingNumber" value="10" > 10</label>
+    </div>
+    <div class="buttonRow" style="margin-top:8px"><button class="btn" type="button" onclick="setMatchingNumbers(true)">Select all numbers</button><button class="btn" type="button" onclick="setMatchingNumbers(false)">Clear numbers</button></div>
+    <div class="subCardTitle">Matching sets</div>
+    <label><input type="checkbox" class="matchingSet" value="plain" checked> And / take away, without is, with expressions</label><br>
+    <label><input type="checkbox" class="matchingSet" value="is" checked> And / take away with is, with equations</label><br>
+    <label><input type="checkbox" class="matchingSet" value="words" checked> Plus / minus / equals, with equations</label>
+    <div class="hint">Eight cards per landscape page. Each dot card is immediately followed by its matching symbolic card. Each number and set starts on a new page.</div>
+  </div>
+  <div class="opRow">
+    <button class="opBtn" type="button" id="opAdd" onclick="setOp('add')">Addition only</button>
+    <button class="opBtn" type="button" id="opSub" onclick="setOp('sub')">Subtraction only</button>
+    <button class="opBtn active" type="button" id="opBoth" onclick="setOp('both')">Both</button>
+  </div>
+
+  <div class="designGrid">
+    <div class="designCard">
+      <div class="designCardTitle">Practice sheet format</div>
+      <select id="qType" onchange="updateHint()">
+        <option value="total">Total</option>
+        <option value="missAdd1">Missing first addend</option>
+        <option value="missAdd2">Missing second addend</option>
+        <option value="missMinuend">Missing minuend</option>
+        <option value="missSubtrahend">Missing subtrahend</option>
+      </select>
+      <div class="hint" id="qTypeNote"></div>
+
+      <div class="subCardTitle">Equation order</div>
+      <div class="choiceRow" id="orderButtons">
+        <button class="choice active" type="button" onclick="setEqOrder('standard')">Expression first</button>
+        <button class="choice" type="button" onclick="setEqOrder('totalFirst')">Total first</button>
+         <button class="choice" type="button" onclick="setEqOrder('noEquals')">No equal symbol</button>
+      </div>
+
+      <div class="subCardTitle">Question pattern</div>
+      <div class="choiceRow" id="patternButtons">
+        <button class="choice active" type="button" onclick="setPattern('random')">Random mix</button>
+        <button class="choice" type="button" onclick="setPattern('threeeach')">3 repeats each, in order</button>
+        <button class="choice" type="button" onclick="setPattern('oncerepeat')">1 repeat each, in order</button>
+      </div>
+    </div>
+
+    <div class="designCard">
+      <div class="designCardTitle" id="pageCountLabel">Number of pages</div>
+      <div class="choiceRow" id="pageButtons">
+        <button class="choice active" type="button" onclick="setPages(1)">1</button>
+        <button class="choice" type="button" onclick="setPages(2)">2</button>
+        <button class="choice" type="button" onclick="setPages(3)">3</button>
+        <button class="choice" type="button" onclick="setPages(4)">4</button>
+        <button class="choice" type="button" onclick="setPages(5)">5</button>
+        <button class="choice" type="button" onclick="setPages(10)">10</button>
+      </div>
+
+      <div class="subCardTitle" id="qppLabel">Questions per page</div>
+      <div class="choiceRow" id="qppButtons">
+        <button class="choice" type="button" onclick="setQuestionsPerPage(12)">12</button>
+        <button class="choice" type="button" onclick="setQuestionsPerPage(18)">18</button>
+        <button class="choice" type="button" onclick="setQuestionsPerPage(24)">24</button>
+        <button class="choice active" type="button" onclick="setQuestionsPerPage(30)">30</button>
+      </div>
+    </div>
+
+    <div class="designCard">
+      <div class="designCardTitle">Generate</div>
+      <div id="pptOptions" style="display:none;margin-bottom:14px">
+        <div class="subCardTitle">PowerPoint representation</div>
+        <select id="pptRepresentation">
+          <option value="symbolic">Symbolic only</option>
+          <option value="dots">Dots</option>
+          <option value="fivepath">Five path</option>
+          <option value="tenframe">Ten frame</option>
+          <option value="cubes">Cubes</option>
+          <option value="bar">Tape model</option>
+          <option value="numberline">Number line to 10</option>
+          <option value="rods">Cuisenaire rods</option>
+        </select>
+        <div class="hint">Visuals show the complete quantity for Total questions and the known parts for missing part questions. One question per slide.</div>
+      </div>
+      <label id="rodPracticeOption" style="display:flex;align-items:center;gap:9px;margin:12px 0;font-size:14px;font-weight:600"><input type="checkbox" id="showRodPictures" style="width:19px;height:19px"> Show Cuisenaire rods above each practice expression</label>
+      <div class="generateWrap">
+        <button class="generateBtn" type="button" onclick="generate()">Generate</button>
+      </div>
+      <div class="hint" id="hint"></div>
+    </div>
+  </div>
+
+  <div class="hint">
+    For clean printing, open Print Preview, then More settings, then turn off Headers and footers.
+    For double sided flashcards, print double sided and flip on long edge.
+  </div>
+</div>
+
+<!-- ===== v9: Build and Break Within a Number ===== -->
+<style>
+#bbPanel{display:none;max-width:1100px;margin:0 auto 18px;--bbNavy:#1F3A5F;--bbTeal:#2F6B6E;--bbPutty:#D8CFC0;--bbClay:#A59782}
+body.bbMode #bbPanel{display:block}
+body.bbMode .section{display:none}
+body.bbMode .section.bbKeep{display:block}
+body.bbMode .section.bbKeep > :not(.modeRow):not(.sectionTitle){display:none}
+#bbPanel .bbCard{background:#fff;border-radius:10px;box-shadow:0 3px 14px rgba(0,0,0,.08);border:1px solid #e6e2da;padding:20px 24px 26px;margin-bottom:20px}
+#bbPanel h2{margin:0;text-align:center;font-size:26px;color:var(--bbNavy)}
+#bbPanel .bbSub{text-align:center;margin:4px 0 16px;font-size:15px}
+#bbPanel .bbBar{display:flex;flex-wrap:wrap;gap:14px 18px;justify-content:center;align-items:flex-end;background:#F1F4F6;border-radius:10px;padding:12px 16px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+#bbPanel .bbOpt{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px}
+#bbPanel .bbPills{display:flex;background:#fff;border-radius:999px;padding:3px;box-shadow:inset 0 0 0 1px #ddd}
+#bbPanel .bbPills button{border:0;background:transparent;padding:6px 12px;border-radius:999px;cursor:pointer;font-size:13px;color:#1b1b1b}
+#bbPanel .bbPills button.bbOn{background:var(--bbTeal);color:#fff;font-weight:700}
+#bbPanel .bbPills.bbOff{opacity:.4;pointer-events:none}
+#bbPanel select{width:auto;max-width:none;padding:6px 10px;border-radius:8px;border:1px solid #ccc;font-size:13px;background:#fff}
+#bbPanel .bbTools{display:flex;gap:6px}
+#bbPanel .bbTools button{background:var(--bbPutty);border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px}
+#bbPanel .bbTools button:hover{background:var(--bbClay);color:#fff}
+#bbPanel .bbStatus{display:flex;justify-content:center;align-items:center;gap:16px;margin:16px auto;background:#F1F4F6;border-radius:10px;padding:10px 16px;width:max-content;font-size:13px}
+#bbPanel .bbCreate{background:var(--bbNavy);color:#fff;border:0;border-radius:8px;padding:9px 18px;font-weight:700;cursor:pointer;font-size:14px}
+#bbPanel .bbGridWrap{overflow-x:auto;display:flex;justify-content:center}
+#bbPanel table{border-collapse:separate;border-spacing:5px}
+#bbPanel td{padding:0;text-align:center;vertical-align:middle}
+#bbPanel .bbChk{width:16px;height:16px;accent-color:var(--bbTeal);cursor:pointer}
+#bbPanel .bbHd{font-size:11px;color:#777}
+#bbPanel .bbCell{width:52px;height:44px;border:1px solid #cfcfcf;border-radius:4px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px}
+#bbPanel .bbCell .bbCw{font-weight:700;font-size:14px;border-bottom:1px solid #333;width:80%;line-height:1.1}
+#bbPanel .bbCell .bbCp{display:flex;width:80%}
+#bbPanel .bbCell .bbCp span{flex:1;line-height:1.3}
+#bbPanel .bbCell .bbCp span:first-child{border-right:1px solid #333}
+#bbPanel .bbCell.bbOn{background:var(--bbTeal);color:#fff;border-color:var(--bbTeal)}
+#bbPanel .bbCell.bbOn .bbCw,#bbPanel .bbCell.bbOn .bbCp span:first-child{border-color:#fff}
+#bbPanel .bbBlank{width:52px;height:44px;background:#F3F3F3;border-radius:4px}
+#bbPanel .bbLegend{text-align:center;font-size:12px;color:#666;margin-top:6px}
+#bbPanel .bbPages{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;margin-top:14px}
+#bbPanel .bbPageBox{display:flex;flex-direction:column;align-items:center;gap:6px}
+#bbPanel .bbPageLbl,#bbModal .bbPageLbl{font-size:12px;color:#666;text-align:center}
+#bbPanel .bbPage,#bbModal .bbPage{border:1px solid #bbb;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.bbModal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9999;font-family:'Century Gothic',Arial,sans-serif}
+.bbModal.bbShow{display:flex}
+.bbMbox{background:#fff;border-radius:12px;padding:16px 20px 20px;max-height:92vh;overflow:auto;position:relative;border:3px solid #2F6B6E}
+.bbMbox h3{margin:0 0 10px;text-align:center;color:#1F3A5F;font-size:22px}
+.bbClose{position:absolute;right:12px;top:10px;border:2px solid #333;background:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-weight:700}
+.bbNav{display:flex;align-items:center;gap:10px}
+.bbNav button{border:0;background:#D8CFC0;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:18px}
+.bbHelp{max-width:540px;font-size:14px;line-height:1.5}
+/* worksheet page (shared by preview and PDF) */
+.bbPage{width:470px;height:608px;background:#fff;padding:22px 26px 14px;display:flex;flex-direction:column;box-sizing:border-box;font-family:'Century Gothic',Arial,sans-serif;color:#1b1b1b}
+.bbPage *{box-sizing:border-box}
+.bbPage.bbLand{width:640px;height:480px;padding:18px 24px 10px}
+.bbPh{display:flex;justify-content:space-between;font-size:10px;margin-bottom:8px}
+.bbPh span{border-bottom:1px solid #333;padding-right:120px}
+.bbPh span:last-child{padding-right:60px}
+.bbPt{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #1F3A5F;padding-bottom:3px;margin-bottom:6px}
+.bbPt b{font-size:17px;color:#1F3A5F}
+.bbPt i{font-style:normal;font-size:10px;color:#1F3A5F;font-weight:700}
+.bbRows{flex:1;display:flex;flex-direction:column;border:1px solid #999}
+.bbRow{flex:1;display:flex;border-bottom:1px solid #999}
+.bbRow:last-child{border-bottom:0}
+.bbBondCol{width:180px;border-right:1px solid #999;display:flex;align-items:center;justify-content:center}
+.bbSentCol{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:4px 12px}
+.bbSent{display:flex;align-items:center;gap:7px;font-size:11px}
+.bbBx{width:30px;height:28px;border:1.4px solid #333;border-radius:3px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.bbSym{font-size:15px}
+.bbAns{color:#1F3A5F}
+.bbBond{border:1.4px solid #333;display:grid;grid-template-columns:1fr 1fr;width:70px}
+.bbBond.bbDv{grid-template-columns:auto auto;width:auto}
+.bbBw{grid-column:1/3;border-bottom:1.4px solid #333;background:#EEF1F5}
+.bbBp:nth-child(2){border-right:1.4px solid #333}
+.bbBw,.bbBp{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;min-height:30px}
+.bbBond.bbDv .bbBp{min-width:72px;min-height:40px;flex-direction:column;justify-content:flex-start;align-items:center}
+.bbBond.bbDv .bbBp .bbDnum{margin-top:auto;padding-bottom:3px}
+.bbBp.bbTk{position:relative}
+.bbBp.bbTk::before,.bbBp.bbTk::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:2.4px;background:#C0392B;border-radius:2px}
+.bbBp.bbTk::before{transform:rotate(40deg)}.bbBp.bbTk::after{transform:rotate(-40deg)}
+.bbDots{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:flex-start;padding:5px 3px}
+.bbDrow{display:flex;gap:3px;width:62px}
+.bbDt{width:10px;height:10px;border-radius:50%;position:relative;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bbDt.bbR{background:#C0392B}.bbDt.bbY{background:#F2C230;box-shadow:inset 0 0 0 1px #A88410}
+.bbDt.bbR.bbCx{background:#F4C3BC}
+.bbDt.bbY.bbCx{background:#FBEBB5;box-shadow:inset 0 0 0 1px #D9C27A}
+.bbDt.bbCx::before,.bbDt.bbCx::after{content:"";position:absolute;left:-1px;right:-1px;top:4.2px;height:1.6px;background:#1b1b1b;border-radius:1px}
+.bbDt.bbCx::before{transform:rotate(45deg)}.bbDt.bbCx::after{transform:rotate(-45deg)}
+.bbDnum{font-size:12px;font-weight:700;line-height:1;margin-top:2px}
+.bbVary{font-size:9px;color:#1F3A5F;text-align:center;margin-top:3px}
+.bbFoot{font-size:8px;color:#888;text-align:center;margin-top:6px}
+.bbLand .bbBondCol{width:170px}
+.bbLand .bbBw,.bbLand .bbBp{min-height:24px;font-size:14px}
+.bbLand .bbBond.bbDv .bbBp{min-height:32px}
+.bbLand .bbDots{padding:2px 3px}
+.bbLand .bbSentCol{padding:3px 8px}
+.bbLand .bbSentCol+.bbSentCol{border-left:1px dashed #bbb}
+.bbLand .bbSent{gap:5px;font-size:10px}
+.bbLand .bbBx{width:27px;height:25px;font-size:14px}
+</style>
+
+<div id="bbPanel">
+  <div class="bbCard">
+    <h2>Build and Break Within a Number</h2>
+    <div class="bbSub">Select options and create your PDF</div>
+    <div class="bbBar">
+      <div class="bbOpt">Skill:<div class="bbPills" data-k="skill">
+        <button type="button" data-v="build">Build</button><button type="button" data-v="break">Break</button><button type="button" data-v="both">Build and Break</button></div></div>
+      <div class="bbOpt">Bond Shows:<div class="bbPills" data-k="bond">
+        <button type="button" data-v="wp">Whole + Part</button><button type="button" data-v="pp">Both Parts</button><button type="button" data-v="w">Whole Only</button></div></div>
+      <div class="bbOpt">Parts As:<div class="bbPills" data-k="parts">
+        <button type="button" data-v="num">Numerals</button><button type="button" data-v="dots">Dots</button><button type="button" data-v="both">Both</button></div></div>
+      <div class="bbOpt">Sentence:<div class="bbPills" data-k="form">
+        <button type="button" data-v="expr">Expression</button><button type="button" data-v="parts">Parts First</button><button type="button" data-v="whole">Whole First</button><button type="button" data-v="ee">Expression = Expression</button></div></div>
+      <div class="bbOpt" id="bbPairOpt">Second Pair:<div class="bbPills" data-k="pair">
+        <button type="button" data-v="turn">Turnaround</button><button type="button" data-v="other">Other Pair</button></div></div>
+      <div class="bbOpt">Notation:<div class="bbPills" data-k="note">
+        <button type="button" data-v="words">Words</button><button type="button" data-v="symbols">Symbols</button><button type="button" data-v="both">Both</button></div></div>
+      <div class="bbOpt">Facts/Sheet:<select id="bbPer"><option>4</option><option>5</option><option>6</option></select></div>
+      <div class="bbOpt">Answer Sheet:<div class="bbPills" data-k="ans">
+        <button type="button" data-v="yes">Yes</button><button type="button" data-v="no">No</button></div></div>
+      <div class="bbTools"><button type="button" id="bbHelpB">Help</button><button type="button" id="bbSampleB">View Sample</button><button type="button" id="bbResetB">Reset</button></div>
+    </div>
+    <div class="bbStatus"><span id="bbCount"></span><button type="button" class="bbCreate" id="bbCreateB">Create PDF</button></div>
+    <div class="bbGridWrap"><table id="bbGrid"></table></div>
+    <div class="bbLegend">Each row is a whole: every way to build it. Tick a row to choose all its facts; tick a column to choose every fact with that first part.</div>
+  </div>
+  <div class="bbCard">
+    <h2 style="font-size:20px">Preview</h2>
+    <div class="bbSub" style="margin-bottom:0">Pages update as you change the options.</div>
+    <div class="bbPages" id="bbPages"></div>
+  </div>
+</div>
+
+<div class="bbModal" id="bbModal"><div class="bbMbox">
+  <button type="button" class="bbClose" data-bbclose>✕</button><h3>Sample</h3>
+  <div class="bbNav"><button type="button" id="bbPrev">‹</button><div id="bbMPage"></div><button type="button" id="bbNext">›</button></div>
+  <div class="bbPageLbl" id="bbMLbl" style="margin-top:6px"></div>
+</div></div>
+
+<div class="bbModal" id="bbHelpM"><div class="bbMbox bbHelp">
+  <button type="button" class="bbClose" data-bbclose>✕</button><h3>Help</h3>
+  <p><b>Choose facts:</b> click cells in the grid. Each row is one whole (1 to 10) with every way to build it. Row ticks pick the whole row; column ticks pick every fact with that first part. Facts with a 0 part come last within each whole.</p>
+  <p><b>Skill:</b> Build gives Build pages. Break gives Break pages: the bond shows the whole and both parts with an X over the second part (the part taken away), and one sentence per row, so Break undoes Build: 4 and 1 make 5, 5 take away 1 leaves 4. Build and Break puts the Build and Break sentences side by side beside one bond (landscape pages).</p>
+  <p><b>Bond Shows (Build, and Build and Break):</b> what the student sees in the bond. With Whole Only, students choose the parts, so answers will vary.</p>
+  <p><b>Parts As:</b> numerals, dots (red and yellow, in ten frame arrangement) or both. The whole is always a numeral. With dots, a sheet holds up to 5 facts.</p>
+  <p><b>Sentence:</b> Expression (☐ + ☐), Parts First (☐ + ☐ = ☐), Whole First (☐ = ☐ + ☐, read "5 is 3 and 2"), or Expression = Expression (☐ + ☐ = ☐ + ☐; Build sentences only, in symbols). Second Pair: the turnaround (3 + 2 = 2 + 3) or another pair for the same whole (3 + 2 = 4 + 1). Break sentences follow the same form; with Expression = Expression they stay Parts First.</p><p><b>Notation:</b> Words ("3 and 2 make 5", "5 take away 3 leaves 2"), Symbols ("3 + 2 = 5"), or Both on the same row. Read = as "is" or "is the same as".</p>
+  <p><b>Create PDF:</b> opens the pages; choose Save to print, then Save as PDF in the print window. Turn off headers and footers for clean pages.</p>
+</div></div>
+
+<script>
+(function(){
+  const S0={skill:'build',bond:'wp',parts:'num',form:'parts',pair:'turn',note:'words',ans:'no',per:6};
+  let S={...S0}, sel=new Set(), pages=[], mi=0;
+  const $=id=>document.getElementById(id);
+  const key=(w,a)=>w+'-'+a;
+  function defaults(){sel=new Set();for(let a=0;a<=5;a++)sel.add(key(5,a));}
+
+  function drawGrid(){
+    let h='<tr><td></td>';
+    for(let j=0;j<=10;j++){
+      let all=true;for(let w=Math.max(j,1);w<=10;w++)if(!sel.has(key(w,j)))all=false;
+      h+=`<td><div class="bbHd">${j}</div><input type="checkbox" class="bbChk" data-col="${j}" ${all?'checked':''}></td>`;
+    }
+    h+='</tr>';
+    for(let w=1;w<=10;w++){
+      let all=true;for(let a=0;a<=w;a++)if(!sel.has(key(w,a)))all=false;
+      h+=`<tr><td><input type="checkbox" class="bbChk" data-row="${w}" ${all?'checked':''}></td>`;
+      for(let j=0;j<=10;j++){
+        h+= j<=w ? `<td><div class="bbCell ${sel.has(key(w,j))?'bbOn':''}" data-w="${w}" data-a="${j}"><div class="bbCw">${w}</div><div class="bbCp"><span>${j}</span><span>${w-j}</span></div></div></td>`
+                 : '<td><div class="bbBlank"></div></td>';
+      }
+      h+='</tr>';
+    }
+    $('bbGrid').innerHTML=h;
+  }
+  function onGrid(e){
+    const c=e.target.closest('.bbCell');
+    if(c){const k=key(c.dataset.w,c.dataset.a);sel.has(k)?sel.delete(k):sel.add(k);return refresh();}
+    const t=e.target;
+    if(t.dataset.row){const w=+t.dataset.row;for(let a=0;a<=w;a++)t.checked?sel.add(key(w,a)):sel.delete(key(w,a));refresh();}
+    else if(t.dataset.col!==undefined){const j=+t.dataset.col;for(let w=Math.max(j,1);w<=10;w++)t.checked?sel.add(key(w,j)):sel.delete(key(w,j));refresh();}
+  }
+
+  const perPage=()=>S.parts==='num'?S.per:Math.min(S.per,5);
+  function facts(){
+    const z=x=>(x.a===0||x.b===0)?1:0;
+    return [...sel].map(s=>{const[w,a]=s.split('-').map(Number);return{w,a,b:w-a}}).sort((x,y)=>x.w-y.w||z(x)-z(y)||y.a-x.a);
+  }
+  function rangeName(f){
+    const ws=[...new Set(f.map(x=>x.w))].sort((a,b)=>a-b);
+    if(ws.length<2)return ws.join('');
+    if(ws.length===2)return ws[0]+' and '+ws[1];
+    return ws[ws.length-1]-ws[0]===ws.length-1?ws[0]+' to '+ws[ws.length-1]:ws.join(', ');
+  }
+  function buildPages(){
+    const f=facts(),n=rangeName(f),per=perPage(),out=[],sk=S.skill;
+    const title=(sk==='build'?'Build ':sk==='break'?'Break ':'Build and Break ')+n;
+    const chunks=[];for(let i=0;i<f.length;i+=per)chunks.push(f.slice(i,i+per));
+    chunks.forEach((c,i)=>out.push({sk,title,part:chunks.length>1?'page '+(i+1):'',facts:c,ans:false}));
+    if(S.ans==='yes')out.push(...out.map(p=>({...p,ans:true})));
+    return out;
+  }
+
+  const bx=(v,show)=>`<div class="bbBx ${show?'bbAns':''}">${show?v:''}</div>`;
+  const wd=t=>`<span>${t}</span>`, sy=t=>`<span class="bbSym">${t}</span>`;
+  function dotsHTML(n,col,cross,big){
+    const rows=big?[Math.min(n,5),Math.max(n-5,0)]:[n];
+    return '<div class="bbDots">'+rows.map(k=>'<div class="bbDrow">'+Array.from({length:k},()=>`<div class="bbDt ${col} ${cross?'bbCx':''}"></div>`).join('')+'</div>').join('')+'</div>';
+  }
+  function partHTML(n,col,show,ans,cross,big){
+    if(!show&&!ans)return '<div class="bbBp"></div>';
+    const cls=(!show&&ans)?'bbAns':'';
+    if(S.parts==='num')return `<div class="bbBp ${cls} ${cross?'bbTk':''}">${n}</div>`;
+    return `<div class="bbBp ${cls}">${n?dotsHTML(n,col,cross,big):''}${S.parts==='both'?`<div class="bbDnum">${n}</div>`:''}</div>`;
+  }
+  function bond(x,ans,sk){
+    const big=x.a>5||x.b>5, cls=S.parts==='num'?'':'bbDv';
+    if(sk==='break')
+      return `<div><div class="bbBond ${cls}"><div class="bbBw">${x.w}</div>${partHTML(x.a,'bbR',true,false,false,big)}${partHTML(x.b,'bbY',true,false,true,big)}</div></div>`;
+    let sw=true,sa=true,sb=true;
+    if(S.bond==='wp'){if(x.a===0)sa=false;else sb=false}
+    if(S.bond==='pp')sw=false;
+    if(S.bond==='w'){sa=false;sb=false}
+    const W=`<div class="bbBw ${!sw&&ans?'bbAns':''}">${sw||ans?x.w:''}</div>`;
+    return `<div><div class="bbBond ${cls}">${W}${partHTML(x.a,'bbR',sa,ans,false,big)}${partHTML(x.b,'bbY',sb,ans,false,big)}</div>${ans&&S.bond==='w'?'<div class="bbVary">possible answer</div>':''}</div>`;
+  }
+  function line(parts,ans){
+    return '<div class="bbSent">'+parts.map(t=>typeof t==='number'?bx(t,ans):(/^[+−=]$/.test(t)?sy(t):wd(t))).join('')+'</div>';
+  }
+  // op: 'add' (p and q make r) or 'sub' (p take away q leaves r); kind: 'w' words or 's' symbols
+  function sent(op,kind,p,q,r,ans,form){
+    const o=op==='add'?(kind==='w'?'and':'+'):(kind==='w'?'take away':'−');
+    const e=kind==='w'?(op==='add'?'make':'leaves'):'=';
+    const is=kind==='w'?'is':'=';
+    if(form==='expr')return line([p,o,q],ans);
+    if(form==='whole')return line([r,is,p,o,q],ans);
+    return line([p,o,q,e,r],ans);
+  }
+  function otherPairs(x){
+    const list=[];for(let c=0;c<=x.w;c++)if(c!==x.a&&c!==x.b)list.push(c);
+    if(!list.length)return [];
+    const c1=list[x.a%list.length], c2=list[(x.a+1)%list.length];
+    return c1===c2?[c1]:[c1,c2];
+  }
+  function sentences(x,sk,ans){
+    const {w,a,b}=x,N=S.note,L=[];
+    if(S.form==='ee'&&sk==='build'){
+      const others=S.pair==='other'?otherPairs(x):[];
+      if(!others.length)return line([a,'+',b,'=',b,'+',a],ans);
+      return others.map(c=>line([a,'+',b,'=',c,'+',w-c],ans)).join('');
+    }
+    const f=S.form==='ee'?'parts':S.form, n=S.form==='ee'?'symbols':N;
+    const W=(op,p,q,r)=>sent(op,'w',p,q,r,ans,f), Y=(op,p,q,r)=>sent(op,'s',p,q,r,ans,f);
+    if(sk==='build'){ if(n==='words')L.push(W('add',a,b,w),W('add',b,a,w)); if(n==='symbols')L.push(Y('add',a,b,w),Y('add',b,a,w)); if(n==='both')L.push(W('add',a,b,w),Y('add',a,b,w)); }
+    else if(sk==='break2'){ if(n==='words')L.push(W('sub',w,b,a),W('sub',w,a,b)); if(n==='symbols')L.push(Y('sub',w,b,a),Y('sub',w,a,b)); if(n==='both')L.push(W('sub',w,b,a),Y('sub',w,b,a)); }
+    else { if(n!=='symbols')L.push(W('sub',w,b,a)); if(n!=='words')L.push(Y('sub',w,b,a)); }
+    return L.join('');
+  }
+  function pageHTML(p){
+    let rows='';
+    for(let i=0;i<perPage();i++){
+      const x=p.facts[i];
+      if(!x){rows+='<div class="bbRow"></div>';continue;}
+      const sents=p.sk==='both'
+        ?`<div class="bbSentCol">${sentences(x,'build',p.ans)}</div><div class="bbSentCol">${sentences(x,'break2',p.ans)}</div>`
+        :`<div class="bbSentCol">${sentences(x,p.sk,p.ans)}</div>`;
+      rows+=`<div class="bbRow"><div class="bbBondCol">${bond(x,p.ans,p.sk==='both'?'build':p.sk)}</div>${sents}</div>`;
+    }
+    return `<div class="bbPage ${p.sk==='both'?'bbLand':''}"><div class="bbPh"><span>Name:</span><span>Date:</span></div>
+      <div class="bbPt"><b>${p.title}</b><i>${p.ans?'ANSWER SHEET':''}</i></div>
+      <div class="bbRows">${rows}</div><div class="bbFoot">© 2026 Numerics. All rights reserved.</div></div>`;
+  }
+  function drawPages(){
+    pages=buildPages();
+    $('bbPages').innerHTML=pages.length?pages.map((p,i)=>`<div class="bbPageBox">${pageHTML(p)}<div class="bbPageLbl">Page ${i+1}${p.ans?' · Answers':''}${p.part?' · '+p.part:''}</div></div>`).join('')
+      :'<div class="bbLegend">Choose at least one fact in the grid.</div>';
+  }
+  function drawPills(){
+    document.querySelectorAll('#bbPanel .bbPills').forEach(p=>p.querySelectorAll('button').forEach(b=>b.classList.toggle('bbOn',S[p.dataset.k]===b.dataset.v)));
+    $('bbPer').value=S.per;
+    $('bbPer').options[2].disabled=S.parts!=='num';
+    document.querySelector('#bbPanel [data-k=bond]').classList.toggle('bbOff',S.skill==='break');
+    $('bbPairOpt').style.display=S.form==='ee'?'':'none';
+    document.querySelector('#bbPanel [data-k=note]').classList.toggle('bbOff',S.form==='ee');
+  }
+  function refresh(){
+    drawPills();drawGrid();drawPages();
+    $('bbCount').textContent=sel.size+(sel.size===1?' fact selected':' facts selected');
+  }
+  function showM(){
+    if(!pages.length){$('bbMPage').innerHTML='<div class="bbPageLbl">No facts chosen.</div>';$('bbMLbl').textContent='';return;}
+    $('bbMPage').innerHTML=pageHTML(pages[mi]);
+    $('bbMLbl').textContent=`Page ${mi+1} of ${pages.length}`;
+  }
+  function createPDF(){
+    if(!pages.length){showMsg('Choose at least one fact in the grid.');return;}
+    const land=S.skill==='both';
+    const css=[...document.querySelectorAll('style')].find(s=>s.textContent.includes('.bbPage{')).textContent;
+    const printCss=`@page{size:letter ${land?'landscape':'portrait'};margin:0.4in}
+      body{margin:0;background:#fff}
+      .bbSheet{page-break-after:always;break-after:page;display:flex;justify-content:center}
+      .bbSheet:last-child{page-break-after:auto;break-after:auto}
+      .bbSheet .bbPage{zoom:${land?1.5:1.55}}
+      @media screen{body{background:#eef0f3}.bbSheet{margin:16px 0}.bbSheet .bbPage{box-shadow:0 2px 8px rgba(0,0,0,.15)}}`;
+    const body=pages.map(p=>`<div class="bbSheet">${pageHTML(p)}</div>`).join('');
+    const name='Numerics_'+pages[0].title.replace(/[^A-Za-z0-9]+/g,'_')+'.html';
+    const doc=`<!doctype html><html><head><meta charset="utf-8"><title>${pages[0].title}</title><style>${css}${printCss}</style></head><body>${body}</body></html>`;
+    if(typeof openPrintWindow==='function')openPrintWindow('',doc,name);
+  }
+  function showMsg(m){ if(typeof showSaveNote==='function')showSaveNote(m); }
+
+  function init(){
+    $('bbGrid').addEventListener('click',onGrid);
+    document.querySelectorAll('#bbPanel .bbPills').forEach(p=>p.addEventListener('click',e=>{
+      const v=e.target.dataset&&e.target.dataset.v; if(!v)return;
+      S[p.dataset.k]=v; if(S.parts!=='num'&&S.per>5)S.per=5; refresh();
+    }));
+    $('bbPer').addEventListener('change',e=>{S.per=+e.target.value;refresh();});
+    $('bbResetB').onclick=()=>{S={...S0};defaults();refresh();};
+    $('bbHelpB').onclick=()=>$('bbHelpM').classList.add('bbShow');
+    $('bbSampleB').onclick=()=>{mi=0;showM();$('bbModal').classList.add('bbShow');};
+    $('bbPrev').onclick=()=>{if(pages.length){mi=(mi-1+pages.length)%pages.length;showM();}};
+    $('bbNext').onclick=()=>{if(pages.length){mi=(mi+1)%pages.length;showM();}};
+    document.querySelectorAll('[data-bbclose]').forEach(b=>b.onclick=()=>b.closest('.bbModal').classList.remove('bbShow'));
+    document.querySelectorAll('.bbModal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('bbShow')}));
+    $('bbCreateB').onclick=createPDF;
+    defaults();refresh();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<!-- ===== end v9 module ===== -->
+
+<div class="section">
+  <div class="selectLayout">
+
+    <div class="twoGrids">
+      <div class="buttonRow">
+        <button class="btn" type="button" onclick="selectAllAddition()">Select all addition</button>
+        <button class="btn" type="button" onclick="clearAddition()">Clear addition</button>
+        <button class="btn" type="button" onclick="selectAllSubtraction()">Select all subtraction</button>
+        <button class="btn" type="button" onclick="clearSubtraction()">Clear subtraction</button>
+        <button class="btn" type="button" onclick="clearAll()">Clear all</button>
+      </div>
+
+      <div class="gridPanel" style="margin-top:18px;">
+        <div class="panelTitle">Addition Facts</div>
+        <div class="gridWrap">
+          <table id="addTable"></table>
+        </div>
+      </div>
+
+      <div class="gridPanel">
+        <div class="panelTitle">Subtraction Facts</div>
+        <div class="gridWrap">
+          <table id="subTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="levelsBox">
+      <div class="levelsTitle">Levels</div>
+
+      <div class="levelsSubtitle">Build</div>
+      <label class="levelRow"><input type="checkbox" id="lvl501" onchange="toggleLevel('5.01', this.checked)"><span>Build 1</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl502" onchange="toggleLevel('5.02', this.checked)"><span>Build 2</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl503" onchange="toggleLevel('5.03', this.checked)"><span>Build 3</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl504" onchange="toggleLevel('5.04', this.checked)"><span>Build 4</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl505" onchange="toggleLevel('5.05', this.checked)"><span>Build 5</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl51" onchange="toggleLevel('5.1', this.checked)"><span>Build Six</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl52" onchange="toggleLevel('5.2', this.checked)"><span>Build Seven</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl53" onchange="toggleLevel('5.3', this.checked)"><span>Build Eight</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl54" onchange="toggleLevel('5.4', this.checked)"><span>Build Nine</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl55" onchange="toggleLevel('5.5', this.checked)"><span>Build Ten</span></label>
+
+      <div class="levelsSubtitle">Break</div>
+      <label class="levelRow"><input type="checkbox" id="lvl601" onchange="toggleLevel('6.01', this.checked)"><span>Break 1</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl602" onchange="toggleLevel('6.02', this.checked)"><span>Break 2</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl603" onchange="toggleLevel('6.03', this.checked)"><span>Break 3</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl604" onchange="toggleLevel('6.04', this.checked)"><span>Break 4</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl605" onchange="toggleLevel('6.05', this.checked)"><span>Break 5</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl61" onchange="toggleLevel('6.1', this.checked)"><span>Break Six</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl62" onchange="toggleLevel('6.2', this.checked)"><span>Break Seven</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl63" onchange="toggleLevel('6.3', this.checked)"><span>Break Eight</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl64" onchange="toggleLevel('6.4', this.checked)"><span>Break Nine</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl65" onchange="toggleLevel('6.5', this.checked)"><span>Break Ten</span></label>
+
+      <div class="levelsSubtitle">Zero More and Less</div>
+      <label class="levelRow"><input type="checkbox" id="lvl11" onchange="toggleLevel('1.1', this.checked)"><span>No more, no less within 5</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl12" onchange="toggleLevel('1.2', this.checked)"><span>No more, no less 6 to 10</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl13" onchange="toggleLevel('1.3', this.checked)"><span>No more, no less within 10</span></label>
+
+      <div class="levelsSubtitle">One More and Less</div>
+      <label class="levelRow"><input type="checkbox" id="lvl21a" onchange="toggleLevel('2.1a', this.checked)"><span>One more, one less within 5, 1 as second addend</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl21b" onchange="toggleLevel('2.1b', this.checked)"><span>One more, one less within 5, 1 as first addend</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl21c" onchange="toggleLevel('2.1c', this.checked)"><span>One more, one less within 5, 1 as first and second addend</span></label>
+
+      <label class="levelRow"><input type="checkbox" id="lvl22a" onchange="toggleLevel('2.2a', this.checked)"><span>One more, one less 6 to 10, 1 as second addend</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl22b" onchange="toggleLevel('2.2b', this.checked)"><span>One more, one less 6 to 10, 1 as first addend</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl22c" onchange="toggleLevel('2.2c', this.checked)"><span>One more, one less 6 to 10, 1 as first and second addend</span></label>
+
+      <label class="levelRow"><input type="checkbox" id="lvl23a" onchange="toggleLevel('2.3a', this.checked)"><span>One more, one less within 10, 1 as second addend</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl23b" onchange="toggleLevel('2.3b', this.checked)"><span>One more, one less within 10, 1 as first addend</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl23c" onchange="toggleLevel('2.3c', this.checked)"><span>One more, one less within 10, 1 as first and second addend</span></label>
+
+      <div class="levelsSubtitle">Two More and Less</div>
+      <label class="levelRow"><input type="checkbox" id="lvl31a" onchange="toggleLevel('3.1a', this.checked)"><span>Two more, two less within 5, 2 as second addend</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl31b" onchange="toggleLevel('3.1b', this.checked)"><span>Two more, two less within 5, 2 as first addend</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl31c" onchange="toggleLevel('3.1c', this.checked)"><span>Two more, two less within 5, 2 as first and second addend</span></label>
+
+      <label class="levelRow"><input type="checkbox" id="lvl32a" onchange="toggleLevel('3.2a', this.checked)"><span>Two more, two less 6 to 10, 2 as second addend</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl32b" onchange="toggleLevel('3.2b', this.checked)"><span>Two more, two less 6 to 10, 2 as first addend</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl32c" onchange="toggleLevel('3.2c', this.checked)"><span>Two more, two less 6 to 10, 2 as first and second addend</span></label>
+
+      <label class="levelRow"><input type="checkbox" id="lvl33a" onchange="toggleLevel('3.3a', this.checked)"><span>Two more, two less within 10, 2 as second addend</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl33b" onchange="toggleLevel('3.3b', this.checked)"><span>Two more, two less within 10, 2 as first addend</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl33c" onchange="toggleLevel('3.3c', this.checked)"><span>Two more, two less within 10, 2 as first and second addend</span></label>
+
+      <div class="levelsSubtitle">Doubles and Halves</div>
+      <label class="levelRow"><input type="checkbox" id="lvl41" onchange="toggleLevel('4.1', this.checked)"><span>Doubles to 10</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl42" onchange="toggleLevel('4.2', this.checked)"><span>Doubles within 20</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl43" onchange="toggleLevel('4.3', this.checked)"><span>Halving within 10</span></label>
+
+      <div class="levelsSubtitle">Doubles and Halves within 20</div>
+      <label class="levelRow"><input type="checkbox" id="lvl71" onchange="toggleLevel('7.1', this.checked)"><span>Doubles 12 to 20</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl72" onchange="toggleLevel('7.2', this.checked)"><span>Doubles within 20</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl73" onchange="toggleLevel('7.3', this.checked)"><span>Halves 12 to 20</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl74" onchange="toggleLevel('7.4', this.checked)"><span>Halves within 20</span></label>
+
+      <div class="levelsSubtitle">Ten and More</div>
+      <label class="levelRow"><input type="checkbox" id="lvl81" onchange="toggleLevel('8.1', this.checked)"><span>Ten and more</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl82" onchange="toggleLevel('8.2', this.checked)"><span>Nine and more</span></label>
+      <label class="levelRow"><input type="checkbox" id="lvl83" onchange="toggleLevel('8.3', this.checked)"><span>Eight and more</span></label>
+    </div>
+
+  </div>
+
+  <div class="buttonRow">
+    <button class="btn" type="button" onclick="selectAllAddition()">Select all addition</button>
+    <button class="btn" type="button" onclick="clearAddition()">Clear addition</button>
+    <button class="btn" type="button" onclick="selectAllSubtraction()">Select all subtraction</button>
+    <button class="btn" type="button" onclick="clearSubtraction()">Clear subtraction</button>
+    <button class="btn" type="button" onclick="clearAll()">Clear all</button>
+  </div>
+</div>
+
+</div>
+
+
+<script>
+const MAX_N = 10
+const SUB_ROW_MAX = 20
+
+const addTable = document.getElementById("addTable")
+const subTable = document.getElementById("subTable")
+const hint = document.getElementById("hint")
+const qTypeEl = document.getElementById("qType")
+const qTypeNote = document.getElementById("qTypeNote")
+
+let manualAdd = new Set()
+let manualSub = new Set()
+
+let pageCount = 1
+let mode = "practice"
+let opChoice = "both"
+let questionsPerPage = 30
+let pattern = "random"
+let eqOrder = "standard"
+
+const activeLevels = new Set()
+
+const addCells = {}
+const subCells = {}
+
+const LEVEL_NAMES = {
+  "1.1":"No more, no less within 5",
+  "1.2":"No more, no less 6 to 10",
+  "1.3":"No more, no less within 10",
+
+  "2.1a":"One more, one less within 5, 1 as second addend",
+  "2.1b":"One more, one less within 5, 1 as first addend",
+  "2.1c":"One more, one less within 5, 1 as first and second addend",
+  "2.2a":"One more, one less 6 to 10, 1 as second addend",
+  "2.2b":"One more, one less 6 to 10, 1 as first addend",
+  "2.2c":"One more, one less 6 to 10, 1 as first and second addend",
+  "2.3a":"One more, one less within 10, 1 as second addend",
+  "2.3b":"One more, one less within 10, 1 as first addend",
+  "2.3c":"One more, one less within 10, 1 as first and second addend",
+
+  "3.1a":"Two more, two less within 5, 2 as second addend",
+  "3.1b":"Two more, two less within 5, 2 as first addend",
+  "3.1c":"Two more, two less within 5, 2 as first and second addend",
+  "3.2a":"Two more, two less 6 to 10, 2 as second addend",
+  "3.2b":"Two more, two less 6 to 10, 2 as first addend",
+  "3.2c":"Two more, two less 6 to 10, 2 as first and second addend",
+  "3.3a":"Two more, two less within 10, 2 as second addend",
+  "3.3b":"Two more, two less within 10, 2 as first addend",
+  "3.3c":"Two more, two less within 10, 2 as first and second addend",
+
+  "4.1":"Doubles to 10",
+  "4.2":"Doubles within 20",
+  "4.3":"Halving within 10",
+
+  "5.01":"Build 1",
+  "5.02":"Build 2",
+  "5.03":"Build 3",
+  "5.04":"Build 4",
+  "5.05":"Build 5",
+  "5.1":"Build Six",
+  "5.2":"Build Seven",
+  "5.3":"Build Eight",
+  "5.4":"Build Nine",
+  "5.5":"Build Ten",
+
+  "6.01":"Break 1",
+  "6.02":"Break 2",
+  "6.03":"Break 3",
+  "6.04":"Break 4",
+  "6.05":"Break 5",
+  "6.1":"Break Six",
+  "6.2":"Break Seven",
+  "6.3":"Break Eight",
+  "6.4":"Break Nine",
+  "6.5":"Break Ten",
+
+  "7.1":"Doubles 12 to 20",
+  "7.2":"Doubles within 20",
+  "7.3":"Halves 12 to 20",
+  "7.4":"Halves within 20",
+
+  "8.1":"Ten and more",
+  "8.2":"Nine and more",
+  "8.3":"Eight and more"
+}
+
+function k(a,b){ return a + "|" + b }
+function parseKey(s){
+  const p = s.split("|")
+  return { a: parseInt(p[0],10), b: parseInt(p[1],10) }
+}
+
+function escapeHtml(s){
+  return String(s)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#39;")
+}
+
+function selectedExpressionsLine(pool){
+  if(!pool.length) return "No expressions selected"
+  const additions = pool.filter(x=>x.op === "add")
+  const subtractions = pool.filter(x=>x.op === "sub")
+  const labels = []
+  if(additions.length){
+    const totals = [...new Set(additions.map(x=>x.a+x.b))].sort((a,b)=>a-b)
+    labels.push("Build " + summarizeNumbers(totals))
+  }
+  if(subtractions.length){
+    const wholes = [...new Set(subtractions.map(x=>x.a))].sort((a,b)=>a-b)
+    labels.push("Break " + summarizeNumbers(wholes))
+  }
+  return labels.join(" and ")
+}
+
+function summarizeNumbers(numbers){
+  if(numbers.length === 1) return String(numbers[0])
+  const contiguous = numbers.every((n,i)=>i===0 || n===numbers[i-1]+1)
+  if(contiguous) return numbers[0] + " to " + numbers[numbers.length-1]
+  return numbers.join(", ")
+}
+
+function anyMakingLevelSelected(){
+  for(const l of activeLevels){
+    if(l.startsWith("5.")) return true
+  }
+  return false
+}
+
+function anyMoreThanTenSelected(){
+  for(const l of activeLevels){
+    if(l.startsWith("8.")) return true
+  }
+  return false
+}
+
+function buildAdditionTable(){
+  addTable.innerHTML = ""
+
+  const hr = document.createElement("tr")
+  const corner = document.createElement("th")
+  corner.className = "corner"
+  hr.appendChild(corner)
+
+  for(let c=0;c<=MAX_N;c++){
+    const th = document.createElement("th")
+    th.className = "colHeader"
+    th.textContent = c
+    hr.appendChild(th)
+  }
+  addTable.appendChild(hr)
+
+  for(let r=0;r<=MAX_N;r++){
+    const tr = document.createElement("tr")
+
+    const rh = document.createElement("th")
+    rh.className = "rowHeader"
+    rh.textContent = r
+    tr.appendChild(rh)
+
+    for(let c=0;c<=MAX_N;c++){
+      const td = document.createElement("td")
+      td.className = "cell"
+      td.textContent = r + " + " + c
+
+      addCells[k(r,c)] = td
+
+      td.onclick = () => {
+        const key = k(r,c)
+        if(manualAdd.has(key)) manualAdd.delete(key)
+        else manualAdd.add(key)
+
+        if(opChoice === "sub") setOp("both")
+        refreshSelections()
+      }
+
+      tr.appendChild(td)
+    }
+    addTable.appendChild(tr)
+  }
+}
+
+function buildSubtractionTable(){
+  subTable.innerHTML = ""
+
+  const hr = document.createElement("tr")
+  const corner = document.createElement("th")
+  corner.className = "corner"
+  hr.appendChild(corner)
+
+  for(let c=0;c<=MAX_N;c++){
+    const th = document.createElement("th")
+    th.className = "colHeader"
+    th.textContent = c
+    hr.appendChild(th)
+  }
+  subTable.appendChild(hr)
+
+  for(let r=0;r<=SUB_ROW_MAX;r++){
+    const tr = document.createElement("tr")
+
+    const rh = document.createElement("th")
+    rh.className = "rowHeader"
+    rh.textContent = r
+    tr.appendChild(rh)
+
+    for(let c=0;c<=MAX_N;c++){
+      const td = document.createElement("td")
+
+      if(r < c){
+        td.className = "cell disabled"
+        td.textContent = ""
+        tr.appendChild(td)
+        continue
+      }
+
+      td.className = "cell"
+      td.textContent = r + " − " + c
+
+      subCells[k(r,c)] = td
+
+      td.onclick = () => {
+        const key = k(r,c)
+        if(manualSub.has(key)) manualSub.delete(key)
+        else manualSub.add(key)
+
+        if(opChoice === "add") setOp("both")
+        refreshSelections()
+      }
+
+      tr.appendChild(td)
+    }
+    subTable.appendChild(tr)
+  }
+}
+
+function setMode(m){
+  mode = m
+  document.getElementById("modePractice").classList.toggle("active", m === "practice")
+  document.getElementById("modeFlash").classList.toggle("active", m === "flashcards")
+  document.getElementById("modeMatching").classList.toggle("active", m === "matching")
+  document.getElementById("matchingOptions").style.display = m === "matching" ? "block" : "none"
+  document.getElementById("modeBB").classList.toggle("active", m === "bb")
+  document.body.classList.toggle("bbMode", m === "bb")
+  document.getElementById("pptOptions").style.display = m === "ppt" ? "block" : "none"
+  document.getElementById("pageCountLabel").textContent = m === "ppt" ? "Number of slide groups" : "Number of pages"
+  document.getElementById("qppLabel").textContent = m === "ppt" ? "Slides per group" : "Questions per page"
+  updateHint()
+}
+
+function setOp(o){
+  opChoice = o
+  document.getElementById("opAdd").classList.toggle("active", o === "add")
+  document.getElementById("opSub").classList.toggle("active", o === "sub")
+  document.getElementById("opBoth").classList.toggle("active", o === "both")
+  updateHint()
+}
+
+function setPages(n){
+  pageCount = n
+  document.querySelectorAll("#pageButtons .choice").forEach(b=>b.classList.remove("active"))
+  Array.from(document.querySelectorAll("#pageButtons .choice")).forEach(btn=>{
+    if(parseInt(btn.textContent,10) === n) btn.classList.add("active")
+  })
+}
+
+function setQuestionsPerPage(n){
+  if(n !== 12 && n !== 18 && n !== 24 && n !== 30) n = 30
+  questionsPerPage = n
+
+  document.querySelectorAll("#qppButtons .choice").forEach(b=>b.classList.remove("active"))
+  Array.from(document.querySelectorAll("#qppButtons .choice")).forEach(btn=>{
+    if(parseInt(btn.textContent,10) === n) btn.classList.add("active")
+  })
+
+  updateHint()
+}
+
+function setPattern(p){
+  pattern = p
+  document.querySelectorAll("#patternButtons .choice").forEach(btn=>{
+    const action = btn.getAttribute("onclick") || ""
+    btn.classList.toggle("active", action.includes("'" + p + "'"))
+  })
+  updateHint()
+}
+
+function setEqOrder(o){
+  eqOrder = o
+  document.querySelectorAll("#orderButtons .choice").forEach(b=>b.classList.remove("active"))
+  const buttons = Array.from(document.querySelectorAll("#orderButtons .choice"))
+  buttons.forEach(btn=>{
+    const t = btn.textContent.trim()
+    const btnOrder = t.includes("No equal") ? "noEquals" : (t.includes("Total") ? "totalFirst" : "standard")
+    if(btnOrder === o) btn.classList.add("active")
+  })
+  updateHint()
+}
+
+function updateHint(){
+  const qt = qTypeEl.value
+
+  if(mode === "matching"){
+    hint.textContent = "Matching cards: 8 per landscape page, with each number and set starting on a new page."
+  }else if(mode === "practice"){
+    const rowsPerCol = Math.floor(questionsPerPage / 3)
+    hint.textContent = "Practice sheets include " + questionsPerPage + " questions per sheet arranged in 3 columns of " + rowsPerCol + "."
+  }else{
+    hint.textContent = "Flashcards include 10 cards per sheet plus a matching answer back sheet."
+  }
+
+  if(qt === "total" && eqOrder === "noEquals") qTypeNote.textContent = "Expression only, without an equal symbol or answer line."
+   else if(qt === "total") qTypeNote.textContent = eqOrder === "totalFirst" ? "Blank is the total: ____ = parts." : "Answer is written on the line."
+  if(qt === "missAdd1") qTypeNote.textContent = eqOrder === "totalFirst" ? "Total is shown first. Blank is the first addend." : "Blank is the first addend."
+  if(qt === "missAdd2") qTypeNote.textContent = eqOrder === "totalFirst" ? "Total is shown first. Blank is the second addend." : "Blank is the second addend."
+  if(qt === "missMinuend") qTypeNote.textContent = eqOrder === "totalFirst" ? "Total is shown first. Blank is the minuend." : "Blank is the minuend."
+  if(qt === "missSubtrahend") qTypeNote.textContent = eqOrder === "totalFirst" ? "Total is shown first. Blank is the subtrahend." : "Blank is the subtrahend."
+}
+
+function addPairsForTotal(total){
+  const add = []
+  for(let a=0;a<=MAX_N;a++){
+    const b = total - a
+    if(b < 0 || b > MAX_N) continue
+    add.push([a,b])
+  }
+  return add
+}
+
+function doublesToTen(){
+  const add = []
+  for(let a=0;a<=5;a++) add.push([a,a])
+  return add
+}
+
+function doublesWithin20(){
+  const add = []
+  for(let a=0;a<=10;a++) add.push([a,a])
+  return add
+}
+
+function halvesWithin20(){
+  const sub = []
+  sub.push([0,0])
+  for(let a=2;a<=20;a+=2){
+    sub.push([a, a/2])
+  }
+  return sub
+}
+
+function doubles12to20(){
+  const add = []
+  for(let a=6;a<=10;a++) add.push([a,a])
+  return add
+}
+
+function halves12to20(){
+  const sub = []
+  for(let a=12;a<=20;a+=2){
+    sub.push([a, a/2])
+  }
+  return sub
+}
+
+function beyondTenFixedLeft(fixed){
+  const add = []
+  const minMore = Math.max(1, 11 - fixed)
+  for(let more=minMore; more<=MAX_N; more++){
+    const sum = fixed + more
+    if(sum <= 10) continue
+    add.push([fixed, more])
+    add.push([more, fixed])
+  }
+  return add
+}
+
+function fixedAddendFactsWithRange(rangeMin, rangeMax, fixed, modeId){
+  const add = []
+  const sub = []
+
+  const min = Math.max(0, rangeMin)
+  const max = Math.min(MAX_N, rangeMax)
+
+  const addSecond = () => {
+    for(let x=min;x<=max;x++){
+      add.push([x, fixed])
+      if(x >= fixed) sub.push([x, fixed])
+    }
+  }
+
+  const addFirst = () => {
+    for(let x=min;x<=max;x++){
+      add.push([fixed, x])
+      if(fixed >= x) sub.push([fixed, x])
+    }
+  }
+
+  if(modeId === "second") addSecond()
+  if(modeId === "first") addFirst()
+  if(modeId === "both"){ addSecond(); addFirst() }
+
+  return { add, sub }
+}
+
+function levelFacts(level){
+  if(level === "1.1"){
+    const add = []
+    const sub = []
+    for(let a=0;a<=5;a++){
+      add.push([a,0])
+      add.push([0,a])
+      sub.push([a,0])
+    }
+    return { add, sub }
+  }
+
+  if(level === "1.2"){
+    const add = []
+    const sub = []
+    for(let a=6;a<=10;a++){
+      add.push([a,0])
+      add.push([0,a])
+      sub.push([a,0])
+    }
+    return { add, sub }
+  }
+
+  if(level === "1.3"){
+    const add = []
+    const sub = []
+    for(let a=0;a<=10;a++){
+      add.push([a,0])
+      add.push([0,a])
+      sub.push([a,0])
+    }
+    return { add, sub }
+  }
+
+  if(level === "2.1a") return fixedAddendFactsWithRange(0,5,1,"second")
+  if(level === "2.1b") return fixedAddendFactsWithRange(0,5,1,"first")
+  if(level === "2.1c") return fixedAddendFactsWithRange(0,5,1,"both")
+
+  if(level === "2.2a") return fixedAddendFactsWithRange(6,10,1,"second")
+  if(level === "2.2b") return fixedAddendFactsWithRange(6,10,1,"first")
+  if(level === "2.2c") return fixedAddendFactsWithRange(6,10,1,"both")
+
+  if(level === "2.3a") return fixedAddendFactsWithRange(0,10,1,"second")
+  if(level === "2.3b") return fixedAddendFactsWithRange(0,10,1,"first")
+  if(level === "2.3c") return fixedAddendFactsWithRange(0,10,1,"both")
+
+  if(level === "3.1a") return fixedAddendFactsWithRange(0,5,2,"second")
+  if(level === "3.1b") return fixedAddendFactsWithRange(0,5,2,"first")
+  if(level === "3.1c") return fixedAddendFactsWithRange(0,5,2,"both")
+
+  if(level === "3.2a") return fixedAddendFactsWithRange(6,10,2,"second")
+  if(level === "3.2b") return fixedAddendFactsWithRange(6,10,2,"first")
+  if(level === "3.2c") return fixedAddendFactsWithRange(6,10,2,"both")
+
+  if(level === "3.3a") return fixedAddendFactsWithRange(0,10,2,"second")
+  if(level === "3.3b") return fixedAddendFactsWithRange(0,10,2,"first")
+  if(level === "3.3c") return fixedAddendFactsWithRange(0,10,2,"both")
+
+  if(level === "4.1") return { add: doublesToTen(), sub:[] }
+  if(level === "4.2") return { add: doublesWithin20(), sub:[] }
+  if(level === "4.3"){
+    const sub = []
+    sub.push([0,0])
+    for(let a=2;a<=10;a+=2) sub.push([a, a/2])
+    return { add:[], sub }
+  }
+
+  if(level === "5.01") return { add: addPairsForTotal(1), sub:[] }
+  if(level === "5.02") return { add: addPairsForTotal(2), sub:[] }
+  if(level === "5.03") return { add: addPairsForTotal(3), sub:[] }
+  if(level === "5.04") return { add: addPairsForTotal(4), sub:[] }
+  if(level === "5.05") return { add: addPairsForTotal(5), sub:[] }
+  if(level === "5.1") return { add: addPairsForTotal(6), sub:[] }
+  if(level === "5.2") return { add: addPairsForTotal(7), sub:[] }
+  if(level === "5.3") return { add: addPairsForTotal(8), sub:[] }
+  if(level === "5.4") return { add: addPairsForTotal(9), sub:[] }
+  if(level === "5.5") return { add: addPairsForTotal(10), sub:[] }
+
+  if(level === "6.01"){ const sub=[]; for(let b=0;b<=1;b++) sub.push([1,b]); return { add:[], sub } }
+  if(level === "6.02"){ const sub=[]; for(let b=0;b<=2;b++) sub.push([2,b]); return { add:[], sub } }
+  if(level === "6.03"){ const sub=[]; for(let b=0;b<=3;b++) sub.push([3,b]); return { add:[], sub } }
+  if(level === "6.04"){ const sub=[]; for(let b=0;b<=4;b++) sub.push([4,b]); return { add:[], sub } }
+  if(level === "6.05"){ const sub=[]; for(let b=0;b<=5;b++) sub.push([5,b]); return { add:[], sub } }
+  if(level === "6.1"){ const sub=[]; for(let b=0;b<=6;b++) sub.push([6,b]); return { add:[], sub } }
+  if(level === "6.2"){ const sub=[]; for(let b=0;b<=7;b++) sub.push([7,b]); return { add:[], sub } }
+  if(level === "6.3"){ const sub=[]; for(let b=0;b<=8;b++) sub.push([8,b]); return { add:[], sub } }
+  if(level === "6.4"){ const sub=[]; for(let b=0;b<=9;b++) sub.push([9,b]); return { add:[], sub } }
+  if(level === "6.5"){ const sub=[]; for(let b=0;b<=10;b++) sub.push([10,b]); return { add:[], sub } }
+
+  if(level === "7.1") return { add: doubles12to20(), sub:[] }
+  if(level === "7.2") return { add: doublesWithin20(), sub:[] }
+  if(level === "7.3") return { add:[], sub: halves12to20() }
+  if(level === "7.4") return { add:[], sub: halvesWithin20() }
+
+  if(level === "8.1") return { add: beyondTenFixedLeft(10), sub:[] }
+  if(level === "8.2") return { add: beyondTenFixedLeft(9), sub:[] }
+  if(level === "8.3") return { add: beyondTenFixedLeft(8), sub:[] }
+
+  return { add:[], sub:[] }
+}
+
+function getLevelSets(){
+  const levelAdd = new Set()
+  const levelSub = new Set()
+
+  activeLevels.forEach(level=>{
+    const f = levelFacts(level)
+    f.add.forEach(([a,b])=>levelAdd.add(k(a,b)))
+    f.sub.forEach(([a,b])=>levelSub.add(k(a,b)))
+  })
+
+  return { levelAdd, levelSub }
+}
+
+function refreshSelections(){
+  const { levelAdd, levelSub } = getLevelSets()
+  const unionAdd = new Set([...manualAdd, ...levelAdd])
+  const unionSub = new Set([...manualSub, ...levelSub])
+
+  for(let a=0;a<=MAX_N;a++){
+    for(let b=0;b<=MAX_N;b++){
+      const key = a + "|" + b
+      const addCell = addCells[key]
+      if(addCell){
+        addCell.classList.toggle("selected", unionAdd.has(key))
+        addCell.classList.toggle("levelSelected", levelAdd.has(key))
+      }
+    }
+  }
+
+  for(let a=0;a<=SUB_ROW_MAX;a++){
+    for(let b=0;b<=MAX_N;b++){
+      const key = a + "|" + b
+      const subCell = subCells[key]
+      if(subCell){
+        subCell.classList.toggle("selected", unionSub.has(key))
+        subCell.classList.toggle("levelSelected", levelSub.has(key))
+      }
+    }
+  }
+}
+
+function toggleLevel(level, on){
+  if(on) activeLevels.add(level)
+  else activeLevels.delete(level)
+
+  // v7: Build / "and more" levels only switch to addition when no
+  // subtraction (Break) facts are also selected; otherwise keep Both.
+  if(anyMakingLevelSelected() || anyMoreThanTenSelected()){
+    const { levelSub } = getLevelSets()
+    setOp(levelSub.size || manualSub.size ? "both" : "add")
+  }
+
+  refreshSelections()
+}
+
+function selectAllAddition(){
+  for(let a=0;a<=MAX_N;a++){
+    for(let b=0;b<=MAX_N;b++) manualAdd.add(k(a,b))
+  }
+  if(opChoice === "sub") setOp("both")
+  refreshSelections()
+}
+
+function syncLevelCheckboxes(){
+  document.querySelectorAll('.levelsBox input[type="checkbox"]').forEach(el=>{
+    const match = el.getAttribute('onchange')?.match(/toggleLevel\('([^']+)'/)
+    if(match) el.checked = activeLevels.has(match[1])
+  })
+}
+
+function clearAddition(){
+  manualAdd.clear()
+  for(const level of [...activeLevels]){
+    if(levelFacts(level).add.length) activeLevels.delete(level)
+  }
+  syncLevelCheckboxes()
+  refreshSelections()
+}
+
+function selectAllSubtraction(){
+  for(let a=0;a<=SUB_ROW_MAX;a++){
+    for(let b=0;b<=Math.min(a, MAX_N);b++) manualSub.add(k(a,b))
+  }
+  if(opChoice === "add") setOp("both")
+  refreshSelections()
+}
+
+function clearSubtraction(){
+  manualSub.clear()
+  for(const level of [...activeLevels]){
+    if(levelFacts(level).sub.length) activeLevels.delete(level)
+  }
+  syncLevelCheckboxes()
+  refreshSelections()
+}
+
+function clearAll(){
+  manualAdd.clear()
+  manualSub.clear()
+  activeLevels.clear()
+  syncLevelCheckboxes()
+
+  setOp("both")
+  refreshSelections()
+}
+
+function getPool(){
+  const { levelAdd, levelSub } = getLevelSets()
+  const unionAdd = new Set([...manualAdd, ...levelAdd])
+  const unionSub = new Set([...manualSub, ...levelSub])
+
+  const pool = []
+
+  if(opChoice === "add" || opChoice === "both"){
+    unionAdd.forEach(s=>{
+      const p = parseKey(s)
+      pool.push({ op:"add", a:p.a, b:p.b })
+    })
+  }
+
+  if(opChoice === "sub" || opChoice === "both"){
+    unionSub.forEach(s=>{
+      const p = parseKey(s)
+      pool.push({ op:"sub", a:p.a, b:p.b })
+    })
+  }
+
+  return pool
+}
+
+function pickFrom(pool){
+  return pool[Math.floor(Math.random() * pool.length)]
+}
+
+function shuffleCopy(arr){
+  const a = arr.slice()
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random() * (i + 1))
+    const tmp = a[i]
+    a[i] = a[j]
+    a[j] = tmp
+  }
+  return a
+}
+
+function valAnswer(item){
+  return item.op === "add" ? item.a + item.b : item.a - item.b
+}
+
+function blankInline(){
+  return "____"
+}
+
+function fmtQuestion(item, qType){
+  const a = item.a
+  const b = item.b
+
+  if(item.op === "add"){
+    const t = a + b
+
+     if(eqOrder === "noEquals"){
+       if(qType === "total") return { text: a + " + " + b, needsLine: true }
+       if(qType === "missAdd1") return { text: blankInline() + " + " + b, needsLine: false }
+       if(qType === "missAdd2") return { text: a + " + " + blankInline(), needsLine: false }
+       return { text: a + " + " + b, needsLine: false }
+     }
+
+    if(eqOrder === "totalFirst"){
+      if(qType === "total") return { text: blankInline() + " = " + a + " + " + b, needsLine: false }
+      if(qType === "missAdd1") return { text: t + " = " + blankInline() + " + " + b, needsLine: false }
+      if(qType === "missAdd2") return { text: t + " = " + a + " + " + blankInline(), needsLine: false }
+      return { text: blankInline() + " = " + a + " + " + b, needsLine: false }
+    }else{
+      if(qType === "total") return { text: a + " + " + b + " = ", needsLine: true }
+      if(qType === "missAdd1") return { text: blankInline() + " + " + b + " = " + t, needsLine: false }
+      if(qType === "missAdd2") return { text: a + " + " + blankInline() + " = " + t, needsLine: false }
+      return { text: a + " + " + b + " = ", needsLine: true }
+    }
+  }
+
+  const d = a - b
+
+   if(eqOrder === "noEquals"){
+     if(qType === "missSubtrahend") return { text: a + " − " + blankInline(), needsLine: false }
+     if(qType === "missMinuend") return { text: blankInline() + " − " + b, needsLine: false }
+     return { text: a + " − " + b, needsLine: qType === "total" }
+   }
+
+  if(eqOrder === "totalFirst"){
+    if(qType === "total") return { text: blankInline() + " = " + a + " − " + b, needsLine: false }
+    if(qType === "missSubtrahend") return { text: d + " = " + a + " − " + blankInline(), needsLine: false }
+    if(qType === "missMinuend") return { text: d + " = " + blankInline() + " − " + b, needsLine: false }
+    return { text: blankInline() + " = " + a + " − " + b, needsLine: false }
+  }else{
+    if(qType === "total") return { text: a + " − " + b + " = ", needsLine: true }
+    if(qType === "missSubtrahend") return { text: a + " − " + blankInline() + " = " + d, needsLine: false }
+    if(qType === "missMinuend") return { text: blankInline() + " − " + b + " = " + d, needsLine: false }
+    return { text: a + " − " + b + " = ", needsLine: true }
+  }
+}
+
+function compatiblePool(pool, qType){
+  if(qType === "missAdd1" || qType === "missAdd2") return pool.filter(x=>x.op === "add")
+  if(qType === "missMinuend" || qType === "missSubtrahend") return pool.filter(x=>x.op === "sub")
+  return pool
+}
+
+function orderedFacts(pool){
+  return pool.slice().sort((x,y)=>
+    (x.op === "add" ? x.a + x.b : x.a) - (y.op === "add" ? y.a + y.b : y.a) ||
+    x.op.localeCompare(y.op) ||
+    (x.op === "add" ? x.a : x.b) - (y.op === "add" ? y.a : y.b) ||
+    x.a - y.a || x.b - y.b
+  )
+}
+
+function generateQuestions(pool){
+  const out = []
+  if(pattern === "random"){
+    for(let i=0;i<questionsPerPage;i++) out.push(pickFrom(pool))
+    return out
+  }
+  const sorted = orderedFacts(pool)
+  const sequence = pattern === "threeeach"
+    ? sorted.flatMap(item => [item, item, item])
+    : sorted
+  for(let i=0;i<questionsPerPage;i++) out.push(sequence[i % sequence.length])
+  return out
+}
+
+function generate(){
+  if(mode === "matching"){ generateMatchingCards(); return; }
+  // v7: respect the Addition only / Subtraction only / Both choice.
+
+  let pool = getPool()
+
+  if(pool.length === 0){
+    const anyManual = manualAdd.size > 0 || manualSub.size > 0
+    if(anyManual){
+      setOp("both")
+      pool = getPool()
+    }
+  }
+
+  if(pool.length === 0){
+    alert("Select at least one fact.")
+    return
+  }
+
+  if(mode === "practice"){
+    const qt = qTypeEl.value
+    const compat = compatiblePool(pool, qt)
+    if(compat.length === 0){
+      alert("That practice sheet format does not match your current operation choice.")
+      return
+    }
+    generateWorksheets(compat, qt)
+    return
+  }
+
+  generateFlashcards(pool)
+}
+
+const ROD_COLORS = ["#FFFFFF","#FFFFFF","#D92929","#89B94D","#A45A9F","#E7CA38","#24783B","#252525","#9B5B37","#3978B7","#E59A37"];
+function rodSvg(item){
+  const a=item.op==="add"?item.a:item.a-item.b;
+  const b=item.op==="add"?item.b:item.b;
+  const parts=[a,b].filter(n=>n>0);
+  const unit=23, h=23, total=parts.reduce((x,y)=>x+y,0);
+  const width=Math.max(150,total*unit+12), start=(width-total*unit)/2;
+  let x=start, shapes="";
+  for(const n of parts){
+    const w=n*unit, color=ROD_COLORS[n]||"#CCCCCC";
+    shapes+=`<rect x="${x}" y="3" width="${w}" height="${h}" fill="${color}" stroke="#444" stroke-width="1.3"/>`;
+    shapes+=`<text x="${x+w/2}" y="19" font-family="Century Gothic, Arial" font-size="13" font-weight="bold" text-anchor="middle" fill="${[6,7,9].includes(n)?'#FFFFFF':'#111111'}">${n}</text>`;
+    if(item.op==="sub" && n===b && b>0){
+      shapes+=`<path d="M ${x+3} 5 L ${x+w-3} 24 M ${x+w-3} 5 L ${x+3} 24" stroke="#111" stroke-width="2.8"/>`;
+    }
+    x+=w;
+  }
+  return `<svg viewBox="0 0 ${width} 30" width="${width}" height="30" aria-label="Cuisenaire rods">${shapes}</svg>`;
+}
+function drawPptRods(slide,item,Shape,addText){
+  const a=item.op==="add"?item.a:item.a-item.b, b=item.op==="add"?item.b:item.b;
+  const parts=[a,b].filter(n=>n>0), unit=0.65, total=parts.reduce((x,y)=>x+y,0);
+  let x=(13.333-total*unit)/2, y=4.0;
+  for(const n of parts){
+    const w=n*unit, color=(ROD_COLORS[n]||"#CCCCCC").slice(1);
+    slide.addShape(Shape.rect,{x,y,w,h:0.65,line:{color:"444444",width:1.3},fill:{color}});
+    addText(slide,String(n),x,y+0.08,w,0.48,25,{color:[6,7,9].includes(n)?"FFFFFF":"111111",bold:true});
+    if(item.op==="sub" && n===b && b>0){
+      slide.addShape(Shape.line,{x:x+0.07,y:y+0.07,w:w-0.14,h:0.51,line:{color:"111111",width:3}});
+      slide.addShape(Shape.line,{x:x+w-0.07,y:y+0.07,w:-(w-0.14),h:0.51,line:{color:"111111",width:3}});
+    }
+    x+=w;
+  }
+}
+
+function generateWorksheets(pool, qType){
+  const showRods = document.getElementById("showRodPictures").checked
+  const effectivePerPage = showRods ? 12 : questionsPerPage
+  let pagesHtml = ""
+  const levelsLine = escapeHtml(selectedExpressionsLine(pool))
+  const rowsPerCol = Math.floor(effectivePerPage / 3)
+  // Generate the complete sequence once so later pages continue where earlier pages end.
+  const totalQuestions = pageCount * effectivePerPage
+  const originalQuestionsPerPage = questionsPerPage
+  questionsPerPage = totalQuestions
+  let allQuestions
+  try { allQuestions = generateQuestions(pool) }
+  finally { questionsPerPage = originalQuestionsPerPage }
+
+  for(let p=0;p<pageCount;p++){
+    const qs = allQuestions.slice(p * effectivePerPage, (p + 1) * effectivePerPage)
+    let cols = ""
+
+    for(let c=0;c<3;c++){
+      let col = ""
+      for(let r=0;r<rowsPerCol;r++){
+        const idx = c * rowsPerCol + r
+        const q = qs[idx]
+        const qObj = fmtQuestion(q, qType)
+        const line = qObj.needsLine ? "<span class='ans'></span>" : ""
+        col += showRods ? "<div class='rodQuestion'><div class='rodPicture'>" + rodSvg(q) + "</div><div class='q'>" + escapeHtml(qObj.text) + line + "</div></div>" : "<div class='q'>" + escapeHtml(qObj.text) + line + "</div>"
+      }
+      cols += "<div class='col'>" + col + "</div>"
+    }
+
+    const title = "Symbolic Practice"
+
+    pagesHtml += `
+  <div class="printPage">
+    <div class="printHeader">
+      <div class="worksheetTitle">${escapeHtml(title)}</div>
+      <div class="worksheetLevels">${levelsLine}</div>
+      <div class="nameDateRow">
+        <span class="label">Name</span><span class="line"></span>
+        <span class="gap"></span>
+        <span class="label">Date</span><span class="line"></span>
+      </div>
+    </div>
+
+    <div class="centerFrame">
+      <div class="worksheet">
+        <div class="cols">${cols}</div>
+      </div>
+    </div>
+  </div>
+`
+  }
+
+  openPrintWindow(pagesHtml)
+}
+
+
+function setMatchingNumbers(checked){
+  document.querySelectorAll('.matchingNumber').forEach(x=>{x.checked=checked;});
+}
+
+function generateMatchingCards(){
+  const selected = Array.from(document.querySelectorAll('.matchingSet:checked')).map(x=>x.value);
+  if(!selected.length){alert('Select at least one matching set.');return;}
+  const numbers = Array.from(document.querySelectorAll('.matchingNumber:checked')).map(x=>Number(x.value)).sort((a,b)=>a-b);
+  if(!numbers.length){alert('Select at least one number.');return;}
+  const blue='#287BBD', gold='#E9B33B', red='#D32F2F';
+  // Draw at the original Word card dot diameter, about 0.395 inches.
+  // A single SVG prevents the two parts from shrinking independently.
+  function dots(total, first, crossed){
+    const diameter=38, gap=10, step=diameter+gap;
+    const cols=Math.min(total,5), rows=Math.ceil(total/5);
+    const startX=(334-(cols-1)*step)/2;
+    let marks='';
+    for(let i=0;i<total;i++){
+      const row=Math.floor(i/5), col=i%5;
+      const x=startX+col*step;
+      const y=rows===1?39:19+row*43;
+      const color=i<first?blue:gold;
+      marks+=`<circle cx="${x}" cy="${y}" r="19" fill="${color}"/>`;
+      if(crossed && i>=first){
+        marks+=`<path d="M${x-15} ${y-15} L${x+15} ${y+15} M${x+15} ${y-15} L${x-15} ${y+15}" stroke="${red}" stroke-width="4" stroke-linecap="round"/>`;
+      }
+    }
+    return `<svg viewBox="0 0 334 82" width="334" height="82" aria-label="${total} dots">${marks}</svg>`;
+  }
+  function phrase(t,kind,a,b,ans){
+    if(kind==='words') return t==='add'?`${a} plus ${b} equals ${ans}`:`${a} minus ${b} equals ${ans}`;
+    const base=t==='add'?`${a} and ${b}`:`${a} take away ${b}`;
+    return kind==='is'?`${base} is ${ans}`:base;
+  }
+  function symbols(t,kind,a,b,ans){const exp=`${a} ${t==='add'?'+':'−'} ${b}`;return kind==='plain'?exp:`${exp} = ${ans}`;}
+  function styledWords(s){return s.split(/(\d+)/g).map(x=>/^\d+$/.test(x)?`<strong>${x}</strong>`:x).join('');}
+  function picture(t,n,a,b,kind){
+    const art=t==='add'?dots(n,a,false):dots(n,n-b,true);
+    return `<div class="matchCard"><div class="dotart">${art}</div><div class="cardWords">${styledWords(phrase(t,kind,a,b,t==='add'?n:n-b))}</div></div>`;
+  }
+  function symbolic(t,n,a,b,kind){return `<div class="matchCard"><div class="symbolic">${symbols(t,kind,a,b,t==='add'?n:n-b)}</div></div>`;}
+  let pages='';
+  for(const n of numbers){for(const kind of selected){
+    const cards=[];
+    for(let a=n;a>=0;a--){const b=n-a;cards.push(picture('add',n,a,b,kind),symbolic('add',n,a,b,kind));}
+    for(let b=0;b<=n;b++){cards.push(picture('sub',n,n,b,kind),symbolic('sub',n,n,b,kind));}
+    for(let i=0;i<cards.length;i+=8){
+      pages+=`<section class="matchingPage"><div class="matchGrid">${cards.slice(i,i+8).join('')}</div><div class="matchFooter">© 2026 Numerics. All rights reserved.</div></section>`;
+    }
+  }}
+  const css=`@page{size:letter landscape;margin:0}*{box-sizing:border-box}body{margin:0;font-family:'Century Gothic',Arial,sans-serif}.matchingPage{width:11in;height:8.5in;padding:.35in .4in .45in;page-break-after:always;position:relative}.matchGrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);height:100%;border-left:1px solid #777;border-top:1px solid #777}.matchCard{border-right:1px solid #777;border-bottom:1px solid #777;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;padding:4px}.dotart{display:flex;align-items:center;justify-content:center;width:100%;height:94px}.dotart svg{width:334px;max-width:100%;height:82px}.cardWords{font-size:26pt;font-weight:400;text-align:center;line-height:1.12;max-width:100%;white-space:normal;overflow-wrap:normal}.symbolic{font-size:26pt;font-weight:700}.matchFooter{position:absolute;bottom:.12in;left:0;right:0;text-align:center;font-size:8pt}@media screen{body{background:#ddd}.matchingPage{background:white;margin:12px auto;box-shadow:0 1px 8px #aaa}}`;
+  openPrintWindow("", `<!doctype html><html><head><meta charset="utf-8"><title>Numerics Matching Cards</title><style>${css}</style></head><body>${pages}</body></html>`, "Numerics_Matching_Cards.html");
+}
+
+function generateFlashcards(pool){
+  function makeSetOfTen(){
+    const ten = []
+    for(let i=0;i<10;i++) ten.push(pickFrom(pool))
+    return ten
+  }
+
+  function chunkIntoRows(cards){
+    const rows = []
+    for(let r=0;r<5;r++) rows.push([cards[r*2], cards[r*2+1]])
+    return rows
+  }
+
+  function fmtFront(item){
+    return item.op === "add" ? item.a + " + " + item.b : item.a + " − " + item.b
+  }
+
+  let pagesHtml = ""
+
+  for(let p=0;p<pageCount;p++){
+    const cards = makeSetOfTen()
+    const rows = chunkIntoRows(cards)
+
+    let fronts = ""
+    for(const row of rows){
+      fronts += "<div class='card'>" + escapeHtml(fmtFront(row[0])) + "</div>"
+      fronts += "<div class='card'>" + escapeHtml(fmtFront(row[1])) + "</div>"
+    }
+
+    let backs = ""
+    for(const row of rows){
+      const leftAns = valAnswer(row[0])
+      const rightAns = valAnswer(row[1])
+      backs += "<div class='card'>" + escapeHtml(String(rightAns)) + "</div>"
+      backs += "<div class='card'>" + escapeHtml(String(leftAns)) + "</div>"
+    }
+
+    pagesHtml += `
+      <div class="printPage">
+        <div class="centerFrame">
+          <div class="cardsGrid">${fronts}</div>
+        </div>
+      </div>
+      <div class="printPage">
+        <div class="centerFrame">
+          <div class="cardsGrid">${backs}</div>
+        </div>
+      </div>
+    `
+  }
+
+  openPrintWindow(pagesHtml, null, "Numerics_Flashcards.html")
+}
+
+
+// v8: the artifact viewer blocks printing and pop-ups, so files are saved
+// with the viewer's download prompt and printed from the saved file.
+async function saveFileForViewer(filename, data){
+  let dl = null
+  try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null } catch(e) { dl = null }
+  if(!dl) return false
+  try { await dl.save({ filename, data }); return true }
+  catch(err){
+    const code = err && err.code
+    if(code === "declined") return true
+    if(code === "host_unavailable") { showSaveNote("This app can't save files. Open the generator in a browser on a computer."); return true }
+    showSaveNote("The file could not be saved (" + (code || "error") + ").")
+    return true
+  }
+}
+function showSaveNote(msg){
+  let n = document.getElementById("numericsSaveNote")
+  if(!n){ n = document.createElement("div"); n.id = "numericsSaveNote"; n.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:100000;background:#1f2f4f;color:#fff;padding:12px 18px;border-radius:8px;font:15px 'Century Gothic',Arial,sans-serif"; document.body.appendChild(n) }
+  n.textContent = msg; n.style.display = "block"
+  clearTimeout(showSaveNote.t); showSaveNote.t = setTimeout(()=>{ n.style.display = "none" }, 6000)
+}
+function printableDoc(html){
+  // Opens the print dialog by itself when the saved file is opened in a browser.
+  const autoPrint = '<style>@media print{.nxPrintBar{display:none!important}}</style><div class="nxPrintBar" style="position:fixed;top:10px;right:10px;z-index:9;"><button onclick="window.print()" style="padding:10px 16px;font-size:15px;cursor:pointer">Print</button></div><script>window.addEventListener("load",function(){setTimeout(function(){window.print()},400)})<\/script>'
+  return html.replace(/<\/body>/i, autoPrint + '</body>')
+}
+async function printOrSave(frame, filename){
+  const saved = await saveFileForViewer(filename, printableDoc(frame.srcdoc))
+  if(saved) return
+  try { frame.contentWindow.focus(); frame.contentWindow.print() }
+  catch(e){ showSaveNote("Printing is unavailable here. Open the generator in a full browser.") }
+}
+
+function openPrintWindow(pagesHtml, fullDoc, fileName){
+  // Reusable preview: never navigate away from or replace the generator.
+  let overlay = document.getElementById("numericsPreviewOverlay");
+  if(!overlay){
+    overlay = document.createElement("div");
+    overlay.id = "numericsPreviewOverlay";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#f2f4f7;display:flex;flex-direction:column;";
+    const toolbar = document.createElement("div");
+    toolbar.style.cssText = "display:flex;gap:12px;align-items:center;justify-content:center;padding:12px;background:white;border-bottom:1px solid #ccc;flex-shrink:0;";
+    const back = document.createElement("button");
+    back.type = "button";
+    back.textContent = "Back to generator";
+    back.style.cssText = "padding:12px 18px;font-size:16px;cursor:pointer;";
+    back.onclick = () => {overlay.style.display="none";document.body.style.overflow="";};
+    const print = document.createElement("button");
+    print.type = "button";
+    print.textContent = "Save to print";
+    print.style.cssText = "padding:12px 18px;font-size:16px;cursor:pointer;";
+    print.onclick = () => {
+      const frame = document.getElementById("numericsPreviewFrame");
+      printOrSave(frame, frame.dataset.fileName || "Numerics_Practice.html");
+    };
+    toolbar.append(back,print);
+    const frame = document.createElement("iframe");
+    frame.id = "numericsPreviewFrame";
+    frame.title = "Generated Numerics practice";
+    frame.style.cssText = "width:100%;flex:1;border:0;background:white;";
+    overlay.append(toolbar,frame);
+    document.body.appendChild(overlay);
+  }
+  const frame = document.getElementById("numericsPreviewFrame");
+  const printStyles = `
+
+    @page{ margin: 30px; }
+    html, body{ height: 100%; }
+    body{ font-family: 'Century Gothic', Arial, sans-serif; margin: 0; color:#111; background:#fff; }
+
+    .noPrint{
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+    }
+
+    .printBtn{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:8px 12px;
+      border:1px solid #777;
+      background:#fff;
+      cursor:pointer;
+      border-radius:10px;
+      font-size:14px;
+    }
+
+    .printIcon{ width:18px; height:18px; display:inline-block; }
+
+    .printPage{
+      page-break-after: always;
+      min-height: calc(11in - 60px);
+      padding-top: 110px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      box-sizing:border-box;
+    }
+
+    .printHeader{
+      position: fixed;
+      top: 30px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .centerFrame{
+      width:100%;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding-top: 8px;
+      box-sizing:border-box;
+    }
+
+    .worksheet{
+      width: 860px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
+
+    .worksheetTitle{
+      font-weight:700;
+      font-size:18px;
+      text-align:center;
+      margin-bottom: 8px;
+    }
+
+    .worksheetLevels{
+      font-size:13px;
+      text-align:center;
+      margin-bottom: 12px;
+      width: 860px;
+    }
+
+    .nameDateRow{
+      width: 860px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      font-size:14px;
+      margin-bottom: 0;
+    }
+
+    .nameDateRow .label{ margin-right: 10px; white-space:nowrap; }
+    .nameDateRow .line{
+      display:inline-block;
+      width: 240px;
+      border-bottom: 2px solid #111;
+      height: 16px;
+    }
+    .nameDateRow .gap{ display:inline-block; width: 40px; }
+
+    .cols{
+      display:grid;
+      grid-template-columns: repeat(3, auto);
+      column-gap: 80px;
+      justify-content:center;
+      margin-top: 10px;
+    }
+
+    .col{ display:flex; flex-direction:column; }
+
+    .q{
+      font-size:22px;
+      line-height:2.9;
+      padding:8px 0;
+      white-space:nowrap;
+    }
+
+    .ans{
+      display:inline-block;
+      width:70px;
+      border-bottom:2px solid #111;
+      margin-left:14px;
+      vertical-align:baseline;
+    }
+
+    .rodQuestion{height:125px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;}
+    .rodPicture{height:39px;margin-bottom:16px;display:flex;align-items:center;justify-content:center;}
+    .rodQuestion .q{line-height:1.5;padding:0;font-size:20px;}
+    .cardsGrid{
+      width: 820px;
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(5, auto);
+      gap: 30px;
+    }
+
+    .card{
+      border:2px solid #111;
+      border-radius:10px;
+      height:130px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:48px;
+      font-weight:700;
+      line-height:1;
+    }
+
+      @media print{
+       .noPrint{display:none;}
+       .printPage{
+        height:auto;
+              min-height: calc(11in - 60px);
+              align-items:flex-start;
+       justify-content:flex-start;
+       }
+    }
+  `;
+  frame.dataset.fileName = fileName || "Numerics_Symbolic_Practice.html";
+  frame.srcdoc = fullDoc || ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+printStyles+'</style></head><body>'+pagesHtml+'</body></html>');
+  overlay.style.display = "flex";
+  document.body.style.overflow = "hidden";
+}
+
+buildAdditionTable()
+buildSubtractionTable()
+updateHint()
+refreshSelections()
+</script>
+
+</body>
+</html>

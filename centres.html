@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="en"><head><script>try{if(!window.claude&&window.parent&&window.parent.claude)window.claude=window.parent.claude}catch(e){}</script><style id="nx-brand">
+:root{--nx-navy:#1F3A5F;--nx-green:#355E3B;--nx-clay:#A59782;--nx-soft:#F3F1EC}
+</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Centre Activity Generator v4</title><style>:root{--navy:#1F3A5F;--green:#355E3B;--clay:#A59782;--soft:#F3F1EC;--line:#E3DED4;--gy:#66717C;--tp:#7E705B}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:'Century Gothic','Trebuchet MS',Arial,sans-serif;color:var(--navy);background:var(--soft)}
+header.app{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--navy);color:#fff}
+header.app h1{margin:0;font-size:20px}header.app h1 span{font-weight:400;opacity:.9;margin-left:6px}header.app small{margin-left:auto;opacity:.8;font-size:12px}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:18px;padding:18px;max-width:1500px;margin:0 auto}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;align-self:start}
+.panel h2{margin:0 0 10px;font-size:17px}
+.field{margin:0 0 14px}.label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tp);margin:0 0 6px}
+select,input[type=text],input[type=number],textarea{font:inherit;width:100%;padding:8px 10px;border:1.5px solid #C9C2B5;border-radius:10px;color:var(--navy);background:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button,.pill{font:inherit;font-size:14px;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.seg button[aria-pressed="true"],.pill.on{background:var(--navy);color:#fff}
+.checks label{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 6px}
+.action{font:inherit;width:100%;padding:11px;border-radius:999px;border:0;font-size:15px;font-weight:700;cursor:pointer;background:var(--green);color:#fff;margin-top:8px}
+.action.alt{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.action:disabled{opacity:.6;cursor:wait}
+.note{font-size:12.5px;color:var(--gy);line-height:1.4;margin:8px 0 0}
+.preview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:60vh;overflow:auto}
+.preview .pg{width:816px;max-width:100%;margin:0 auto 18px;box-shadow:0 1px 6px rgba(0,0,0,.12);background:#fff}
+.msg{margin:10px 0 0;font-size:13px;color:var(--green);font-weight:700;min-height:1em}.msg.warn{color:#9a3b2e}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2f7fd0;outline-offset:2px}
+</style></head><body>
+<header class="app"><h1>Numerics <span>Centre Activity Generator</span></h1><small>v4 · 2026</small></header>
+<div class="layout"><aside class="panel"><h2>Make centres</h2>
+<div class="field"><span class="label">Centres for</span><div class="seg" id="kind"></div></div>
+<div id="numFields"><div class="field"><span class="label">Number</span><select id="num"></select></div>
+<div class="field"><span class="label">Lesson type</span><div class="seg" id="mode"></div></div>
+<div class="field"><span class="label">Level</span><div class="seg" id="level"></div></div>
+<div class="field checks"><span class="label">Centres</span><label><input type="checkbox" id="c_build"> Build It (mat, number cards, recording sheet)</label><label><input type="checkbox" id="c_parts"> Parts Match or Take Away Match</label><label><input type="checkbox" id="c_nb"> Number Neighbours</label><label><input type="checkbox" id="c_memory"> Memory Match</label><label><input type="checkbox" id="c_story"> Story Cards</label></div></div>
+<div id="pvFields" style="display:none"><div class="field"><span class="label">Level</span><div class="seg" id="pvg"></div></div>
+<div class="field checks"><span class="label">Place value centres</span><label><input type="checkbox" id="p_match"> Structure Match (numeral, picture, structure name, parts name, number name)</label><label><input type="checkbox" id="p_build"> Build It (place value mat, number cards, recording sheet)</label><label><input type="checkbox" id="p_show"> Place Value Show Down (partner compare game)</label><label><input type="checkbox" id="p_bundle"> Bundle or Unbundle (task cards, recording sheet)</label></div></div>
+<button type="button" class="action alt" id="newset">New cards</button>
+<button type="button" class="action" id="dl">Download printable</button><p class="msg" id="msg"></p>
+<p class="note" id="numNote">Support adds pictures to the cards. Core uses numerals. Challenge uses number words and missing parts. Each centre comes with a student instruction card.</p><p class="note" id="pvNote" style="display:none">Ones five-wise. Yellow ten rods and yellow ones. Grade 1 uses rods and ten frames; Grade 2 adds 10 and 1 disks. Each centre comes with a student instruction card.</p></aside>
+<main class="preview" id="preview"></main></div>
+<script>/* Numerics shared tools: brand, drawings, print download */
+const NX={navy:'#1F3A5F',green:'#355E3B',clay:'#A59782',soft:'#F3F1EC',line:'#C9C2B5',gy:'#66717C',lg:'#DDEBD6',lb:'#D9E6F5'};
+function rng(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function mix(a,seed){const r=rng(seed),b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+const OBJ=[["cats", "🐱", "on the porch"], ["dogs", "🐶", "at the park"], ["horses", "🐴", "in the field"], ["cows", "🐮", "in the barn"], ["sheep", "🐑", "on the hill"], ["goats", "🐐", "on the rocks"], ["crabs", "🦀", "on the sand"], ["whales", "🐳", "in the sea"], ["dolphins", "🐬", "in the bay"], ["squirrels", "🐿️", "in the tree"], ["hedgehogs", "🦔", "in the garden"], ["parrots", "🦜", "on the branch"], ["swans", "🦢", "on the lake"], ["flamingos", "🦩", "in the water"], ["beetles", "🪲", "on the log"], ["worms", "🪱", "in the dirt"], ["seals", "🦭", "on the rocks"], ["koalas", "🐨", "in the tree"], ["monkeys", "🐒", "in the tree"], ["foxes", "🦊", "in the woods"], ["bats", "🦇", "in the cave"], ["sharks", "🦈", "in the sea"], ["lizards", "🦎", "on the wall"], ["zebras", "🦓", "at the zoo"], ["giraffes", "🦒", "at the zoo"], ["unicorns", "🦄", "on the shelf"], ["dinosaurs", "🦕", "on the shelf"], ["cookies", "🍪", "on the plate"], ["donuts", "🍩", "in the box"], ["watermelon slices", "🍉", "on the plate"], ["tomatoes", "🍅", "in the garden"], ["potatoes", "🥔", "in the sack"], ["pineapples", "🍍", "at the store"], ["coconuts", "🥥", "under the palm tree"], ["peppers", "🫑", "in the garden"], ["onions", "🧅", "in the basket"], ["ice cream cones", "🍦", "at the stand"], ["lollipops", "🍭", "in the jar"], ["candies", "🍬", "in the bag"], ["pretzels", "🥨", "in the bowl"], ["sandwiches", "🥪", "in the lunch box"], ["corn cobs", "🌽", "on the plate"], ["avocados", "🥑", "in the bowl"], ["kiwis", "🥝", "in the bowl"], ["bagels", "🥯", "in the bag"], ["maple leaves", "🍁", "on the grass"], ["tulips", "🌷", "in the garden"], ["sunflowers", "🌻", "in the field"], ["rocks", "🪨", "on the path"], ["clouds", "☁️", "in the sky"], ["pumpkins", "🎃", "in the patch"], ["roses", "🌹", "in the vase"], ["crowns", "👑", "in the chest"], ["gifts", "🎁", "under the tree"], ["bells", "🔔", "on the door"], ["candles", "🕯️", "on the cake"], ["lanterns", "🏮", "on the string"], ["magnets", "🧲", "on the fridge"], ["paintbrushes", "🖌️", "in the jar"], ["backpacks", "🎒", "on the hooks"], ["umbrellas", "☂️", "by the door"], ["clocks", "⏰", "on the shelf"], ["light bulbs", "💡", "in the box"], ["envelopes", "✉️", "in the mailbox"], ["guitars", "🎸", "in the music room"], ["trumpets", "🎺", "in the music room"], ["tents", "⛺", "at the camp"], ["baseballs", "⚾", "in the bucket"], ["basketballs", "🏀", "in the gym"], ["footballs", "🏈", "on the field"], ["tennis balls", "🎾", "in the can"], ["medals", "🏅", "on the wall"], ["trophies", "🏆", "on the shelf"], ["sleds", "🛷", "on the hill"], ["snowmen", "⛄", "in the yard"], ["ships", "🚢", "in the harbour"], ["canoes", "🛶", "on the lake"], ["helicopters", "🚁", "at the airport"], ["fire trucks", "🚒", "at the station"], ["police cars", "🚓", "on the street"], ["taxis", "🚕", "on the street"], ["vans", "🚐", "in the parking lot"], ["motorcycles", "🏍️", "on the road"], ["skateboards", "🛹", "at the park"], ["teapots", "🫖", "on the shelf"], ["bowls", "🥣", "on the table"], ["mugs", "☕", "on the table"], ["hammers", "🔨", "in the toolbox"], ["flags", "🚩", "on the poles"], ["pins", "📌", "on the board"], ["paper clips", "📎", "in the cup"], ["rulers", "📏", "in the bin"], ["notebooks", "📓", "on the desk"], ["shirts", "👕", "on the line"], ["dresses", "👗", "in the closet"], ["rings", "💍", "in the box"], ["gems", "💎", "in the chest"], ["coins", "🪙", "in the jar"], ["ducks", "🦆", "in the pond"], ["frogs", "🐸", "on the log"], ["fish", "🐟", "in the tank"], ["bees", "🐝", "on the flowers"], ["ladybugs", "🐞", "on a leaf"], ["butterflies", "🦋", "in the garden"], ["snails", "🐌", "on the path"], ["chicks", "🐤", "in the yard"], ["owls", "🦉", "in the tree"], ["turtles", "🐢", "on a rock"], ["penguins", "🐧", "on the ice"], ["pigs", "🐷", "in the mud"], ["apples", "🍎", "in the basket"], ["bananas", "🍌", "in the bowl"], ["strawberries", "🍓", "on your plate"], ["oranges", "🍊", "in the bag"], ["pears", "🍐", "on the table"], ["carrots", "🥕", "in the garden"], ["muffins", "🧁", "on the tray"], ["eggs", "🥚", "in the nest"], ["pizza slices", "🍕", "in the box"], ["lemons", "🍋", "on the tree"], ["flowers", "🌸", "in the vase"], ["shells", "🐚", "on the beach"], ["mushrooms", "🍄", "in the woods"], ["feathers", "🪶", "on the ground"], ["snowflakes", "❄️", "on your mitten"], ["stars", "⭐", "in the sky"], ["acorns", "🌰", "under the tree"], ["balls", "⚽", "in the gym"], ["balloons", "🎈", "at the party"], ["kites", "🪁", "in the sky"], ["teddy bears", "🧸", "on your bed"], ["drums", "🥁", "in the music room"], ["trains", "🚂", "on the track"], ["robots", "🤖", "on the shelf"], ["yo-yos", "🪀", "in the bin"], ["puzzle pieces", "🧩", "on the table"], ["crayons", "🖍️", "in the box"], ["pencils", "✏️", "in your desk"], ["books", "📕", "on the shelf"], ["spoons", "🥄", "in the drawer"], ["keys", "🔑", "on the hook"], ["hats", "🧢", "on the hooks"], ["boots", "👢", "by the door"], ["cups", "🥤", "on the table"], ["buttons", "🔘", "in the jar"], ["cars", "🚗", "in the parking lot"], ["buses", "🚌", "at the school"], ["bikes", "🚲", "at the bike rack"], ["trucks", "🚚", "on the road"], ["planes", "✈️", "at the airport"], ["rockets", "🚀", "on the launch pad"], ["tractors", "🚜", "on the farm"], ["sailboats", "⛵", "in the bay"], ["scooters", "🛴", "by the door"]];
+const SING={foxes:'fox',sheep:'sheep',cookies:'cookie','watermelon slices':'watermelon slice',tomatoes:'tomato',potatoes:'potato','ice cream cones':'ice cream cone',sandwiches:'sandwich','corn cobs':'corn cob','maple leaves':'maple leaf',paintbrushes:'paintbrush','light bulbs':'light bulb','tennis balls':'tennis ball',snowmen:'snowman','fire trucks':'fire truck','police cars':'police car','paper clips':'paper clip',dresses:'dress',taxis:'taxi',leaves:'leaf',fish:'fish',mice:'mouse','pizza slices':'pizza slice',buses:'bus','teddy bears':'teddy bear','puzzle pieces':'puzzle piece','yo-yos':'yo-yo',puppies:'puppy',strawberries:'strawberry',cherries:'cherry',butterflies:'butterfly',bunnies:'bunny'};
+const sing=o=>SING[o]||(o.endsWith('ies')?o.slice(0,-3)+'y':o.endsWith('s')?o.slice(0,-1):o);
+const cnt=(k,o)=>`${k} ${k===1?sing(o):o}`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* A five path (cells=5) or ten frame (cells=10, 2 rows). o.green: from this index dots are green; o.cross: from this index crossed;
+   o.empty: show cells only; o.outline: thick outline around the first k cells; o.ghost: from this index dots are faint */
+function frame(n,cells=5,cell=34,o={}){const cols=5,rows=cells>5?2:1,w=cols*cell,h=rows*cell,p=[];
+ for(let i=0;i<cells;i++){const x=(i%5)*cell,y=Math.floor(i/5)*cell,off=o.whole!=null&&i>=o.whole;p.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${off?'#E4E1DB':'#fff'}" stroke="${NX.navy}" stroke-width="${Math.max(1.5,cell/22)}"/>`);
+  if(i<n&&!o.empty){const col=o.green!=null&&i>=o.green?NX.green:NX.navy,op=o.ghost!=null&&i>=o.ghost?.25:1;p.push(`<circle cx="${x+cell/2}" cy="${y+cell/2}" r="${cell*.34}" fill="${col}" opacity="${op}"/>`);
+   if(o.cross!=null&&i>=o.cross){const a=cell*.2,b=cell*.8;p.push(`<path d="M${x+a} ${y+a}L${x+b} ${y+b}M${x+b} ${y+a}L${x+a} ${y+b}" stroke="#222" stroke-width="${cell/10}" stroke-linecap="round"/>`)}}}
+ if(o.outline){const k=Math.min(o.outline,cells);p.push(`<rect x="0" y="0" width="${Math.min(k,5)*cell}" height="${Math.ceil(k/5)*cell}" fill="none" stroke="${NX.navy}" stroke-width="${cell/7}"/>`)}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 ${w+6} ${h+6}" width="${w+6}" height="${h+6}">${p.join('')}</svg>`}
+function twoFrames(n,cell=26,o={}){const a=Math.min(10,n),b=Math.max(0,n-10),f1=frame(a,10,cell,{...o,green:o.green!=null?o.green:null,cross:o.cross}),f2=frame(b,10,cell,{...o,green:o.green!=null?Math.max(0,o.green-10):null,cross:o.cross!=null?Math.max(0,o.cross-10):null});
+ return `<span style="display:inline-flex;gap:${cell*.5}px;align-items:center">${f1}${f2}</span>`}
+const PIPS={1:[[.5,.5]],2:[[.28,.28],[.72,.72]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.28,.28],[.72,.28],[.28,.72],[.72,.72]],5:[[.26,.26],[.74,.26],[.5,.5],[.26,.74],[.74,.74]],6:[[.28,.22],[.72,.22],[.28,.5],[.72,.5],[.28,.78],[.72,.78]]};
+function twoDice(n,s=64){const a=Math.min(6,n<=6?n:Math.ceil(n/2)),b=n-a;return `<span style="display:inline-flex;gap:${s*.25}px">${dice(a,s)}${b?dice(b,s):''}</span>`}
+function dice(n,s=70){const p=(PIPS[n]||[]).map(([x,y])=>`<circle cx="${x*s}" cy="${y*s}" r="${s*.09}" fill="${NX.navy}"/>`).join('');
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 ${s+6} ${s+6}" width="${s+6}" height="${s+6}"><rect x="0" y="0" width="${s}" height="${s}" rx="${s*.16}" fill="#fff" stroke="${NX.navy}" stroke-width="3"/>${p}</svg>`}
+/* the usual picture for a number: five path to 5, ten frame to 10, two ten frames for teens */
+function numPic(n,size=1,o={}){if(n<=5)return frame(n,5,34*size,o);if(n<=10)return frame(n,10,30*size,o);return twoFrames(n,22*size,o)}
+function emojiRow(k,emo,size=26){return `<span style="font-size:${size}px;letter-spacing:2px;line-height:1.3">${Array(k).fill(emo).join(' ')}</span>`}
+const LOGO_TXT='<span style="font-weight:800;color:#1F3A5F">Numerics</span>';
+/* Numerics place value drawings (matches the Place Value Generator): blue tens, yellow ones.
+   Tens sit in rows of five; ones sit five-wise (left column from the bottom up, then the right column).
+   Ten frames stand upright (2 across, 5 down). Ones of 10 or more are loose, in ten-frame arrangements with no frame. */
+const PVC={ten:{fill:'#2F6DB5',edge:'#1B3F6B',line:'#97B6DA'},one:{fill:'#F6CF3A',edge:'#7A6210',line:'#AC9129'}};
+/* Grade 1 and Grade 2 match the Grade 1 place value slides: yellow ten rods and yellow ones (change here later if needed). */
+function pvScheme(g){PVC.ten={fill:'#F6CF3A',edge:'#7A6210',line:'#AC9129'}}
+const PV_ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const PV_TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function pvWord(n){if(n===100)return 'one hundred';if(n<20)return PV_ONES[n];const t=Math.floor(n/10),o=n%10;return PV_TENS[t]+(o?'-'+PV_ONES[o]:'')}
+const pvPl=(k,w)=>`${k} ${w}${k===1?'':'s'}`;
+function pvStruct(t,o){return `${pvPl(t,'ten')} ${pvPl(o,'one')}`}
+function pvParts(n){return `${Math.floor(n/10)*10} and ${n%10}`}
+function pvPos(j){return {col:j<5?0:1,row:4-(j%5)}}
+function pvWrap(W,H,inner,scale){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" width="${(W*scale).toFixed(1)}" height="${(H*scale).toFixed(1)}">${inner}</svg>`}
+function pvRod(x,y,u,sw){let s=`<rect x="${x}" y="${y}" width="${u}" height="${10*u}" fill="${PVC.ten.fill}"/>`;for(let j=1;j<10;j++)s+=`<line x1="${x}" y1="${y+j*u}" x2="${x+u}" y2="${y+j*u}" stroke="${PVC.ten.line}" stroke-width="${sw*.8}"/>`;return s+`<rect x="${x}" y="${y}" width="${u}" height="${10*u}" fill="none" stroke="${PVC.ten.edge}" stroke-width="${sw}"/>`}
+function pvCube(x,y,u,sw){return `<rect x="${x}" y="${y}" width="${u}" height="${u}" fill="${PVC.one.fill}" stroke="${PVC.one.edge}" stroke-width="${sw}"/>`}
+function pvDot(cx,cy,r,c,sw){return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c.fill}" stroke="${c.edge}" stroke-width="${sw}"/>`}
+/* rods: t tens and o ones (o may be 10 or more for a non-canonical build) */
+function pvRodsSVG(t,o,scale=1){const u=10,sw=1.2,g=u*.5,per=t>5?10:5,rows=Math.max(1,Math.ceil(t/per)),cx=c=>c*1.5*u+(c>=5?1.5*u:0);let s='',W=0;
+ /* up to 5 tens in a row; 6 to 9 tens in one row, two groups (a gap after the fifth) */
+ for(let i=0;i<t;i++){const c=i%per,r=Math.floor(i/per),x=sw+cx(c),y=sw+r*11*u;s+=pvRod(x,y,u,sw);W=Math.max(W,x+u)}
+ const last=t?t-(rows-1)*per:0,oy=sw+(rows-1)*11*u+5*u;let ox=sw+(last?cx(last-1)+u+g:0);
+ const ng=Math.max(1,Math.ceil(o/10));for(let f=0;f<ng;f++){const k=Math.min(10,o-10*f);for(let j=0;j<k;j++){const p=pvPos(j);s+=pvCube(ox+p.col*u*1.1,oy+p.row*u*1.0,u,sw)}if(k>0)ox+=2.2*u+(f<ng-1?g:0)}
+ W=Math.max(W,ox)+sw*2;const H=sw*2+rows*10*u+(rows-1)*u;return pvWrap(W,H,s,scale)}
+/* ten frames: t full frames (blue), then the ones (yellow) in a frame; 10 or more ones are loose groups with no frame */
+function pvFrame(x,y,u,k,c,sw){let s='';for(let r=0;r<5;r++)for(let col=0;col<2;col++)s+=`<rect x="${x+col*u}" y="${y+r*u}" width="${u}" height="${u}" fill="#fff" stroke="#222" stroke-width="${sw}"/>`;for(let i=0;i<k;i++){const p=pvPos(i);s+=pvDot(x+p.col*u+u/2,y+p.row*u+u/2,u*.37,c,sw*.9)}return s}
+function pvFramesSVG(t,o,scale=1,showEmpty=true){const u=10,sw=.9,g=u*.3,per=5,rows=Math.max(1,Math.ceil(t/per));let s='',W=0;
+ for(let i=0;i<t;i++){const c=i%per,r=Math.floor(i/per),x=sw+c*(2*u+g),y=sw+r*5.5*u;s+=pvFrame(x,y,u,10,PVC.ten,sw);W=Math.max(W,x+2*u)}
+ const last=t?t-(rows-1)*per:0,oy=sw+(rows-1)*5.5*u;let ox=sw+(last?last*(2*u+g):0);
+ if(o>9){const ng=Math.ceil(o/10);for(let f=0;f<ng;f++){const k=Math.min(10,o-10*f);for(let j=0;j<k;j++){const p=pvPos(j);s+=pvDot(ox+p.col*u+u/2,oy+p.row*u+u/2,u*.37,PVC.one,sw*.9)}ox+=2*u+(f<ng-1?g:0)}}
+ else if(o>0||showEmpty){s+=pvFrame(ox,oy,u,o,PVC.one,sw);ox+=2*u}
+ W=Math.max(W,ox)+sw;const H=sw*2+rows*5*u+(rows-1)*.5*u;return pvWrap(W,H,s,scale)}
+/* disks (Grade 2): 10 disks blue, 1 disks yellow, each place five-wise */
+function pvDisk(cx,cy,r,ten,sw){const c=ten?PVC.ten:PVC.one,fs=ten?r*.9:r*1.05;return pvDot(cx,cy,r,c,sw)+`<text x="${cx}" y="${cy+fs*.36}" text-anchor="middle" font-family="Century Gothic,Arial,sans-serif" font-weight="bold" font-size="${fs}" fill="${ten&&PVC.ten.fill!=='#F6CF3A'?'#fff':'#3a2f00'}">${ten?10:1}</text>`}
+function pvDisksSVG(t,o,scale=1){const u=17,sw=1.2,r=u*.44;let s='',x=sw;const place=(k,ten)=>{const ng=Math.max(1,Math.ceil(k/10));for(let f=0;f<ng;f++){const m=Math.min(10,k-10*f);for(let j=0;j<m;j++){const p=pvPos(j);s+=pvDisk(x+p.col*u+u/2,sw+p.row*u+u/2,r,ten,sw)}x+=2*u+(f<ng-1?u*.4:0)}};
+ if(t)place(t,true);if(t&&o)x+=u*.9;if(o)place(o,false);return pvWrap(x+sw,5*u+2*sw,s,scale)}
+function pvPic(rep,t,o,scale=1){return rep==='disks'?pvDisksSVG(t,o,scale):rep==='frames'?pvFramesSVG(t,o,scale):pvRodsSVG(t,o,scale)}
+const PV_REPS={1:['rods','frames'],2:['rods','frames','disks']};
+const PV_MAX={1:50,2:99};
+/* resize a drawing to fit a box (inches), keeping its shape */
+function pvFit(svg,maxW,maxH){const m=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);if(!m)return svg;const W=+m[1],H=+m[2],k=Math.min(maxW*96/W,maxH*96/H);return svg.replace(/width="[\d.]+" height="[\d.]+"/,`width="${(W*k).toFixed(1)}" height="${(H*k).toFixed(1)}"`)}
+function pvPicFit(rep,t,o,maxW,maxH){return pvFit(pvPic(rep,t,o),maxW,maxH)}
+
+/* printable document: letter pages, opens the print box when the file is opened */
+const PAGE_CSS=`@page{size:letter;margin:.5in}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:'Century Gothic','Trebuchet MS',Arial,sans-serif;color:#1F3A5F}
+.pg{width:7.5in;min-height:10in;padding:0;page-break-after:always;break-after:page;position:relative}.pg:last-child{page-break-after:auto;break-after:auto}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #A59782;padding-bottom:6px;margin-bottom:12px}.ph h1{font-size:20px;margin:0}.ph .sub{font-size:12px;color:#7E705B;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.nm{font-size:14px;margin:0 0 12px}.nm span{display:inline-block;border-bottom:1.5px solid #1F3A5F;width:2.6in;margin:0 18px 0 6px}
+.foot{position:absolute;bottom:0;left:0;right:0;font-size:9px;color:#888;text-align:right}@media screen{.pg .foot{left:.5in;right:.5in;bottom:.35in}}
+.ans{color:#355E3B;font-weight:800}
+.box{display:inline-block;min-width:.6in;height:.42in;border:2px solid #1F3A5F;border-radius:8px;vertical-align:middle;text-align:center;line-height:.38in;font-weight:800;font-size:20px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #C9C2B5;padding:6px 7px;font-size:12px;vertical-align:middle;text-align:left}th{background:#F3F1EC;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#7E705B}
+.cut{border:1.5px dashed #999;border-radius:10px}
+@media screen{body{background:#eee}.pg{background:#fff;margin:16px auto;padding:.5in;width:8.5in;min-height:11in;box-shadow:0 1px 6px rgba(0,0,0,.15)}}`;
+let _dlP=null;function getDL(){if(!window.claude||!window.claude.use)return Promise.resolve(null);if(!_dlP)_dlP=window.claude.use('downloads').catch(()=>null);return _dlP}
+async function saveFile(filename,blob){const dl=await getDL();if(dl){await dl.save({filename,data:blob});return}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function printDoc(title,pagesHtml){return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${PAGE_CSS}</style></head><body>${pagesHtml}<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),400))<\/script></body></html>`}
+async function downloadPrintable(filename,title,pagesHtml){await saveFile(filename,new Blob([printDoc(title,pagesHtml)],{type:'text/html;charset=utf-8'}))}
+/* preview: the same pages shown inside the app (shadow DOM keeps the page styles separate) */
+function showPreview(el,pagesHtml){const root=el.shadowRoot||el.attachShadow({mode:'open'});root.innerHTML=`<style>${PAGE_CSS.replace(/@page\{[^}]*\}/,'')} :host{display:block}.wrap{background:#eee;padding:4px 0;border-radius:10px}</style><div class="wrap">${pagesHtml}</div>`}
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script><script>/* Numerics Centre Activity Generator: printable centres matched to the lesson's number */
+const st={kind:'num',pvg:1,pc:{match:true,build:true,show:true,bundle:true},n:5,mode:'build',level:'core',seed:Math.floor(Math.random()*997),c:{build:true,parts:true,nb:true,memory:true,story:true}};
+const $=id=>document.getElementById(id);
+const LEVELS={support:'Support',core:'Core',challenge:'Challenge'};
+const WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const cap=n=>n<=5?5:n<=10?10:20;
+const head=(t,sub)=>`<div class="ph"><h1>${esc(t)}</h1><span class="sub">${esc(sub||`Number ${st.n} · ${({build:'Build',break:'Break',both:'Build and Break'})[st.mode]} · ${LEVELS[st.level]}`)}</span></div>`;
+const foot='<div class="foot">© 2026 Numerics. All rights reserved.</div>';
+function cardGrid(cards,cols=3,h=2.2){return `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:.12in">${cards.map(c=>`<div class="cut" style="height:${h}in;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;gap:6px">${c}</div>`).join('')}</div>`}
+function pagesOf(title,cards,cols=3,h=2.2,per=12){const out=[];for(let i=0;i<cards.length;i+=per)out.push(`<section class="pg">${head(title)}${cardGrid(cards.slice(i,i+per),cols,h)}<p style="font-size:11px;color:#7E705B;margin:8px 0 0">Cut along the dashed lines.</p>${foot}</section>`);return out.join('')}
+function instr(title,steps,say,materials){return `<div style="border:2px solid #A59782;border-radius:14px;padding:14px 18px;margin:0 0 .25in;break-inside:avoid"><div style="font-size:12px;font-weight:800;color:#7E705B;letter-spacing:.06em;text-transform:uppercase">Centre</div><h2 style="margin:2px 0 8px;font-size:24px">${title}</h2>
+ <p style="margin:0 0 6px;font-size:13px"><b>You need:</b> ${materials}</p><ol style="margin:0 0 8px;padding-left:22px;font-size:17px;line-height:1.5">${steps.map(s=>`<li>${s}</li>`).join('')}</ol><p style="margin:0;font-size:16px;color:#355E3B"><b>Say:</b> ${say}</p></div>`}
+const big=s=>`<div style="font-size:${s.length>14?22:s.length>8?28:44}px;font-weight:800;line-height:1.15">${s}</div>`;
+function splitPic(n,a,cross){/* a navy, rest green; or crossed from b when take away */return n<=5?frame(n,5,40,cross?{cross:n-a}:{green:a}):n<=10?frame(n,10,36,cross?{cross:n-a}:{green:a}):twoFrames(n,20,cross?{cross:n-a}:{green:a})}
+function centres(){const n=st.n,lv=st.level,c=cap(n),r=rng(st.seed*13+n),ri=(a,b)=>a+Math.floor(r()*(b-a+1));let ins=[],pages=[];
+ const lo=n<=5?1:n<=10?1:10,nums=[...Array(n-lo+1)].map((_,i)=>lo+i);
+ if(st.c.build){ins.push(instr('Build It',['Pick a number card.',`Build it on the ${n<=5?'five path':'ten frame'} with counters.`,'Say it. Draw it on your sheet.'],'I built ___.',`build mat, number cards, ${c} counters, recording sheet`));
+  const mat=n<=5?frame(0,5,110,{empty:true}):n<=10?frame(0,10,96,{empty:true}):twoFrames(0,62,{empty:true});
+  pages.push(`<section class="pg">${head('Build It · Mat')}<div style="display:flex;align-items:center;justify-content:center;height:8.6in">${mat}</div>${foot}</section>`);
+  const cards=nums.map(k=>lv==='support'?big(String(k))+numPic(k,k<=5?.6:.55):lv==='challenge'?big(WORDS[k]):big(String(k)));
+  pages.push(pagesOf('Build It · Number cards',cards,4,1.8,20));
+  pages.push(`<section class="pg">${head('Build It · Recording sheet')}<p class="nm">Name<span></span></p><table>${[...Array(6)].map(()=>`<tr><td style="width:1.6in;font-size:16px;height:1.2in">I built <span class="box"></span></td><td style="text-align:center">${n<=5?frame(0,5,34,{empty:true}):n<=10?frame(0,10,30,{empty:true}):twoFrames(0,20,{empty:true})}</td></tr>`).join('')}</table>${foot}</section>`)}
+ if(st.c.parts){const brk=st.mode==='break'||(st.mode==='both'&&ri(0,1));const top=n<2?2:n;
+  let splits=top<=10?[...Array(top-1)].map((_,i)=>i+1):mix([10,...[...Array(top-1)].map((_,i)=>i+1)],st.seed).slice(0,8);splits=[...new Set(splits)].slice(0,9);
+  if(!brk){ins.push(instr('Parts Match',[`Lay out all the cards face up.`,`Find a picture and the words that match.`,`Read the match to a partner.`],`${splits[0]} and ${top-splits[0]} make ${top}.`,'parts cards'));
+   const cards=splits.flatMap(a=>{const b=top-a;const pic=splitPic(top,a,false);
+    return lv==='challenge'?[big(`${a} and ? make ${top}`),big(String(b))]:lv==='support'?[pic,pic.replace(/<svg/,'<svg style="transform:scale(.7)"')+`<div style="font-size:18px;font-weight:800">${a} and ${b} make ${top}</div>`]:[pic,big(`${a} and ${b} make ${top}`)]});
+   pages.push(pagesOf('Parts Match · Cards',mix(cards,st.seed+2),3,2.1,12))}
+  else{ins.push(instr('Take Away Match',['Lay out all the cards face up.','Find a picture and the words that match.','Read the match to a partner.'],`${top} take away ${splits[0]} is ${top-splits[0]}.`,'take away cards'));
+   const cards=splits.flatMap(a=>{const b=top-a;const pic=splitPic(top,b,true);
+    return lv==='challenge'?[big(`${top} take away ${a} is ?`),big(String(b))]:lv==='support'?[pic,pic.replace(/<svg/,'<svg style="transform:scale(.7)"')+`<div style="font-size:16px;font-weight:800">${top} take away ${a} is ${b}</div>`]:[pic,big(`${top} take away ${a} is ${b}`)]});
+   pages.push(pagesOf('Take Away Match · Cards',mix(cards,st.seed+3),3,2.1,12))}}
+ if(st.c.nb){const mids=nums.filter(k=>k-1>=1&&k+1<=c).slice(-6);const use=mids.length?mids:[2];
+  ins.push(instr('Number Neighbours',['Pick a middle number card.','Find the number one less and one more.','Write them on your sheet.'],`One less than ${use[0]} is ${use[0]-1}. One more is ${use[0]+1}.`,'neighbour strips, number cards, recording sheet'));
+  const strips=use.map(k=>`<div style="display:flex;gap:10px;align-items:center;justify-content:center"><span class="box" style="width:.8in;height:.7in"></span><span style="display:inline-block;border:3px solid #1F3A5F;border-radius:10px;padding:6px 16px;font-size:40px;font-weight:800">${k}</span><span class="box" style="width:.8in;height:.7in"></span></div>${lv==='support'?numPic(k,.5):''}`);
+  pages.push(`<section class="pg">${head('Number Neighbours · Strips')}${cardGrid(strips,2,2.3)}${foot}</section>`);
+  const nc=[...new Set(use.flatMap(k=>[k-1,k+1]))].map(k=>lv==='challenge'?big(WORDS[k]):big(String(k)));pages.push(pagesOf('Number Neighbours · Number cards',nc,5,1.4,30));
+  pages.push(`<section class="pg">${head('Number Neighbours · Recording sheet')}<p class="nm">Name<span></span></p><table>${use.concat(use).slice(0,8).map(k=>`<tr><td style="height:.95in;text-align:center;font-size:22px"><span class="box"></span> &nbsp; <b style="font-size:30px">${k}</b> &nbsp; <span class="box"></span></td></tr>`).join('')}</table>${foot}</section>`)}
+ if(st.c.memory){const pool=nums.length>=3?nums:[1,2,3].filter(x=>x<=c);const pick=mix(pool,st.seed+4).slice(0,Math.min(8,pool.length)).sort((a,b)=>a-b);
+  ins.push(instr('Memory Match',['Mix the cards. Lay them face down.','Turn over two cards.','If the number and picture match, keep them.'],'This is ___. I see ___.','memory cards, a partner'));
+  const cards=pick.flatMap(k=>[lv==='challenge'?big(WORDS[k]):big(String(k)),k<=6&&lv!=='core'&&k>=1?dice(k,90):numPic(k,k<=5?.9:k<=10?.95:.75)]);pages.push(pagesOf('Memory Match · Cards',mix(cards,st.seed+5),4,1.8,20))}
+ if(st.c.story){const brk=st.mode==='break';const objs=mix(OBJ,st.seed+6);const ss=[...Array(6)].map((_,i)=>{const w=n<=5?ri(2,5):ri(Math.max(2,Math.min(n,3)),n),a=ri(1,w-1),b=w-a,o=objs[i];
+   const t=brk||(st.mode==='both'&&i%2)?`There are ${cnt(w,o[0])}. ${a} go away. How many are left?`:`You have ${cnt(a,o[0])}. You get ${b} more. How many now?`;
+   const ans=t.startsWith('There')?b:w;return {t,ans,emo:o[1]}});
+  ins.push(instr('Story Cards',['Pick a story card. Read it with a partner.','Show it with counters or a drawing.','Write the answer on your sheet.'],'The answer is ___ because ___.','story cards, counters, recording sheet'));
+  const cards=ss.map((s,i)=>`<div style="font-size:12px;font-weight:800;color:#7E705B">Card ${i+1}</div><div style="font-size:30px">${s.emo}</div><div style="font-size:${lv==='challenge'?15:16}px;line-height:1.35">${s.t}</div>`);
+  pages.push(pagesOf('Story Cards',cards,2,2.9,6));
+  pages.push(`<section class="pg">${head('Story Cards · Recording sheet')}<p class="nm">Name<span></span></p><table>${ss.map((s,i)=>`<tr><td style="width:1in;font-weight:800">Card ${i+1}</td><td style="height:1.1in"></td><td style="width:1.2in;text-align:center"><span class="box"></span></td></tr>`).join('')}</table>
+  <p style="font-size:11px;color:#7E705B;margin:14px 0 0">Answer key (fold under): ${ss.map((s,i)=>`Card ${i+1}: ${s.ans}`).join(' · ')}</p>${foot}</section>`)}
+ const insPages=[];for(let i=0;i<ins.length;i+=2)insPages.push(`<section class="pg">${head('Centre instructions')}${ins.slice(i,i+2).join('')}${foot}</section>`);
+ return insPages.join('')+pages.join('')}
+function pvSync(){const pv=st.kind==='pv';$('numFields').style.display=pv?'none':'';$('pvFields').style.display=pv?'':'none';$('numNote').style.display=pv?'none':'';$('pvNote').style.display=pv?'':'none'}
+function refresh(){pvSync();showPreview($('preview'),(st.kind==='pv'?pvCentres():centres())||'<section class="pg"><p>Choose at least one centre.</p></section>')}
+function seg(id,key,vals){const el=$(id);el.innerHTML=vals.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${st[key]===v}">${l}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;[...el.children].forEach(c=>c.setAttribute('aria-pressed',c===b));refresh()}}
+function init(){$('num').innerHTML=[...Array(20)].map((_,i)=>`<option value="${i+1}"${i+1===st.n?' selected':''}>Number ${i+1}</option>`).join('');$('num').onchange=e=>{st.n=+e.target.value;refresh()};
+ seg('mode','mode',[['build','Build'],['break','Break'],['both','Build and Break']]);seg('level','level',Object.entries(LEVELS));
+ seg('kind','kind',[['num','Number lessons'],['pv','Place value']]);seg('pvg','pvg',[[1,'Grade 1 (to 50)'],[2,'Grade 2 (to 100)']]);$('pvg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.pvg=+b.dataset.v;refresh()}});
+ Object.keys(st.pc).forEach(k=>{$('p_'+k).checked=st.pc[k];$('p_'+k).onchange=e=>{st.pc[k]=e.target.checked;refresh()}});
+ Object.keys(st.c).forEach(k=>{$('c_'+k).checked=st.c[k];$('c_'+k).onchange=e=>{st.c[k]=e.target.checked;refresh()}});
+ $('newset').onclick=()=>{st.seed++;refresh()};
+ $('dl').onclick=async()=>{const b=$('dl');b.disabled=true;const t=b.textContent;b.textContent='Making…';try{if(st.kind==='pv')await downloadPrintable(`Numerics_Centres_Place_Value_Grade_${st.pvg}.html`,`Numerics centres · Place value · Grade ${st.pvg}`,pvCentres());else await downloadPrintable(`Numerics_Centres_Number_${st.n}_${st.mode}_${st.level}.html`,`Numerics centres · Number ${st.n}`,centres());$('msg').className='msg';$('msg').textContent='Downloaded. Open the file and the print box appears (choose Save as PDF to keep a copy).'}catch(e){$('msg').className='msg warn';$('msg').textContent='Could not download: '+e.message}finally{b.disabled=false;b.textContent=t}};
+ refresh()}
+/* Place value centres (Grade 1 within 50, Grade 2 within 100): Structure Match, Build It (place value mat),
+   Place Value Show Down, Bundle or Unbundle. Blue tens, yellow ones; ones sit five-wise. */
+function pvSub(){return `Place value · ${st.pvg===1?'Grade 1 · within 50':'Grade 2 · within 100'}`}
+const pvHead=t=>head(t,pvSub());
+function pvPagesOf(title,cards,cols=3,h=2.2,per=12){const out=[];for(let i=0;i<cards.length;i+=per)out.push(`<section class="pg">${pvHead(title)}${cardGrid(cards.slice(i,i+per),cols,h)}<p style="font-size:11px;color:#7E705B;margin:8px 0 0">Cut along the dashed lines.</p>${foot}</section>`);return out.join('')}
+function pvCentres(){pvScheme(st.pvg);const G=st.pvg,MAX=PV_MAX[G],reps=PV_REPS[G],r=rng(st.seed*29+G*7),ri=(a,b)=>a+Math.floor(r()*(b-a+1));let rk=ri(0,reps.length-1);const rep=()=>reps[rk++%reps.length];
+ const ins=[],pages=[],T=n=>Math.floor(n/10),O=n=>n%10;
+ const distinct=(k,ok)=>{const s=new Set();let g=0;while(s.size<k&&g++<2000){const n=ri(11,MAX);if(ok(n))s.add(n)}return [...s]};
+ const recTable=(head,rows,h=.7)=>`<table><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${[...Array(rows)].map(()=>`<tr>${head.map(()=>`<td style="height:${h}in"></td>`).join('')}</tr>`).join('')}</table>`;
+ if(st.pc.match){const ns=distinct(5,n=>n%10!==0).concat(distinct(1,n=>n%10===0)).sort((a,b)=>a-b);
+  ins.push(instr('Structure Match',['Lay out all the cards face up.','Find the 5 cards that show the same number: the numeral, the picture, the structure name, the parts name and the number name.','Read your set to a partner. Write it on your sheet.'],`This is ${ns[1]}. The structure is ${pvStruct(T(ns[1]),O(ns[1]))}. The parts name is ${pvParts(ns[1])}. The number name is ${pvWord(ns[1])}.`,'Structure Match cards, recording sheet'));
+  const cards=ns.flatMap(n=>[big(String(n)),pvPicFit(rep(),T(n),O(n),2.15,1.85),`<div style="font-size:24px;font-weight:800;line-height:1.2">${pvPl(T(n),'ten')}<br>${pvPl(O(n),'one')}</div>`,big(pvParts(n)),`<div style="font-size:${pvWord(n).length>12?22:26}px;font-weight:800">${pvWord(n)}</div>`]);
+  pages.push(pvPagesOf('Structure Match · Cards',mix(cards,st.seed+21),3,2.2,12));
+  pages.push(`<section class="pg">${pvHead('Structure Match · Recording sheet')}<p class="nm">Name<span></span></p>${recTable(['Numeral','Structure name','Parts name','Number name'],6,.95)}<p style="font-size:11px;color:#7E705B;margin:14px 0 0">Answer key (fold under): ${ns.map(n=>`${n} = ${pvStruct(T(n),O(n))} = ${pvParts(n)} = ${pvWord(n)}`).join(' · ')}</p>${foot}</section>`)}
+ if(st.pc.build){const ns=distinct(20,()=>true).sort((a,b)=>a-b);
+  ins.push(instr('Build It',['Pick a number card.',`Build it on the mat: tens on the left, ones on the right. ${G===1?'Use ten rods and ones, or ten frames and counters.':'Use ten rods and ones, ten frames and counters, or 10 and 1 disks.'}`,'Put the ones five-wise: the left column first, from the bottom up.','Tell the structure of the number. Write it on your sheet.'],`I built ${ns[3]}. The structure is ${pvStruct(T(ns[3]),O(ns[3]))}.`,'place value mat, number cards, materials, recording sheet'));
+  const col=(lab,c,inner)=>`<div style="flex:${lab==='Tens'?1.7:1};border:3px solid #1F3A5F;border-radius:14px;display:flex;flex-direction:column;overflow:hidden"><div style="background:${c};color:#3a2f00;font-size:30px;font-weight:800;text-align:center;padding:8px">${lab}</div><div style="flex:1;display:flex;align-items:flex-end;justify-content:center;padding:18px">${inner}</div></div>`;
+  const onesFrame=`<svg xmlns="http://www.w3.org/2000/svg" width="190" height="475" viewBox="0 0 2 5">${[...Array(10)].map((_,i)=>`<rect x="${i%2}" y="${Math.floor(i/2)}" width="1" height="1" fill="#fff" stroke="#222" stroke-width=".03"/>`).join('')}</svg>`;
+  pages.push(`<section class="pg">${pvHead('Build It · Place value mat')}<div style="display:flex;gap:.25in;height:8.9in">${col('Tens',PVC.ten.fill,'')}${col('Ones',PVC.one.fill,onesFrame)}</div>${foot}</section>`);
+  pages.push(pvPagesOf('Build It · Number cards',ns.map(n=>big(String(n))),4,1.7,20));
+  pages.push(`<section class="pg">${pvHead('Build It · Recording sheet')}<p class="nm">Name<span></span></p><table>${[...Array(6)].map(()=>`<tr><td style="width:2.7in;font-size:16px;height:1.12in;line-height:2.1">I built <span class="box"></span><br><span class="box" style="min-width:.5in"></span> tens <span class="box" style="min-width:.5in"></span> ones</td><td style="vertical-align:top;font-size:11px;color:#7E705B">Draw it</td></tr>`).join('')}</table>${foot}</section>`)}
+ if(st.pc.show){/* pairs with the same tens, and pairs where the greater number has fewer ones, so the tens decide */
+  const ns=[];const add=n=>{if(n>=11&&n<=MAX&&!ns.includes(n))ns.push(n)};let g=0;
+  while(ns.length<20&&g++<500){const a=ri(11,MAX);add(a);if(r()<.5)add(T(a)*10+ri(0,9));else add((T(a)+1)*10+ri(0,Math.max(0,O(a)-1)))}
+  ns.length=Math.min(ns.length,20);const cards=ns.map((n,i)=>i%3===2?pvPicFit(rep(),T(n),O(n),1.6,1.5):big(String(n)));
+  ins.push(instr('Place Value Show Down',['Play with a partner. Share the cards face down.','Each player turns over one card. Say the number and its structure. (A picture card: say the number first.)','The greater number wins both cards. Say it. Write it on your sheet.','The same number? Turn over another card each.'],`${Math.max(ns[0],ns[1])} is greater than ${Math.min(ns[0],ns[1])}. It has more tens.`,'Show Down cards, a partner, recording sheet'));
+  pages.push(pvPagesOf('Place Value Show Down · Cards',mix(cards,st.seed+31),4,1.7,20));
+  pages.push(`<section class="pg">${pvHead('Place Value Show Down · Recording sheet')}<p class="nm">Name<span></span></p><table>${[...Array(10)].map((_,i)=>`<tr><td style="width:.4in;font-weight:800;text-align:center">${i+1}</td><td style="height:.66in;font-size:18px"><span class="box"></span> &nbsp;is greater than&nbsp; <span class="box"></span></td></tr>`).join('')}</table>${foot}</section>`)}
+ if(st.pc.bundle){const its=[];distinct(6,n=>n>=21&&n%10!==0).forEach(n=>its.push({n,k:'bun',t:T(n)-1,o:O(n)+10,rep:rep()}));distinct(12,n=>n>=20&&O(n)<=8).filter(n=>!its.some(x=>x.n===n)).slice(0,6).forEach(n=>its.push({n,k:'unb',t:T(n),o:O(n),rep:rep()}));
+  const deck=mix(its,st.seed+41);
+  ins.push(instr('Bundle or Unbundle',['Pick a card. Build what you see.','Bundle 10 ones into a ten, or unbundle one ten. Keep the ones five-wise.','Write the structure before and after, and the whole.'],'The whole did not change. The parts changed.','Bundle or Unbundle cards, materials, recording sheet'));
+  const cards=deck.map((x,i)=>`<div style="font-size:12px;font-weight:800;color:#7E705B">Card ${i+1}</div><div style="font-size:17px;font-weight:800">${x.k==='bun'?'Bundle':'Unbundle one ten'}</div>${pvPicFit(x.rep,x.t,x.o,2.15,1.45)}`);
+  pages.push(pvPagesOf('Bundle or Unbundle · Cards',cards,3,2.2,12));
+  const after=x=>x.k==='bun'?[x.t+1,x.o-10]:[x.t-1,x.o+10];
+  pages.push(`<section class="pg">${pvHead('Bundle or Unbundle · Recording sheet')}<p class="nm">Name<span></span></p><table><tr><th style="width:.7in">Card</th><th>Before</th><th>After</th><th style="width:1.2in">The whole is</th></tr>${[...Array(6)].map(()=>`<tr><td style="height:.95in"></td><td style="font-size:15px"><span class="box" style="min-width:.45in"></span> tens <span class="box" style="min-width:.45in"></span> ones</td><td style="font-size:15px"><span class="box" style="min-width:.45in"></span> tens <span class="box" style="min-width:.45in"></span> ones</td><td style="text-align:center"><span class="box"></span></td></tr>`).join('')}</table>
+  <p style="font-size:11px;color:#7E705B;margin:14px 0 0">Answer key (fold under): ${deck.map((x,i)=>{const a=after(x);return `Card ${i+1}: ${x.t}t ${x.o}o → ${a[0]}t ${a[1]}o, whole ${x.n}`}).join(' · ')}</p>${foot}</section>`)}
+ const insPages=[];for(let i=0;i<ins.length;i+=2)insPages.push(`<section class="pg">${pvHead('Centre instructions')}${ins.slice(i,i+2).join('')}${foot}</section>`);
+ return insPages.join('')+pages.join('')}
+
+init();
+</script></body></html>

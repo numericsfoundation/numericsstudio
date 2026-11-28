@@ -1,0 +1,462 @@
+<!DOCTYPE html><html lang="en"><head><script>try{if(!window.claude&&window.parent&&window.parent.claude)window.claude=window.parent.claude}catch(e){}</script><style id="nx-brand">
+:root{--nx-navy:#1F3A5F;--nx-green:#355E3B;--nx-clay:#A59782;--nx-soft:#F3F1EC}
+</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Assessment Generator v29</title><style>:root{--navy:#1F3A5F;--green:#355E3B;--clay:#A59782;--soft:#F3F1EC;--line:#E3DED4;--gy:#66717C;--tp:#7E705B}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:'Century Gothic','Trebuchet MS',Arial,sans-serif;color:var(--navy);background:var(--soft)}
+header.app{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--navy);color:#fff}
+header.app h1{margin:0;font-size:20px}header.app h1 span{font-weight:400;opacity:.9;margin-left:6px}header.app small{margin-left:auto;opacity:.8;font-size:12px}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:18px;padding:18px;max-width:1500px;margin:0 auto}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;align-self:start}
+.panel h2{margin:0 0 10px;font-size:17px}
+.field{margin:0 0 14px}.label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tp);margin:0 0 6px}
+select,input[type=text],input[type=number],textarea{font:inherit;width:100%;padding:8px 10px;border:1.5px solid #C9C2B5;border-radius:10px;color:var(--navy);background:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button,.pill{font:inherit;font-size:14px;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.seg button[aria-pressed="true"],.pill.on{background:var(--navy);color:#fff}
+.checks label{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 6px}
+.action{font:inherit;width:100%;padding:11px;border-radius:999px;border:0;font-size:15px;font-weight:700;cursor:pointer;background:var(--green);color:#fff;margin-top:8px}
+.action.alt{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.action:disabled{opacity:.6;cursor:wait}
+.note{font-size:12.5px;color:var(--gy);line-height:1.4;margin:8px 0 0}
+.preview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:60vh;overflow:auto}
+.preview .pg{width:816px;max-width:100%;margin:0 auto 18px;box-shadow:0 1px 6px rgba(0,0,0,.12);background:#fff}
+.msg{margin:10px 0 0;font-size:13px;color:var(--green);font-weight:700;min-height:1em}.msg.warn{color:#9a3b2e}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2f7fd0;outline-offset:2px}
+</style></head><body>
+<header class="app"><h1>Numerics <span>Assessment Generator</span></h1><small>v29 · 2026</small></header>
+<div class="layout"><aside class="panel"><h2>Make a check</h2>
+<div class="field"><span class="label">Check</span><div class="seg" id="type"></div></div>
+<div id="lessonFields"><div class="field"><span class="label">Number</span><select id="num"></select></div>
+<div class="field"><span class="label">Lesson type</span><div class="seg" id="mode"></div></div></div>
+<div id="bbFields"><div class="field"><span class="label">Version</span><div class="seg" id="fmt"></div></div><div class="field" id="opWrap"><span class="label">Build or Break</span><div class="seg" id="op"></div></div><p class="note" id="exprNote" style="margin:-6px 0 12px">Expression sets mix several numbers (1 to 3, 4 and 5, 6 and 7, 8 to 10, then pairs) and are lettered, so the answers vary and the heading never gives them away.</p></div>
+<div id="waysFields"><div class="field" id="nmodeWrap"><span class="label">Numbers</span><div class="seg" id="nmode"></div></div><div class="field" id="oneWrap"><span class="label">Number</span><select id="wOne"></select></div><div class="field" id="rangeWrap"><span class="label">Range</span><div class="row2" style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center"><select id="wFrom"></select><span>to</span><select id="wTo"></select></div></div>
+<div class="field checks"><label><input type="checkbox" id="wZero"> Include 0 (0 and 5, 5 and 0)</label><label><input type="checkbox" id="wTurn"> Turnarounds count as different ways (2 and 3, 3 and 2)</label></div></div>
+<div id="g1Fields"><div class="field"><span class="label">Numbers</span><div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center"><select id="gFrom"></select><span>to</span><select id="gTo"></select></div></div>
+<div class="field checks"><span class="label">Parts</span><label><input type="checkbox" id="g_expr"> Value of expressions (build and break)</label><label><input type="checkbox" id="g_bal"> Balance equations (build and break)</label><label><input type="checkbox" id="g_ways"> All the ways to make each number</label></div></div>
+<div id="cumFields"><div class="field"><span class="label">Numbers</span><div class="seg" id="range"></div></div></div>
+<div id="countFields" style="display:none"><div class="field"><span class="label">Counting within</span><div class="seg" id="cwithin"></div><p class="hint" style="font-size:12px;color:#6b6358;margin:6px 0 0">One count on and one count back through a decade (start at 8, count to 18; start at 15, count back to 5), then a What comes after? grid, a What comes before? grid, and Missing number (four in a row, one missing). Numbers in the grids are never next to each other, and some cross a decade.</p></div><div class="field"><span class="label">Specific numbers to ask (optional)</span><input type="text" id="cnums" placeholder="for example 29, 30, 59, 100"><p class="hint" style="font-size:12px;color:#6b6358;margin:6px 0 0">These go into both the After and Before grids. The rest are filled in for you.</p></div></div>
+<div id="pvFields" style="display:none"><div class="field"><span class="label">Level</span><div class="seg" id="pvg"></div></div>
+<div class="field checks"><span class="label">Place value skills</span><label><input type="checkbox" id="pv_name"> Name the number (numeral, structure name, number name, parts name)</label><label><input type="checkbox" id="pv_build"> Build the number (tens and ones, and with one ten unbundled)</label><label><input type="checkbox" id="pv_bundle"> Bundle and unbundle (did the whole change? what changed?)</label><label><input type="checkbox" id="pv_compare"> Compare, and how many to the next ten or back to the ten before</label></div>
+<p class="note" style="margin:-6px 0 12px">Yellow ten rods and yellow ones. Grade 1 uses rods and ten frames; Grade 2 adds 10 and 1 disks. Each skill is recorded on its own in the Class Tracker.</p></div>
+<div class="field" id="halfWrap"><span class="label">Ways for 11 to 20</span><div class="seg" id="half"></div><p class="hint" id="halfNote" style="font-size:12px;color:#6b6358;margin:6px 0 0"></p></div>
+<div class="field checks"><span class="label">Print</span><label><input type="checkbox" id="o_oneone"> <span id="l_oneone">Teacher interview</span></label><label><input type="checkbox" id="o_student"> <span id="l_student">Student pages</span></label><label><input type="checkbox" id="o_key"> <span id="l_key">Answer key</span></label></div>
+<div class="field"><span class="label">Students (optional, one per line)</span><textarea id="names" rows="4" placeholder="One record sheet per student"></textarea></div>
+<button type="button" class="action alt" id="newset">New questions</button>
+<button type="button" class="action" id="dl">Download printable</button><p class="msg" id="msg"></p>
+<p class="note"><span id="count"></span>. Lesson check: one number. Cumulative check: a range, such as 1 to 5. A correct answer reached by counting one by one does not score.</p></aside>
+<main class="preview"><p id="contents" style="margin:0 0 10px;font-weight:700;color:#355E3B"></p><div id="preview"></div></main></div>
+<script>/* Numerics shared tools: brand, drawings, print download */
+const NX={navy:'#1F3A5F',green:'#355E3B',clay:'#A59782',soft:'#F3F1EC',line:'#C9C2B5',gy:'#66717C',lg:'#DDEBD6',lb:'#D9E6F5'};
+function rng(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function mix(a,seed){const r=rng(seed),b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+const OBJ=[["cats", "🐱", "on the porch"], ["dogs", "🐶", "at the park"], ["horses", "🐴", "in the field"], ["cows", "🐮", "in the barn"], ["sheep", "🐑", "on the hill"], ["goats", "🐐", "on the rocks"], ["crabs", "🦀", "on the sand"], ["whales", "🐳", "in the sea"], ["dolphins", "🐬", "in the bay"], ["squirrels", "🐿️", "in the tree"], ["hedgehogs", "🦔", "in the garden"], ["parrots", "🦜", "on the branch"], ["swans", "🦢", "on the lake"], ["flamingos", "🦩", "in the water"], ["beetles", "🪲", "on the log"], ["worms", "🪱", "in the dirt"], ["seals", "🦭", "on the rocks"], ["koalas", "🐨", "in the tree"], ["monkeys", "🐒", "in the tree"], ["foxes", "🦊", "in the woods"], ["bats", "🦇", "in the cave"], ["sharks", "🦈", "in the sea"], ["lizards", "🦎", "on the wall"], ["zebras", "🦓", "at the zoo"], ["giraffes", "🦒", "at the zoo"], ["unicorns", "🦄", "on the shelf"], ["dinosaurs", "🦕", "on the shelf"], ["cookies", "🍪", "on the plate"], ["donuts", "🍩", "in the box"], ["watermelon slices", "🍉", "on the plate"], ["tomatoes", "🍅", "in the garden"], ["potatoes", "🥔", "in the sack"], ["pineapples", "🍍", "at the store"], ["coconuts", "🥥", "under the palm tree"], ["peppers", "🫑", "in the garden"], ["onions", "🧅", "in the basket"], ["ice cream cones", "🍦", "at the stand"], ["lollipops", "🍭", "in the jar"], ["candies", "🍬", "in the bag"], ["pretzels", "🥨", "in the bowl"], ["sandwiches", "🥪", "in the lunch box"], ["corn cobs", "🌽", "on the plate"], ["avocados", "🥑", "in the bowl"], ["kiwis", "🥝", "in the bowl"], ["bagels", "🥯", "in the bag"], ["maple leaves", "🍁", "on the grass"], ["tulips", "🌷", "in the garden"], ["sunflowers", "🌻", "in the field"], ["rocks", "🪨", "on the path"], ["clouds", "☁️", "in the sky"], ["pumpkins", "🎃", "in the patch"], ["roses", "🌹", "in the vase"], ["crowns", "👑", "in the chest"], ["gifts", "🎁", "under the tree"], ["bells", "🔔", "on the door"], ["candles", "🕯️", "on the cake"], ["lanterns", "🏮", "on the string"], ["magnets", "🧲", "on the fridge"], ["paintbrushes", "🖌️", "in the jar"], ["backpacks", "🎒", "on the hooks"], ["umbrellas", "☂️", "by the door"], ["clocks", "⏰", "on the shelf"], ["light bulbs", "💡", "in the box"], ["envelopes", "✉️", "in the mailbox"], ["guitars", "🎸", "in the music room"], ["trumpets", "🎺", "in the music room"], ["tents", "⛺", "at the camp"], ["baseballs", "⚾", "in the bucket"], ["basketballs", "🏀", "in the gym"], ["footballs", "🏈", "on the field"], ["tennis balls", "🎾", "in the can"], ["medals", "🏅", "on the wall"], ["trophies", "🏆", "on the shelf"], ["sleds", "🛷", "on the hill"], ["snowmen", "⛄", "in the yard"], ["ships", "🚢", "in the harbour"], ["canoes", "🛶", "on the lake"], ["helicopters", "🚁", "at the airport"], ["fire trucks", "🚒", "at the station"], ["police cars", "🚓", "on the street"], ["taxis", "🚕", "on the street"], ["vans", "🚐", "in the parking lot"], ["motorcycles", "🏍️", "on the road"], ["skateboards", "🛹", "at the park"], ["teapots", "🫖", "on the shelf"], ["bowls", "🥣", "on the table"], ["mugs", "☕", "on the table"], ["hammers", "🔨", "in the toolbox"], ["flags", "🚩", "on the poles"], ["pins", "📌", "on the board"], ["paper clips", "📎", "in the cup"], ["rulers", "📏", "in the bin"], ["notebooks", "📓", "on the desk"], ["shirts", "👕", "on the line"], ["dresses", "👗", "in the closet"], ["rings", "💍", "in the box"], ["gems", "💎", "in the chest"], ["coins", "🪙", "in the jar"], ["ducks", "🦆", "in the pond"], ["frogs", "🐸", "on the log"], ["fish", "🐟", "in the tank"], ["bees", "🐝", "on the flowers"], ["ladybugs", "🐞", "on a leaf"], ["butterflies", "🦋", "in the garden"], ["snails", "🐌", "on the path"], ["chicks", "🐤", "in the yard"], ["owls", "🦉", "in the tree"], ["turtles", "🐢", "on a rock"], ["penguins", "🐧", "on the ice"], ["pigs", "🐷", "in the mud"], ["apples", "🍎", "in the basket"], ["bananas", "🍌", "in the bowl"], ["strawberries", "🍓", "on your plate"], ["oranges", "🍊", "in the bag"], ["pears", "🍐", "on the table"], ["carrots", "🥕", "in the garden"], ["muffins", "🧁", "on the tray"], ["eggs", "🥚", "in the nest"], ["pizza slices", "🍕", "in the box"], ["lemons", "🍋", "on the tree"], ["flowers", "🌸", "in the vase"], ["shells", "🐚", "on the beach"], ["mushrooms", "🍄", "in the woods"], ["feathers", "🪶", "on the ground"], ["snowflakes", "❄️", "on your mitten"], ["stars", "⭐", "in the sky"], ["acorns", "🌰", "under the tree"], ["balls", "⚽", "in the gym"], ["balloons", "🎈", "at the party"], ["kites", "🪁", "in the sky"], ["teddy bears", "🧸", "on your bed"], ["drums", "🥁", "in the music room"], ["trains", "🚂", "on the track"], ["robots", "🤖", "on the shelf"], ["yo-yos", "🪀", "in the bin"], ["puzzle pieces", "🧩", "on the table"], ["crayons", "🖍️", "in the box"], ["pencils", "✏️", "in your desk"], ["books", "📕", "on the shelf"], ["spoons", "🥄", "in the drawer"], ["keys", "🔑", "on the hook"], ["hats", "🧢", "on the hooks"], ["boots", "👢", "by the door"], ["cups", "🥤", "on the table"], ["buttons", "🔘", "in the jar"], ["cars", "🚗", "in the parking lot"], ["buses", "🚌", "at the school"], ["bikes", "🚲", "at the bike rack"], ["trucks", "🚚", "on the road"], ["planes", "✈️", "at the airport"], ["rockets", "🚀", "on the launch pad"], ["tractors", "🚜", "on the farm"], ["sailboats", "⛵", "in the bay"], ["scooters", "🛴", "by the door"]];
+const SING={foxes:'fox',sheep:'sheep',cookies:'cookie','watermelon slices':'watermelon slice',tomatoes:'tomato',potatoes:'potato','ice cream cones':'ice cream cone',sandwiches:'sandwich','corn cobs':'corn cob','maple leaves':'maple leaf',paintbrushes:'paintbrush','light bulbs':'light bulb','tennis balls':'tennis ball',snowmen:'snowman','fire trucks':'fire truck','police cars':'police car','paper clips':'paper clip',dresses:'dress',taxis:'taxi',leaves:'leaf',fish:'fish',mice:'mouse','pizza slices':'pizza slice',buses:'bus','teddy bears':'teddy bear','puzzle pieces':'puzzle piece','yo-yos':'yo-yo',puppies:'puppy',strawberries:'strawberry',cherries:'cherry',butterflies:'butterfly',bunnies:'bunny'};
+const sing=o=>SING[o]||(o.endsWith('ies')?o.slice(0,-3)+'y':o.endsWith('s')?o.slice(0,-1):o);
+const cnt=(k,o)=>`${k} ${k===1?sing(o):o}`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* A five path (cells=5) or ten frame (cells=10, 2 rows). o.green: from this index dots are green; o.cross: from this index crossed;
+   o.empty: show cells only; o.outline: thick outline around the first k cells; o.ghost: from this index dots are faint */
+function frame(n,cells=5,cell=34,o={}){const cols=5,rows=cells>5?2:1,w=cols*cell,h=rows*cell,p=[];
+ for(let i=0;i<cells;i++){const x=(i%5)*cell,y=Math.floor(i/5)*cell,off=o.whole!=null&&i>=o.whole;p.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${off?'#E4E1DB':'#fff'}" stroke="${NX.navy}" stroke-width="${Math.max(1.5,cell/22)}"/>`);
+  if(i<n&&!o.empty){const col=o.green!=null&&i>=o.green?NX.green:NX.navy,op=o.ghost!=null&&i>=o.ghost?.25:1;p.push(`<circle cx="${x+cell/2}" cy="${y+cell/2}" r="${cell*.34}" fill="${col}" opacity="${op}"/>`);
+   if(o.cross!=null&&i>=o.cross){const a=cell*.2,b=cell*.8;p.push(`<path d="M${x+a} ${y+a}L${x+b} ${y+b}M${x+b} ${y+a}L${x+a} ${y+b}" stroke="#222" stroke-width="${cell/10}" stroke-linecap="round"/>`)}}}
+ if(o.outline){const k=Math.min(o.outline,cells);p.push(`<rect x="0" y="0" width="${Math.min(k,5)*cell}" height="${Math.ceil(k/5)*cell}" fill="none" stroke="${NX.navy}" stroke-width="${cell/7}"/>`)}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 ${w+6} ${h+6}" width="${w+6}" height="${h+6}">${p.join('')}</svg>`}
+function twoFrames(n,cell=26,o={}){const a=Math.min(10,n),b=Math.max(0,n-10),f1=frame(a,10,cell,{...o,green:o.green!=null?o.green:null,cross:o.cross}),f2=frame(b,10,cell,{...o,green:o.green!=null?Math.max(0,o.green-10):null,cross:o.cross!=null?Math.max(0,o.cross-10):null});
+ return `<span style="display:inline-flex;gap:${cell*.5}px;align-items:center">${f1}${f2}</span>`}
+const PIPS={1:[[.5,.5]],2:[[.28,.28],[.72,.72]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.28,.28],[.72,.28],[.28,.72],[.72,.72]],5:[[.26,.26],[.74,.26],[.5,.5],[.26,.74],[.74,.74]],6:[[.28,.22],[.72,.22],[.28,.5],[.72,.5],[.28,.78],[.72,.78]]};
+function twoDice(n,s=64){const a=Math.min(6,n<=6?n:Math.ceil(n/2)),b=n-a;return `<span style="display:inline-flex;gap:${s*.25}px">${dice(a,s)}${b?dice(b,s):''}</span>`}
+function dice(n,s=70){const p=(PIPS[n]||[]).map(([x,y])=>`<circle cx="${x*s}" cy="${y*s}" r="${s*.09}" fill="${NX.navy}"/>`).join('');
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 ${s+6} ${s+6}" width="${s+6}" height="${s+6}"><rect x="0" y="0" width="${s}" height="${s}" rx="${s*.16}" fill="#fff" stroke="${NX.navy}" stroke-width="3"/>${p}</svg>`}
+/* the usual picture for a number: five path to 5, ten frame to 10, two ten frames for teens */
+function numPic(n,size=1,o={}){if(n<=5)return frame(n,5,34*size,o);if(n<=10)return frame(n,10,30*size,o);return twoFrames(n,22*size,o)}
+function emojiRow(k,emo,size=26){return `<span style="font-size:${size}px;letter-spacing:2px;line-height:1.3">${Array(k).fill(emo).join(' ')}</span>`}
+const LOGO_TXT='<span style="font-weight:800;color:#1F3A5F">Numerics</span>';
+/* Numerics place value drawings (matches the Place Value Generator): blue tens, yellow ones.
+   Tens sit in rows of five; ones sit five-wise (left column from the bottom up, then the right column).
+   Ten frames stand upright (2 across, 5 down). Ones of 10 or more are loose, in ten-frame arrangements with no frame. */
+const PVC={ten:{fill:'#2F6DB5',edge:'#1B3F6B',line:'#97B6DA'},one:{fill:'#F6CF3A',edge:'#7A6210',line:'#AC9129'}};
+/* Grade 1 and Grade 2 match the Grade 1 place value slides: yellow ten rods and yellow ones (change here later if needed). */
+function pvScheme(g){PVC.ten={fill:'#F6CF3A',edge:'#7A6210',line:'#AC9129'}}
+const PV_ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const PV_TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function pvWord(n){if(n===100)return 'one hundred';if(n<20)return PV_ONES[n];const t=Math.floor(n/10),o=n%10;return PV_TENS[t]+(o?'-'+PV_ONES[o]:'')}
+const pvPl=(k,w)=>`${k} ${w}${k===1?'':'s'}`;
+function pvStruct(t,o){return `${pvPl(t,'ten')} ${pvPl(o,'one')}`}
+function pvParts(n){return `${Math.floor(n/10)*10} and ${n%10}`}
+function pvPos(j){return {col:j<5?0:1,row:4-(j%5)}}
+function pvWrap(W,H,inner,scale){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" width="${(W*scale).toFixed(1)}" height="${(H*scale).toFixed(1)}">${inner}</svg>`}
+function pvRod(x,y,u,sw){let s=`<rect x="${x}" y="${y}" width="${u}" height="${10*u}" fill="${PVC.ten.fill}"/>`;for(let j=1;j<10;j++)s+=`<line x1="${x}" y1="${y+j*u}" x2="${x+u}" y2="${y+j*u}" stroke="${PVC.ten.line}" stroke-width="${sw*.8}"/>`;return s+`<rect x="${x}" y="${y}" width="${u}" height="${10*u}" fill="none" stroke="${PVC.ten.edge}" stroke-width="${sw}"/>`}
+function pvCube(x,y,u,sw){return `<rect x="${x}" y="${y}" width="${u}" height="${u}" fill="${PVC.one.fill}" stroke="${PVC.one.edge}" stroke-width="${sw}"/>`}
+function pvDot(cx,cy,r,c,sw){return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c.fill}" stroke="${c.edge}" stroke-width="${sw}"/>`}
+/* rods: t tens and o ones (o may be 10 or more for a non-canonical build) */
+function pvRodsSVG(t,o,scale=1){const u=10,sw=1.2,g=u*.5,per=t>5?10:5,rows=Math.max(1,Math.ceil(t/per)),cx=c=>c*1.5*u+(c>=5?1.5*u:0);let s='',W=0;
+ /* up to 5 tens in a row; 6 to 9 tens in one row, two groups (a gap after the fifth) */
+ for(let i=0;i<t;i++){const c=i%per,r=Math.floor(i/per),x=sw+cx(c),y=sw+r*11*u;s+=pvRod(x,y,u,sw);W=Math.max(W,x+u)}
+ const last=t?t-(rows-1)*per:0,oy=sw+(rows-1)*11*u+5*u;let ox=sw+(last?cx(last-1)+u+g:0);
+ const ng=Math.max(1,Math.ceil(o/10));for(let f=0;f<ng;f++){const k=Math.min(10,o-10*f);for(let j=0;j<k;j++){const p=pvPos(j);s+=pvCube(ox+p.col*u*1.1,oy+p.row*u*1.0,u,sw)}if(k>0)ox+=2.2*u+(f<ng-1?g:0)}
+ W=Math.max(W,ox)+sw*2;const H=sw*2+rows*10*u+(rows-1)*u;return pvWrap(W,H,s,scale)}
+/* ten frames: t full frames (blue), then the ones (yellow) in a frame; 10 or more ones are loose groups with no frame */
+function pvFrame(x,y,u,k,c,sw){let s='';for(let r=0;r<5;r++)for(let col=0;col<2;col++)s+=`<rect x="${x+col*u}" y="${y+r*u}" width="${u}" height="${u}" fill="#fff" stroke="#222" stroke-width="${sw}"/>`;for(let i=0;i<k;i++){const p=pvPos(i);s+=pvDot(x+p.col*u+u/2,y+p.row*u+u/2,u*.37,c,sw*.9)}return s}
+function pvFramesSVG(t,o,scale=1,showEmpty=true){const u=10,sw=.9,g=u*.3,per=5,rows=Math.max(1,Math.ceil(t/per));let s='',W=0;
+ for(let i=0;i<t;i++){const c=i%per,r=Math.floor(i/per),x=sw+c*(2*u+g),y=sw+r*5.5*u;s+=pvFrame(x,y,u,10,PVC.ten,sw);W=Math.max(W,x+2*u)}
+ const last=t?t-(rows-1)*per:0,oy=sw+(rows-1)*5.5*u;let ox=sw+(last?last*(2*u+g):0);
+ if(o>9){const ng=Math.ceil(o/10);for(let f=0;f<ng;f++){const k=Math.min(10,o-10*f);for(let j=0;j<k;j++){const p=pvPos(j);s+=pvDot(ox+p.col*u+u/2,oy+p.row*u+u/2,u*.37,PVC.one,sw*.9)}ox+=2*u+(f<ng-1?g:0)}}
+ else if(o>0||showEmpty){s+=pvFrame(ox,oy,u,o,PVC.one,sw);ox+=2*u}
+ W=Math.max(W,ox)+sw;const H=sw*2+rows*5*u+(rows-1)*.5*u;return pvWrap(W,H,s,scale)}
+/* disks (Grade 2): 10 disks blue, 1 disks yellow, each place five-wise */
+function pvDisk(cx,cy,r,ten,sw){const c=ten?PVC.ten:PVC.one,fs=ten?r*.9:r*1.05;return pvDot(cx,cy,r,c,sw)+`<text x="${cx}" y="${cy+fs*.36}" text-anchor="middle" font-family="Century Gothic,Arial,sans-serif" font-weight="bold" font-size="${fs}" fill="${ten&&PVC.ten.fill!=='#F6CF3A'?'#fff':'#3a2f00'}">${ten?10:1}</text>`}
+function pvDisksSVG(t,o,scale=1){const u=17,sw=1.2,r=u*.44;let s='',x=sw;const place=(k,ten)=>{const ng=Math.max(1,Math.ceil(k/10));for(let f=0;f<ng;f++){const m=Math.min(10,k-10*f);for(let j=0;j<m;j++){const p=pvPos(j);s+=pvDisk(x+p.col*u+u/2,sw+p.row*u+u/2,r,ten,sw)}x+=2*u+(f<ng-1?u*.4:0)}};
+ if(t)place(t,true);if(t&&o)x+=u*.9;if(o)place(o,false);return pvWrap(x+sw,5*u+2*sw,s,scale)}
+function pvPic(rep,t,o,scale=1){return rep==='disks'?pvDisksSVG(t,o,scale):rep==='frames'?pvFramesSVG(t,o,scale):pvRodsSVG(t,o,scale)}
+const PV_REPS={1:['rods','frames'],2:['rods','frames','disks']};
+const PV_MAX={1:50,2:99};
+/* resize a drawing to fit a box (inches), keeping its shape */
+function pvFit(svg,maxW,maxH){const m=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);if(!m)return svg;const W=+m[1],H=+m[2],k=Math.min(maxW*96/W,maxH*96/H);return svg.replace(/width="[\d.]+" height="[\d.]+"/,`width="${(W*k).toFixed(1)}" height="${(H*k).toFixed(1)}"`)}
+function pvPicFit(rep,t,o,maxW,maxH){return pvFit(pvPic(rep,t,o),maxW,maxH)}
+
+/* printable document: letter pages, opens the print box when the file is opened */
+const PAGE_CSS=`@page{size:letter;margin:.5in}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:'Century Gothic','Trebuchet MS',Arial,sans-serif;color:#1F3A5F}
+.pg{width:7.5in;min-height:10in;padding:0;page-break-after:always;break-after:page;position:relative}.pg:last-child{page-break-after:auto;break-after:auto}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #A59782;padding-bottom:6px;margin-bottom:12px}.ph h1{font-size:20px;margin:0}.ph .sub{font-size:12px;color:#7E705B;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.nm{font-size:14px;margin:0 0 12px}.nm span{display:inline-block;border-bottom:1.5px solid #1F3A5F;width:2.6in;margin:0 18px 0 6px}
+.foot{position:absolute;bottom:0;left:0;right:0;font-size:9px;color:#888;text-align:right}@media screen{.pg .foot{left:.5in;right:.5in;bottom:.35in}}
+.ans{color:#355E3B;font-weight:800}
+.box{display:inline-block;min-width:.6in;height:.42in;border:2px solid #1F3A5F;border-radius:8px;vertical-align:middle;text-align:center;line-height:.38in;font-weight:800;font-size:20px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #C9C2B5;padding:6px 7px;font-size:12px;vertical-align:middle;text-align:left}th{background:#F3F1EC;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#7E705B}
+.cut{border:1.5px dashed #999;border-radius:10px}
+@media screen{body{background:#eee}.pg{background:#fff;margin:16px auto;padding:.5in;width:8.5in;min-height:11in;box-shadow:0 1px 6px rgba(0,0,0,.15)}}`;
+let _dlP=null;function getDL(){if(!window.claude||!window.claude.use)return Promise.resolve(null);if(!_dlP)_dlP=window.claude.use('downloads').catch(()=>null);return _dlP}
+async function saveFile(filename,blob){const dl=await getDL();if(dl){await dl.save({filename,data:blob});return}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function printDoc(title,pagesHtml){return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${PAGE_CSS}</style></head><body>${pagesHtml}<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),400))<\/script></body></html>`}
+async function downloadPrintable(filename,title,pagesHtml){await saveFile(filename,new Blob([printDoc(title,pagesHtml)],{type:'text/html;charset=utf-8'}))}
+/* preview: the same pages shown inside the app (shadow DOM keeps the page styles separate) */
+function showPreview(el,pagesHtml){const root=el.shadowRoot||el.attachShadow({mode:'open'});root.innerHTML=`<style>${PAGE_CSS.replace(/@page\{[^}]*\}/,'')} :host{display:block}.wrap{background:#eee;padding:4px 0;border-radius:10px}</style><div class="wrap">${pagesHtml}</div>`}
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script><script>/* Numerics Assessment Generator: lesson checks and cumulative checks for numbers 1 to 20 */
+const st={pvg:1,pv:{name:true,build:true,bundle:true,compare:true},cnums:'',cw:20,half:'ten',tsel:'bbone',nmode:'one',one:5,fmt:'num',op:'build',from:1,to:5,gfrom:11,gto:20,gp:{expr:true,bal:true,ways:true},zero:true,turn:true,type:'bb',n:5,range:'1-5',mode:'build',seed:Math.floor(Math.random()*997),out:{student:true,key:true,oneone:true},names:''};
+const $=id=>document.getElementById(id);
+const RANGES={'1-5':[1,5],'6-10':[6,10],'11-15':[11,15],'16-20':[16,20]};
+const SKILL={ways:'Ways to make',ql:'Quick look',parts:'Parts (build)',take:'Take away (break)',nb:'Number neighbours',story:'Number story'};
+
+function cap(n){return n<=5?5:n<=10?10:20}
+function makeItems(){const r=rng(st.seed*31+st.n*7+(st.type==='lesson'?1:2)),ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+ const objs=mix(OBJ,st.seed+st.n*3);let oi=0;const obj=()=>objs[oi++%objs.length];
+ const items=[];
+ const QL=(n,alt)=>{const pic=alt?(n<=6?dice(n,80):n<=12?twoDice(n,64):`<span style="display:inline-flex;gap:14px;align-items:center">${frame(10,10,20)}${n-10<=6?dice(n-10,64):twoDice(n-10,54)}</span>`):numPic(n,1.15);
+  items.push({skill:'ql',n,stu:`Look at Card ${items.length+1}. Write how many.`,pic:'',flash:true,ans:n,say:`Show Card ${items.length+1} for about 2 seconds, then hide it. Ask: How many?`,card:pic})};
+ const PARTS=(n,first)=>{if(n<2)return QL(n,true);const a=ri(1,n-1),b=n-a;
+  if(first){items.push({skill:'parts',n,stu:`${a} and <span class="box"></span> make ${n}`,key:`${a} and <span class="box ans">${b}</span> make ${n}`,pic:'',ans:b,say:`Say: ${a} and what make ${n}?`,card:`<div style="font-size:34px;font-weight:800">${a} and ? make ${n}</div>`})}
+  else items.push({skill:'parts',n,stu:`<span class="box"></span> and ${b} make ${n}`,key:`<span class="box ans">${a}</span> and ${b} make ${n}`,pic:'',ans:a,say:`Say: What and ${b} make ${n}?`,card:`<div style="font-size:34px;font-weight:800">? and ${b} make ${n}</div>`})};
+ const TAKE=(n,pic)=>{if(n<2)return QL(n);const a=ri(1,n-1),b=n-a;
+  if(pic){items.push({skill:'take',n,stu:`${n} take away ${a} is <span class="box"></span>`,key:`${n} take away ${a} is <span class="box ans">${b}</span>`,pic:'',ans:b,say:`Say: ${n} take away ${a} is what?`,card:`<div style="font-size:34px;font-weight:800">${n} take away ${a} is ?</div>`})}
+  else items.push({skill:'take',n,stu:`${n} take away <span class="box"></span> is ${b}`,key:`${n} take away <span class="box ans">${a}</span> is ${b}`,pic:'',ans:a,say:`Say: ${n} take away what is ${b}?`,card:`<div style="font-size:34px;font-weight:800">${n} take away ? is ${b}</div>`})};
+ const NB=(n,more)=>{const c=cap(n);if(more&&n>=2){items.push({skill:'nb',n,stu:`One more than ${n-1} is <span class="box"></span>`,key:`One more than ${n-1} is <span class="box ans">${n}</span>`,pic:'',ans:n,say:`Say: What is one more than ${n-1}?`,card:`<div style="font-size:34px;font-weight:800">One more than ${n-1}</div>`});return}
+  if(n+1<=c&&n>=1){items.push({skill:'nb',n,stu:`One less than ${n+1} is <span class="box"></span>`,key:`One less than ${n+1} is <span class="box ans">${n}</span>`,pic:'',ans:n,say:`Say: What is one less than ${n+1}?`,card:`<div style="font-size:34px;font-weight:800">One less than ${n+1}</div>`});return}
+  if(n>=2)return NB(n,true);items.push({skill:'nb',n,stu:`One less than 2 is <span class="box"></span>`,key:`One less than 2 is <span class="box ans">1</span>`,pic:'',ans:1,say:'Say: What is one less than 2?',card:'<div style="font-size:34px;font-weight:800">One less than 2</div>'})};
+ const STORY=(n,build)=>{if(n<2)n=2;const a=ri(1,n-1),b=n-a,o=obj();
+  if(build){const t=`You have ${cnt(a,o[0])}. You get ${b} more. How many ${o[0]} do you have now?`;items.push({skill:'story',n,stu:t,pic:'',ans:n,say:`Read the story: ${t}`,card:`<div style="font-size:24px;line-height:1.4">${t}</div>`})}
+  else{const t=`There are ${cnt(n,o[0])}. ${a} go away. How many ${o[0]} are left?`;items.push({skill:'story',n,stu:t,pic:'',ans:b,say:`Read the story: ${t}`,card:`<div style="font-size:24px;line-height:1.4">${t}</div>`})}};
+ if(st.type==='lesson'){const n=st.n,m=st.mode;
+  QL(n,false);QL(n,true);
+  if(m==='build'){PARTS(n,true);PARTS(n,false);NB(n,true);STORY(n,true)}
+  else if(m==='break'){TAKE(n,true);TAKE(n,false);NB(n,false);STORY(n,false)}
+  else{PARTS(n,true);TAKE(n,true);NB(n,ri(0,1)===1);STORY(n,ri(0,1)===1)}}
+ else{const [lo,hi]=RANGES[st.range],pick=()=>ri(Math.max(lo,2),hi),ns=mix([...Array(hi-lo+1)].map((_,i)=>lo+i),st.seed+5);
+  QL(ns[0],false);QL(ns[1%ns.length],true);PARTS(pick(),true);PARTS(pick(),false);TAKE(pick(),true);TAKE(pick(),false);NB(pick(),true);NB(pick(),false);STORY(pick(),true);STORY(pick(),false)}
+ return items}
+function waysOf(n){if(n>10&&st.half==='ten')return [[10,n-10]];if(n>10&&st.half==='mid'){const o=[];for(let a=Math.max(8,Math.ceil(n/2));a<=(st.zero?n:n-1);a++)o.push(st.op==='break'?[n-a,a]:[a,n-a]);return o}const out=[];for(let a=st.zero?0:1;a<=(st.zero?n:n-1);a++){const b=n-a;if(!st.turn&&a>b&&!(st.type==='bb'&&st.op==='break'))continue;out.push([a,b])}return out}
+function waysNums(){if(st.type==='bb'&&st.nmode==='one')return [st.one];const a=Math.min(st.from,st.to),b=Math.max(st.from,st.to);return [...Array(b-a+1)].map((_,i)=>a+i)}
+function waysTitle(){const ns=waysNums();return ns.length===1?`Build ${ns[0]}`:`Build ${ns[0]} to ${ns[ns.length-1]}`}
+function waysBlock(n,key){const ws=mix(waysOf(n),st.seed*7+n),c=.52,fs=26;
+ const pair=([a,b])=>`<span style="display:inline-flex;margin:0 .13in .1in 0"><span style="width:${c}in;height:${c}in;border:2.5px solid #1F3A5F;display:inline-flex;align-items:center;justify-content:center;font-size:${fs}px;font-weight:800;background:#F3F1EC">${a}</span><span style="width:${c}in;height:${c}in;border:2.5px solid #1F3A5F;border-left:0;display:inline-flex;align-items:center;justify-content:center;font-size:${fs}px;font-weight:800;color:#355E3B">${key?b:''}</span></span>`;
+ return `<div style="border:1.5px solid #C9C2B5;border-radius:12px;padding:8px 12px 0;margin:0 0 .12in;break-inside:avoid;page-break-inside:avoid">
+ <div style="font-weight:800;font-size:21px;margin:0 0 6px">Build ${n}</div><div style="display:flex;flex-wrap:wrap">${ws.map(pair).join('')}</div></div>`}
+function waysGroup(g,key){const small=g.filter(n=>waysOf(n).length<=3),rest=g.filter(n=>waysOf(n).length>3);
+ return (small.length?`<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:.14in">${small.map(n=>waysBlock(n,key)).join('')}</div>`:'')+rest.map(n=>waysBlock(n,key)).join('')}
+/* pages: Build 1 to 6, then 7 to 10; bigger numbers are grouped so each page fits */
+function waysPages(ns){if(ns.every(n=>n<=10)){const a=ns.filter(n=>n<=6),b=ns.filter(n=>n>6);return [a,b].filter(g=>g.length)}
+ const pages=[];let cur=[],rows=0;ns.forEach(n=>{const r=Math.ceil(waysOf(n).length/5)+.7;if(cur.length&&rows+r>10.5){pages.push(cur);cur=[];rows=0}cur.push(n);rows+=r});if(cur.length)pages.push(cur);return pages}
+function waysStudent(key){return waysPages(waysNums()).map(g=>`<section class="pg"><div class="ph"><h1>${g.length>1?`Build ${g[0]} to ${g[g.length-1]}`:`Build ${g[0]}`}${key?' · Answer key':''}</h1><span class="sub">${LOGO_TXT}</span></div>
+ ${key?'':'<p class="nm">Name<span></span>Date<span style="width:1.4in"></span></p>'}<p style="font-size:14px;margin:-4px 0 12px">One part is given. Print the other part in the square beside it.</p>${waysGroup(g,key)}<div class="foot">© 2026 Numerics. All rights reserved.</div></section>`).join('')}
+function waysRecord(name){const ns=waysNums();return `<section class="pg"><div class="ph"><h1>${esc(waysTitle())} · Oral record</h1><span class="sub">${LOGO_TXT}</span></div>
+ <p class="nm">Student<span>${name?esc(name):''}</span>Date<span style="width:1.4in"></span></p>
+ <p style="font-size:12.5px;margin:0 0 8px">Ask: <b>What are the ways to build ${ns[0]}?</b> Circle each way the student says. Tick <b>In order</b> if they work through the ways in a pattern (0 and ${ns[0]}, 1 and ${ns[0]-1}, …), and <b>Counted</b> if they count one by one.</p>
+ <table><tr><th style="width:.5in">Number</th><th>Ways (circle each one said)</th><th style="width:.55in">In order</th><th style="width:.6in">Counted</th><th style="width:.7in">Score</th></tr>
+ ${ns.map(n=>{const ws=waysOf(n);return `<tr><td style="font-size:18px;font-weight:800;text-align:center">${n}</td><td style="font-size:12.5px;line-height:1.9">${ws.map(([a,b])=>`<span style="display:inline-block;border:1px solid #C9C2B5;border-radius:999px;padding:0 8px;margin:1px 2px;white-space:nowrap">${a} and ${b}</span>`).join('')}</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td><td>___ / ${ws.length}</td></tr>`}).join('')}
+ </table><p style="font-size:12.5px;margin:10px 0 0"><b>Secure:</b> all the ways, without counting. <b>Developing:</b> at least half. <b>Not yet:</b> fewer than half. Record each number as Ways to make (Build) in the Class Tracker.</p>
+ <div class="foot">© 2026 Numerics. All rights reserved.</div></section>`}
+/* 11 to 20 mixed check: for each number 11 to 20, the value of build and break expressions, balance equations, and all the ways to make it */
+function g1Nums(){const a=Math.min(st.gfrom,st.gto),b=Math.max(st.gfrom,st.gto);return [...Array(b-a+1)].map((_,i)=>a+i)}
+function g1Items(n){const r=rng(st.seed*41+n*13),ri=(a,b)=>a+Math.floor(r()*(b-a+1)),u=new Set(),expr=[],bal=[];
+ const addE=(e,ans)=>{if(!u.has(e)){u.add(e);expr.push({e,ans})}};
+ addE(`10 + ${n-10}`,n);if(st.half!=='mid')addE(`${n} − ${n-10}`,10);
+ if(st.half==='ten'){const x=n-10;return {expr:[{e:`10 + ${x}`,ans:n},{e:`${n} − 10`,ans:x},{e:`${x} + 10`,ans:n},{e:`${n} − ${x}`,ans:10}],bal:[{e:`10 + ${x} = ${x} + <span class="box"></span>`,k:`10 + ${x} = ${x} + <span class="box ans">10</span>`,ans:10},{e:`${n} = 10 + <span class="box"></span>`,k:`${n} = 10 + <span class="box ans">${x}</span>`,ans:x}]}}const M=st.half==='mid'?Math.ceil(n/2):1;for(let g=0;expr.length<3&&g<40;g++){const a=ri(Math.max(M,n-10),Math.min(st.half==='mid'?n-1:10,n-1));addE(`${a} + ${n-a}`,n)}
+ addE(`${n} − 10`,n-10);for(let g=0;expr.length<6&&g<40;g++){const a=ri(M,n-1);addE(`${n} − ${a}`,n-a)}
+ const pairs=[...Array(n+1)].map((_,a)=>[a,n-a]).filter(([a,b])=>a>=M&&b>=1);const pp=mix(pairs,st.seed+n);
+ for(let i=0;i<2&&i+1<pp.length;i++){const [a,b]=pp[i],[c,d]=pp[(i+1)%pp.length];bal.push({e:`${a} + ${b} = ${c} + <span class="box"></span>`,k:`${a} + ${b} = ${c} + <span class="box ans">${d}</span>`,ans:d})}
+ for(let i=0;i<2;i++){const a=ri(Math.min(M,n-2),n-2),v=n-a,c=ri(1,v-1),d=v-c;bal.push({e:`${n} − ${a} = ${c} + <span class="box"></span>`,k:`${n} − ${a} = ${c} + <span class="box ans">${d}</span>`,ans:d})}
+ return {expr,bal}}
+function g1Student(key){const ns=g1Nums();let h='';
+ ns.forEach(n=>{const {expr,bal}=g1Items(n);h+=`<div style="border:1.5px solid #C9C2B5;border-radius:12px;padding:10px 14px;margin:0 0 12px;break-inside:avoid;page-break-inside:avoid"><div style="font-weight:800;font-size:18px;margin:0 0 6px">Number ${n}</div>
+  ${st.gp.expr?`<div style="font-size:12px;font-weight:800;color:#7E705B;letter-spacing:.05em;text-transform:uppercase;margin:4px 0">What is the value?</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 14px;font-size:18px;font-weight:700">${expr.map(x=>`<div>${x.e} = ${key?`<span class="box ans">${x.ans}</span>`:'<span class="box"></span>'}</div>`).join('')}</div>`:''}
+  ${st.gp.bal?`<div style="font-size:12px;font-weight:800;color:#7E705B;letter-spacing:.05em;text-transform:uppercase;margin:10px 0 4px">Make it balance</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:18px;font-weight:700">${bal.map(x=>`<div>${key?x.k:x.e}</div>`).join('')}</div>`:''}</div>`});
+ const tt=`11 to 20 mixed check · ${ns.length>1?`${ns[0]} to ${ns[ns.length-1]}`:ns[0]}`;
+ let out='';if(st.gp.expr||st.gp.bal)out+=`<section class="pg"><div class="ph"><h1>${tt}${key?' · Answer key':''}</h1><span class="sub">${LOGO_TXT}</span></div>${key?'':'<p class="nm">Name<span></span>Date<span style="width:1.4in"></span></p>'}${h}<div class="foot">© 2026 Numerics. All rights reserved.</div></section>`;
+ if(st.gp.ways){const f=st.from,tq=st.to;st.from=ns[0];st.to=ns[ns.length-1];out+=waysStudent(key);st.from=f;st.to=tq}
+ return out}
+function g1Record(name){const ns=g1Nums();const tt=`11 to 20 mixed check · ${ns.length>1?`${ns[0]} to ${ns[ns.length-1]}`:ns[0]}`;
+ const rows=ns.map(n=>{const {expr,bal}=g1Items(n);const ex=st.gp.expr?expr.map(x=>`<span style="display:inline-block;border:1px solid #C9C2B5;border-radius:999px;padding:0 8px;margin:1px 2px;white-space:nowrap">${x.e} = <b class="ans">${x.ans}</b></span>`).join(''):'';
+  const bl=st.gp.bal?bal.map(x=>`<span style="display:inline-block;border:1px solid #C9C2B5;border-radius:999px;padding:0 8px;margin:1px 2px;white-space:nowrap">${x.k.replace(/<span class="box ans">(\d+)<\/span>/,'<b class="ans">$1</b>')}</span>`).join(''):'';
+  return `<tr><td style="font-size:18px;font-weight:800;text-align:center">${n}</td><td style="font-size:12px;line-height:1.9">${ex}</td><td>${st.gp.expr?`___ / ${expr.length}`:''}</td><td style="font-size:12px;line-height:1.9">${bl}</td><td>${st.gp.bal?`___ / ${bal.length}`:''}</td><td style="text-align:center">☐</td></tr>`}).join('');
+ let out=`<section class="pg"><div class="ph"><h1>${tt} · One-on-one</h1><span class="sub">${LOGO_TXT}</span></div><p class="nm">Student<span>${name?esc(name):''}</span>Date<span style="width:1.4in"></span></p>
+ <p style="font-size:12.5px;margin:0 0 8px">Show or say each one. Circle the ones answered right away, without counting. Tick <b>Counted</b> if the student counts one by one.</p>
+ <table><tr><th style="width:.55in">Number</th><th>Value of expressions</th><th style="width:.55in">Score</th><th>Balance equations</th><th style="width:.55in">Score</th><th style="width:.6in">Counted</th></tr>${rows}</table>
+ <p style="font-size:12.5px;margin:10px 0 0"><b>Secure:</b> all correct without counting. <b>Developing:</b> at least half. <b>Not yet:</b> fewer than half. Record as Expressions and Balance equations in the Class Tracker.</p><div class="foot">© 2026 Numerics. All rights reserved.</div></section>`;
+ if(st.gp.ways){const f=st.from,tq=st.to;st.from=ns[0];st.to=ns[ns.length-1];out+=waysRecord(name);st.from=f;st.to=tq}
+ return out}
+/* Symbol check: build the numbers to 10 with symbols */
+function symValueItems(){const r=rng(st.seed*53+7),ns=waysNums(),out=[];ns.forEach(n=>{const nz=waysOf(n).filter(([a,b])=>a>0&&b>0),pool=nz.length?nz:waysOf(n),ws=mix(pool,st.seed*3+n).slice(0,Math.min(3,pool.length));ws.forEach(([a,b])=>out.push({e:`${a} + ${b}`,v:n}))});return mix(out,st.seed+99)}
+function symBuildBlock(n,key){const ws=mix(waysOf(n),st.seed*7+n),c=.5,fs=24;
+ const sq=(v,given)=>`<span style="width:${c}in;height:${c}in;border:2.5px solid #1F3A5F;display:inline-flex;align-items:center;justify-content:center;font-size:${fs}px;font-weight:800;${given?'background:#F3F1EC':'color:#355E3B'}">${v}</span>`;
+ const item=([a,b])=>`<span style="display:inline-flex;align-items:center;gap:6px;margin:0 .26in .12in 0;font-size:${fs}px;font-weight:800;white-space:nowrap">${sq(a,true)} + ${sq(key?b:'',false)} = ${n}</span>`;
+ return `<div style="border:1.5px solid #C9C2B5;border-radius:12px;padding:8px 12px 0;margin:0 0 .12in;break-inside:avoid;page-break-inside:avoid"><div style="font-weight:800;font-size:21px;margin:0 0 6px">Build ${n}</div><div style="display:flex;flex-wrap:wrap">${ws.map(item).join('')}</div></div>`}
+function symPages(key){return waysPages(waysNums()).map(g=>`<section class="pg"><div class="ph"><h1>Build ${g[0]} to ${g[g.length-1]} · Expressions${key?' · Answer key':''}</h1><span class="sub">${LOGO_TXT}</span></div>
+  ${key?'':'<p class="nm">Name<span></span>Date<span style="width:1.4in"></span></p>'}<p style="font-size:14px;margin:-4px 0 12px">One part is given. Print the other part to build the number.</p>${g.map(n=>symBuildBlock(n,key)).join('')}<div class="foot">© 2026 Numerics. All rights reserved.</div></section>`).join('')}
+function symRecord(name){const ns=waysNums();
+ return `<section class="pg"><div class="ph"><h1>Build ${ns[0]} to ${ns[ns.length-1]} · Expressions · Oral record</h1><span class="sub">${LOGO_TXT}</span></div><p class="nm">Student<span>${name?esc(name):''}</span>Date<span style="width:1.4in"></span></p>
+ <p style="font-size:12.5px;margin:0 0 8px">Ask: <b>Tell me all the expressions that build ${ns[0]}.</b> Circle each one said. Tick <b>In order</b> if they work through them in a pattern (0 + ${ns[0]}, 1 + ${ns[0]-1}, …), and <b>Counted</b> if they count one by one.</p>
+ <table><tr><th style="width:.55in">Build</th><th>Expressions (circle each one said)</th><th style="width:.55in">In order</th><th style="width:.6in">Counted</th><th style="width:.7in">Score</th></tr>
+ ${ns.map(n=>{const ws=waysOf(n);return `<tr><td style="font-size:18px;font-weight:800;text-align:center">${n}</td><td style="font-size:12.5px;line-height:1.9">${ws.map(([a,b])=>`<span style="display:inline-block;border:1px solid #C9C2B5;border-radius:999px;padding:0 8px;margin:1px 2px;white-space:nowrap">${a} + ${b}</span>`).join('')}</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td><td>___ / ${ws.length}</td></tr>`}).join('')}</table>
+ <p style="font-size:12.5px;margin:10px 0 0"><b>Secure:</b> all, without counting. <b>Developing:</b> at least half. <b>Not yet:</b> fewer than half. Record as Expressions in the Class Tracker.</p><div class="foot">© 2026 Numerics. All rights reserved.</div></section>`}
+/* Build and Break check: numeral, expression or equation version, for any numbers 1 to 20 */
+const FMT={num:'Numerals',expr:'Expressions',eq:'Equations'};
+function bbItems(n){const ops=st.op==='mixed'||(st.fmt==='expr'&&st.type==='bb'&&st.nmode==='one')?['build','break']:[st.op];const save=st.op;let all=[];ops.forEach(o=>{st.op=o;all=all.concat(waysOf(n).map(w=>[...w,o]))});st.op=save;let out=mix(all,st.seed*7+n+(st.op==='break'?500:st.op==='mixed'?900:0));if(n>10&&st.half!=='ten'){out=out.filter(([x,y])=>x>0&&y>0);const per=ops.length>1?2:4,pick=[];ops.forEach(o=>pick.push(...out.filter(w=>w[2]===o).slice(0,per)));out=mix(pick,st.seed*11+n)}return out}
+function bbCell(v,given,fs,c){return `<span style="width:${c}in;height:${c}in;border:2.5px solid #1F3A5F;display:inline-flex;align-items:center;justify-content:center;font-size:${fs}px;font-weight:800;${given?'background:#F3F1EC':'color:#355E3B'}">${v}</span>`}
+function bbItem(n,[a,b,o],key){const fs=24,c=.5,brk=(o||st.op)==='break',f=st.fmt,ans=v=>bbCell(key?v:'',false,fs,c),g=v=>bbCell(v,true,fs,c),wrap=h=>`<span style="display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 .22in .12in 0;font-size:${fs}px;font-weight:800;white-space:nowrap">${h}</span>`;
+ if(f==='num')return brk?wrap(`<span style="font-size:22px">${n} take away ${a}</span>${ans(b)}`):wrap(`${g(a)}<span style="font-size:20px">and</span>${ans(b)}`);
+ if(f==='expr')return brk?wrap(`${n} − ${a}<span style="width:8px"></span>${ans(b)}`):wrap(`${a} + ${b}<span style="width:8px"></span>${ans(n)}`);
+ return brk?wrap(`${n} − ${ans(a)} = ${b}`):wrap(`${a} + ${ans(b)} = ${n}`)}
+function bbColW(){const f=st.fmt,o=st.op;return f==='num'?(o==='build'?1.75:2.45):f==='expr'?1.7:2.25}
+function bbPerRow(){return Math.max(2,Math.floor(7.1/bbColW()));if(st.op==='mixed')return 4;return st.fmt==='num'?(st.op==='break'?3:6):4}
+function bbPages(ns){const per=bbPerRow();if(ns.every(n=>n<=10)&&per>=6){const a=ns.filter(n=>n<=6),b=ns.filter(n=>n>6);return [a,b].filter(g=>g.length)}
+ const pages=[];let cur=[],rows=0;ns.forEach(n=>{const r=Math.ceil(bbItems(n).length/per)+.75;if(cur.length&&rows+r>13.2){pages.push(cur);cur=[];rows=0}cur.push(n);rows+=r});if(cur.length)pages.push(cur);return pages}
+const OPW=()=>st.op==='mixed'?'Build and break':st.op==='break'?'Break':'Build';
+function bbIntro(){const f=st.fmt,b=st.op==='break';if(st.op==='mixed'||f==='expr')return f==='eq'?'Print the missing number to make each equation true.':f==='expr'?'Print the value of each expression in the box.':'Print the missing part.';return f==='num'?(b?'Print what is left.':'One part is given. Print the other part.'):f==='expr'?'Print the value of each expression in the box.':'Print the missing number to make each equation true.'}
+function bbBlock(n,key){const its=bbItems(n),ns=waysNums(),lab=st.fmt==='expr'?(key?`Set ${String.fromCharCode(65+ns.indexOf(n))} (number ${n})`:`Set ${String.fromCharCode(65+ns.indexOf(n))}`):`${OPW()} ${n}`;return `<div style="border:1.5px solid #C9C2B5;border-radius:12px;padding:8px 12px 0;margin:0 0 .12in;break-inside:avoid;page-break-inside:avoid"><div style="font-weight:800;font-size:21px;margin:0 0 6px">${lab}</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${bbColW()}in,1fr))">${its.map(w=>bbItem(n,w,key)).join('')}</div></div>`}
+function bbTitle(g){return `${OPW()} ${g[0]}${g.length>1?' to '+g[g.length-1]:''} · ${FMT[st.fmt]}${g[g.length-1]>10?(({ten:' · 10 and more',mid:' · 8, 9, 10 and more',all:' · all combinations'})[st.half]):''}`}
+/* expression sets mix several numbers so the answers vary: 1-3, 4-5, 6-7, 8-10, then pairs */
+function exprSets(ns){const fixed=[[1,2,3],[4,5],[6,7],[8,9,10]];const out=[];let rest=[];
+ ns.forEach(n=>{if(n<=10){const f=fixed.find(g=>g.includes(n));let s=out.find(x=>x.key===f.join());if(!s){s={key:f.join(),ns:[]};out.push(s)}s.ns.push(n)}else rest.push(n)});
+ for(let i=0;i<rest.length;i+=2)out.push({key:'t'+i,ns:rest.slice(i,i+2)});
+ const sets=out.map(s=>s.ns);for(let i=sets.length-1;i>=0;i--)if(sets[i].length===1&&sets.length>1){if(i>0){sets[i-1]=sets[i-1].concat(sets[i])}else{sets[1]=sets[0].concat(sets[1])}sets.splice(i,1)}return sets}
+/* each set holds at most 20; bigger groups split into more lettered sets, numbers still mixed */
+function exprChunks(){const out=[];exprSets(waysNums()).forEach(set=>{const its=mix(set.flatMap(n=>bbItems(n).map(w=>[n,w])),st.seed*11+set[0]);const k=Math.ceil(its.length/20),sz=Math.ceil(its.length/k);
+ for(let i=0;i<k;i++){const part=its.slice(i*sz,(i+1)*sz);out.push({its:part,ns:[...new Set(part.map(x=>x[0]))].sort((a,b)=>a-b)})}});return out}
+function exprBlock(ch,idx,key){const its=ch.its,set=ch.ns;
+ return `<div style="border:1.5px solid #C9C2B5;border-radius:12px;padding:8px 12px 0;margin:0 0 .12in;break-inside:avoid;page-break-inside:avoid"><div style="font-weight:800;font-size:21px;margin:0 0 6px">Set ${String.fromCharCode(65+idx)}${key?` <span style="font-size:13px;color:#7E705B">(numbers ${set.join(', ')})</span>`:''}</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${bbColW()}in,1fr))">${its.map(([n,w])=>bbItem(n,w,key)).join('')}</div></div>`}
+function exprStudent(key){const sets=exprChunks();const pages=[];let cur=[],rows=0;sets.forEach((s,i)=>{const r=Math.ceil(s.its.length/bbPerRow())+.75;if(cur.length&&rows+r>14.6){pages.push(cur);cur=[];rows=0}cur.push([s,i]);rows+=r});if(cur.length)pages.push(cur);
+ const ns=waysNums();return pages.map(pg=>`<section class="pg"><div class="ph"><h1>${OPW()} ${ns[0]} to ${ns[ns.length-1]} · Expressions${key?' · Answer key':''}</h1><span class="sub">${LOGO_TXT}</span></div>${key?'':'<p class="nm">Name<span></span>Date<span style="width:1.4in"></span></p>'}<p style="font-size:14px;margin:-4px 0 12px">Print the value of each expression in the box.</p>${pg.map(([s,i])=>exprBlock(s,i,key)).join('')}<div class="foot">© 2026 Numerics. All rights reserved.</div></section>`).join('')}
+function bbStudent(key){if(st.fmt==='expr')return exprStudent(key);return bbPages(waysNums()).map(g=>{const small=false?g.filter(n=>waysOf(n).length<=3):[],rest=g.filter(n=>!small.includes(n));
+ return `<section class="pg"><div class="ph"><h1>${bbTitle(g)}${key?' · Answer key':''}</h1><span class="sub">${LOGO_TXT}</span></div>${key?'':'<p class="nm">Name<span></span>Date<span style="width:1.4in"></span></p>'}<p style="font-size:14px;margin:-4px 0 12px">${bbIntro()}</p>
+ ${small.length?`<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:.14in">${small.map(n=>bbBlock(n,key)).join('')}</div>`:''}${rest.map(n=>bbBlock(n,key)).join('')}<div class="foot">© 2026 Numerics. All rights reserved.</div></section>`}).join('')}
+function bbChip(n,[a,b,o]){const f=st.fmt,brk=(o||st.op)==='break';return f==='num'?(brk?`${n} take away ${a} is ${b}`:`${a} and ${b}`):f==='expr'?(brk?`${n} − ${a}`:`${a} + ${b}`):(brk?`${n} − ${a} = ${b}`:`${a} + ${b} = ${n}`)}
+function bbAsk(n){const f=st.fmt,v=st.op==='mixed'?'build and break':st.op==='break'?'break':'build';return f==='num'?`What are the ways to ${v} ${n}?`:f==='expr'?`Tell me all the expressions that ${v} ${n}.`:`Tell me all the equations that ${v} ${n}.`}
+/* Counting check: counts through a decade, then After grid, Before grid, Missing number */
+function countData(){const M=st.cw,r=rng(st.seed*61+M),ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+ const decs=[...Array(Math.floor(M/10))].map((_,i)=>(i+1)*10),used=new Set(),dec=(lo,hi)=>{const c=decs.filter(d=>d>=lo&&d<=hi);const f=c.filter(d=>!used.has(d));const L=f.length?f:c;const d=L[Math.floor(r()*L.length)];used.add(d);return d};
+ const counts=[],starts=new Set();
+ for(let i=0;i<1;i++){let s,e,d,g=0;do{d=dec(10,M-1>=10?M-1:10);s=d-ri(1,3);e=Math.min(M,s+10);if(e<=d)e=Math.min(M,d+ri(1,5))}while(starts.has('f'+s)&&g++<30);starts.add('f'+s);counts.push({k:'fwd',s,e,d})}
+ for(let i=0;i<1;i++){let s,e,d,g=0;do{d=dec(10,M-1);s=Math.min(M,d+ri(2,5));e=Math.max(0,s-10);if(e>=d)e=d-ri(1,3)}while(starts.has('b'+s)&&g++<30);starts.add('b'+s);counts.push({k:'back',s,e,d})}
+ const N=M<=20?12:16;
+ // a grid of numbers with no two neighbours one apart; some cross a decade
+ const want=[...new Set((st.cnums.match(/\d+/g)||[]).map(Number))];
+ const grid=(lo,hi,isCross,nCross)=>{const sp=want.filter(n=>n>=lo&&n<=hi).slice(0,N),all=[...Array(hi-lo+1)].map((_,i)=>lo+i).filter(n=>!sp.includes(n)),cr=mix(all.filter(isCross),st.seed*7+lo+hi),ot=mix(all.filter(n=>!isCross(n)),st.seed*9+lo+hi);
+  const nC=Math.max(0,nCross-sp.filter(isCross).length),pick=[...sp,...cr.slice(0,nC),...ot].slice(0,N);
+  let best=mix(pick,st.seed*5+hi);for(let g=0;g<200;g++){const c=mix(pick,st.seed*5+hi+g);if(c.every((v,i)=>!i||Math.abs(v-c[i-1])>1)){best=c;break}}return best};
+ const nc=Math.max(2,Math.round(N/3));
+ const after=grid(M<=20?1:2,M-1,n=>n%10===9,nc),before=grid(2,M,n=>n%10===0,nc);
+ if(want.length){st._cbad=want.filter(n=>n<1||n>M)}else st._cbad=[];
+ const miss=[],ms=new Set();
+ for(let i=0;i<8;i++){let a,h,g=0;do{const cross=i<3;if(cross){const d=dec(10,M-1>=10?M:10);h=ri(0,3);a=Math.max(0,Math.min(M-3,d-1-h+ri(0,1)))}else{a=ri(1,M-3);h=ri(0,3)}}while((ms.has(a)||a+3>M)&&g++<40);ms.add(a);miss.push({seq:[a,a+1,a+2,a+3],h})}
+ return {counts,after,before,miss:mix(miss,st.seed*13+M)}}
+function countAsk(q){if(q.k==='fwd')return [`Start at ${q.s}. Count to ${q.e}.`,`${q.s} … ${q.e} (through ${q.d})`];return [`Start at ${q.s}. Count back to ${q.e}.`,`${q.s} … ${q.e} (through ${q.d})`]}
+function countQs(){const d=countData();return [...d.counts,...d.after,...d.before,...d.miss]}
+const CF='<div class="foot">© 2026 Numerics. All rights reserved.</div>';
+function cGrid(nums,cols,cell){return `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:0;border:1.5px solid #1F3A5F;border-radius:8px;overflow:hidden;margin:0 0 6px">${nums.map(cell).join('')}</div>`}
+function countRecord(name){const d=countData(),cols=d.after.length===12?4:4,cell=(n,a)=>`<div style="border:1px solid #C9C2B5;padding:6px 4px;text-align:center"><div style="font-size:20px;font-weight:800">${n}</div><div style="font-size:11px;color:#8a8175">${a}</div></div>`;
+ const missRow=m=>`<div style="border:1px solid #C9C2B5;padding:6px 4px;text-align:center;font-size:15px;font-weight:800;white-space:nowrap">${m.seq.map((v,i)=>i===m.h?'<span style="color:#8a8175;font-weight:400">__</span>':v).join('&nbsp;&nbsp;')}<div style="font-size:11px;color:#8a8175;letter-spacing:0">${m.seq[m.h]}</div></div>`;
+ return `<section class="pg"><div class="ph"><h1>Counting within ${st.cw} · Oral record</h1><span class="sub">${LOGO_TXT}</span></div><p class="nm">Student<span>${name?esc(name):''}</span>Date<span style="width:1.4in"></span></p>
+ <p style="font-size:12px;margin:0 0 6px">Use the student cards. Point to each one in order. Put a slash through any number said wrong, and write what they said. Answers are in small grey type.</p>
+ <h3 style="font-size:13px;margin:8px 0 4px">1. Counting through a decade (one on, one back)</h3>
+ <table><tr><th style="width:.35in">#</th><th>Ask</th><th style="width:1.6in">Answer</th><th style="width:.45in">✓</th><th style="width:1.3in">Stopped at / skipped</th></tr>${d.counts.map((q,i)=>{const [s,a]=countAsk(q);return `<tr><td style="text-align:center;font-weight:700">${i+1}</td><td style="font-size:14px;font-weight:600">${s}</td><td style="text-align:center;font-size:12px;color:#6b6358">${a}</td><td style="text-align:center">☐</td><td></td></tr>`}).join('')}</table>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:.25in;margin-top:8px"><div><h3 style="font-size:13px;margin:0 0 4px">2. What number comes after? &nbsp;<span style="font-weight:400">___ / ${d.after.length}</span></h3>${cGrid(d.after,cols,n=>cell(n,n+1))}</div>
+ <div><h3 style="font-size:13px;margin:0 0 4px">3. What number comes before? &nbsp;<span style="font-weight:400">___ / ${d.before.length}</span></h3>${cGrid(d.before,cols,n=>cell(n,n-1))}</div></div>
+ <h3 style="font-size:13px;margin:8px 0 4px">4. What number is missing? &nbsp;<span style="font-weight:400">___ / ${d.miss.length}</span></h3>${cGrid(d.miss,4,missRow)}
+ <p style="font-size:12px;margin:8px 0 0"><b>Total:</b> ___ / ${d.counts.length+d.after.length+d.before.length+d.miss.length}. <b>Secure:</b> all, fluently. <b>Developing:</b> at least half. <b>Not yet:</b> fewer than half. Watch the decade crossings (after 29, before 30). Record under <b>Counting</b> (within ${st.cw}) in the Class Tracker.</p>${CF}</section>`}
+function countCards(){const d=countData(),big=n=>`<div style="border:1px solid #C9C2B5;padding:.18in 0;text-align:center;font-size:40px;font-weight:800">${n}</div>`;
+ const pg=(h,body)=>`<section class="pg"><div class="ph"><h1>${h}</h1><span class="sub">${LOGO_TXT}</span></div>${body}${CF}</section>`;
+ return pg(`Student card · What comes after?`,cGrid(d.after,4,big))+pg(`Student card · What comes before?`,cGrid(d.before,4,big))+
+  pg(`Student card · What number is missing?`,`<div style="display:grid;gap:.22in">${d.miss.map(m=>`<div style="display:flex;justify-content:center;gap:.3in;font-size:40px;font-weight:800">${m.seq.map((v,i)=>i===m.h?'<span style="display:inline-block;width:.8in;border-bottom:3px solid #1F3A5F"></span>':`<span>${v}</span>`).join('')}</div>`).join('')}</div>`)}
+function countStudent(key){const d=countData(),c=.42,box=v=>`<span style="display:inline-flex;align-items:center;justify-content:center;width:${c}in;height:${c}in;border:1.5px solid #1F3A5F;border-radius:4px;font-size:16px;font-weight:800;color:#355E3B">${key?v:''}</span>`,given=v=>`<span style="display:inline-flex;align-items:center;justify-content:center;width:${c}in;height:${c}in;border:1.5px solid #1F3A5F;border-radius:4px;background:#F1EEE8;font-size:16px;font-weight:800">${v}</span>`;
+ const strips=d.counts.map(q=>{const s2=q.k==='fwd'?1:-1,seq=[];for(let v=q.s;s2>0?v<=q.e:v>=q.e;v+=s2)seq.push(v);return `<div style="margin:0 0 .16in"><div style="font-size:13px;margin:0 0 4px">${q.k==='fwd'?'Count on':'Count back'}</div><div style="display:flex;gap:4px;flex-wrap:wrap">${seq.map((v,i)=>i===0||i===seq.length-1?given(v):box(v)).join('')}</div></div>`}).join('');
+ const g2=(arr,f)=>`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.16in .2in;font-size:18px;font-weight:800">${arr.map(f).join('')}</div>`;
+ const head=`<p class="nm">Name<span></span>Date<span style="width:1.4in"></span></p>`;
+ const p1=`<section class="pg"><div class="ph"><h1>Counting within ${st.cw}${key?' · Answer key':''}</h1><span class="sub">${LOGO_TXT}</span></div>${key?'':head}<p style="font-size:13px;margin:0 0 8px">Print the missing numbers.</p>${strips}${CF}</section>`;
+ const p2=`<section class="pg"><div class="ph"><h1>Counting within ${st.cw}${key?' · Answer key':''}</h1><span class="sub">${LOGO_TXT}</span></div>
+ <h3 style="font-size:14px;margin:0 0 8px">What comes after? Print the next number.</h3>${g2(d.after,n=>`<div style="display:flex;align-items:center;gap:6px">${given(n)}${box(n+1)}</div>`)}
+ <h3 style="font-size:14px;margin:.28in 0 8px">What comes before? Print the number before.</h3>${g2(d.before,n=>`<div style="display:flex;align-items:center;gap:6px">${box(n-1)}${given(n)}</div>`)}
+ <h3 style="font-size:14px;margin:.28in 0 8px">What number is missing?</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:.16in .4in">${d.miss.map(m=>`<div style="display:flex;gap:4px">${m.seq.map((v,i)=>i===m.h?box(v):given(v)).join('')}</div>`).join('')}</div>${CF}</section>`;
+ return p1+p2}
+function trackTab(){const v=({num:'Num',expr:'Exp',eq:'Eq'})[st.fmt];const base=Math.min(...waysNums())>10&&st.tsel!=='bbone'&&st.tsel!=='bbrange'?({ten:'10 and more',mid:'8, 9, 10 and more',all:'All combinations'})[st.half]:({build:'Build',break:'Break',mixed:'Build & Break'})[st.op];return `${base}</b>, <b>${v}</b> column`}
+function teenQs(){const ns=waysNums(),r=rng(st.seed*97+ns[0]*7+ns.length),pick=a=>a[Math.floor(r()*a.length)];
+ const k=ns.length>=6?1:ns.length>=3?2:ns.length===2?4:6,qs=[],use={};
+ ns.forEach(n=>{let pool=waysOf(n).filter(([a,b])=>a>0&&b>0);if(st.half!=='ten'&&pool.length>2)pool=pool.filter(([a])=>a!==n-1);pool=mix(pool,st.seed*13+n);
+  for(let i=0;i<k;i++){const o=st.op==='mixed'?(r()<.5?'build':'break'):st.op;let c=pool.filter(w=>!qs.some(q=>q.n===n&&q.a===w[0]));if(!c.length)c=pool;const lo=Math.min(...c.map(w=>use[w[0]]||0));c=c.filter(w=>(use[w[0]]||0)===lo);let [a,b]=pick(c);use[a]=(use[a]||0)+1;if(st.half==='mid'&&o==='break'&&st.op!=='break')[a,b]=[b,a];qs.push({n,a,b,o,v:r()<.5?0:1})}});
+ let best=mix(qs,st.seed*5+3);for(let g=0;g<60;g++){const c=mix(qs,st.seed*5+3+g);if(c.every((q,i)=>!i||q.n!==c[i-1].n)){best=c;break}}return best.slice(0,12)}
+function teenAsk(q){const {n,a,b,o,v}=q,f=st.fmt;
+ if(o==='build'){if(f==='num')return v?[`${a} and ${b} make how many?`,n]:[`What goes with ${a} to make ${n}?`,b];
+  if(f==='expr')return [`${a} + ${b}`,n];return v?[`${a} + ${b} = ☐`,n]:[`${a} + ☐ = ${n}`,b]}
+ const T=st.half==='ten';
+ if(f==='num')return v&&T?[`${n} take away ${b}. How many are left?`,a]:[`${n} take away ${a}. How many are left?`,b];
+ if(f==='expr')return v&&T?[`${n} − ${b}`,a]:[`${n} − ${a}`,b];return v?[`${n} − ☐ = ${b}`,a]:[`${n} − ${a} = ☐`,b]}
+function teenRecord(name){const ns=waysNums(),qs=teenQs(),show=st.fmt!=='num';
+ return `<section class="pg"><div class="ph"><h1>${bbTitle(ns)} · Oral record</h1><span class="sub">${LOGO_TXT}</span></div><p class="nm">Student<span>${name?esc(name):''}</span>Date<span style="width:1.4in"></span></p>
+ <p style="font-size:12.5px;margin:0 0 8px">${show?'Write or show each one and ask: <b>What goes in the box?</b> (for expressions: <b>What is it worth?</b>)':'Read each question aloud.'} Go in this order, one at a time. Tick <b>✓</b> for a correct answer given without counting. Tick <b>Counted</b> if they count one by one; that answer does not score.</p>
+ <table><tr><th style="width:.4in">#</th><th>${show?'Show':'Ask'}</th><th style="width:.8in">Answer</th><th style="width:.5in">✓</th><th style="width:.7in">Counted</th></tr>
+ ${qs.map((q,i)=>{const [s,ans]=teenAsk(q);return `<tr><td style="text-align:center;font-weight:700">${i+1}</td><td style="font-size:${show?20:15}px;font-weight:${show?800:600};padding:7px 10px">${s}</td><td style="text-align:center;font-size:15px;color:#6b6358">${ans}</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>`}).join('')}</table>
+ <p style="font-size:12.5px;margin:10px 0 0"><b>Score:</b> ___ / ${qs.length}. <b>Secure:</b> all, without counting. <b>Developing:</b> at least half. <b>Not yet:</b> fewer than half. Record under <b>${trackTab()}</b> in the Class Tracker.</p><div class="foot">© 2026 Numerics. All rights reserved.</div></section>`}
+function bbRecord(name){const ns=waysNums();if(Math.min(...ns)>10)return teenRecord(name);return `<section class="pg"><div class="ph"><h1>${bbTitle(ns)} · Oral record</h1><span class="sub">${LOGO_TXT}</span></div><p class="nm">Student<span>${name?esc(name):''}</span>Date<span style="width:1.4in"></span></p>
+ <p style="font-size:12.5px;margin:0 0 8px">Ask: <b>${bbAsk(ns[0])}</b> Circle each one said. Tick <b>In order</b> if they work through them in a pattern, and <b>Counted</b> if they count one by one.</p>
+ <table><tr><th style="width:.55in">${OPW()}</th><th>Circle each one said</th><th style="width:.55in">In order</th><th style="width:.6in">Counted</th><th style="width:.7in">Score</th></tr>
+ ${ns.map(n=>{const ws=st.op==='mixed'?bbItems(n):waysOf(n);return `<tr><td style="font-size:18px;font-weight:800;text-align:center">${n}</td><td style="font-size:12px;line-height:1.9">${ws.map(w=>`<span style="display:inline-block;border:1px solid #C9C2B5;border-radius:999px;padding:0 8px;margin:1px 2px;white-space:nowrap">${bbChip(n,w)}</span>`).join('')}</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td><td>___ / ${ws.length}</td></tr>`}).join('')}</table>
+ <p style="font-size:12.5px;margin:10px 0 0"><b>Secure:</b> all, without counting. <b>Developing:</b> at least half. <b>Not yet:</b> fewer than half. Record under <b>${trackTab()}</b> in the Class Tracker.</p><div class="foot">© 2026 Numerics. All rights reserved.</div></section>`}
+function title(){if(st.type==='pv')return `Place value · ${pvLevelName()}`;if(st.type==='count')return `Counting within ${st.cw}`;if(st.type==='bb')return bbTitle(waysNums());if(st.type==='sym'){const ns=waysNums();return `Build ${ns[0]} to ${ns[ns.length-1]} · Expressions`}if(st.type==='ways')return waysTitle();if(st.type==='g1'){const ns=g1Nums();return `11 to 20 mixed check · ${ns[0]} to ${ns[ns.length-1]}${({ten:' · 10 and more',mid:' · 8, 9, 10 and more',all:' · all combinations'})[st.half]}`}return st.type==='lesson'?`Number ${st.n} · ${({build:'Build',break:'Break',both:'Build and Break'})[st.mode]} check`:`Numbers ${st.range.replace('-',' to ')} · Cumulative check`}
+function bands(N){return N<=6?{sec:`${N-1}–${N}`,dev:`${N-3}–${N-2}`,not:`0–${N-4}`}:{sec:`${N-1}–${N}`,dev:`${N-4}–${N-2}`,not:`0–${N-5}`}}
+function itemBox(it,i,key){return `<div style="border:1.5px solid #C9C2B5;border-radius:12px;padding:10px 12px;min-height:2.05in;display:flex;flex-direction:column;gap:8px;break-inside:avoid">
+ <div style="font-weight:800;font-size:13px;color:#7E705B">${i+1}</div>${it.pic?`<div style="text-align:center">${it.pic}</div>`:''}
+ <div style="font-size:${it.skill==='story'?15:19}px;line-height:1.35;font-weight:${it.skill==='story'?400:700}">${key&&it.key?it.key:it.stu}${it.skill==='ql'||it.skill==='story'?`<div style="margin-top:8px">${key?`<span class="box ans">${it.ans}</span>`:'<span class="box"></span>'}</div>`:''}</div></div>`}
+function studentPage(items,key){return `<section class="pg"><div class="ph"><h1>${esc(title())}${key?' · Answer key':''}</h1><span class="sub">${LOGO_TXT}</span></div>
+ ${key?'':'<p class="nm">Name<span></span>Date<span style="width:1.4in"></span></p>'}${!key&&items.some(x=>x.flash)?'<p style="font-size:11.5px;color:#7E705B;margin:-6px 0 10px">Teacher: show each Look card for about 2 seconds (on the board or held up), then hide it. Students write how many. Answer the rest without counting.</p>':''}
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${items.map((it,i)=>itemBox(it,i,key)).join('')}</div><div class="foot">© 2026 Numerics. All rights reserved.</div></section>`}
+function recordSheet(items,name){const N=items.length,b=bands(N);
+ return `<section class="pg"><div class="ph"><h1>${esc(title())} · One-on-one</h1><span class="sub">${LOGO_TXT}</span></div>
+ <p class="nm">Student<span>${name?esc(name):''}</span>Date<span style="width:1.4in"></span></p>
+ <table><tr><th>#</th><th>Skill</th><th>Show and say</th><th>Answer</th><th title="Correct, without counting">✓</th><th title="Correct, but counted one by one">Counted</th><th>✗</th><th style="width:1.1in">Notes</th></tr>
+ ${items.map((it,i)=>`<tr><td><b>${i+1}</b></td><td>${SKILL[it.skill]}</td><td>${it.say}${it.card?` <i>(Card ${i+1})</i>`:''}</td><td class="ans" style="font-size:16px">${it.ans}</td><td></td><td></td><td></td><td></td></tr>`).join('')}
+ </table><p style="font-size:13px;margin:12px 0 4px">✓ = correct right away, without counting. <b>Counted</b> = correct, but counted one by one (does not score). ✗ = not correct.</p><p style="font-size:14px;margin:6px 0 6px"><b>Score (✓ only): ____ / ${N}</b></p>
+ <p style="font-size:12.5px;margin:0">Secure: ${b.sec} &nbsp;·&nbsp; Developing: ${b.dev} &nbsp;·&nbsp; Not yet: ${b.not}. Record the result in the Class Tracker.</p>
+ <div class="foot">© 2026 Numerics. All rights reserved.</div></section>`}
+function cardPages(items){const out=[];for(let i=0;i<items.length;i+=4){out.push(`<section class="pg"><div class="ph"><h1>${esc(title())} · Student cards</h1><span class="sub">Cut along the dashed lines</span></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:4.3in 4.3in;gap:.2in">${items.slice(i,i+4).map((it,k)=>`<div class="cut" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;position:relative"><span style="position:absolute;top:8px;left:12px;font-weight:800;color:#7E705B">Card ${i+k+1}</span>${it.card.replace(/width="(\d+(?:\.\d+)?)" height="(\d+(?:\.\d+)?)"/,(m,w,h)=>`width="${w*1.6}" height="${h*1.6}"`)}</div>`).join('')}</div><div class="foot">© 2026 Numerics. All rights reserved.</div></section>`)}return out.join('')}
+function build(){if(st.type==='pv')return pvBuild();if(st.type==='count'){let html='';
+  if(st.out.oneone){const names=st.names.split('\n').map(s=>s.trim()).filter(Boolean);(names.length?names:['']).forEach(nm=>html+=countRecord(nm))}
+  if(st.out.oneone)html+=countCards();
+  if(st.out.student)html+=countStudent(false);if(st.out.key)html+=countStudent(true);return html||'<section class="pg"><p>Choose at least one thing to print.</p></section>'}
+ if(st.type==='bb'){let html='';
+  if(st.out.oneone){const names=st.names.split('\n').map(s=>s.trim()).filter(Boolean);(names.length?names:['']).forEach(nm=>html+=bbRecord(nm))}
+  if(st.out.student)html+=bbStudent(false);if(st.out.key)html+=bbStudent(true);return html||'<section class="pg"><p>Choose at least one thing to print.</p></section>'}
+ if(st.type==='sym'){let html='';
+  if(st.out.oneone){const names=st.names.split('\n').map(s=>s.trim()).filter(Boolean);(names.length?names:['']).forEach(nm=>html+=symRecord(nm))}
+  if(st.out.student)html+=symPages(false);if(st.out.key)html+=symPages(true);return html||'<section class="pg"><p>Choose at least one thing to print.</p></section>'}
+ if(st.type==='g1'){let html='';
+  if(st.out.oneone){const names=st.names.split('\n').map(s=>s.trim()).filter(Boolean);(names.length?names:['']).forEach(nm=>html+=g1Record(nm))}
+  if(st.out.student)html+=g1Student(false);if(st.out.key)html+=g1Student(true);
+  return html||'<section class="pg"><p>Choose at least one thing to print.</p></section>'}
+ if(st.type==='ways'){let html='';
+  if(st.out.oneone){const names=st.names.split('\n').map(s=>s.trim()).filter(Boolean);(names.length?names:['']).forEach(nm=>html+=waysRecord(nm))}
+  if(st.out.student)html+=waysStudent(false);if(st.out.key)html+=waysStudent(true);
+  return html||'<section class="pg"><p>Choose at least one thing to print.</p></section>'}
+ const items=makeItems();let html='';
+ if(st.out.student)html+=studentPage(items,false);if(st.out.key)html+=studentPage(items,true);
+ if(st.out.student&&!st.out.oneone)html+=cardPages(items.filter(x=>x.flash));
+ if(st.out.oneone){const names=st.names.split('\n').map(s=>s.trim()).filter(Boolean);(names.length?names:['']).forEach(nm=>html+=recordSheet(items,nm));html+=cardPages(items)}
+ return html||'<section class="pg"><p>Choose at least one thing to print.</p></section>'}
+function refresh(){const parts=[st.out.oneone?(st.type==='pv'?'Teacher interview and student cards':st.type==='ways'||st.type==='g1'||st.type==='sym'||st.type==='bb'||st.type==='count'?'Oral record sheet':'One-on-one record sheet'):null,st.out.student?'Student printing sheet':null,st.out.key?'Answer key':null].filter(Boolean);$('contents').textContent=parts.length?'This printout has: '+parts.join(', then ')+'. Scroll to see them all.':'';showPreview($('preview'),build());$('count').textContent=st.type==='pv'?`${pvCount()} questions`:st.type==='count'?`${countQs().length} in all${st._cbad&&st._cbad.length?` · left out (outside 1 to ${st.cw}): ${st._cbad.join(', ')}`:''}`:st.type==='bb'?`${waysNums().reduce((s,n)=>s+bbItems(n).length,0)} in all`:st.type==='sym'?`${waysNums().reduce((s,n)=>s+waysOf(n).length,0)} expressions in all`:st.type==='g1'?`${g1Nums().length} numbers`:st.type==='ways'?`${waysNums().reduce((s,n)=>s+waysOf(n).length,0)} ways in all`:`${makeItems().length} questions`}
+function seg(id,key,vals){const el=$(id);el.innerHTML=vals.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${st[key]===v}">${l}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;[...el.children].forEach(c=>c.setAttribute('aria-pressed',c===b));sync();refresh()}}
+function labels(){const w=st.type==='pv'||st.type==='ways'||st.type==='g1'||st.type==='sym'||st.type==='bb'||st.type==='count';
+ $('l_student').textContent=w?'Student printing sheet (students complete on their own)':'Student page';$('l_key').textContent='Answer key';
+ $('l_oneone').textContent=st.type==='pv'?'Teacher interview (one-on-one record sheet and student cards)':st.type==='bb'?'Oral record sheet (you ask, the student tells you)':st.type==='sym'?'Oral record sheet (you ask: Tell me all the expressions that build each number)':st.type==='ways'?'Oral record sheet (you ask: What are the ways to build each number?)':st.type==='g1'?'Teacher interview (one-on-one record sheets)':'One-on-one record sheet and student cards'}
+function sync(){labels();if($('exprNote'))$('exprNote').style.display=st.type==='bb'&&st.fmt==='expr'?'':'none';if($('oneWrap')){const bb=st.type==='bb';$('nmodeWrap').style.display='none';$('oneWrap').style.display=bb&&st.nmode==='one'?'':'none';$('rangeWrap').style.display=!bb||st.nmode==='range'?'':'none'}$('lessonFields').style.display=st.type==='lesson'?'':'none';$('cumFields').style.display=st.type==='cum'?'':'none';$('waysFields').style.display=st.type==='ways'||st.type==='sym'||st.type==='bb'?'':'none';$('bbFields').style.display=st.type==='bb'?'':'none';$('g1Fields').style.display=st.type==='g1'?'':'none';$('newset').style.display='';const big=st.type==='g1'||(st.type==='bb'&&(st.nmode==='one'?st.one>10:Math.max(st.from,st.to)>10));$('halfWrap').style.display='none';$('countFields').style.display=st.type==='count'?'':'none';$('pvFields').style.display=st.type==='pv'?'':'none';$('halfNote').textContent=({ten:'Ten and some more: for 15, 10 + ☐ (and 15 take away 10 for Break).',mid:'One part is 8, 9, 10 or more: for 15, 8 + 7 through 15 + 0. Break takes away the other part.',all:'Every way: for 15, 1 + ☐ through 15 + ☐, using the Include 0 and Turnarounds settings.'})[st.half]}
+function init(){seg('type','tsel',[['bbone','Lesson check'],['bbrange','Cumulative check'],['ten','10 and more'],['mid','8, 9, 10 and more'],['all','All combinations'],['count','Counting'],['pv','Place value']]);$('type').addEventListener('click',()=>{if(st.tsel==='count'){st.type='count';sync();refresh();return}if(st.tsel==='pv'){st.type='pv';sync();refresh();return}st.type='bb';const teen=['ten','mid','all'].includes(st.tsel);if(teen){st.half=st.tsel;st.nmode='range';if(st.from<11||st.to<11){st.from=11;st.to=20}}else{st.half='all';st.nmode=st.tsel==='bbone'?'one':'range';if(st.nmode==='range'&&(st.from===st.to||st.from>10)){st.from=1;st.to=5}}$('wFrom').value=st.from;$('wTo').value=st.to;sync();refresh()});$('wOne').innerHTML=[...Array(20)].map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');$('wOne').value=st.one;$('wOne').onchange=e=>{st.one=+e.target.value;sync();refresh()};$('cnums').oninput=e=>{st.cnums=e.target.value;clearTimeout(window._cn);window._cn=setTimeout(refresh,300)};seg('cwithin','cw',[[20,'20'],[50,'50'],[100,'100'],[120,'120']]);$('cwithin').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.cw=+b.dataset.v;refresh()}});seg('half','half',[['ten','10 and more'],['mid','8, 9, 10 and more'],['all','1 through 15']]);$('half').addEventListener('click',()=>setTimeout(sync,0));seg('fmt','fmt',[['num','Numerals'],['expr','Expressions'],['eq','Equations']]);$('fmt').addEventListener('click',()=>setTimeout(sync,0));seg('op','op',[['build','Build'],['break','Break'],['mixed','Build & Break']]);
+ seg('pvg','pvg',[[1,'Grade 1 (to 50)'],[2,'Grade 2 (to 100)']]);$('pvg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.pvg=+b.dataset.v;refresh()}});
+ ['name','build','bundle','compare'].forEach(k=>{$('pv_'+k).checked=st.pv[k];$('pv_'+k).onchange=e=>{st.pv[k]=e.target.checked;refresh()}});
+ const o2=[...Array(10)].map((_,i)=>`<option value="${i+11}">${i+11}</option>`).join('');$('gFrom').innerHTML=o2;$('gTo').innerHTML=o2;$('gFrom').value=st.gfrom;$('gTo').value=st.gto;
+ $('gFrom').onchange=e=>{st.gfrom=+e.target.value;refresh()};$('gTo').onchange=e=>{st.gto=+e.target.value;refresh()};
+ ['expr','bal','ways'].forEach(k=>{$('g_'+k).checked=st.gp[k];$('g_'+k).onchange=e=>{st.gp[k]=e.target.checked;refresh()}});
+ const opts=[...Array(20)].map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');$('wFrom').innerHTML=opts;$('wTo').innerHTML=opts;$('wFrom').value=st.from;$('wTo').value=st.to;
+ $('wFrom').onchange=e=>{st.from=+e.target.value;sync();refresh()};$('wTo').onchange=e=>{st.to=+e.target.value;sync();refresh()};
+ $('wZero').checked=st.zero;$('wZero').onchange=e=>{st.zero=e.target.checked;refresh()};$('wTurn').checked=st.turn;$('wTurn').onchange=e=>{st.turn=e.target.checked;refresh()};seg('mode','mode',[['build','Build'],['break','Break'],['both','Build and Break']]);
+ seg('range','range',Object.keys(RANGES).map(k=>[k,k.replace('-',' to ')]));
+ $('num').innerHTML=[...Array(20)].map((_,i)=>`<option value="${i+1}"${i+1===st.n?' selected':''}>Number ${i+1}</option>`).join('');$('num').onchange=e=>{st.n=+e.target.value;refresh()};
+ ['student','key','oneone'].forEach(k=>{$('o_'+k).checked=st.out[k];$('o_'+k).onchange=e=>{st.out[k]=e.target.checked;refresh()}});
+ $('names').oninput=e=>{st.names=e.target.value;clearTimeout(window._nt);window._nt=setTimeout(refresh,300)};
+ $('newset').onclick=()=>{st.seed++;refresh()};
+ $('dl').onclick=async()=>{const b=$('dl');b.disabled=true;const t=b.textContent;b.textContent='Making…';try{const fn=`Numerics_${title().replace(/[^A-Za-z0-9]+/g,'_').replace(/_+$/,'')}.html`;await downloadPrintable(fn,title(),build());$('msg').className='msg';$('msg').textContent='Downloaded. Open the file and the print box appears (choose Save as PDF to keep a copy).'}catch(e){$('msg').className='msg warn';$('msg').textContent='Could not download: '+e.message}finally{b.disabled=false;b.textContent=t}};
+ sync();refresh()}
+/* Place value checks (Grade 1 within 50, Grade 2 within 100): name the number, build the number,
+   bundle and unbundle, compare and the next ten. Teacher interview with student cards, student pages, answer key. */
+const PVS={name:'Name the number',build:'Build the number',bundle:'Bundle and unbundle',compare:'Compare and the next ten'};
+function pvLevelName(){return st.pvg===1?'Grade 1 · within 50':'Grade 2 · within 100'}
+function pvData(){const G=st.pvg,MAX=PV_MAX[G],r=rng(st.seed*71+G*13),ri=(a,b)=>a+Math.floor(r()*(b-a+1)),used=new Set(),reps=PV_REPS[G];let rk=Math.floor(r()*reps.length);const rep=()=>reps[rk++%reps.length];
+ const pick=(ok,tries=200)=>{for(let g=0;g<tries;g++){const n=ri(11,MAX);if(!used.has(n)&&ok(n)){used.add(n);return n}}for(let n=11;n<=MAX;n++)if(!used.has(n)&&ok(n)){used.add(n);return n}return 11};
+ const D={};
+ if(st.pv.name){const its=[];for(let i=0;i<5;i++){const n=i===2?pick(n=>n%10===0):pick(n=>n%10!==0);its.push({n,t:Math.floor(n/10),o:n%10,rep:rep()})}D.name=mix(its,st.seed+11)}
+ if(st.pv.build){const its=[];for(let i=0;i<3;i++){const n=pick(n=>n%10!==0);its.push({n,k:'can'})}
+  for(let i=0;i<2;i++){const n=pick(n=>n>=20&&n%10!==0);its.push({n,k:'non',t:Math.floor(n/10)-1,o:n%10+10})}D.build=its}
+ if(st.pv.bundle){const its=[];for(let i=0;i<2;i++){const n=pick(n=>n>=21&&n%10!==0);its.push({n,k:'bun',t:Math.floor(n/10)-1,o:n%10+10,rep:rep()})}
+  for(let i=0;i<2;i++){const n=pick(n=>n>=20&&n%10<=8);its.push({n,k:'unb',t:Math.floor(n/10),o:n%10,rep:rep()})}D.bundle=its}
+ if(st.pv.compare){const its=[];const a1=pick(n=>n>=21&&n%10!==0&&n%10!==9);let b1=Math.floor(a1/10)*10+ri(a1%10+1,9);if(used.has(b1)||b1>MAX)b1=a1+1;used.add(b1);its.push({k:'cmp',a:a1,b:b1});
+  const a2=pick(n=>n>=21&&n<=MAX-10&&n%10>=2&&n%10<=8);let b2=(Math.floor(a2/10)+1)*10+ri(0,a2%10-1);used.add(b2);its.push({k:'cmp',a:a2,b:b2});
+  its.forEach(x=>{if(r()<.5)[x.a,x.b]=[x.b,x.a]});
+  for(let i=0;i<2;i++){const n=pick(n=>n%10!==0&&n<=MAX-1);its.push({k:'up',n,t:(Math.floor(n/10)+1)*10})}
+  for(let i=0;i<2;i++){const n=pick(n=>n%10!==0&&n>=11);its.push({k:'down',n,t:Math.floor(n/10)*10})}D.compare=its}
+ return D}
+const PVQ={up:'How many more to the next ten?',down:'How many back to the ten before?'};
+function pvCardList(D){const out=[];const add=(sk,i,html)=>{out.push({sk,i,html})};
+ (D.name||[]).forEach((x,i)=>add('name',i,pvPicFit(x.rep,x.t,x.o,3.1,3.3)));
+ (D.build||[]).forEach((x,i)=>add('build',i,`<div style="font-size:96px;font-weight:800">${x.n}</div>`));
+ (D.bundle||[]).forEach((x,i)=>add('bundle',i,`<div style="font-size:22px;font-weight:800;margin:0 0 10px">${x.k==='bun'?'Bundle':'Unbundle one ten'}</div>${pvPicFit(x.rep,x.t,x.o,3.1,2.9)}`));
+ (D.compare||[]).forEach((x,i)=>add('compare',i,x.k==='cmp'?`<div style="display:flex;gap:.7in;font-size:84px;font-weight:800">${x.a}<span>${x.b}</span></div>`:`<div style="font-size:96px;font-weight:800">${x.n}</div>`));
+ return out}
+function pvCards(D){const L=pvCardList(D);let n=0;const lab={};L.forEach(c=>{c.no=++n;lab[c.sk+c.i]=n});const pages=[];
+ for(let i=0;i<L.length;i+=4)pages.push(`<section class="pg"><div class="ph"><h1>Place value · Student cards</h1><span class="sub">Cut along the dashed lines</span></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:4.3in 4.3in;gap:.2in">${L.slice(i,i+4).map(c=>`<div class="cut" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;position:relative;overflow:hidden"><span style="position:absolute;top:8px;left:12px;font-weight:800;color:#7E705B">Card ${c.no}</span>${c.html}</div>`).join('')}</div>${CF}</section>`);
+ return {html:pages.join(''),lab}}
+const pvChip=s=>`<span style="display:inline-block;border:1px solid #C9C2B5;border-radius:999px;padding:0 8px;margin:1px 2px;white-space:nowrap">☐ ${s}</span>`;
+function pvRecord(name,D,lab){const sec=[];const tbl=(head,rows)=>`<table><tr>${head.map(h=>`<th${h[1]?` style="width:${h[1]}"`:''}>${h[0]}</th>`).join('')}</tr>${rows}</table>`;
+ const card=(sk,i)=>`<b>Card ${lab[sk+i]}</b>`,score=(k,m)=>`<p style="font-size:12px;margin:4px 0 0"><b>${PVS[k]}:</b> ___ / ${m} &nbsp; Record under <b>Place value · ${PVS[k]}</b> (${st.pvg===1?'within 50':'within 100'}) in the Class Tracker.</p>`;
+ if(D.name){sec.push(`<h3 style="font-size:13.5px;margin:10px 0 4px">${PVS.name}</h3><p style="font-size:12px;margin:0 0 4px">Show each card. Ask: <b>What number is this?</b> &nbsp;<b>Tell me the structure of the number.</b> &nbsp;<b>What is the number name?</b> &nbsp;<b>What is the parts name?</b> Tick each one answered right away.</p>`+
+  tbl([['Card','.7in'],['Answers (tick each one said)'],['Counted','.6in']],D.name.map((x,i)=>`<tr><td>${card('name',i)}</td><td style="font-size:12.5px;line-height:1.9">${pvChip(`<b>${x.n}</b>`)}${pvChip(pvStruct(x.t,x.o))}${pvChip(pvWord(x.n))}${pvChip(pvParts(x.n))}</td><td style="text-align:center">☐</td></tr>`).join(''))+score('name',D.name.length*4))}
+ if(D.build){sec.push(`<h3 style="font-size:13.5px;margin:12px 0 4px">${PVS.build}</h3><p style="font-size:12px;margin:0 0 4px">Give the student ${st.pvg===1?'ten rods and ones, or ten frames and counters':'ten rods and ones, ten frames and counters, or 10 and 1 disks'}.</p>`+
+  tbl([['Card','.7in'],['Say'],['Answer','1.7in'],['✓','.45in'],['Counted','.6in']],D.build.map((x,i)=>`<tr><td>${card('build',i)}</td><td style="font-size:13px">${x.k==='can'?`Build ${x.n}. Tell me the structure of the number.`:`Build ${x.n} with ${pvPl(x.t,'ten')}. How many ones?`}</td><td class="ans" style="font-size:13px">${x.k==='can'?pvStruct(Math.floor(x.n/10),x.n%10):pvStruct(x.t,x.o)}</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>`).join(''))+score('build',D.build.length))}
+ if(D.bundle){sec.push(`<h3 style="font-size:13.5px;margin:12px 0 4px">${PVS.bundle}</h3><p style="font-size:12px;margin:0 0 4px">The student builds what is on the card, then bundles or unbundles. Ask: <b>Tell me the structure of the number.</b> &nbsp;<b>Did the whole change?</b> (No.) &nbsp;<b>What changed?</b> (The parts.)</p>`+
+  tbl([['Card','.7in'],['Do'],['Structure now','1.8in'],['Whole same','.6in'],['Parts changed','.65in']],D.bundle.map((x,i)=>{const a=x.k==='bun'?[x.t+1,x.o-10]:[x.t-1,x.o+10];return `<tr><td>${card('bundle',i)}</td><td style="font-size:13px">${pvStruct(x.t,x.o)}. ${x.k==='bun'?'Bundle 10 ones into a ten.':'Unbundle one ten.'}</td><td class="ans" style="font-size:13px">☐ ${pvStruct(a[0],a[1])}</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>`}).join(''))+score('bundle',D.bundle.length*3))}
+ if(D.compare){sec.push(`<h3 style="font-size:13.5px;margin:12px 0 4px">${PVS.compare}</h3>`+
+  tbl([['Card','.7in'],['Say'],['Answer','1.7in'],['✓','.45in'],['Counted','.6in']],D.compare.map((x,i)=>{const [q,a]=x.k==='cmp'?[`Which number is greater, ${x.a} or ${x.b}? Tell me how you know.`,`${Math.max(x.a,x.b)} is greater than ${Math.min(x.a,x.b)}`]:x.k==='up'?[`${x.n}. ${PVQ.up}`,`${x.t-x.n} more to ${x.t}`]:[`${x.n}. ${PVQ.down}`,`${x.n-x.t} back to ${x.t}`];return `<tr><td>${card('compare',i)}</td><td style="font-size:13px">${q}</td><td class="ans" style="font-size:13px">${a}</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>`}).join(''))+score('compare',D.compare.length))}
+ const top=`<div class="ph"><h1>Place value · ${pvLevelName()} · Teacher interview</h1><span class="sub">${LOGO_TXT}</span></div><p class="nm">Student<span>${name?esc(name):''}</span>Date<span style="width:1.4in"></span></p>`,end=`<p style="font-size:12px;margin:10px 0 0"><b>Secure:</b> all, without counting. <b>Developing:</b> at least half. <b>Not yet:</b> fewer than half.</p>`;
+ const intro=`<p style="font-size:12px;margin:0 0 4px">Use the student cards, in order. Answers are in green. Tick <b>Counted</b> if the student counts by ones; that answer does not score.</p>`;
+ const groups=sec.length>2?[sec.slice(0,2),sec.slice(2)]:[sec];
+ return groups.map((g,i)=>`<section class="pg">${top.replace('Teacher interview',groups.length>1?`Teacher interview (${i+1} of ${groups.length})`:'Teacher interview')}${i===0?intro:''}${g.join('')}${i===groups.length-1?end:''}${CF}</section>`).join('')}
+function pvStudent(D,key){const B=v=>key?`<span class="box ans">${v}</span>`:'<span class="box"></span>',box=(n,inner)=>`<div style="border:1.5px solid #C9C2B5;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;break-inside:avoid;page-break-inside:avoid"><div style="font-weight:800;font-size:13px;color:#7E705B">${n}</div>${inner}</div>`;
+ const head=t=>`<div class="ph"><h1>Place value · ${pvLevelName()}${key?' · Answer key':''}</h1><span class="sub">${LOGO_TXT}</span></div>${key?'':'<p class="nm">Name<span></span>Date<span style="width:1.4in"></span></p>'}`;
+ const secs=[];let q=0;const row=(a,b)=>`<div style="font-size:17px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap">${a}${b||''}</div>`;
+ if(D.name)secs.push({h:'What number is it?',p:'Print the number, the structure and the parts.',c:3,its:D.name.map(x=>{const B=v=>key?`<span class="box ans" style="min-width:.46in">${v}</span>`:'<span class="box" style="min-width:.46in"></span>';return box(++q,`<div style="text-align:center;min-height:1.55in;display:flex;align-items:center;justify-content:center">${pvPicFit(x.rep,x.t,x.o,2.05,1.5)}</div>${row('Number',B(x.n))}${row(B(x.t),'<span>tens</span>'+B(x.o)+'<span>ones</span>')}${row(B(x.t*10),'<span>and</span>'+B(x.o))}${true?`<div style="font-size:14px">Number name<br><span style="display:inline-block;border-bottom:1.5px solid #1F3A5F;min-width:1.95in;margin-top:10px;color:#355E3B;font-weight:800">${key?pvWord(x.n):'&nbsp;'}</span></div>`:''}`)})});
+ if(D.build)secs.push({h:'Build the number',p:'Print the missing number of tens or ones.',c:2,its:D.build.map(x=>box(++q,x.k==='can'?row(`<b style="font-size:26px">${x.n}</b>&nbsp;is`,B(Math.floor(x.n/10))+'<span>tens</span>'+B(x.n%10)+'<span>ones</span>'):row(`<b style="font-size:26px">${x.n}</b>&nbsp;is ${pvPl(x.t,'ten')}`,B(x.o)+'<span>ones</span>')))});
+ if(D.bundle)secs.push({h:'Bundle and unbundle',p:'Bundle or unbundle. Print the new structure and the whole.',c:2,its:D.bundle.map(x=>{const a=x.k==='bun'?[x.t+1,x.o-10]:[x.t-1,x.o+10];return box(++q,`<div style="font-size:15px;font-weight:800">${x.k==='bun'?'Bundle 10 ones into a ten.':'Unbundle one ten.'}</div><div style="text-align:center;min-height:1.3in;display:flex;align-items:center;justify-content:center">${pvPicFit(x.rep,x.t,x.o,2.9,1.3)}</div>${row('Now',B(a[0])+'<span>tens</span>'+B(a[1])+'<span>ones</span>')}${row('The whole is',B(x.n))}`)})});
+ if(D.compare)secs.push({h:'Compare and the next ten',p:'Circle the greater number. Then print how many more or how many back.',c:2,its:D.compare.map(x=>{if(x.k==='cmp'){const g=Math.max(x.a,x.b),c=v=>`<span style="display:inline-block;padding:4px 14px;border-radius:999px;${key&&v===g?'border:3px solid #355E3B':'border:3px solid transparent'}">${v}</span>`;return box(++q,`<div style="font-size:30px;font-weight:800;display:flex;gap:.5in;justify-content:center">${c(x.a)}${c(x.b)}</div>`)}
+  return box(++q,`<div style="font-size:14px">${x.k==='up'?PVQ.up:PVQ.down}</div>${row(`<b style="font-size:26px">${x.n}</b>&nbsp;`,B(x.k==='up'?x.t-x.n:x.n-x.t)+`<span>${x.k==='up'?'more to':'back to'} ${x.t}</span>`)}`)})});
+ /* each skill starts on its own page so one skill's questions stay together */
+ const sec=s=>`<h2 style="font-size:18px;margin:0 0 2px">${s.h}</h2><p style="font-size:13px;margin:0 0 10px">${s.p}</p><div style="display:grid;grid-template-columns:repeat(${s.c},1fr);gap:12px;margin:0 0 .22in">${s.its.join('')}</div>`;
+ /* picture skills get their own page; the short written skills (build, compare) share one */
+ const pages=[];let small=[];secs.forEach(s=>{if(s.h==='Build the number'||s.h==='Compare and the next ten')small.push(s);else pages.push([s])});if(small.length)pages.splice(Math.min(1,pages.length),0,small);
+ return pages.map(g=>`<section class="pg">${head()}${g.map(sec).join('')}${CF}</section>`).join('')}
+function pvBuild(){pvScheme(st.pvg);const D=pvData();if(!Object.keys(D).length)return '<section class="pg"><p>Choose at least one place value skill.</p></section>';let html='';
+ if(st.out.oneone){const C=pvCards(D);const names=st.names.split('\n').map(s=>s.trim()).filter(Boolean);(names.length?names:['']).forEach(nm=>html+=pvRecord(nm,D,C.lab));html+=C.html}
+ if(st.out.student)html+=pvStudent(D,false);if(st.out.key)html+=pvStudent(D,true);return html||'<section class="pg"><p>Choose at least one thing to print.</p></section>'}
+function pvCount(){const D=pvData();return Object.values(D).reduce((s,a)=>s+a.length,0)}
+
+init();
+</script></body></html>
