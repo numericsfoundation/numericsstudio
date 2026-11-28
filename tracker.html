@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><script>try{if(!window.claude&&window.parent&&window.parent.claude)window.claude=window.parent.claude}catch(e){}</script><style id="nx-brand">
 :root{--nx-navy:#1F3A5F;--nx-green:#355E3B;--nx-clay:#A59782;--nx-soft:#F3F1EC}
-</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Class Tracker v8</title><style>:root{--navy:#1F3A5F;--green:#355E3B;--clay:#A59782;--soft:#F3F1EC;--line:#E3DED4;--gy:#66717C;--tp:#7E705B}
+</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Class Tracker v9</title><style>:root{--navy:#1F3A5F;--green:#355E3B;--clay:#A59782;--soft:#F3F1EC;--line:#E3DED4;--gy:#66717C;--tp:#7E705B}
 *{box-sizing:border-box}
 html,body{margin:0;font-family:'Century Gothic','Trebuchet MS',Arial,sans-serif;color:var(--navy);background:var(--soft)}
 header.app{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--navy);color:#fff}
@@ -95,7 +95,7 @@ const SKILLS=[['build','Build'],['break','Break'],['bb','Build & Break'],['ten',
 const VERS=[['num','Numeral','Num'],['expr','Expression','Exp'],['eq','Equation','Eq']],hasV=sk=>sk!=='count'&&sk!=='all'&&!sk.includes('.'),keysOf=sk=>hasV(sk)?VERS.map(([v])=>sk+'.'+v):[sk];
 const TEEN=['ten','mid','allc'],CW=[20,50,100,120],okFor=(sk,n)=>sk==='count'?CW.includes(n):(!TEEN.includes(sk)||n>10)&&n<=20,skNums=sk=>sk==='count'?CW:[...Array(20)].map((_,i)=>i+1).filter(n=>okFor(sk,n)),colName=(sk,n)=>sk==='count'?'within '+n:n;
 /* place value: four skills, each checked at Grade 1 (within 50) and Grade 2 (within 100) */
-const PVK=[['pvname','Name the number'],['pvbuild','Build the number'],['pvbundle','Bundle and unbundle'],['pvcompare','Compare and next ten']],PVN=[50,100],isPV=sk=>sk.startsWith('pv')&&sk!=='pv',pvCol=n=>n===50?'Grade 1 (to 50)':'Grade 2 (to 100)';
+const HIDE_PV=true;/* place value hidden while the Place Value Toolkit is under review; saved records are kept */const PVK_ALL=[['pvname','Name the number'],['pvbuild','Build the number'],['pvbundle','Bundle and unbundle'],['pvcompare','Compare and next ten']];const PVK=HIDE_PV?[]:PVK_ALL,PVN=[50,100],isPV=sk=>sk.startsWith('pv')&&sk!=='pv',pvCol=n=>n===50?'Grade 1 (to 50)':'Grade 2 (to 100)';
 const LV=[null,'not','dev','sec'],LABEL={not:'Not yet',dev:'Developing',sec:'Secure'},SHORT={not:'N',dev:'D',sec:'S'};
 const $=id=>document.getElementById(id);
 const newId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -157,11 +157,11 @@ function report(){const tot=D.students.length,today=new Date().toLocaleDateStrin
  <p style="font-size:13px;margin:0 0 10px">${tot} students. Each cell sums up every check recorded for that number: <b>S</b> Secure on all of them, <b>D</b> Secure on at least half, <b>N</b> Secure on fewer than half.</p>${grid}
  <h2 style="font-size:15px;margin:16px 0 6px">Percent of students Secure, by skill</h2>${skillT}
  <h2 style="font-size:15px;margin:16px 0 6px">Counting: percent of students Secure</h2><table><tr>${CW.map(n=>`<th style="text-align:center">Within ${n}</th>`).join('')}</tr><tr>${CW.map(n=>`<td style="text-align:center">${D.students.some(s=>get(s.id,n,'count'))?pct(n,'count')+'%':'–'}</td>`).join('')}</tr></table>
- <h2 style="font-size:15px;margin:16px 0 6px">Place value: percent of students Secure</h2><table><tr><th>Skill</th>${PVN.map(n=>`<th style="text-align:center">${pvCol(n)}</th>`).join('')}</tr>${PVK.map(([p,l])=>`<tr><td>${l}</td>${PVN.map(n=>`<td style="text-align:center">${D.students.some(s=>get(s.id,n,p))?pct(n,p)+'%':'–'}</td>`).join('')}</tr>`).join('')}</table>
+${PVK.length?` <h2 style="font-size:15px;margin:16px 0 6px">Place value: percent of students Secure</h2><table><tr><th>Skill</th>${PVN.map(n=>`<th style="text-align:center">${pvCol(n)}</th>`).join('')}</tr>${PVK.map(([p,l])=>`<tr><td>${l}</td>${PVN.map(n=>`<td style="text-align:center">${D.students.some(s=>get(s.id,n,p))?pct(n,p)+'%':'–'}</td>`).join('')}</tr>`).join('')}</table>`:''}
  <h2 style="font-size:15px;margin:16px 0 6px">Students who need support</h2>${watch.length?'<ul style="font-size:13px;margin:0">'+watch.map(x=>`<li><b>${esc(x.s.name)}</b>: Not yet on ${x.c.join(', ')}</li>`).join('')+'</ul>':'<p style="font-size:13px">No students have a Not yet.</p>'}
  <div class="foot">© 2026 Numerics. All rights reserved.</div></section>`}
 function init(){load();
- seg('skill','skill',[['all','All skills'],...SKILLS,['pv','Place value']]);seg('range','range',[['1-10','1 to 10'],['11-20','11 to 20'],['1-20','1 to 20']]);
+ seg('skill','skill',[['all','All skills'],...SKILLS,...(HIDE_PV?[]:[['pv','Place value']])]);seg('range','range',[['1-10','1 to 10'],['11-20','11 to 20'],['1-20','1 to 20']]);
  $('rNum').innerHTML=[...Array(20)].map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
  $('rSkill').innerHTML=SKILLS.map(([s,l])=>`<option value="${s}">${l}</option>`).join('')+PVK.map(([s,l])=>`<option value="${s}">Place value · ${l}</option>`).join('');
  const fixNum=()=>{if(isPV($('rSkill').value)){const cur=+$('rNum').value;$('rNum').innerHTML=PVN.map(n=>`<option value="${n}">${pvCol(n)}</option>`).join('');$('rNum').value=PVN.includes(cur)?cur:50;return}const sk=$('rSkill').value,cnt=sk==='count',teen=TEEN.includes(sk),cur=+$('rNum').value;$('rNum').innerHTML=(cnt?CW:[...Array(20)].map((_,i)=>i+1).filter(n=>!teen||n>10)).map(n=>`<option value="${n}">${cnt?'Within '+n:n}</option>`).join('');$('rNum').value=cnt?(CW.includes(cur)?cur:20):teen&&cur<11?11:Math.min(cur,20)||1};
