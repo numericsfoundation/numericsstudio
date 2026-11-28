@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Numerics · Digital Tools</title>
+<title>Numerics · Digital Tools v2</title>
 <style>
 /* VOICE calm classroom tool switcher · IDEA a tray of three mats · PICTURE the tool itself · COLOUR sea blue on white · TYPE Century Gothic · LAYOUT pill row over full-height tool */
 :root{--sea:#3D7EA6;--nv:#1F3A5F;--soft:#F3F1EC}
@@ -21,6 +21,7 @@ iframe.on{display:block}
 </head>
 <body>
 <div class="bar" role="tablist">
+  <button type="button" role="tab" data-f="simulations.html">Simulations</button>
   <button type="button" role="tab" data-f="mat-beginner.html">Part-Whole Mat (Beginner)</button>
   <button type="button" role="tab" data-f="mat-intermediate.html">Part-Whole Mat (Intermediate)</button>
   <button type="button" role="tab" data-f="parts-board.html">Parts Board</button>
@@ -31,7 +32,7 @@ iframe.on{display:block}
   const frames={}, wrap=document.getElementById('wrap'), btns=[...document.querySelectorAll('.bar button')];
   function show(f){
     btns.forEach(b=>b.setAttribute('aria-selected',b.dataset.f===f?'true':'false'));
-    if(!frames[f]){const fr=document.createElement('iframe');fr.src=f+'?v=v67';fr.title=f;fr.setAttribute('allow','fullscreen; clipboard-write');fr.setAttribute('allowfullscreen','');wrap.appendChild(fr);frames[f]=fr;}
+    if(!frames[f]){const fr=document.createElement('iframe');fr.src=f+'?v=v69';fr.title=f;fr.setAttribute('allow','fullscreen; clipboard-write');fr.setAttribute('allowfullscreen','');wrap.appendChild(fr);frames[f]=fr;}
     Object.entries(frames).forEach(([k,fr])=>fr.classList.toggle('on',k===f));
   }
   btns.forEach(b=>b.onclick=()=>show(b.dataset.f));

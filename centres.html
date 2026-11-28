@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><script>try{if(!window.claude&&window.parent&&window.parent.claude)window.claude=window.parent.claude}catch(e){}</script><style id="nx-brand">
 :root{--nx-navy:#1F3A5F;--nx-green:#355E3B;--nx-clay:#A59782;--nx-soft:#F3F1EC}
-</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Centre Activity Generator v4</title><style>:root{--navy:#1F3A5F;--green:#355E3B;--clay:#A59782;--soft:#F3F1EC;--line:#E3DED4;--gy:#66717C;--tp:#7E705B}
+</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Center Activity Generator v5</title><style>:root{--navy:#1F3A5F;--green:#355E3B;--clay:#A59782;--soft:#F3F1EC;--line:#E3DED4;--gy:#66717C;--tp:#7E705B}
 *{box-sizing:border-box}
 html,body{margin:0;font-family:'Century Gothic','Trebuchet MS',Arial,sans-serif;color:var(--navy);background:var(--soft)}
 header.app{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--navy);color:#fff}
@@ -23,18 +23,18 @@ select,input[type=text],input[type=number],textarea{font:inherit;width:100%;padd
 .msg{margin:10px 0 0;font-size:13px;color:var(--green);font-weight:700;min-height:1em}.msg.warn{color:#9a3b2e}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2f7fd0;outline-offset:2px}
 </style></head><body>
-<header class="app"><h1>Numerics <span>Centre Activity Generator</span></h1><small>v4 · 2026</small></header>
-<div class="layout"><aside class="panel"><h2>Make centres</h2>
-<div class="field"><span class="label">Centres for</span><div class="seg" id="kind"></div></div>
+<header class="app"><h1>Numerics <span>Center Activity Generator</span></h1><small>v4 · 2026</small></header>
+<div class="layout"><aside class="panel"><h2>Make centers</h2>
+<div class="field"><span class="label">Centers for</span><div class="seg" id="kind"></div></div>
 <div id="numFields"><div class="field"><span class="label">Number</span><select id="num"></select></div>
 <div class="field"><span class="label">Lesson type</span><div class="seg" id="mode"></div></div>
 <div class="field"><span class="label">Level</span><div class="seg" id="level"></div></div>
-<div class="field checks"><span class="label">Centres</span><label><input type="checkbox" id="c_build"> Build It (mat, number cards, recording sheet)</label><label><input type="checkbox" id="c_parts"> Parts Match or Take Away Match</label><label><input type="checkbox" id="c_nb"> Number Neighbours</label><label><input type="checkbox" id="c_memory"> Memory Match</label><label><input type="checkbox" id="c_story"> Story Cards</label></div></div>
+<div class="field checks"><span class="label">Centers</span><label><input type="checkbox" id="c_build"> Build It (mat, number cards, recording sheet)</label><label><input type="checkbox" id="c_parts"> Parts Match or Take Away Match</label><label><input type="checkbox" id="c_nb"> Number Neighbours</label><label><input type="checkbox" id="c_memory"> Memory Match</label><label><input type="checkbox" id="c_story"> Story Cards</label></div></div>
 <div id="pvFields" style="display:none"><div class="field"><span class="label">Level</span><div class="seg" id="pvg"></div></div>
-<div class="field checks"><span class="label">Place value centres</span><label><input type="checkbox" id="p_match"> Structure Match (numeral, picture, structure name, parts name, number name)</label><label><input type="checkbox" id="p_build"> Build It (place value mat, number cards, recording sheet)</label><label><input type="checkbox" id="p_show"> Place Value Show Down (partner compare game)</label><label><input type="checkbox" id="p_bundle"> Bundle or Unbundle (task cards, recording sheet)</label></div></div>
+<div class="field checks"><span class="label">Place value centers</span><label><input type="checkbox" id="p_match"> Structure Match (numeral, picture, structure name, parts name, number name)</label><label><input type="checkbox" id="p_build"> Build It (place value mat, number cards, recording sheet)</label><label><input type="checkbox" id="p_show"> Place Value Show Down (partner compare game)</label><label><input type="checkbox" id="p_bundle"> Bundle or Unbundle (task cards, recording sheet)</label></div></div>
 <button type="button" class="action alt" id="newset">New cards</button>
 <button type="button" class="action" id="dl">Download printable</button><p class="msg" id="msg"></p>
-<p class="note" id="numNote">Support adds pictures to the cards. Core uses numerals. Challenge uses number words and missing parts. Each centre comes with a student instruction card.</p><p class="note" id="pvNote" style="display:none">Ones five-wise. Yellow ten rods and yellow ones. Grade 1 uses rods and ten frames; Grade 2 adds 10 and 1 disks. Each centre comes with a student instruction card.</p></aside>
+<p class="note" id="numNote">Support adds pictures to the cards. Core uses numerals. Challenge uses number words and missing parts. Each center comes with a student instruction card.</p><p class="note" id="pvNote" style="display:none">Ones five-wise. Yellow ten rods and yellow ones. Grade 1 uses rods and ten frames; Grade 2 adds 10 and 1 disks. Each center comes with a student instruction card.</p></aside>
 <main class="preview" id="preview"></main></div>
 <script>/* Numerics shared tools: brand, drawings, print download */
 const NX={navy:'#1F3A5F',green:'#355E3B',clay:'#A59782',soft:'#F3F1EC',line:'#C9C2B5',gy:'#66717C',lg:'#DDEBD6',lb:'#D9E6F5'};
@@ -125,7 +125,7 @@ async function downloadPrintable(filename,title,pagesHtml){await saveFile(filena
 /* preview: the same pages shown inside the app (shadow DOM keeps the page styles separate) */
 function showPreview(el,pagesHtml){const root=el.shadowRoot||el.attachShadow({mode:'open'});root.innerHTML=`<style>${PAGE_CSS.replace(/@page\{[^}]*\}/,'')} :host{display:block}.wrap{background:#eee;padding:4px 0;border-radius:10px}</style><div class="wrap">${pagesHtml}</div>`}
 document.addEventListener('contextmenu',e=>e.preventDefault());
-</script><script>/* Numerics Centre Activity Generator: printable centres matched to the lesson's number */
+</script><script>/* Numerics Center Activity Generator: printable centers matched to the lesson's number */
 const st={kind:'num',pvg:1,pc:{match:true,build:true,show:true,bundle:true},n:5,mode:'build',level:'core',seed:Math.floor(Math.random()*997),c:{build:true,parts:true,nb:true,memory:true,story:true}};
 const $=id=>document.getElementById(id);
 const LEVELS={support:'Support',core:'Core',challenge:'Challenge'};
@@ -135,7 +135,7 @@ const head=(t,sub)=>`<div class="ph"><h1>${esc(t)}</h1><span class="sub">${esc(s
 const foot='<div class="foot">© 2026 Numerics. All rights reserved.</div>';
 function cardGrid(cards,cols=3,h=2.2){return `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:.12in">${cards.map(c=>`<div class="cut" style="height:${h}in;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;gap:6px">${c}</div>`).join('')}</div>`}
 function pagesOf(title,cards,cols=3,h=2.2,per=12){const out=[];for(let i=0;i<cards.length;i+=per)out.push(`<section class="pg">${head(title)}${cardGrid(cards.slice(i,i+per),cols,h)}<p style="font-size:11px;color:#7E705B;margin:8px 0 0">Cut along the dashed lines.</p>${foot}</section>`);return out.join('')}
-function instr(title,steps,say,materials){return `<div style="border:2px solid #A59782;border-radius:14px;padding:14px 18px;margin:0 0 .25in;break-inside:avoid"><div style="font-size:12px;font-weight:800;color:#7E705B;letter-spacing:.06em;text-transform:uppercase">Centre</div><h2 style="margin:2px 0 8px;font-size:24px">${title}</h2>
+function instr(title,steps,say,materials){return `<div style="border:2px solid #A59782;border-radius:14px;padding:14px 18px;margin:0 0 .25in;break-inside:avoid"><div style="font-size:12px;font-weight:800;color:#7E705B;letter-spacing:.06em;text-transform:uppercase">Center</div><h2 style="margin:2px 0 8px;font-size:24px">${title}</h2>
  <p style="margin:0 0 6px;font-size:13px"><b>You need:</b> ${materials}</p><ol style="margin:0 0 8px;padding-left:22px;font-size:17px;line-height:1.5">${steps.map(s=>`<li>${s}</li>`).join('')}</ol><p style="margin:0;font-size:16px;color:#355E3B"><b>Say:</b> ${say}</p></div>`}
 const big=s=>`<div style="font-size:${s.length>14?22:s.length>8?28:44}px;font-weight:800;line-height:1.15">${s}</div>`;
 function splitPic(n,a,cross){/* a navy, rest green; or crossed from b when take away */return n<=5?frame(n,5,40,cross?{cross:n-a}:{green:a}):n<=10?frame(n,10,36,cross?{cross:n-a}:{green:a}):twoFrames(n,20,cross?{cross:n-a}:{green:a})}
@@ -174,10 +174,10 @@ function centres(){const n=st.n,lv=st.level,c=cap(n),r=rng(st.seed*13+n),ri=(a,b
   pages.push(pagesOf('Story Cards',cards,2,2.9,6));
   pages.push(`<section class="pg">${head('Story Cards · Recording sheet')}<p class="nm">Name<span></span></p><table>${ss.map((s,i)=>`<tr><td style="width:1in;font-weight:800">Card ${i+1}</td><td style="height:1.1in"></td><td style="width:1.2in;text-align:center"><span class="box"></span></td></tr>`).join('')}</table>
   <p style="font-size:11px;color:#7E705B;margin:14px 0 0">Answer key (fold under): ${ss.map((s,i)=>`Card ${i+1}: ${s.ans}`).join(' · ')}</p>${foot}</section>`)}
- const insPages=[];for(let i=0;i<ins.length;i+=2)insPages.push(`<section class="pg">${head('Centre instructions')}${ins.slice(i,i+2).join('')}${foot}</section>`);
+ const insPages=[];for(let i=0;i<ins.length;i+=2)insPages.push(`<section class="pg">${head('Center instructions')}${ins.slice(i,i+2).join('')}${foot}</section>`);
  return insPages.join('')+pages.join('')}
 function pvSync(){const pv=st.kind==='pv';$('numFields').style.display=pv?'none':'';$('pvFields').style.display=pv?'':'none';$('numNote').style.display=pv?'none':'';$('pvNote').style.display=pv?'':'none'}
-function refresh(){pvSync();showPreview($('preview'),(st.kind==='pv'?pvCentres():centres())||'<section class="pg"><p>Choose at least one centre.</p></section>')}
+function refresh(){pvSync();showPreview($('preview'),(st.kind==='pv'?pvCentres():centres())||'<section class="pg"><p>Choose at least one center.</p></section>')}
 function seg(id,key,vals){const el=$(id);el.innerHTML=vals.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${st[key]===v}">${l}</button>`).join('');
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;[...el.children].forEach(c=>c.setAttribute('aria-pressed',c===b));refresh()}}
 function init(){$('num').innerHTML=[...Array(20)].map((_,i)=>`<option value="${i+1}"${i+1===st.n?' selected':''}>Number ${i+1}</option>`).join('');$('num').onchange=e=>{st.n=+e.target.value;refresh()};
@@ -186,9 +186,9 @@ function init(){$('num').innerHTML=[...Array(20)].map((_,i)=>`<option value="${i
  Object.keys(st.pc).forEach(k=>{$('p_'+k).checked=st.pc[k];$('p_'+k).onchange=e=>{st.pc[k]=e.target.checked;refresh()}});
  Object.keys(st.c).forEach(k=>{$('c_'+k).checked=st.c[k];$('c_'+k).onchange=e=>{st.c[k]=e.target.checked;refresh()}});
  $('newset').onclick=()=>{st.seed++;refresh()};
- $('dl').onclick=async()=>{const b=$('dl');b.disabled=true;const t=b.textContent;b.textContent='Making…';try{if(st.kind==='pv')await downloadPrintable(`Numerics_Centres_Place_Value_Grade_${st.pvg}.html`,`Numerics centres · Place value · Grade ${st.pvg}`,pvCentres());else await downloadPrintable(`Numerics_Centres_Number_${st.n}_${st.mode}_${st.level}.html`,`Numerics centres · Number ${st.n}`,centres());$('msg').className='msg';$('msg').textContent='Downloaded. Open the file and the print box appears (choose Save as PDF to keep a copy).'}catch(e){$('msg').className='msg warn';$('msg').textContent='Could not download: '+e.message}finally{b.disabled=false;b.textContent=t}};
+ $('dl').onclick=async()=>{const b=$('dl');b.disabled=true;const t=b.textContent;b.textContent='Making…';try{if(st.kind==='pv')await downloadPrintable(`Numerics_Centers_Place_Value_Grade_${st.pvg}.html`,`Numerics centers · Place value · Grade ${st.pvg}`,pvCentres());else await downloadPrintable(`Numerics_Centers_Number_${st.n}_${st.mode}_${st.level}.html`,`Numerics centers · Number ${st.n}`,centres());$('msg').className='msg';$('msg').textContent='Downloaded. Open the file and the print box appears (choose Save as PDF to keep a copy).'}catch(e){$('msg').className='msg warn';$('msg').textContent='Could not download: '+e.message}finally{b.disabled=false;b.textContent=t}};
  refresh()}
-/* Place value centres (Grade 1 within 50, Grade 2 within 100): Structure Match, Build It (place value mat),
+/* Place value centers (Grade 1 within 50, Grade 2 within 100): Structure Match, Build It (place value mat),
    Place Value Show Down, Bundle or Unbundle. Blue tens, yellow ones; ones sit five-wise. */
 function pvSub(){return `Place value · ${st.pvg===1?'Grade 1 · within 50':'Grade 2 · within 100'}`}
 const pvHead=t=>head(t,pvSub());
@@ -224,7 +224,7 @@ function pvCentres(){pvScheme(st.pvg);const G=st.pvg,MAX=PV_MAX[G],reps=PV_REPS[
   const after=x=>x.k==='bun'?[x.t+1,x.o-10]:[x.t-1,x.o+10];
   pages.push(`<section class="pg">${pvHead('Bundle or Unbundle · Recording sheet')}<p class="nm">Name<span></span></p><table><tr><th style="width:.7in">Card</th><th>Before</th><th>After</th><th style="width:1.2in">The whole is</th></tr>${[...Array(6)].map(()=>`<tr><td style="height:.95in"></td><td style="font-size:15px"><span class="box" style="min-width:.45in"></span> tens <span class="box" style="min-width:.45in"></span> ones</td><td style="font-size:15px"><span class="box" style="min-width:.45in"></span> tens <span class="box" style="min-width:.45in"></span> ones</td><td style="text-align:center"><span class="box"></span></td></tr>`).join('')}</table>
   <p style="font-size:11px;color:#7E705B;margin:14px 0 0">Answer key (fold under): ${deck.map((x,i)=>{const a=after(x);return `Card ${i+1}: ${x.t}t ${x.o}o → ${a[0]}t ${a[1]}o, whole ${x.n}`}).join(' · ')}</p>${foot}</section>`)}
- const insPages=[];for(let i=0;i<ins.length;i+=2)insPages.push(`<section class="pg">${pvHead('Centre instructions')}${ins.slice(i,i+2).join('')}${foot}</section>`);
+ const insPages=[];for(let i=0;i<ins.length;i+=2)insPages.push(`<section class="pg">${pvHead('Center instructions')}${ins.slice(i,i+2).join('')}${foot}</section>`);
  return insPages.join('')+pages.join('')}
 
 init();
