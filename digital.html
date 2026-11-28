@@ -32,7 +32,7 @@ iframe.on{display:block}
   const frames={}, wrap=document.getElementById('wrap'), btns=[...document.querySelectorAll('.bar button')];
   function show(f){
     btns.forEach(b=>b.setAttribute('aria-selected',b.dataset.f===f?'true':'false'));
-    if(!frames[f]){const fr=document.createElement('iframe');fr.src=f+'?v=v72';fr.title=f;fr.setAttribute('allow','fullscreen; clipboard-write');fr.setAttribute('allowfullscreen','');wrap.appendChild(fr);frames[f]=fr;}
+    if(!frames[f]){const fr=document.createElement('iframe');fr.src=f+'?v=v73';fr.title=f;fr.setAttribute('allow','fullscreen; clipboard-write');fr.setAttribute('allowfullscreen','');wrap.appendChild(fr);frames[f]=fr;}
     Object.entries(frames).forEach(([k,fr])=>fr.classList.toggle('on',k===f));
   }
   btns.forEach(b=>b.onclick=()=>show(b.dataset.f));
