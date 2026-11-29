@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><script>/* NUMERICS_PRINT_OFF (for now): printing and downloads are turned off in Studio. To turn them back on, delete this script. */
-(function(){const RX=/\b(print|download|pdf|powerpoint|csv)\b/i,KEEP=new Set(['exp']);
+(function(){const RX=/\b(print|download|pdf|powerpoint|csv)\b/i,KEEP=new Set(['exp','numerics-dl']); /* Lesson Slides PowerPoint download on for now */
  const bad=b=>b&&!KEEP.has(b.id)&&(RX.test(b.textContent||'')||b.hasAttribute('download'));
  try{window.print=function(){}}catch(e){}
  const st=document.createElement('style');st.textContent='@media print{html,body{display:none!important}}.dlpanel{display:none!important}';(document.head||document.documentElement).appendChild(st);
@@ -53,7 +53,7 @@ const h=(location.hash||'').slice(1);open(h==='home'||FILES[h]?h:'home');
 /* Studio saves files for the tools inside it (Lesson Slides) */
 window.addEventListener('message',async e=>{const d=e.data||{};if(d.type!=='numerics-save')return;
   const reply=m=>{try{e.source.postMessage(Object.assign({type:'numerics-saved',id:d.id},m),'*')}catch(_){}};
-  try{if(!window.claude||!window.claude.use){const u=URL.createObjectURL(d.data),a=document.createElement('a');a.href=u;a.download=d.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);reply({ok:true});return}
+  try{if(!window.claude||!window.claude.use){const u=URL.createObjectURL(d.data),a=document.createElement('a');if(/\.pptx$/i.test(d.filename||''))a.id='numerics-dl';a.href=u;a.download=d.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);reply({ok:true});return}
     const dl=await window.claude.use('downloads');await dl.save({filename:d.filename,data:d.data});reply({ok:true})}
   catch(err){reply({ok:false,code:err&&err.code,msg:err&&err.message})}});
 </script>

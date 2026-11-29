@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><script>/* NUMERICS_PRINT_OFF (for now): printing and downloads are turned off in Studio. To turn them back on, delete this script. */
-(function(){const RX=/\b(print|download|pdf|powerpoint|csv)\b/i,KEEP=new Set(['exp']);
+(function(){const RX=/\b(print|download|pdf|powerpoint|csv)\b/i,KEEP=new Set(['exp','export','numerics-dl']); /* PowerPoint download turned back on for now (2026-11-29) */
  const bad=b=>b&&!KEEP.has(b.id)&&(RX.test(b.textContent||'')||b.hasAttribute('download'));
  try{window.print=function(){}}catch(e){}
  const st=document.createElement('style');st.textContent='@media print{html,body{display:none!important}}.dlpanel{display:none!important}';(document.head||document.documentElement).appendChild(st);
@@ -1328,7 +1328,7 @@ async function exportPpt(){
   btn.textContent='Adding Morph…';
   const blob=await addMorph(await pptx.write({outputType:'arraybuffer'}));
   let saved=false;if(dl){try{await dl.save({filename:fname,data:blob});saved=true}catch(e){if(e.code!=='nodl')throw e}}
-  if(!saved){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  if(!saved){const u=URL.createObjectURL(blob),a=document.createElement('a');a.id='numerics-dl';a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
   updateSummary()}
  catch(err){console.error(err);showSummary(err&&err.code==='declined'?'Download cancelled.':'The PowerPoint could not be created: '+(err.message||err.code||err),true)}
  finally{btn.disabled=false;btn.textContent='Download PowerPoint'}}
