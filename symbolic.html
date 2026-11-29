@@ -631,12 +631,12 @@ body.bkMode .section.bbKeep > :not(.modeRow):not(.sectionTitle){display:none}
 <div id="bkPanel">
   <div class="bkCard">
     <h2>Practice Booklet</h2>
-    <div class="bkSub">One booklet for each lesson: cubes, then ten frames (five path within 5), then the parts, then symbols only. 12 problems per page; print double sided. The problems come in a new order each time (New order), so two copies are never the same.</div>
+    <div class="bkSub">One booklet for each lesson: cubes, then ten frames (five path within 5), then the parts, then symbols only. 12 problems per page; print double sided. The problems come in a new order each time, so two copies are never the same.</div>
     <div class="bkBar">
       <label>Lesson <select id="bkNum"></select></label>
       <div class="bkPills" id="bkLayout"><button type="button" data-v="h" class="on">Horizontal</button><button type="button" data-v="v">Vertical</button></div>
       <div class="bkPills" id="bkSkill"><button type="button" data-v="build" class="on">Build</button><button type="button" data-v="break">Break</button><button type="button" data-v="both">Build and Break</button></div>
-      <button type="button" class="bkGo" style="background:#2F6B6E" onclick="bkRender()">New order</button>
+      <div id="bkCount" style="font-weight:700;color:#1F3A5F"></div>
       <button type="button" class="bkGo" onclick="bkCreate()">Create PDF</button>
     </div>
     <div id="bkPreview"></div>
@@ -2261,7 +2261,7 @@ function bkBooklet(sel,op){const rev=String(sel).includes('-'),[lo,hi]=rev?sel.s
  pages=pages.concat(bkSection(wholes,op,name,false,'Write the answer.'));
  return {name,pages}}
 let bkOp='build',bkLast=null,bkVert=false;
-function bkRender(){const b=bkBooklet(document.getElementById('bkNum').value,bkOp);bkLast=b;document.getElementById('bkPreview').innerHTML=b.pages.map(p=>`<div class="bkThumb">${p}</div>`).join('')}
+function bkRender(){const b=bkBooklet(document.getElementById('bkNum').value,bkOp);bkLast=b;const np=b.pages.length;document.getElementById('bkCount').textContent=`Number of pages: ${np} (${Math.ceil(np/2)} sheets double sided)`;document.getElementById('bkPreview').innerHTML=b.pages.map(p=>`<div class="bkThumb">${p}</div>`).join('')}
 function bkCreate(){const b=bkLast||bkBooklet(document.getElementById('bkNum').value,bkOp); // prints the order shown in the preview
  const doc=`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Numerics Practice Booklet</title><style>@page{size:8.5in 11in;margin:0}body{margin:0}${BK_CSS}</style></head><body>${b.pages.join('')}</body></html>`;
  openPrintWindow('',doc,'Numerics_Practice_Booklet_'+b.name.replace(/ /g,'_')+'.html')}
