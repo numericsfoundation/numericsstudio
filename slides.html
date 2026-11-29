@@ -7,7 +7,7 @@
  document.addEventListener('DOMContentLoaded',()=>{hide();new MutationObserver(hide).observe(document.body,{childList:true,subtree:true})});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[ps]$/i.test(e.key)){e.preventDefault();e.stopPropagation()}},true);
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a');if(bad(b)){e.preventDefault();e.stopImmediatePropagation()}},true);
-})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v50</title><style>
+})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v51</title><style>
 :root{--navy:#193957;--navy-2:#24496b;--green:#477c3c;--green-2:#3a6831;--cream:#f8f7f2;--muted:#687987;--line:#dce2e5;--bg:#eef1f2;--ink:#243747;--soft:#f5f7f7;--focus:#2f7fd0}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -303,7 +303,7 @@ const COMP={
  context:{name:'Number in Context',ic:'context'},play:{name:'Number Play',ic:'play'}};
 const DAYS={1:['numerosity','group','visual','structure','transform'],2:['retrieval','review','neighbours','context','play']};
 const MODE_LABEL={build:'Build',break:'Break',both:'Build and Break'};
-const RANGE=()=>{const t=state.top||state.n;return state.rev?(t===2?'1 and 2':`1 to ${t}`):String(state.n)}; // v47: review lessons
+const RANGE=()=>{const t=state.top||state.n,lo=state.lo||1;return state.rev?(lo>1?`${lo} to ${t}`:(t===2?'1 and 2':`1 to ${t}`)):String(state.n)}; // v51: Grade 1 reviews start above 1 (state.lo) // v47: review lessons
 const LBL=()=>state.rev?`Numbers ${RANGE()}`:(lvl()==='P'?`Number ${state.n}`:`${state.n}: Ten and More`);
 const RESP={choral:'Choral response',individual:'Individual response',teacher:'Teacher instruction',echo:'I say, you say',whiteboard:'Whiteboard',talk:'Turn and talk'};
 
@@ -1022,25 +1022,25 @@ const CONTENT={numerosity:cNumerosity,group:cGroup,visual:cVisual,structure:cStr
    take their items from every number in the range, in turn, keeping each question and its reveal together;
    build items come before break items. The other components already mix amounts up to the top number. */
 const MIXREV=['structure','transform','review']; // v48: review Retrieval Practice is its own: What's the number?
-function mixReview(sec,d){const R=state.n,runs={};state.top=R;
- for(let m=1;m<=R;m++){state.n=m;const s0=slides.length;CONTENT[sec](d);runs[m]=slides.splice(s0)}state.n=R;state.top=0;
+function mixReview(sec,d){const R=state.n,LO=state.lo||1,runs={};state.top=R;
+ for(let m=LO;m<=R;m++){state.n=m;const s0=slides.length;CONTENT[sec](d);runs[m]=slides.splice(s0)}state.n=R;state.top=0;
  const isBrk=u=>u.some(s=>/take away|^Break |^Take away| is left$/.test(s.cap||''));
- const unitsOf=m=>{let a=runs[m].slice();if(sec==='structure')a=a.filter(s=>!/^This is |^All the parts/.test(s.cap||''));const u=[];for(let j=0;j+1<a.length;j+=2)u.push([a[j],a[j+1]]);return u};
- const all={};for(let m=1;m<=R;m++)all[m]=unitsOf(m);
+ const unitsOf=m=>{let a=runs[m].slice();if(sec==='structure'){a=a.filter(s=>!/^This is |^All the parts|^\d+ and \d+ more$/.test(s.cap||''));const b=[];for(let j=0;j<a.length;j++){if(/^Parts of \d+$/.test(a[j].cap||'')&&lvl()==='G'){j++;continue}b.push(a[j])}a=b}const u=[];for(let j=0;j+1<a.length;j+=2)u.push([a[j],a[j+1]]);return u};
+ const all={};for(let m=LO;m<=R;m++)all[m]=unitsOf(m);
  const target=all[R].length;
  for(const brk of [false,true]){const lists={},idx={};let need=all[R].filter(u=>isBrk(u)===brk).length;
-  for(let m=1;m<=R;m++){lists[m]=all[m].filter(u=>isBrk(u)===brk);idx[m]=0}
-  const order=[];for(let m=R;m>=1;m--)if(lists[m].length)order.push(m);
+  for(let m=LO;m<=R;m++){lists[m]=all[m].filter(u=>isBrk(u)===brk);if(LO>1){const nz=lists[m].filter(u=>!/ and 0( make|$)|take away 0( is|$)/.test(u[0].cap||''));if(nz.length)lists[m]=nz}idx[m]=0}
+  const order=[];for(let m=R;m>=LO;m--)if(lists[m].length)order.push(m);
   let k=0;while(need>0&&order.length){const m=order[k%order.length];const L=lists[m];slides.push(...L[idx[m]%L.length]);idx[m]++;need--;k++}}
 }
 /* v48: review lessons: Retrieval Practice asks "What's the number?" (students tell the number), wholes cycle from the top number down */
-function cRetrievalRev(d){const R=state.n,both=state.mode==='both';
+function cRetrievalRev(d){const R=state.n,LO=state.lo||1,G=R>10,both=state.mode==='both';
  const ops=both?[['build',5],['break',5]]:[[state.mode,10]];
  for(const [op,count] of ops){const lists={},idx={};
-  for(let m=1;m<=R;m++){const as=op==='build'?(m===1?[1,0]:[...Array(m-1).keys()].map(x=>x+1)):(m===1?[1]:[...Array(m-1).keys()].map(x=>x+1));
+  for(let m=LO;m<=R;m++){const as=G?(op==='build'?Array.from({length:Math.max(1,m-10)},(_,i)=>10+i):Array.from({length:Math.max(1,m-10)},(_,i)=>i+1)):op==='build'?(m===1?[1,0]:[...Array(m-1).keys()].map(x=>x+1)):(m===1?[1]:[...Array(m-1).keys()].map(x=>x+1));
    lists[m]=take(as,count,R*59+m*7+(op==='build'?1:2));idx[m]=0}
   const q=["What's the number?"];
-  for(let k=0;k<count;k++){const m=R-(k%R),a=lists[m][idx[m]++],b=m-a;
+  for(let k=0;k<count;k++){const m=R-(k%(R-LO+1)),a=lists[m][idx[m]++],b=m-a;
    if(op==='build'){
     const big=[[run(a,120,true,NV),run(' and ',48,false,NV),run(b,120,true,NV)]];
     const big2=[[run(a,96,true,NV),run(' and ',38,false,NV),run(b,96,true,NV),run(' make ',38,false,NV),run(m,96,true,NV)]];
@@ -1138,7 +1138,7 @@ async function exportPpt(){
    Builder UI
    ====================================================================== */
 (function(){const sel=$('number');const g1=document.createElement('optgroup');g1.label='Numbers 1 to 10';const g2=document.createElement('optgroup');g2.label='Ten and more (11 to 20)';
- for(let i=1;i<=10;i++)g1.appendChild(new Option('Number '+i,i,i===5,i===5));for(let i=11;i<=20;i++)g2.appendChild(new Option(i+': Ten and More',i));const g3=document.createElement('optgroup');g3.label='Reviews';for(let i=2;i<=10;i++)g3.appendChild(new Option(i===2?'Review 1 and 2':'Review 1 to '+i,'r'+i));sel.appendChild(g1);sel.appendChild(g3);sel.appendChild(g2)})();
+ for(let i=1;i<=10;i++)g1.appendChild(new Option('Number '+i,i,i===5,i===5));for(let i=11;i<=20;i++)g2.appendChild(new Option(i+': Ten and More',i));const g3=document.createElement('optgroup');g3.label='Reviews';for(let i=2;i<=10;i++)g3.appendChild(new Option(i===2?'Review 1 and 2':'Review 1 to '+i,'r'+i));const g4=document.createElement('optgroup');g4.label='Ten and more reviews';[[11,15],[11,17],[15,19],[11,19]].forEach(([a,b])=>g4.appendChild(new Option('Review '+a+' to '+b,'g'+a+'-'+b)));sel.appendChild(g1);sel.appendChild(g3);sel.appendChild(g2);sel.appendChild(g4)})();
 function componentCount(k){const save=slides;slides=[];CONTENT[k](1);const c=slides.length;slides=save;return c+2}
 function drawComponents(){
  $('components').innerHTML=[1,2].map(d=>`<div class="daygroup" data-day="${d}"${state.day!=='both'&&+state.day!==d?' hidden':''}>
@@ -1154,7 +1154,7 @@ function applyDay(v){state.day=v;setSeg('days',v);for(const g of document.queryS
 $('types').onclick=e=>{const b=e.target.closest('button');if(b)applyMode(b.dataset.v)};
 $('days').onclick=e=>{const b=e.target.closest('button');if(b)applyDay(b.dataset.v)};
 $('types').onkeydown=e=>segKeys(e,'types',applyMode);$('days').onkeydown=e=>segKeys(e,'days',applyDay);
-$('number').onchange=()=>{const v=$('number').value;state.rev=v[0]==='r';state.n=+(state.rev?v.slice(1):v);state.q=null;syncQ();updateCounts();regenerate()};
+$('number').onchange=()=>{const v=$('number').value;if(v[0]==='g'){const [a,b]=v.slice(1).split('-').map(Number);state.rev=true;state.lo=a;state.n=b}else{state.lo=1;state.rev=v[0]==='r';state.n=+(state.rev?v.slice(1):v)}state.q=null;syncQ();updateCounts();regenerate()};
 $('qtoggle').onchange=e=>{state.q=e.target.checked;regenerate()};
 $('newset').onclick=()=>{state.seed++;$('setno').textContent=`New set ready · each press writes a fresh set for this lesson`;const k=index;regenerate();go(k)};
 $('components').onchange=e=>{const k=e.target.dataset.component;if(!k)return;e.target.checked?state.selected.add(k):state.selected.delete(k);regenerate()};
