@@ -634,6 +634,7 @@ body.bkMode .section.bbKeep > :not(.modeRow):not(.sectionTitle){display:none}
     <div class="bkSub">One booklet for each lesson: cubes, then ten frames (five path within 5), then the parts, then symbols only. 12 problems per page; print double sided. The problems come in a new order each time (New order), so two copies are never the same.</div>
     <div class="bkBar">
       <label>Lesson <select id="bkNum"></select></label>
+      <div class="bkPills" id="bkLayout"><button type="button" data-v="h" class="on">Horizontal</button><button type="button" data-v="v">Vertical</button></div>
       <div class="bkPills" id="bkSkill"><button type="button" data-v="build" class="on">Build</button><button type="button" data-v="break">Break</button><button type="button" data-v="both">Build and Break</button></div>
       <button type="button" class="bkGo" style="background:#2F6B6E" onclick="bkRender()">New order</button>
       <button type="button" class="bkGo" onclick="bkCreate()">Create PDF</button>
@@ -2207,7 +2208,9 @@ const BK_CSS=`.page{width:8.5in;height:11in;box-sizing:border-box;padding:.55in 
 .tight .it{height:2.05in}
 .r{height:56px;margin-bottom:8px}.ex{font-size:19pt;font-weight:700;white-space:nowrap}
 .box{display:inline-block;width:.36in;height:.36in;border:2px solid #1F3A5F;vertical-align:-.07in;margin:0 2px}
-.ft{position:absolute;bottom:.3in;right:.6in;font-size:8pt;color:#66717C}`;
+.ft{position:absolute;bottom:.3in;right:.6in;font-size:8pt;color:#66717C}
+.vx{display:inline-grid;justify-items:end;font-size:20pt;font-weight:700;line-height:1.15}.vr{min-width:.9in;text-align:right}.vs{float:left;margin-right:.12in}.vl{width:.95in;border-top:2.5px solid #1F3A5F;margin:3px 0 4px}.vx .box{width:.42in;height:.42in;margin:0}
+.it.vert{justify-content:flex-start;padding-top:.12in}`;
 function bkFrames(parts,cross){
  // v17: Break with 10 or more taken: the full ten frame gets one X, the ones taken get a slash
  if(cross!=null&&parts[1]>=10){const left=parts[0],take=parts[1],tot=left+take,c=17,fw=5*c,out=[],ones=tot-10,takeOnes=take-10;
@@ -2224,7 +2227,10 @@ const BKBOX='<span class="box"></span>';
 function bkCombos(n){const g=[];for(let a=n;a>=Math.ceil(n/2);a--)g.push([a,n-a]);
  if(n>10)return g.filter(([a,b])=>b>0).concat([[n,0]]); // teens: every combination down to half, greater part first, the 0 fact last
  const main=g.filter(([a,b])=>b>0),turn=main.filter(([a,b])=>a!==b).map(([a,b])=>[b,a]);return main.concat(turn,[[n,0],[0,n]])}
+function bkVertical(top,sym,bot){return `<div class="vx"><div class="vr">${top}</div><div class="vr"><span class="vs">${sym}</span>${bot}</div><div class="vl"></div><div class="vr">${BKBOX}</div></div>`}
 function bkItem(n,op,a,b,k,pics){let r='',ex;
+ if(bkVert){if(pics)r=op==='build'?bkFrames([a,b]):bkFrames([b,a],1);ex=op==='build'?bkVertical(a,'+',b):bkVertical(n,'−',a);
+  return `<div class="it vert">${pics?'<div class="r">'+r+'</div>':''}<div class="ex">${ex}</div></div>`}
  if(op==='build'){if(pics)r=bkFrames([a,b]);ex=n<15?`${a} + ${BKBOX}`:(k%2===0?`${a} + ${b} = ${BKBOX}`:`${BKBOX} = ${a} + ${b}`)}
  else{if(pics)r=bkFrames([b,a],1);ex=n<15?`${n} − ${a} &nbsp;${BKBOX}`:(k%2===0?`${n} − ${a} = ${BKBOX}`:`${BKBOX} = ${n} − ${a}`)}
  return `<div class="it">${pics?'<div class="r">'+r+'</div>':''}<div class="ex">${ex}</div></div>`}
@@ -2240,14 +2246,14 @@ function bkSection(wholes,op,title,pics,note,strip){let seq=[];
   pages.push(`<div class="page"><div class="hd"><div><div class="t">${title}</div><div class="s">${note}</div></div><div class="nm">Name <span></span> Date <span></span></div></div>${strip?bkStrip(wholes[0]):''}<div class="cols${strip?' tight':''}">${cols}</div><div class="ft">© 2026 Numerics. All rights reserved.</div></div>`)}
  return pages}
 function bkBooklet(sel,op){const rev=String(sel).includes('-'),[lo,hi]=rev?sel.split('-').map(Number):[+sel,+sel],wholes=[];for(let w=lo;w<=hi;w++)wholes.push(w);
- const name=({build:'Build',break:'Break',both:'Build and Break'})[op]+' '+(rev?`${lo} to ${hi}`:hi),small=hi<=5;
+ const name=({build:'Build',break:'Break',both:'Build and Break'})[op]+' '+(rev?`${lo} to ${hi}`:hi),small=hi<=5,file=name+(bkVert?' vertical':'');
  let pages=[`<div class="page cover"><div class="sub">Symbolic Practice</div><div class="big">${name}</div><div class="sub" style="font-weight:400;margin-top:40px">Name ____________________</div></div>`];
  pages=pages.concat(bkSection(wholes,op,`${name} · Build it with cubes`,false,'Build and break each one with cubes or counters. Then write the answer.'));
  pages=pages.concat(bkSection(wholes,op,`${name} · With ${small?'the five path':'ten frames'}`,true,`Use the ${small?'five path':'ten frames'} to help you.`));
  if(!rev)pages=pages.concat(bkSection(wholes,op,`${name} · With the parts`,false,'Use the parts at the top to help you.',true));
  pages=pages.concat(bkSection(wholes,op,name,false,'Write the answer.'));
  return {name,pages}}
-let bkOp='build',bkLast=null;
+let bkOp='build',bkLast=null,bkVert=false;
 function bkRender(){const b=bkBooklet(document.getElementById('bkNum').value,bkOp);bkLast=b;document.getElementById('bkPreview').innerHTML=b.pages.map(p=>`<div class="bkThumb">${p}</div>`).join('')}
 function bkCreate(){const b=bkLast||bkBooklet(document.getElementById('bkNum').value,bkOp); // prints the order shown in the preview
  const doc=`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Numerics Practice Booklet</title><style>@page{size:8.5in 11in;margin:0}body{margin:0}${BK_CSS}</style></head><body>${b.pages.join('')}</body></html>`;
@@ -2255,6 +2261,7 @@ function bkCreate(){const b=bkLast||bkBooklet(document.getElementById('bkNum').v
 (function(){const st=document.createElement('style');st.textContent='#bkPreview '+BK_CSS.replace(/}\s*/g,'}\n#bkPreview ').replace(/#bkPreview $/,'');document.head.appendChild(st);
  const sel=document.getElementById('bkNum');for(let n=3;n<=20;n++)sel.appendChild(new Option(String(n),String(n)));
  [['11-15','Review 11 to 15'],['11-17','Review 11 to 17'],['15-19','Review 15 to 19'],['11-19','Review 11 to 19']].forEach(([v,t])=>sel.appendChild(new Option(t,v)));
+ document.querySelectorAll('#bkLayout button').forEach(btn=>btn.onclick=()=>{bkVert=btn.dataset.v==='v';document.querySelectorAll('#bkLayout button').forEach(x=>x.classList.toggle('on',x===btn));bkRender()});
  sel.onchange=bkRender;document.querySelectorAll('#bkSkill button').forEach(btn=>btn.onclick=()=>{bkOp=btn.dataset.v;document.querySelectorAll('#bkSkill button').forEach(x=>x.classList.toggle('on',x===btn));bkRender()});bkRender()})();
 
 </script>
