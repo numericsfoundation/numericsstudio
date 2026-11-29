@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script>/* NUMERICS_PRINT_OFF (for now): printing and downloads are turned off in Studio. To turn them back on, delete this script. */
+(function(){const RX=/\b(print|download|pdf|powerpoint|csv)\b/i,KEEP=new Set(['exp']);
+ const bad=b=>b&&!KEEP.has(b.id)&&(RX.test(b.textContent||'')||b.hasAttribute('download'));
+ try{window.print=function(){}}catch(e){}
+ const st=document.createElement('style');st.textContent='@media print{html,body{display:none!important}}.dlpanel{display:none!important}';(document.head||document.documentElement).appendChild(st);
+ const hide=()=>document.querySelectorAll('button,a').forEach(b=>{if(bad(b))b.style.display='none'});
+ document.addEventListener('DOMContentLoaded',()=>{hide();new MutationObserver(hide).observe(document.body,{childList:true,subtree:true})});
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[ps]$/i.test(e.key)){e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a');if(bad(b)){e.preventDefault();e.stopImmediatePropagation()}},true);
+})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Numerics · Symbolic Practice Generator v11</title>
