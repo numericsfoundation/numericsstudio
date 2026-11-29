@@ -2204,13 +2204,14 @@ const BK_CSS=`.page{width:8.5in;height:11in;box-sizing:border-box;padding:.55in 
 .sl{font-size:10pt;font-weight:700;color:#355E3B;width:100%;text-align:center;margin-bottom:2px}
 .pr{display:inline-flex;border:1.5px solid #1F3A5F;font-size:11pt}.pr b{display:inline-block;min-width:.24in;text-align:center;padding:1px 3px;background:#fff}.pr b+b{border-left:1.5px solid #1F3A5F;background:#C9CDD2}
 .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 .25in}
-.it{height:2.25in;display:flex;flex-direction:column;justify-content:center;border-bottom:1px dotted #E3DED4;padding-left:.1in}
+.it{height:2.25in;display:flex;flex-direction:column;justify-content:center;align-items:center;border-bottom:1px dotted #E3DED4}
 .tight .it{height:2.05in}
 .r{height:56px;margin-bottom:8px}.ex{font-size:19pt;font-weight:700;white-space:nowrap}
 .box{display:inline-block;width:.36in;height:.36in;border:2px solid #1F3A5F;vertical-align:-.07in;margin:0 2px}
 .ft{position:absolute;bottom:.3in;right:.6in;font-size:8pt;color:#66717C}
 .vx{display:inline-grid;justify-items:end;font-size:20pt;font-weight:700;line-height:1.15}.vr{min-width:.9in;text-align:right}.vs{float:left;margin-right:.12in}.vl{width:.95in;border-top:2.5px solid #1F3A5F;margin:3px 0 4px}.vx .box{width:.42in;height:.42in;margin:0}
-.it.vert{justify-content:flex-start;padding-top:.12in}`;
+.it.vert{justify-content:flex-start;padding-top:.12in;align-items:center;padding-left:0}
+.it .r{align-self:center}.it.vert .ex{align-self:center}`;
 // v19: which dots to take in one frame (dots fill the top row of 5 first, then the bottom row).
 // Take from the bottom row when it has enough; otherwise take from the full row of 5 (right to left), then the bottom.
 function bkTakeSet(count,take){const top=Math.min(5,count),bot=count-top,out=new Set();
