@@ -338,7 +338,7 @@ function place(pc,top,bottom,cx=W/2,maxW=12.2){const k=Math.min(1,maxW/pc.w,(bot
 /* ---------- representations ---------- */
 function token(x,y,cell,c){const p=[],d=cell*.68,o=(cell-d)/2;
  if(c.emoji)p.push({...Tx(x,y,cell,cell,[[run(c.emoji,cell*72*(c.small?.32:.52),false,NV,{emoji:1})]]),...(c.id?{id:c.id}:{})});
- if(c.ghost)p.push(Rc(x+cell*.06,y+cell*.06,cell*.88,cell*.88,{fill:WH,tp:28}));
+ if(c.ghost)p.push({...Rc(x+cell*.06,y+cell*.06,cell*.88,cell*.88,{fill:WH,tp:28}),...(c.id?{id:c.id+'g'}:{})});
  if(c.ringed)p.push(Rc(x+cell*.08,y+cell*.08,cell*.84,cell*.84,{line:GR,lw:2.5,r:cell*.15}));
  else if(c.fill&&c.cube){const lw=Math.max(1.2,cell*2.2);p.push(Rc(x+cell*.36,y+cell*.12,cell*.28,cell*.14,{fill:c.fill,line:NV,lw}),Rc(x+cell*.17,y+cell*.24,cell*.66,cell*.62,{fill:c.fill,line:NV,lw}))} // v55: Unifix cube in a frame
  else if(c.fill)p.push(El(x+o,y+o,d,d,{fill:c.fill,line:c.ring||null,lw:c.ring?2:0}));
@@ -914,7 +914,11 @@ const CODE_WORDS=[['What swims in the sea?','fish','🐟'],['Which bird hoots at
  ['What grows from a seed?','tree','🌳'],['Which big cat roars?','lion','🦁'],['Which animal howls at the moon?','wolf','🐺']];
 function storyProblem(type,w,a,o){const obj=o[0],emo=o[1],b=w-a,E=(x={})=>({emoji:emo,...x});let L,Q,ans,s,p0,p1,p2;
  if(type==='join'){L=[`You have ${cnt(a,obj)}.`,`A friend gives you ${b} more.`];Q=`How many ${obj} do you have now?`;ans=`You have ${cnt(w,obj)} now.`;s=addS(a,b,w);p0=j=>j<a?E():null;p1=j=>j<w?E():null}
- else if(type==='need'){L=[`You want ${cnt(w,obj)}.`,`You have ${a}.`];Q='How many more do you need?';ans=`You need ${b} more.`;s=addS(a,b,w);p0=j=>j<a?E():null;p1=j=>j<a?E():j<w?E({ghost:1}):null;p2=j=>j<a?E():j<w?E({ringed:1}):null}
+ else if(type==='need'){L=[`You want ${cnt(w,obj)}.`,`You have ${a}.`];Q='How many more do you need?';ans=`You need ${b} more.`;s=addS(a,b,w);p0=j=>j<a?E():null;p1=j=>j<a?E():j<w?E({ghost:1}):null;p2=j=>j<a?E():j<w?E({ringed:1}):null;
+  if(lvl()==='G'&&w>10){ // v61: the ones you have sit in the first frame; the ones you need fill the second frame, then move over to fill the first frame
+   const nd=k=>E({ghost:1,id:'nd'+k});p0=j=>j<a?E({id:'hv'+j}):null;
+   p1=j=>{if(j<a)return E({id:'hv'+j});if(j>=10&&j-10<Math.min(b,10))return nd(j-10);if(j<10&&b>10&&j-a<b-10)return nd(10+j-a);return null};
+   p2=j=>j<a?E({id:'hv'+j}):j<w?nd(j-a):null}}
  else if(type==='sizes'){L=[`${cap1(cnt(a,obj))} ${isAre(a)} big and ${b} ${isAre(b)} small.`];Q=`How many ${obj} are there in all?`;ans=`There are ${cnt(w,obj)} in all.`;s=addS(a,b,w);p0=j=>j<a?E():null;p1=j=>j<a?E():j<w?E({small:1}):null}
  else if(type==='start'){L=[`You had some ${obj}.`,`You got ${b} more. Now you have ${w}.`];Q=`How many did you have at the start?`;ans=`You had ${a} at the start.`;s=addS(a,b,w);p0=j=>j<b?E({ringed:1}):null;p1=j=>j<a?E():j<w?E({ringed:1}):null}
  else if(type==='left'){L=[`There are ${cnt(w,obj)} ${o[2]}.`,away(o,a)];Q=`How many ${obj} are left?`;ans=`${cap1(cnt(b,obj))} ${isAre(b)} left.`;s=subS(w,a,b);p0=j=>j<w?E():null;p1=j=>j<w?E({cross:j>=b}):null}
