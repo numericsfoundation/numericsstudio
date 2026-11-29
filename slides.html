@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v45.1</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v46</title><style>
 :root{--navy:#193957;--navy-2:#24496b;--green:#477c3c;--green-2:#3a6831;--cream:#f8f7f2;--muted:#687987;--line:#dce2e5;--bg:#eef1f2;--ink:#243747;--soft:#f5f7f7;--focus:#2f7fd0}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -365,7 +365,7 @@ function rods(rows,U,h=1.0){const p=[];let y=0,maxW=0;
  for(const row of rows){let x=0;
   const segs=row.flatMap(s=>s.v>10&&!s.q?[{...s,v:10,cross:s.cross},{...s,v:s.v-10}]:[s]);
   for(const s of segs){const w=s.v*U;
-   if(s.q){p.push(Rc(x,y,w,h,{fill:WH,line:RODLINE,lw:1.9}),Tx(x,y,w,h,[[run('?',Math.min(37,w*72*.6),true,NV)]]));x+=w;continue}
+   if(s.q){p.push(Rc(x,y,w,h,{fill:WH,line:RODLINE,lw:1.9,dash:true}),Tx(x,y,w,h,[[run('?',Math.min(37,w*72*.6),true,NV)]]));x+=w;continue}
    if(s.v<=0)continue;
    p.push(Rc(x,y,w,h,{fill:ROD[s.v],line:RODLINE,lw:1.9}));
    for(let i=1;i<s.v;i++)p.push(Ln(x+i*U,y+.02,x+i*U,y+h-.02,s.v===1?'CCCCCC':tint(ROD[s.v],.45),.75));
@@ -602,11 +602,11 @@ function cStructure(d){const n=state.n,P=lvl()==='P',brk=state.mode==='break',bo
    const mid=[...Array(Math.max(n-1,0)).keys()].map(k=>k+1),as=op==='build'?(n>=2?mid.slice().reverse().concat([n,0]):[n,0]):(n>=2?mid.concat([0,n]):[0,n]); // v45: parts of 0 come last
    for(const a of as){const b=n-a;let pc;
     if(op==='build'){
-     pc=rep==='counters'?pAmount(n,redYellow(a),{outline:n}):rep==='cubes'?cubes([[{n:n}],[{n:a},{n:b}]],n<=5?1.0:.82):rods([[{v:n}],[{v:a},{v:b}]],U); // v45: the whole is shown beside the parts
+     pc=rep==='counters'?pAmount(n,redYellow(a),{outline:n}):rep==='cubes'?cubes([[{n:a},{n:b}]],n<=5?1.15:.95):rods([[{v:a},{v:b}].filter(s=>s.v>0)],U); // v46: one row only, so the parts are never seen as extra
      act('structure',d,{pc,q:[`We can build ${n} with ${rep}.`],notes:`Point to each part. Ask: What are the parts?`,resp:'echo',cap:`${a} and ${b}`});
      act('structure',d,{pc,q:[`We can build ${n} with ${rep}.`],s:addS(a,b,n),notes:`Say it, students repeat: ${a} and ${b} make ${n}.`,resp:'echo',cap:`${a} and ${b} make ${n}`})}
     else{
-     pc=rep==='counters'?pAmount(n,j=>({fill:NV,cross:j>=b})):rep==='cubes'?cubes([[{n,cross:a}]],n<=5?1.15:.95):rods([[{v:n}],[{v:b},{v:a,cross:true}]],U);
+     pc=rep==='counters'?pAmount(n,j=>({fill:NV,cross:j>=b})):rep==='cubes'?cubes([[{n,cross:a}]],n<=5?1.15:.95):rods([[{v:b},{v:a,cross:true}].filter(s=>s.v>0)],U);
      act('structure',d,{pc,q:[`We can break ${n} with ${rep}.`],s:subS(n,a),notes:`Point to the part taken away (crossed out). Say: ${n} take away ${a}.`,resp:'echo',cap:`${n} take away ${a}`});
      act('structure',d,{pc,q:[`We can break ${n} with ${rep}.`],s:subS(n,a,b),notes:`Say it, students repeat: ${n} take away ${a} is ${b}.`,resp:'echo',cap:`${n} take away ${a} is ${b}`})}}}
   if(n<=6&&ops.includes('build')){const rows=[...Array(n+1).keys()].reverse().map(a=>hcat([rods([a&&n-a?[{v:a},{v:n-a}]:[{v:n}]],U*.55,.5),pic([Tx(0,0,2.2,.5,[[run(a,22,true,NV),run(' and ',15,false,NV),run(n-a,22,true,NV)]],{align:'l'})],2.2,.5)],.3));
@@ -623,13 +623,13 @@ function cStructure(d){const n=state.n,P=lvl()==='P',brk=state.mode==='break',bo
   if(op==='build'){const a=n-j;let pc;
    if(rep==='ten frames')pc=teenFrames(.53,i=>i<a?{fill:RD}:i<n?{fill:YL}:null);
    else if(rep==='cubes')pc=cubes([[{n:10}],[{n:a-10},{n:j}]],.62);
-   else pc=rods([[{v:n}],[{v:a},{v:j}]],U);
+   else pc=rods([[{v:a},{v:j}].filter(s=>s.v>0)],U);
    act('structure',d,{q:[`We can build ${n} with ${rep}.`],force:true,pc,notes:`Point to each part. Ask: What are the parts?`,resp:'echo',cap:`${a} and ${j}`});
    act('structure',d,{q:[`We can build ${n} with ${rep}.`],force:true,pc,s:addS(a,j,n),notes:`Click: ${a} and ${j} make ${n}. Say it, students repeat.`,resp:'echo',cap:`${a} and ${j} make ${n}`})}
   else{const b=n-j;let pc;
    if(rep==='ten frames')pc=teenFrames(.53,i=>i<n?{fill:NV,cross:i>=b}:null);
    else if(rep==='cubes')pc=cubes([[{n:10}],[{n:k,cross:j}]],.62);
-   else pc=rods([[{v:n}],[{v:b},{v:j,cross:true}]],U);
+   else pc=rods([[{v:b},{v:j,cross:true}].filter(s=>s.v>0)],U);
    act('structure',d,{q:[`We can break ${n} with ${rep}.`],force:true,pc,s:subS(n,j),notes:`Point to the part taken away (crossed out). Say: ${n} take away ${j}.`,resp:'echo',cap:`${n} take away ${j}`});
    act('structure',d,{q:[`We can break ${n} with ${rep}.`],force:true,pc,s:subS(n,j,b),notes:`Click: the whole sentence. Say it, students repeat: ${n} take away ${j} is ${b}.`,resp:'echo',cap:`${n} take away ${j} is ${b}`})}}
 }
@@ -649,13 +649,13 @@ function cTransform(d){const n=state.n,P=lvl()==='P',U=rodUnit(P&&n<=2?3:n),both
    if(op==='build'){const b=n-a,q=[[run('Use ',32,true,NV),run(a,38,true,NV),run(' to build ',32,true,NV),run(n,38,true,NV),run('.',32,true,NV)]];
     const pc=on=>rep==='frame'?(P?pAmount(n,j=>j<a?{fill:RD}:on&&j<n?{fill:YL}:null,{outline:n}):teenFrames(.53,j=>j<a?{fill:RD}:on&&j<n?{fill:YL}:null))
      :rep==='cubes'?(P?cubes([[{n:a},{n:on?b:0}]],n<=5?1.15:.95):cubes([[{n:Math.min(10,a)}],[{n:a-10},{n:on?b:0}]],.62))
-     :rods([[{v:n}],on?[{v:a},{v:b}]:[{v:a},{v:b,q:true}]].map(r=>r.filter(s=>s.v>0||s.q)),U);
+     :rods([on?[{v:a},{v:b}]:[{v:a},{v:b,q:true}]].map(r=>r.filter(s=>s.v>0||s.q)),U);
     act('transform',d,{q,force:true,pc:pc(false),s:[a,'and','?','make',n],notes:`Show ${a}. Ask: How many more to build ${n}? Students write it on whiteboards.`,resp:'whiteboard',cap:`Use ${a} to build ${n}`});
     act('transform',d,{q,force:true,pc:pc(true),s:addS(a,b,n),notes:`Reveal the other part: ${b}. Read together: ${a} and ${b} make ${n}.`,resp:'whiteboard',cap:`${a} and ${b} make ${n}`})}
    else{const b=n-a,q=[[run('Break ',32,true,NV),run(a,38,true,NV),run(' from ',32,true,NV),run(n,38,true,NV),run('.',32,true,NV)]];
     const pc=on=>rep==='frame'?(P?pAmount(n,j=>({fill:NV,cross:on&&j>=b}),{outline:n}):teenFrames(.53,j=>j<n?{fill:NV,cross:on&&j>=b}:null))
      :rep==='cubes'?(P?cubes([[{n,cross:on?a:0}]],n<=5?1.15:.95):cubes([[{n:10}],[{n:n-10,cross:on?a:0}]],.62))
-     :rods(on?[[{v:n}],[{v:b},{v:a,cross:true}].filter(s=>s.v>0)]:[[{v:n}]],U);
+     :rods(on?[[{v:b},{v:a,cross:true}].filter(s=>s.v>0)]:[[{v:n}]],U);
     act('transform',d,{q,force:true,pc:pc(false),s:[n,'take away',a,'is','?'],notes:`Show ${n}. Ask: If we break ${a} from ${n}, how many are left? Students write it on whiteboards.`,resp:'whiteboard',cap:`Break ${a} from ${n}`});
     act('transform',d,{q,force:true,pc:pc(true),s:subS(n,a,b),notes:`Reveal: cross out ${a}. Read together: ${n} take away ${a} is ${b}.`,resp:'whiteboard',cap:`${n} take away ${a} is ${b}`})}})}
 }
@@ -690,14 +690,14 @@ function cReview(d){const n=state.n,P=lvl()==='P',U=rodUnit(n),both=state.mode==
    if(op==='build'){const q=[`The number is ${n}.`,'Here is one part. What is the other part?'];
     const pc=on=>rep==='c'?(P?pAmount(n,j=>j<a?{fill:RD}:on?{fill:YL}:null,{outline:n}):teenFrames(.53,j=>j<a?{fill:RD}:on&&j<n?{fill:YL}:null))
      :rep==='u'?(P?cubes([[{n:a},{n:on?b:0}]],n<=5?1.15:.95):cubes([[{n:Math.min(10,a)}],[{n:Math.max(0,a-10)},{n:on?b:0}]],.62))
-     :rods([[{v:n}],[{v:a},on?{v:b}:{v:b,q:true}]],U);
+     :rods([[{v:a},on?{v:b}:{v:b,q:true}]],U);
     act('review',d,{q,pc:pc(false),s:[a,'and','?','make',n],notes:'Students write the other part on whiteboards.',resp:'whiteboard',cap:`${a} and ? make ${n}`});
     act('review',d,{q,pc:pc(true),s:addS(a,b,n),notes:`Reveal: ${a} and ${b} make ${n}.`,resp:'whiteboard',cap:`${a} and ${b} make ${n}`})}
    else{const left=i>=Math.ceil(count/2); // second half: what was taken away?
     const q=left?[`The number is ${n}.`,`${b} is left. What was taken away?`]:[`The number is ${n}.`,`Take away ${a}. What is left?`];
     const pc=on=>rep==='c'?(P?pAmount(n,j=>j<b?{fill:NV}:left&&!on?null:{fill:NV,cross:true},{outline:n}):teenFrames(.53,j=>j<b?{fill:NV}:j<n?(left&&!on?null:{fill:NV,cross:true}):null))
      :rep==='u'?(P?cubes(left&&!on?[[{n:b}]]:[[{n,cross:a}]],n<=5?1.15:.95):cubes(left&&!on?[[{n:Math.min(10,b)}],[{n:Math.max(0,b-10)}]]:[[{n:10}],[{n:n-10,cross:a}]],.62))
-     :rods([[{v:n}],left&&!on?[{v:b},{v:a,q:true}]:[{v:b},{v:a,cross:true}]],U);
+     :rods([left&&!on?[{v:b},{v:a,q:true}]:[{v:b},{v:a,cross:true}]],U);
     act('review',d,{q,pc:pc(false),s:left?[n,'take away','?','is',b]:[n,'take away',a,'is','?'],notes:left?'Students write the part that was taken away.':'Students write what is left on whiteboards.',resp:'whiteboard',cap:left?`${b} is left`:`Take away ${a}`});
     act('review',d,{q,pc:pc(true),s:subS(n,a,b),notes:left?`Reveal: ${a} was taken away. ${n} take away ${a} is ${b}.`:`Reveal: ${n} take away ${a} is ${b}.`,resp:'whiteboard',cap:`${n} take away ${a} is ${b}`})}})}
 }
@@ -1023,7 +1023,7 @@ function build(){slides=[];const days=state.day==='both'?[1,2]:[+state.day];
 const EMOJI_FONT="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
 function svgOf(prims,keys){const f=v=>+(+v).toFixed(3),out=[];
  for(const [pi,p] of prims.entries()){const n0=out.length;
-  if(p.t==='rect'){out.push(`<rect x="${f(p.x)}" y="${f(p.y)}" width="${f(p.w)}" height="${f(p.h)}"${p.r?` rx="${f(p.r)}"`:''} fill="${p.fill?'#'+p.fill:'none'}"${p.tp?` fill-opacity="${(100-p.tp)/100}"`:''}${p.line?` stroke="#${p.line}" stroke-width="${f(p.lw/72)}"`:''}/>`)}
+  if(p.t==='rect'){out.push(`<rect x="${f(p.x)}" y="${f(p.y)}" width="${f(p.w)}" height="${f(p.h)}"${p.r?` rx="${f(p.r)}"`:''} fill="${p.fill?'#'+p.fill:'none'}"${p.tp?` fill-opacity="${(100-p.tp)/100}"`:''}${p.line?` stroke="#${p.line}" stroke-width="${f(p.lw/72)}"${p.dash?` stroke-dasharray="${f(p.lw/72*3)} ${f(p.lw/72*2.2)}"`:''}`:''}/>`)}
   else if(p.t==='ell')out.push(`<ellipse cx="${f(p.x+p.w/2)}" cy="${f(p.y+p.h/2)}" rx="${f(p.w/2)}" ry="${f(p.h/2)}" fill="${p.fill?'#'+p.fill:'none'}"${p.tp?` fill-opacity="${(100-p.tp)/100}"`:''}${p.line?` stroke="#${p.line}" stroke-width="${f(p.lw/72)}"`:''}/>`);
   else if(p.t==='line')out.push(`<line x1="${f(p.x1)}" y1="${f(p.y1)}" x2="${f(p.x2)}" y2="${f(p.y2)}" stroke="#${p.c}" stroke-width="${f(p.lw/72)}" stroke-linecap="round"/>`);
   else if(p.t==='img'){const a=ASSETS[p.k];if(a)out.push(`<image href="${a.src}" x="${f(p.x)}" y="${f(p.y)}" width="${f(p.w)}" height="${f(p.h)}" preserveAspectRatio="xMidYMid meet"/>`)}
@@ -1046,7 +1046,7 @@ function pptSlide(pptx,s,page){const sl=pptx.addSlide();sl.background={color:'FF
  const none={color:'FFFFFF',transparency:100};
  const _pr=slidePrims(s,page),_nm=morphNames(_pr);
  for(const [_i,p] of _pr.entries()){const objectName=_nm[_i];
-  if(p.t==='rect'||p.t==='ell'){const o={x:p.x,y:p.y,w:p.w,h:p.h,fill:p.fill?(p.tp?{color:p.fill,transparency:p.tp}:{color:p.fill}):none,line:p.line?{color:p.line,width:p.lw}:{...none,width:0}};
+  if(p.t==='rect'||p.t==='ell'){const o={x:p.x,y:p.y,w:p.w,h:p.h,fill:p.fill?(p.tp?{color:p.fill,transparency:p.tp}:{color:p.fill}):none,line:p.line?{color:p.line,width:p.lw,...(p.dash?{dashType:'dash'}:{})}:{...none,width:0}};
    o.objectName=objectName;if(p.t==='rect'&&p.r)o.rectRadius=p.r;sl.addShape(p.t==='ell'?ST.ellipse:p.r?ST.roundRect:ST.rect,o)}
   else if(p.t==='line'){const dx=p.x2-p.x1,dy=p.y2-p.y1;sl.addShape(ST.line,{x:Math.min(p.x1,p.x2),y:Math.min(p.y1,p.y2),w:Math.max(.001,Math.abs(dx)),h:Math.max(.001,Math.abs(dy)),flipV:dx*dy<0,objectName,line:{color:p.c,width:p.lw,capType:'round'}})}
   else if(p.t==='img'){const a=ASSETS[p.k];if(a)sl.addImage({data:a.src,x:p.x,y:p.y,w:p.w,h:p.h,objectName})}
