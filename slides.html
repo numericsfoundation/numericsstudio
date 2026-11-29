@@ -1060,7 +1060,7 @@ function compareG(d,n,nextObj,ri){const lo=Math.max(6,n-8),CA=RD,CB=YL;
   S(`How many ${B}?`,frames(),{notes:`Ask: How many ${B}?`,cap:`Compare: How many ${B}?`});
   S(`How many ${B}?`,frames(),{pill:[String(b),'fill'],notes:`Reveal: ${b}.`,cap:`Compare: ${b}`});
   S(Q3,bars(true),{pcBottom:4.56,notes:`The ${A} and ${B} move onto bars. Ask: ${Q3} Turn and talk.`,cap:`Compare: ${Q3}`});
-  S(Q3,bars(true,true),{pcBottom:4.56,pill:[ans3,'fill'],notes:`Reveal: ${ans3} ${more?`The ${bigName} with no partner are outlined.`:`The outline shows the ${smallName} that are missing: the ${bigName} there have no partner.`}`,cap:`Compare: ${diff} ${more?'more':'fewer'}`});
+  S(Q3,bars(true,true),{pcBottom:4.56,notes:`Reveal: ${ans3} ${more?`The ${bigName} with no partner are outlined.`:`The outline shows the ${smallName} that are missing: the ${bigName} there have no partner.`}`,cap:`Compare: ${diff} ${more?'more':'fewer'}`});
   S(Q3,bars(false,true),{pcBottom:4.56,roomForPill:true,s:n>=15?[small,'+','□','=',big]:sent,sOpt:n>=15?{green:false}:undefined,notes:'The pictures and the lines leave. Only the numbers stay. Read them.',cap:`Compare symbols: ${Q3}`});
   S(Q3,bars(false,true),{pcBottom:4.56,s:n>=15?[small,'+',diff,'=',big]:sent,pill:[ans3,'fill'],notes:`Reveal: ${n>=15?`${small} + ${diff} = ${big}`:more?`${big} is ${diff} more than ${small}`:`${small} is ${diff} fewer than ${big}`}.`,cap:`Compare symbols: ${diff} ${more?'more':'fewer'}`})})}
 /* ---------- Riddles ----------
