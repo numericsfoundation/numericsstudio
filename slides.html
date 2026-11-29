@@ -304,14 +304,14 @@ const COMP={
 const DAYS={1:['numerosity','group','visual','structure','transform'],2:['retrieval','review','neighbours','context','play']};
 const MODE_LABEL={build:'Build',break:'Break',both:'Build and Break'};
 const RANGE=()=>{const t=state.top||state.n,lo=state.lo||1;return state.rev?(lo>1?`${lo} to ${t}`:(t===2?'1 and 2':`1 to ${t}`)):String(state.n)}; // v51: Grade 1 reviews start above 1 (state.lo) // v47: review lessons
-const LBL=()=>state.rev?`Numbers ${RANGE()}`:(lvl()==='P'?`Number ${state.n}`:`${state.n}: Ten and More`);
+const LBL=()=>state.unit?XLBL():state.rev?`Numbers ${RANGE()}`:(lvl()==='P'?`Number ${state.n}`:`${state.n}: Ten and More`);
 const RESP={choral:'Choral response',individual:'Individual response',teacher:'Teacher instruction',echo:'I say, you say',whiteboard:'Whiteboard',talk:'Turn and talk'};
 
 const state={n:5,mode:'build',day:'both',q:null,seed:Math.floor(Math.random()*997),selected:new Set([...DAYS[1],...DAYS[2]])};
 let slides=[],index=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const lvl=()=>state.n<=10?'P':'G';
+const lvl=()=>state.unit?'G':state.n<=10?'P':'G'; // v68: symbol units follow the Grade 1 rules
 const showQ=()=>state.q===null?lvl()==='G':state.q;
 
 /* ---------- primitives (inches; line widths in points) ---------- */
@@ -494,7 +494,7 @@ const HIDERS=[['bears','🐻','behind the tree','🌳'],['bunnies','🐰','in th
 
 /* ---------- slide builders ---------- */
 const FOOT=p=>Tx(6.73,7.08,6.2,.3,[[run('© 2026 Numerics. All rights reserved.  ·  '+p,9,false,GY)]],{align:'r'});
-function chrome(sec,day){const n=state.n,m=MODE_LABEL[state.mode],pill=state.rev?`${LBL()}  ·  ${m}`:lvl()==='P'?`Number ${n}  ·  ${m}`:`${n}  ·  ${m}`;
+function chrome(sec,day){const n=state.n,m=MODE_LABEL[state.mode],pill=state.rev||state.unit?`${LBL()}  ·  ${m}`:lvl()==='P'?`Number ${n}  ·  ${m}`:`${n}  ·  ${m}`;
  return [Im(.4,.23,.71,.71,'ic_'+COMP[sec].ic),Tx(1.2,.28,7,.62,[[run(COMP[sec].name,17,true,NV),run('   Day '+day,17,false,GY)]],{align:'l'}),
   Rc(10.18,.34,2.7,.5,{fill:PU,r:.25,tp:60}),Tx(10.18,.34,2.7,.5,[[run(pill,13,false,NV)]]),Ln(.45,1.08,12.88,1.08,LNC,1.5)]}
 function pillBox(text,style,y,cx=W/2){const runs=Array.isArray(text)?text:[run(text,28,true,style==='fill'?WH:(style==='green'?GR:NV))];
@@ -621,7 +621,8 @@ function coverSlide(day){const n=state.n,P=lvl()==='P';
   Tx(.9,1.75,6.8,1.25,[[run(LBL(),state.rev?38:46,true,GR)]],{align:'l'}),
   Tx(.9,2.95,6.6,.8,[[run(MODE_LABEL[state.mode],38,true,NV)]],{align:'l'}),
   Tx(.9,3.7,6.6,.7,[[run('Day '+day,32,true,TP)]],{align:'l'}),Im(.9,5.75,3.4,.98,'logo'),
-  Tx(7.9,.8,5.433,3.4,[[run(n,n>9?200:230,true,NV)]])];
+  Tx(7.9,.8,5.433,3.4,[[run(state.unit?(state.mode==='break'?'−':state.mode==='both'?'+ −':'+'):n,state.unit?170:n>9?200:230,true,NV)]])];
+ if(state.unit){slides.push({kind:'cover',day,prims:p,notes:`Lesson cover. ${LBL()}, ${MODE_LABEL[state.mode]}, Day ${day}.`,cap:`Day ${day} cover`});return}
  const cell=.42,fr=P?(n<=5?frameH(5,cell*1.4,i=>i<n?{fill:NV}:null):frameH(10,cell,i=>i<n?{fill:NV}:null))
   :hcat([frameH(10,cell,()=>({fill:NV})),frameH(10,cell,i=>i<n-10?{fill:NV}:null)],.23);
  p.push(...place(fr,4.9,6.2,10.62,4.8));
@@ -633,8 +634,7 @@ function titleSlide(){const n=state.n,P=lvl()==='P',days=state.day==='both'?[1,2
  const k=Math.min(1,5.6/fr.w);
  const p=[Rc(0,0,W,H,{fill:PU}),Rc(.35,.35,12.63,6.8,{fill:WH,r:.25}),
   Tx(1.0,1.0,6,.6,[[run(MODE_LABEL[state.mode],32,true,NV)]],{align:'l'}),
-  Tx(1.0,1.6,6,1.25,[[run(`NUMBER ${n}`,n>9?60:66,true,GR)]],{align:'l'}),
-  ...mv(fr.p,1.05,3.35,k),
+  ...(state.unit?[Tx(1.0,1.6,6,1.25,[[run(XU[state.unit].toUpperCase(),54,true,GR)]],{align:'l'}),Tx(1.0,2.75,6,.6,[[run(state.lo<=2?`Within ${n}`:`${state.lo} to ${n}`,30,true,NV)]],{align:'l'}),...mv(slotS(state.mode==='break'?[7,'−',3]:[3,'+',4],{size:96,wordSize:60,green:false},0,1.6),1.05-W/2+2.6,3.5)]:[Tx(1.0,1.6,6,1.25,[[run(`NUMBER ${n}`,n>9?60:66,true,GR)]],{align:'l'}),...mv(fr.p,1.05,3.35,k)]),
   Im(1.0,5.55,2.6,.75,'logo'),
   Ln(7.0,1.0,7.0,6.5,'E3DED4',1.5)];
  days.forEach((d,j)=>{const x=days.length===2?(j?10.2:7.5):8.6;p.push(Tx(x,1.0,2.6,.4,[[run('DAY '+d,14,true,TP)]],{align:'l'}));
@@ -663,6 +663,7 @@ function teenFrames(cell,fn,order){return pairFrames(cell,fn,order)}
    Components
    ====================================================================== */
 function tagFor(sec){const n=state.n,P=lvl()==='P',m=state.mode,brk=m==='break',both=m==='both';
+ if(state.unit){const sym=both?'the addition and subtraction symbols':brk?'the subtraction symbol':'the addition symbol';return {numerosity:'See it. Say the number.',group:'See the parts. Tell the expression.',visual:'Read the expression. Picture it.',structure:`What an expression is: ${sym}.`,transform:'Write the missing part.',retrieval:'Read it. Say the number.',review:'Remember the expressions.',neighbours:'One more and one less on the path.',context:'Stories with expressions.',play:'Expression riddles.'}[sec]}
  const verb=both?'Build and break':brk?'Break':'Build';
  return {numerosity:P?'See it. Say the number.':'See 10 and more.',group:'See the parts. Tell the whole.',visual:'Picture the other part.',
   structure:state.rev?(brk?`Break ${RANGE()} apart.`:`The parts of ${RANGE()}.`):P?(brk?`Break ${n} apart.`:`The parts of ${n}.`):`10 and ${n-10} more is ${n}.`,transform:`${verb} ${state.rev?RANGE():n} in different ways.`,
@@ -1212,6 +1213,84 @@ function cPlay(d){const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(
   act('play',d,{q,force:true,qSize:28,pc:geo(hcat([seenPic,area(pile)],.7)),s:[seen,'and','?','make',N],notes:`Lift the hiding spot. Count the ones that were hiding together.`,resp:'talk',cap:`${hid} come out`});
   act('play',d,{q,force:true,qSize:28,pc:geo(hcat([allPic,area([])],.7)),s:addS(seen,hid,N),pill:[`${hid} ${hid===1?'was':'were'} hiding`,'fill'],notes:`They move into the frame. ${hid} ${hid===1?'was':'were'} hiding. ${seen} and ${hid} make ${N}.`,resp:'talk',cap:`${hid} hiding`})});
 }
+/* ======================================================================
+   v68: Symbol units. Expressions (no equal symbol): within 10, 11 to 15, 11 to 17.
+   Same pathway, same 10 components and every Grade 1 rule (sizes, spacing, colours, slots, morph).
+   Build = addition symbol, Break = subtraction symbol, Build and Break = both.
+   ====================================================================== */
+const XU={expr:'Expressions'};
+const XLBL=()=>`${XU[state.unit]} ${state.lo<=2?'within '+state.n:state.lo+' to '+state.n}`;
+const XTOP=()=>state.n<=10?10:20;
+function xItems(op,count,seed){const lo=Math.max(3,state.lo),hi=state.n,out=[];
+ for(let w=lo;w<=hi;w++){const parts=w>10?(op==='build'?[10,9,8]:[w-10,w-9,w-8]).filter(a=>a>0&&a<w):[...Array(w-1).keys()].map(i=>i+1);
+  parts.forEach(a=>out.push([w,a]))}
+ const idx=take(out.map((_,i)=>i),count,seed),res=[];
+ for(const i of idx){let it=out[i];if(res.length&&res[res.length-1][0]===it[0]&&res[res.length-1][1]===it[1]&&out.length>1)it=out[(i+1)%out.length];res.push(it)}
+ return res}
+const xOps=(nb,nk)=>state.mode==='build'?[['build',nb]]:state.mode==='break'?[['break',nb]]:[['build',nk],['break',nk]];
+function xPic(w,a,op,show=true){ // cubes in ten frames: build = red part and yellow part; break = the part taken away crossed out
+ const fn=op==='build'?(j=>j<a?{fill:RD,cube:true}:j<w&&show?{fill:YL,cube:true}:null):(j=>j<w?{fill:NV,cube:true,cross:show&&j>=w-a}:null);
+ return w<=10?frameH(10,.9,fn):cubeFr(w,j=>{const t=fn(j);return t})}
+const xExpr=(w,a,op,box)=>op==='build'?[a,'+',box?'□':w-a]:[w,'−',box?'□':a];
+const xSay=(w,a,op)=>op==='build'?`${a} and ${w-a} make ${w}`:`${w} take away ${a} is ${w-a}`;
+const xLine=t=>Array.isArray(t)?[Tx(.7,4.85,11.93,1.3,t.map(l=>[run(l,36,true,GR)]),{ls:1.35})]:[Tx(.7,4.85,11.93,.8,[[run(t,40,true,GR)]])];
+function xNumerosity(d){const vals=take(upto(Math.max(3,state.lo),state.n),8,state.n*13+state.lo+state.seed);
+ vals.forEach(v=>act('numerosity',d,{q:['Say the number.'],pc:v<=10?frameH(10,.9,j=>j<v?{fill:NV}:null):teenFrames(.53,j=>j<v?{fill:NV}:null),notes:`Show for about 2 seconds. Students say the number together: ${v}.`,resp:'choral',cap:`Say the number: ${v}`}))}
+function xGroup(d){for(const [op,c] of xOps(6,3))xItems(op,c,state.n*17+(op==='build'?1:2)+state.seed).forEach(([w,a])=>{const q=['What is the expression?'];
+ act('group',d,{q,pc:xPic(w,a,op),notes:`Ask: What is the expression? Students say it together.`,resp:'choral',cap:`Expression for ${xSay(w,a,op)}`});
+ act('group',d,{q,pc:xPic(w,a,op),s:xExpr(w,a,op),sOpt:{green:false},notes:`Reveal: ${op==='build'?`${a} + ${w-a}. Read it: ${a} plus ${w-a}.`:`${w} − ${a}. Read it: ${w} minus ${a}.`}`,resp:'choral',cap:`Expression: ${xExpr(w,a,op).join(' ')}`})})}
+function xVisual(d){for(const [op,c] of xOps(5,3))xItems(op,c,state.n*19+(op==='build'?3:4)+state.seed).forEach(([w,a])=>{const q=['Picture it. What does it show?'],s=xExpr(w,a,op);
+ act('visual',d,{q,s,sOpt:{green:false},pcBottom:4.88,notes:`Students picture the expression. Ask: What does it show? Turn and talk.`,resp:'talk',cap:`Picture ${s.join(' ')}`});
+ act('visual',d,{q,s,sOpt:{green:false},pc:xPic(w,a,op),pcBottom:4.88,notes:`Reveal the picture. Say: ${xSay(w,a,op)}.`,resp:'choral',cap:`Show ${s.join(' ')}`})})}
+function xStructure(d){const ops=state.mode==='both'?['build','break']:[state.mode],big={size:130,wordSize:70,green:false};
+ for(const op of ops){const ex=state.n<=10?(op==='build'?[7,4]:[7,3]):(op==='build'?[14,10]:[14,4]),[w0,a0]=ex;
+  if(op==='build'){
+   act('structure',d,{q:['This is an expression.'],force:true,extra:slotS(xExpr(w0,a0,op),big,2.6,2.2).concat(xLine('An expression shows parts with a symbol.')),notes:`Say: This is an expression. An expression shows parts with a symbol. Students say it with you.`,resp:'echo',cap:'Explain: expression'});
+   act('structure',d,{q:['This is the addition symbol.'],force:true,extra:slotS(['+'],{size:180,wordSize:70,green:false},2.6,2.2).concat(xLine(['The addition symbol joins','parts to build a whole.'])),notes:'Say: This is the addition symbol. The addition symbol joins parts to build a whole.',resp:'echo',cap:'Explain: addition symbol'});
+   act('structure',d,{q:['We read it like this.'],force:true,extra:slotS(xExpr(w0,a0,op),big,2.6,2.2).concat(xLine(`${a0} plus ${w0-a0}`)),notes:`Say: We read it: ${a0} plus ${w0-a0}. Students read it with you.`,resp:'echo',cap:'Explain: read it'})}
+  else{
+   act('structure',d,{q:['This is the subtraction symbol.'],force:true,extra:slotS(['−'],{size:180,wordSize:70,green:false},2.6,2.2).concat(xLine(['The subtraction symbol takes','a part away from the whole.'])),notes:'Say: This is the subtraction symbol. The subtraction symbol takes a part away from the whole.',resp:'echo',cap:'Explain: subtraction symbol'});
+   act('structure',d,{q:['We read it like this.'],force:true,extra:slotS(xExpr(w0,a0,op),big,2.6,2.2).concat(xLine(`${w0} minus ${a0}`)),notes:`Say: We read it: ${w0} minus ${a0}. Students read it with you.`,resp:'echo',cap:'Explain: read it'})}
+  act('structure',d,{q:['We use symbols so we do not have to draw the pictures.'],force:true,pc:xPic(w0,a0,op),s:xExpr(w0,a0,op),sOpt:{green:false},notes:'Say: We use the symbols so we do not have to draw the pictures. It saves us time.',resp:'echo',cap:'Explain: why symbols'});
+  // concrete to pictorial to symbolic, one item at a time (morph)
+  xItems(op,3,state.n*23+(op==='build'?5:6)+state.seed).forEach(([w,a])=>{const b=w-a,qq=[`We can show ${w} in different ways.`];
+   act('structure',d,{q:qq,force:true,pc:xPic(w,a,op),notes:'Point to the cubes. Ask: What are the parts?',resp:'echo',cap:`Cubes: ${xSay(w,a,op)}`});
+   act('structure',d,{q:qq,force:true,pc:xPic(w,a,op),s:op==='build'?addS(a,b,w):subS(w,a,b),notes:`Say it, students repeat: ${xSay(w,a,op)}.`,resp:'echo',cap:xSay(w,a,op)});
+   act('structure',d,{q:qq,force:true,pc:op==='build'?bondPic(w,a,b,1.6):bondPic(w,b,a,1.6),s:op==='build'?addS(a,b,w):subS(w,a,b),notes:'The cubes become a number bond.',resp:'echo',cap:`Bond: ${xSay(w,a,op)}`});
+   act('structure',d,{q:['What is the expression?'],force:true,pc:op==='build'?bondPic(w,a,b,1.6):bondPic(w,b,a,1.6),notes:'Ask: What is the expression?',resp:'echo',cap:`Expression? ${xSay(w,a,op)}`});
+   act('structure',d,{q:['What is the expression?'],force:true,pc:op==='build'?bondPic(w,a,b,1.6):bondPic(w,b,a,1.6),s:xExpr(w,a,op),sOpt:{green:false},notes:`Reveal: ${xExpr(w,a,op).join(' ')}. Read it together.`,resp:'echo',cap:`Expression: ${xExpr(w,a,op).join(' ')}`})})}}
+function xTransform(d){for(const [op,c] of xOps(6,3))xItems(op,c,state.n*29+(op==='build'?7:8)+state.seed).forEach(([w,a])=>{const b=w-a;
+ const q=op==='build'?[[run('Use ',32,true,NV),run(a,38,true,NV),run(' to build ',32,true,NV),run(w,38,true,NV),run('.',32,true,NV)]]:[[run('Break ',32,true,NV),run(a,38,true,NV),run(' from ',32,true,NV),run(w,38,true,NV),run('.',32,true,NV)]];
+ act('transform',d,{q,force:true,s:xExpr(w,a,op,op==='build'),sOpt:{green:false},extra:op==='build'?undefined:xLine('□ is left').map(t=>({...t,paras:[[run('What is left?',40,true,GR)]]})),notes:op==='build'?`Ask: ${a} plus what builds ${w}? Students write the missing part on whiteboards.`:`Ask: ${w} minus ${a}. What is left? Students write it on whiteboards.`,resp:'whiteboard',cap:`${op==='build'?'Use':'Break'} ${a} ${op==='build'?'to build':'from'} ${w}`});
+ act('transform',d,{q,force:true,s:op==='build'?[a,'+',b]:[w,'−',a],sOpt:{green:false},extra:xLine(op==='build'?`${a} and ${b} make ${w}`:`${b} is left`),notes:`Reveal: ${xSay(w,a,op)}.`,resp:'whiteboard',cap:`Reveal: ${xSay(w,a,op)}`})})}
+function xRetrieval(d){for(const [op,c] of xOps(10,5))xItems(op,c,state.n*31+(op==='build'?9:10)+state.seed).forEach(([w,a])=>act('retrieval',d,{extra:slotS(xExpr(w,a,op),{size:130,wordSize:70,green:false},2.2,2.4),notes:`Say: Think. What's the number? Students say it together. Check: ${op==='build'?w:w-a}.`,resp:'choral',cap:`${xExpr(w,a,op).join(' ')}`}))}
+function xReview(d){for(const [op,c] of xOps(4,2))xItems(op,c,state.n*37+(op==='build'?11:12)+state.seed).forEach(([w,a])=>{const b=w-a,q=[`The number is ${w}.`,'What is the expression?'];
+ const pairs=op==='build'?[[a,b],[b,a]]:[[a,b],[b,a]];
+ pairs.forEach(([x,y])=>{const bond=op==='build'?bondPic(w,x,y,1.4):bondPic(w,y,x,1.4),ex=op==='build'?[x,'+','□']:[w,'−','□'],full=op==='build'?[x,'+',y]:[w,'−',x];
+  act('review',d,{q,force:true,pc:bond,s:ex,sOpt:{green:false},notes:op==='build'?`Ask: ${x} plus what builds ${w}? Students write it.`:`Ask: ${w} minus what leaves ${y}? Students write it.`,resp:'whiteboard',cap:`${ex.join(' ')} (${w})`});
+  act('review',d,{q,force:true,pc:bond,s:full,sOpt:{green:false},notes:`Reveal: ${full.join(' ')}. ${x===b&&op==='build'?'The parts switched places. The whole is the same.':''}`,resp:'whiteboard',cap:`${full.join(' ')}`})})})}
+function xNeighbours(d){const max=XTOP(),cell=max===10?1.05:.58,vals=take(upto(Math.max(3,state.lo),state.n),3,state.n*41+state.seed);
+ const ops=state.mode==='build'?['build']:state.mode==='break'?['break']:['build','break'];
+ vals.forEach((v,i)=>{const op=ops[i%ops.length],t=op==='build'?v+1:v-1;if(t<1||t>max)return;const ex=op==='build'?[v,'+',1]:[v,'−',1],q=[`What is ${v} ${op==='build'?'+':'−'} 1?`];
+  act('neighbours',d,{q,pc:npath(max,cell,v,v,[],true),pcBottom:4.56,roomForPill:true,s:ex,sOpt:{green:false},notes:`Point to ${v} on the path. Ask: What is ${ex.join(' ')}?`,resp:'choral',cap:q[0]});
+  act('neighbours',d,{q,pc:npath(max,cell,t,t,[{from:v,to:t,c:op==='build'?FW:BK,label:1}]),pcBottom:4.56,s:ex,sOpt:{green:false},pill:[`${ex.join(' ')} is ${t}`,'green'],notes:`Reveal: ${op==='build'?'one more':'one less'} than ${v} is ${t}.`,resp:'choral',cap:`${ex.join(' ')} is ${t}`})})}
+function xContext(d){const objs=pickObjects(8,state.n*7+state.seed*31+d*5,0);let oi=0;const used=[];
+ const types=state.mode==='build'?['join','sizes','need']:state.mode==='break'?['left','gone','left']:['join','left','need'];
+ types.forEach((type,k)=>{const lo=Math.max(4,state.lo),hi=state.n;let w=lo+((state.seed*7+k*5)%(hi-lo+1)),a=w>10?(type==='left'||type==='gone'?w-10:10):1+((state.seed+k*3)%(w-1));
+  if(used.includes(w+'-'+a))a=w>10?(type==='left'||type==='gone'?w-9:9):Math.max(1,(a%(w-1))+1);used.push(w+'-'+a);
+  const S=storyProblem(type,w,a,objs[oi++%objs.length]),brk=type==='left'||type==='gone',b=w-a;
+  const text=()=>[...S.L.map(l=>[run(l,26,false,NV)]),[run(S.Q,26,true,GR)]];
+  const ex=brk?[w,'−',a]:type==='need'?[a,'+','□']:[a,'+',b];
+  act('context',d,{text:text(),pc:storyFrame(w,S.p0),notes:`Number story ${k+1}. Read it aloud. Turn and talk: What do we know? What do we need to find out?`,resp:'talk',cap:`Story ${k+1}`});
+  act('context',d,{text:text(),pc:storyFrame(w,S.p1),s:ex,sOpt:{green:false},roomForPill:true,notes:'Ask: What is the expression? Turn and talk.',resp:'talk',cap:`Story ${k+1}: expression`});
+  act('context',d,{text:text(),pc:storyFrame(w,S.p2),s:type==='need'?[a,'+',b]:ex,sOpt:{green:false},pill:[S.ans,'fill'],notes:`Reveal: ${S.ans}`,resp:'talk',cap:S.ans})})}
+function xPlay(d){const max=XTOP(),cell=max===10?1.05:.58;
+ for(const [op,c] of xOps(3,2))xItems(op,c,state.n*43+(op==='build'?13:14)+state.seed).forEach(([w,a])=>{const ex=xExpr(w,a,op),v=op==='build'?w:w-a;
+  const text=[[run('What number am I?',28,true,NV)],[run(`I am ${ex.join(' ')}.`,26,false,NV)]];
+  act('play',d,{text,pc:npath(max,cell,0,0,[],true),pcBottom:4.56,notes:`Read the riddle aloud. Turn and talk: What number am I?`,resp:'talk',cap:`Riddle: I am ${ex.join(' ')}`});
+  act('play',d,{text,pc:npath(max,cell,v,v,[],true),pcBottom:4.56,pill:[`I am ${v}!`,'fill'],notes:`Reveal: ${v}. ${xSay(w,a,op)}.`,resp:'talk',cap:`I am ${v}!`})})}
+const CONTENT_X={numerosity:xNumerosity,group:xGroup,visual:xVisual,structure:xStructure,transform:xTransform,retrieval:xRetrieval,review:xReview,neighbours:xNeighbours,context:xContext,play:xPlay};
+
 const CONTENT={numerosity:cNumerosity,group:cGroup,visual:cVisual,structure:cStructure,transform:cTransform,retrieval:cRetrieval,review:cReview,neighbours:cNeighbours,context:cContext,play:cPlay};
 
 /* v47: review lessons (Numbers 1 and 2, 1 to 3 ... 1 to 10). Structure, Transforming, Retrieval and Structure Review
@@ -1255,7 +1334,7 @@ function build(){slides=[];const days=state.day==='both'?[1,2]:[+state.day];
  for(const d of days){coverSlide(d);const chosen=DAYS[d].filter(k=>state.selected.has(k));
   if(!chosen.length)continue;
   pathSlide(d,DAYS[d].indexOf(chosen[0]));
-  chosen.forEach((sec,ci)=>{sectionSlide(sec,d,tagFor(sec));if(state.rev&&sec==='retrieval')cRetrievalRev(d);else if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
+  chosen.forEach((sec,ci)=>{sectionSlide(sec,d,tagFor(sec));if(state.unit)CONTENT_X[sec](d);else if(state.rev&&sec==='retrieval')cRetrievalRev(d);else if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
  return slides}
@@ -1337,8 +1416,8 @@ async function exportPpt(){
    Builder UI
    ====================================================================== */
 (function(){const sel=$('number');const g1=document.createElement('optgroup');g1.label='Numbers 1 to 10';const g2=document.createElement('optgroup');g2.label='Ten and more (11 to 20)';
- for(let i=1;i<=10;i++)g1.appendChild(new Option('Number '+i,i,i===5,i===5));for(let i=11;i<=20;i++)g2.appendChild(new Option(i+': Ten and More',i));const g3=document.createElement('optgroup');g3.label='Reviews';for(let i=2;i<=10;i++)g3.appendChild(new Option(i===2?'Review 1 and 2':'Review 1 to '+i,'r'+i));const g4=document.createElement('optgroup');g4.label='Ten and more reviews';[[11,15],[11,17],[15,19],[11,19]].forEach(([a,b])=>g4.appendChild(new Option('Review '+a+' to '+b,'g'+a+'-'+b)));sel.appendChild(g1);sel.appendChild(g3);sel.appendChild(g2);sel.appendChild(g4)})();
-function componentCount(k){const save=slides;slides=[];CONTENT[k](1);const c=slides.length;slides=save;return c+2}
+ for(let i=1;i<=10;i++)g1.appendChild(new Option('Number '+i,i,i===5,i===5));for(let i=11;i<=20;i++)g2.appendChild(new Option(i+': Ten and More',i));const g3=document.createElement('optgroup');g3.label='Reviews';for(let i=2;i<=10;i++)g3.appendChild(new Option(i===2?'Review 1 and 2':'Review 1 to '+i,'r'+i));const g4=document.createElement('optgroup');g4.label='Ten and more reviews';[[11,15],[11,17],[15,19],[11,19]].forEach(([a,b])=>g4.appendChild(new Option('Review '+a+' to '+b,'g'+a+'-'+b)));const g5=document.createElement('optgroup');g5.label='Symbols (Grade 1)';[['Expressions within 10','xexpr-1-10'],['Expressions 11 to 15','xexpr-11-15'],['Expressions 11 to 17','xexpr-11-17']].forEach(([t,v])=>g5.appendChild(new Option(t,v)));sel.appendChild(g1);sel.appendChild(g3);sel.appendChild(g2);sel.appendChild(g4);sel.appendChild(g5)})();
+function componentCount(k){const save=slides;slides=[];(state.unit?CONTENT_X:CONTENT)[k](1);const c=slides.length;slides=save;return c+2}
 function drawComponents(){
  $('components').innerHTML=[1,2].map(d=>`<div class="daygroup" data-day="${d}"${state.day!=='both'&&+state.day!==d?' hidden':''}>
   <div class="dayhead"><span>Day ${d}</span><span class="links"><button type="button" class="linkbtn" data-all="${d}">All</button><button type="button" class="linkbtn" data-none="${d}">None</button></span></div>
@@ -1353,7 +1432,7 @@ function applyDay(v){state.day=v;setSeg('days',v);for(const g of document.queryS
 $('types').onclick=e=>{const b=e.target.closest('button');if(b)applyMode(b.dataset.v)};
 $('days').onclick=e=>{const b=e.target.closest('button');if(b)applyDay(b.dataset.v)};
 $('types').onkeydown=e=>segKeys(e,'types',applyMode);$('days').onkeydown=e=>segKeys(e,'days',applyDay);
-$('number').onchange=()=>{const v=$('number').value;if(v[0]==='g'){const [a,b]=v.slice(1).split('-').map(Number);state.rev=true;state.lo=a;state.n=b}else{state.lo=1;state.rev=v[0]==='r';state.n=+(state.rev?v.slice(1):v)}state.q=null;syncQ();updateCounts();regenerate()};
+$('number').onchange=()=>{const v=$('number').value;state.unit=null;if(v[0]==='x'){const [u,a,b]=v.slice(1).split('-');state.unit=u;state.rev=false;state.lo=+a;state.n=+b}else if(v[0]==='g'){const [a,b]=v.slice(1).split('-').map(Number);state.rev=true;state.lo=a;state.n=b}else{state.lo=1;state.rev=v[0]==='r';state.n=+(state.rev?v.slice(1):v)}state.q=null;syncQ();updateCounts();regenerate()};
 $('qtoggle').onchange=e=>{state.q=e.target.checked;regenerate()};
 $('newset').onclick=()=>{state.seed++;$('setno').textContent=`New set ready · each press writes a fresh set for this lesson`;const k=index;regenerate();go(k)};
 $('components').onchange=e=>{const k=e.target.dataset.component;if(!k)return;e.target.checked?state.selected.add(k):state.selected.delete(k);regenerate()};
