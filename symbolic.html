@@ -2212,15 +2212,10 @@ const BK_CSS=`.page{width:8.5in;height:11in;box-sizing:border-box;padding:.55in 
 .vx{display:inline-grid;justify-items:end;font-size:20pt;font-weight:700;line-height:1.15}.vr{min-width:.9in;text-align:right}.vs{float:left;margin-right:.12in}.vl{width:.95in;border-top:2.5px solid #1F3A5F;margin:3px 0 4px}.vx .box{width:.42in;height:.42in;margin:0}
 .it.vert{justify-content:flex-start;padding-top:.12in;align-items:center;padding-left:0}
 .it .r{align-self:center}.it.vert .ex{align-self:center}`;
-// v24: which dots to take in one frame (dots fill the top row of 5 first, then the bottom row).
-// Either the part taken is crossed out from the start (it looks like that number in a frame) or from the end
-// (what is left keeps its frame picture). A group is easy to see when it sits in one row. Pick the way where both
-// the part taken and what is left are easy to see; if neither does that, keep what is left easy to see.
-function bkTakeSet(count,take){const left=count-take,one=(s,e)=>e<s||e<=4||s>=5,out=new Set();
- const fromStart=one(take,count-1),fromEnd=one(left,count-1); // the group that does not start at the beginning
- const useStart=fromStart&&!fromEnd; // only when that makes both groups easy to see and the other way does not
- if(useStart){for(let i=0;i<take;i++)out.add(i)}else{for(let i=left;i<count;i++)out.add(i)}
- return out}
+// v25 RULE: take the last ones placed first. Dots fill the top row of 5, then the bottom row, so the part taken is
+// crossed out from the end (bottom row right to left, then the top row right to left). What is left is always the
+// first dots placed, so it keeps its own frame picture (7 - 4: 3 left in a row; 7 - 6: 1 left).
+function bkTakeSet(count,take){const out=new Set();for(let i=count-take;i<count;i++)out.add(i);return out}
 function bkFrames(parts,cross){
  // v17: Break with 10 or more taken: the full ten frame gets one X, the ones taken get a slash
  if(cross!=null&&parts[1]>=10){const left=parts[0],take=parts[1],tot=left+take,c=17,fw=5*c,out=[],ones=tot-10,takeOnes=take-10,TS=bkTakeSet(ones,takeOnes);
