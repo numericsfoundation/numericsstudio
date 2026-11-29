@@ -410,8 +410,8 @@ function sentence(tokens,{size=48,wordSize=33.6,green=true}={}){const rs=[];
    (9 + □) and its answer (9 + 2) sit in exactly the same place; each token keeps an id so it morphs in place. */
 function slotS(tokens,{size=48,wordSize=33.6,green=true}={},y,h){const em=pt=>pt/72,out=[],gap=em(size)*.32;
  const items=tokens.map((t,i)=>{const last=i===tokens.length-1,isWord=typeof t==='string'&&t!=='?'&&t!=='□'&&isNaN(+t);
-  const r=t==='□'?run('□',size*1.4,false,NV):isWord?run(t,wordSize,false,NV):run(t,size,true,last&&green&&t!=='?'?GR:NV);
-  const w=isWord?em(wordSize)*(String(t).length*.56+.25):em(size)*1.22;return {r,w}});
+  const isOp=t==='+'||t==='−'||t==='=',r=t==='□'?run('□',size*1.4,false,NV):isOp?run(t,size*.8,false,NV):isWord?run(t,wordSize,false,NV):run(t,size,true,last&&green&&t!=='?'?GR:NV);
+  const w=isOp?em(size)*.8:isWord?em(wordSize)*(String(t).length*.56+.25):em(size)*1.22;return {r,w}});
  const tot=items.reduce((a,b)=>a+b.w,0)+gap*(items.length-1);let x=W/2-tot/2;
  items.forEach((it,i)=>{if(tokens[i]==='□'){const e=em(size),lh=e*1.18,base=y+(h-lh)/2+lh*.78,bh=e*.72,bw=e*.62; // the box is drawn the size of a numeral, on the same line
    out.push({...Rc(x+(it.w-bw)/2,base-bh,bw,bh,{line:NV,lw:Math.max(2.5,size/20)}),id:'sym'+i})}
@@ -505,7 +505,7 @@ function pillBox(text,style,y,cx=W/2){const runs=Array.isArray(text)?text:[run(t
    pc: picture; s: sentence tokens; pill: [text, style]; big: very large symbolic text. */
 /* v52: Grade 1 place value: structure name (1 ten 5 ones) and the bundled ten rod (yellow, as in the place value slides) */
 function pvName(v){const t=Math.floor(v/10),o=v%10;return `${t} ten${t===1?'':'s'} ${o} one${o===1?'':'s'}`}
-function pvLine(v){return [Tx(.7,6.02,11.93,.5,[[run(`${v} is `,24,false,NV),run(pvName(v),26,true,NV)]])]}
+function pvLine(v){return [Tx(.7,6.18,11.93,.5,[[run(`${v} is `,24,false,NV),run(pvName(v),26,true,NV)]])]}
 function tenRodY(u){const p=[Rc(0,0,10*u,u,{fill:YL,line:NV,lw:Math.max(1.5,u*2.4),r:u*.08})];for(let i=1;i<10;i++)p.push(Ln(i*u,u*.12,i*u,u*.88,'F6E2A6',Math.max(1,u*1.6)));return pic(p,10*u,u)}
 function tenRodV(u){const p=[Rc(0,0,u,10*u,{fill:YL,line:NV,lw:Math.max(1.5,u*2.4),r:u*.08})];for(let i=1;i<10;i++)p.push(Ln(u*.12,i*u,u*.88,i*u,'F6E2A6',Math.max(1,u*1.6)));return pic(p,u,10*u)}
 function pvPic(v,cell){const t=Math.floor(v/10),o=v%10,rods=[];for(let i=0;i<t;i++)rods.push(tenRodV(cell*.5));
@@ -518,10 +518,10 @@ const BT=[["What is a number system?",[[run('A number system is a way to organiz
  ["How many digits are there?",[[run('10',66,true,GR)]]],
  ["What are the digits?",[[run('0  1  2  3  4  5  6  7  8  9',60,true,GR)]]],
  ["What is a numeral?",[[run('A numeral is a number',44,true,GR)],[run('written with digits.',44,true,GR)]]],
- ["Why do we have digits?",[[run('We have digits so we can show',40,true,GR)],[run('numbers without drawing them out.',40,true,GR)]],'hundred'],
+ ["Why do we have digits?",[[run('We have digits so we can show numbers',40,true,GR)],[run('without having to draw them.',40,true,GR)]],'hundred'],
  ["Why is 10 not a digit?",[[run('10 has two digits: ',42,true,NV),run('1',52,true,GR),run(' and ',42,false,NV),run('0',52,true,GR),run('.',42,true,NV)]]],
  ["What is 10?",[[run('A numeral',54,true,GR)]]]];
-const BTA=["A number system is a way to organize numbers so they are easier to use.","Base Ten","We bundle at every ten.","A digit is a symbol we use to write numerals.","10","0 1 2 3 4 5 6 7 8 9","A numeral is a number written with digits.","We have digits so we can show numbers without drawing them out. Imagine drawing 100 instead of writing it.","10 has two digits: 1 and 0.","A numeral"];
+const BTA=["A number system is a way to organize numbers so they are easier to use.","Base Ten","We bundle at every ten.","A digit is a symbol we use to write numerals.","10","0 1 2 3 4 5 6 7 8 9","A numeral is a number written with digits.","We have digits so we can show numbers without having to draw them. Imagine drawing 100 instead of writing it.","10 has two digits: 1 and 0.","A numeral"];
 function baseTen(d,teach){const n=state.n,mi={build:0,break:1,both:2}[state.mode]||0;
  const L=BT.length,items=teach?[...Array(L).keys()]:(()=>{const st=((n-12)*2+mi*2+(state.rev?(state.lo||0)+n:0))%L;return [st,(st+1)%L]})();
  const hundred=()=>{const c=.2,p=[];for(let i=0;i<100;i++)p.push(Rc((i%10)*c,Math.floor(i/10)*c,c,c,{fill:YL,line:NV,lw:.8}));return hcat([pic(p,10*c,10*c),pic([Tx(0,0,2.6,2,[[run('100',96,true,GR)]])],2.6,2)],.8)};
@@ -570,12 +570,12 @@ function balancePic(left,right,c=1.0){const p=[],W=7*c,y=1.2*c;
  return pic(p,W,y+1.15*c)}
 function explainG(d,what,op){const n=state.n;if(state.rev)return;if(what==='bond'&&op==='break'&&state.mode==='both')return;
  const big=t=>[sentence(t,{size:80,wordSize:56,green:false})[0]];
- if(what==='bond'&&n===11)act('structure',d,{q:['This is a number bond.','The whole is at the top. The parts are below.'],force:true,pc:bondPic(11,10,1,.95),notes:'Say: This is a number bond. The whole is at the top. The parts are below. The lines join the parts to the whole.',resp:'echo',cap:'Explain: number bond'});
+ if(what==='bond'&&n===11)act('structure',d,{q:['This is a number bond.'],force:true,pc:bondPic(11,10,1,1.6),extra:[Tx(.7,5.15,11.93,.9,[[run('The whole is at the top. The parts are below.',32,true,NV)]])],notes:'Say: This is a number bond. The whole is at the top. The parts are below. The lines join the parts to the whole.',resp:'echo',cap:'Explain: number bond'});
  if(what==='expression'&&n===11){
-  if(op==='build')act('structure',d,{q:['This is an expression.','The addition symbol joins parts to build a whole.'],force:true,big:big(plusS(10,1)),notes:'Say: This is an expression. The addition symbol joins parts to build a whole. 10 + 1 builds 11. We use the symbols so we do not have to draw the pictures. It saves us time.',resp:'echo',cap:'Explain: expression build'});
-  else act('structure',d,{q:['This is an expression.','The subtraction symbol takes a part away from the whole.'],force:true,big:big(minusS(11,1)),notes:'Say: This is an expression. The subtraction symbol takes a part away from the whole. 11 − 1 takes 1 away from 11. We use the symbols so we do not have to draw the pictures. It saves us time.',resp:'echo',cap:`Explain: expression ${op}`})}
+  if(op==='build')act('structure',d,{q:['This is an expression.','The addition symbol joins parts to build a whole.'],force:true,extra:slotS(plusS(10,1),{size:80,wordSize:56,green:false},2.75,1.4),notes:'Say: This is an expression. The addition symbol joins parts to build a whole. 10 + 1 builds 11. We use the symbols so we do not have to draw the pictures. It saves us time.',resp:'echo',cap:'Explain: expression build'});
+  else act('structure',d,{q:['This is an expression.','The subtraction symbol takes a part away from the whole.'],force:true,extra:slotS(minusS(11,1),{size:80,wordSize:56,green:false},2.75,1.4),notes:'Say: This is an expression. The subtraction symbol takes a part away from the whole. 11 − 1 takes 1 away from 11. We use the symbols so we do not have to draw the pictures. It saves us time.',resp:'echo',cap:`Explain: expression ${op}`})}
  if(what==='equation'&&n===15){const L=op==='build'?'10 + 5':'15 − 5',R=op==='build'?'15':'10';
-  act('structure',d,{q:['This is an equation.','The = symbol means the same as. Both sides balance.'],force:true,pc:balancePic(L,R,.9),s:op==='build'?plusS(10,5,15):minusS(15,5,10),notes:`Say: This is an equation. ${L} is the same as ${R}. Both sides balance. The = symbol means the same as.`,resp:'echo',cap:`Explain: equation ${op}`})}}
+  act('structure',d,{q:['This is an equation.'],force:true,pc:balancePic(L,R,.8),extra:[Tx(.7,6.18,11.93,.5,[[run('The = symbol means the same as. Both sides balance.',26,true,NV)]])],s:op==='build'?plusS(10,5,15):minusS(15,5,10),notes:`Say: This is an equation. ${L} is the same as ${R}. Both sides balance. The = symbol means the same as.`,resp:'echo',cap:`Explain: equation ${op}`})}}
 
 const tagIds=(ps,id)=>ps.map((p,j)=>({...p,id:id+'_'+j})); // v57: same id on consecutive slides = morph
 function looseCubes(v,seed,skip=0){const r=rng(seed),cols=8,rows=4,spots=mix([...Array(cols*rows).keys()],seed).slice(0,v),c=.62,p=[];
@@ -601,7 +601,7 @@ function act(sec,day,o){const p=chrome(sec,day);
  // Same picture area on every activity slide, so a picture sits in exactly the same place on the question and the answer slide.
  const G1=lvl()==='G',paraH=ps=>ps.map(pa=>Math.max(...pa.map(r=>r.pt))/72*1.18*LS),lastPt=ps=>Math.max(...ps[ps.length-1].map(r=>r.pt))/72;
  let top=o.text?3.25:qOn?2.5:1.45;
- if(G1){if(o.text){const h=paraH(o.text).reduce((a,b)=>a+b,0);top=1.2+h+lastPt(o.text)}else if(qOn){const h=paraH(qParas).reduce((a,b)=>a+b,0);top=1.18+(1.25+h)/2+lastPt(qParas)}} // v59: gap of one line of the nearby text
+ if(G1){if(o.text){const h=paraH(o.text).reduce((a,b)=>a+b,0);top=1.2+h+lastPt(o.text)}else if(qOn){const qs=(o.qSize||32)/72,h=qParas.length*qs*1.18*LS;top=1.18+(1.25+h)/2+qs}} // v59: gap of one line of the nearby text
  const bottom=o.pcBottom||(G1?((o.pill&&o.s)||(sec==='context'&&o.text)?4.56:4.88):4.9);
  if(o.pc)p.push(...place(o.pc,top,bottom));
  const midS=o.s&&!o.pc&&!o.text&&!o.big&&!o.pill; // v55: symbol-only slides
@@ -833,14 +833,14 @@ function cRetrieval(d){const n=state.n,P=lvl()==='P',both=state.mode==='both';
    const noM=take(no.map((_,i)=>i),10,n*43+2).map(i=>no[i]);let yi=0,ni=0;
    pattern.forEach(isYes=>{const [a,b]=isYes?yes[yi++]:noM[ni++],v=a+b,q=[[run(n,44,true,NV),run(' or not ',34,true,NV),run(n,44,true,NV),run('?',34,true,NV)]];
     const big=[[run(a,120,true,NV),run(' and ',48,false,NV),run(b,120,true,NV)]];
-    if(!P){act('retrieval',d,{big:[[run(a,130,true,NV),run('  +  ',70,false,NV),run(b,130,true,NV)]],notes:`Say: ${n} or not ${n}? Think. Use your thumbs. Show me. Check: ${a} + ${b} ${v===n?`builds ${n}: thumbs up`:`builds ${v}, not ${n}: thumbs down`}.`,resp:'individual',cap:`${a} + ${b}`});return}
+    if(!P){act('retrieval',d,{extra:slotS([a,'+',b],{size:130,wordSize:70,green:false},2.2,2.4),notes:`Say: ${n} or not ${n}? Think. Use your thumbs. Show me. Check: ${a} + ${b} ${v===n?`builds ${n}: thumbs up`:`builds ${v}, not ${n}: thumbs down`}.`,resp:'individual',cap:`${a} + ${b}`});return}
     act('retrieval',d,{q,big,notes:`Students show thumbs up (${n}) or thumbs down (not ${n}). Give 3 seconds of think time.`,resp:'individual',cap:`${a} and ${b}`});
     act('retrieval',d,{q,big,extra:thumbs(v===n,`It is ${v}.`),notes:v===n?`Thumbs up: ${a} and ${b} make ${n}.`:`Thumbs down: ${a} and ${b} make ${v}. Ask: How do you know?`,resp:'individual',cap:v===n?'👍':'👎 '+v})})}
   else{const list=P?[...Array(n+1).keys()]:[...Array(n-7).keys()],as=take(list,count,n*47+3),r=rng(n*67+9);
    pattern.forEach((isYes,i)=>{const a=as[i],b=n-a;let c=b;if(!isYes){c=b===0?1:b===n?b-1:(r()<.5?b-1:b+1)}
     const q=['Is it right?'],big=[[run(n,96,true,NV),run(' take away ',38,false,NV),run(a,96,true,NV),run(' is ',38,false,NV),run(c,96,true,NV)]];
     if(!P){const bigG=n>=15?[[run(n,110,true,NV),run('  −  ',64,false,NV),run(a,110,true,NV),run('  =  ',64,false,NV),run(c,110,true,NV)]]:[[run(n,110,true,NV),run('  −  ',64,false,NV),run(a,110,true,NV)]],sayG=n>=15?`Say: Is it right? Think. Use your thumbs. Show me. Check: ${n} − ${a} is ${b}${c===b?': thumbs up':`, not ${c}: thumbs down`}.`:`Say: Is it ${c}? Think. Use your thumbs. Show me. Check: ${n} − ${a} is ${b}${c===b?': thumbs up':`, not ${c}: thumbs down`}.`;
-     act('retrieval',d,{big:bigG,notes:sayG,resp:'individual',cap:n>=15?`${n} − ${a} = ${c}?`:`${n} − ${a} (${c}?)`});return}
+     act('retrieval',d,{extra:slotS(n>=15?[n,'−',a,'=',c]:[n,'−',a],{size:110,wordSize:64,green:false},2.2,2.4),notes:sayG,resp:'individual',cap:n>=15?`${n} − ${a} = ${c}?`:`${n} − ${a} (${c}?)`});return}
     act('retrieval',d,{q,big,notes:'Students show thumbs up (right) or thumbs down (not right). Give 3 seconds of think time.',resp:'individual',cap:`${n} take away ${a} is ${c}?`});
     act('retrieval',d,{q,big,extra:thumbs(c===b,`It is ${b}.`),notes:c===b?`Thumbs up: ${n} take away ${a} is ${b}.`:`Thumbs down: ${n} take away ${a} is ${b}, not ${c}. Ask: How do you know?`,resp:'individual',cap:c===b?'👍':'👎 '+b})})}}
 }
@@ -927,13 +927,14 @@ function cContext(d){const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed
  const small5=P&&n<=5,top=P&&n<=3?3:small5?5:Math.max(2,n),brk=mode==='break',both=mode==='both';
  const objs=pickObjects(14,n*7+(mode==='break'?29:both?53:3)+state.seed*31,(d-1)*14);let oi=0;const nextObj=()=>objs[(oi++)%objs.length];
  const F=(w,fn)=>storyFrame(w,fn);
+ const usedP=[],pickA=w=>{if(P)return ri(1,w-1);let a=ri(1,w-1);for(let t=0;t<30;t++){const key=Math.min(a,w-a)+'-'+Math.max(a,w-a);if(!usedP.includes(key)){usedP.push(key);return a}a=ri(1,w-1)}return a}; // v60: Grade 1 parts never repeat
  const BUILD=['join','need','sizes']/* v57: no start-unknown */,BREAK=['left','gone','box'];
  const rot=(arr,k)=>arr.slice(k%arr.length).concat(arr.slice(0,k%arr.length));
  /* ---- 1. Number Stories (Grade 1 too: v56, no Story Code) ---- */
  if(true){
   const types=mode==='build'?rot(BUILD,n+state.seed).slice(0,3):brk?rot(BREAK,n+state.seed).slice(0,3):[rot(BUILD,n+state.seed)[0],rot(BREAK,n+state.seed)[0],rot(BUILD,n+state.seed)[1]];
   let wholes=!P?[n,ri(11,n),ri(11,n)]:small5?[Math.max(2,n),ri(2,top),ri(2,top)]:[top,top>=4?ri(Math.max(2,Math.ceil(top/2)),top-1):ri(2,top),ri(2,top)];if(small5&&wholes[1]===wholes[2]&&top>2)wholes[2]=wholes[2]===top?ri(2,top-1):top;wholes=mix(wholes,n*3+1+SD);
-  types.forEach((type,k)=>{const w=wholes[k],a=w>=2?ri(1,w-1):1,o=nextObj(),S=storyProblem(type,w,a,o);
+  types.forEach((type,k)=>{const w=wholes[k],a=w>=2?pickA(w):1,o=nextObj(),S=storyProblem(type,w,a,o);
    const text=on=>[...S.L.map(l=>[run(l,26,false,NV)]),[run(S.Q,26,true,GR)]];
    act('context',d,{text:text(false),pc:F(w,S.p0),notes:`Number Stories, problem ${k+1}. Read it together. Turn and talk: What do we know? What do we need to find out?`,resp:'talk',cap:`Story ${k+1}`});
    act('context',d,{text:text(true),pc:F(w,S.p1),notes:'Show it. Turn and talk: How many? How do you know?',resp:'talk',cap:`Story ${k+1}: show it`});
@@ -981,7 +982,7 @@ function cContext(d){const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed
    Rc(0,h,a,h,{fill:WH,line:NV,lw:2}),Tx(0,h,a,h,[[run(show.p1?p1:'?',28,true,show.p1&&show.g1?GR:NV)]]),Rc(a,h,wd-a,h,{fill:WH,line:NV,lw:2}),Tx(a,h,wd-a,h,[[run(show.p2?p2:'?',28,true,show.p2&&show.g2?GR:NV)]]),
    Tx(0,2*h+.04,a,.38,[[run('Part',16,true,GY)]]),Tx(a,2*h+.04,wd-a,.38,[[run('Part',16,true,GY)]])],wd,2*h+.45)};
   const kinds=both?['build','break']:[mode,mode],seenB=new Set();
-  kinds.forEach((kd,k)=>{const o=nextObj(),obj=o[0],w=k===0?top:!P?ri(11,top):ri(Math.max(3,Math.ceil(top/2)),top),a=ri(1,w-1),b=w-a,blank=v=>run(v,26,true,GR),gap=run('___',26,true,NV);
+  kinds.forEach((kd,k)=>{const o=nextObj(),obj=o[0],w=k===0?top:!P?ri(11,top):ri(Math.max(3,Math.ceil(top/2)),top),a=pickA(w),b=w-a,blank=v=>run(v,26,true,GR),gap=run('___',26,true,NV);
    let l1,l2,bank,show0,show1,s;
    if(kd==='build'){l1=on=>[run(`You have ${cnt(a,obj)}. You get `,26,false,NV),on?blank(b):gap,run(' more.',26,false,NV)];l2=on=>[run('Now you have ',26,false,NV),on?blank(w):gap,run(` ${obj}.`,26,false,NV)];
     bank=[b,w].sort((x,y)=>x-y);show0={p1:1};show1={p1:1,p2:1,w:1,g2:1};s=addS(a,b,w)}
