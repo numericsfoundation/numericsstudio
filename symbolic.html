@@ -2213,10 +2213,11 @@ const BK_CSS=`.page{width:8.5in;height:11in;box-sizing:border-box;padding:.55in 
 .it.vert{justify-content:flex-start;padding-top:.12in;align-items:center;padding-left:0}
 .it .r{align-self:center}.it.vert .ex{align-self:center}`;
 // v19: which dots to take in one frame (dots fill the top row of 5 first, then the bottom row).
-// Take from the bottom row when it has enough; otherwise take from the full row of 5 (right to left), then the bottom.
+// Take from the bottom row when it has enough; otherwise take the number as it looks in a ten frame (the first dots, top row first).
 function bkTakeSet(count,take){const top=Math.min(5,count),bot=count-top,out=new Set();
  if(take<=bot){for(let i=0;i<take;i++)out.add(5+bot-1-i);return out}
- const fromTop=Math.min(take,top);for(let i=0;i<fromTop;i++)out.add(top-1-i);for(let i=0;i<take-fromTop;i++)out.add(5+bot-1-i);return out}
+ // v23: otherwise take the number as it looks in a ten frame: the first dots, top row first (6 = the row of 5 and 1)
+ for(let i=0;i<take;i++)out.add(i<5?i:i);return out}
 function bkFrames(parts,cross){
  // v17: Break with 10 or more taken: the full ten frame gets one X, the ones taken get a slash
  if(cross!=null&&parts[1]>=10){const left=parts[0],take=parts[1],tot=left+take,c=17,fw=5*c,out=[],ones=tot-10,takeOnes=take-10,TS=bkTakeSet(ones,takeOnes);
