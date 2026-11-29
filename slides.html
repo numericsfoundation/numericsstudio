@@ -408,12 +408,13 @@ function sentence(tokens,{size=48,wordSize=33.6,green=true}={}){const rs=[];
  return [rs]}
 /* v58: Grade 1 sentences laid out in fixed slots. Every number (and the box) gets a two-digit slot, so a question
    (9 + □) and its answer (9 + 2) sit in exactly the same place; each token keeps an id so it morphs in place. */
-function slotS(tokens,{size=48,wordSize=33.6,green=true}={},y,h){const em=pt=>pt/72,out=[],gap=em(size)*.32;
+function slotS(tokens,{size=48,wordSize=33.6,green=true,show=99}={},y,h){const em=pt=>pt/72,out=[],gap=em(size)*.32;
  const items=tokens.map((t,i)=>{const last=i===tokens.length-1,isWord=typeof t==='string'&&t!=='?'&&t!=='□'&&isNaN(+t);
   const isOp=t==='+'||t==='−'||t==='=',r=t==='□'?run('□',size*1.4,false,NV):isOp?run(t,size*.8,false,NV):isWord?run(t,wordSize,false,NV):run(t,size,true,last&&green&&t!=='?'?GR:NV);
   const w=isOp?em(size)*.8:isWord?em(wordSize)*(String(t).length*.6+.35):em(size)*1.22;return {r,w}});
  const tot=items.reduce((a,b)=>a+b.w,0)+gap*(items.length-1);let x=W/2-tot/2;
- items.forEach((it,i)=>{if(tokens[i]==='□'){const e=em(size),lh=e*1.18,base=y+(h-lh)/2+lh*.78,bh=e*.72,bw=e*.62; // the box is drawn the size of a numeral, on the same line
+ items.forEach((it,i)=>{if(i>=show){x+=it.w+gap;return} // v72: tokens can appear one part at a time, in their final places
+  if(tokens[i]==='□'){const e=em(size),lh=e*1.18,base=y+(h-lh)/2+lh*.78,bh=e*.72,bw=e*.62; // the box is drawn the size of a numeral, on the same line
    out.push({...Rc(x+(it.w-bw)/2,base-bh,bw,bh,{line:NV,lw:Math.max(2.5,size/20)}),id:'sym'+i})}
   else out.push({...Tx(x,y,it.w,h,[[it.r]]),id:'sym'+i,nowrap:true});x+=it.w+gap});return out}
 const addS=(a,b,w)=>[a,'and',b,'make',w];
@@ -1297,9 +1298,11 @@ function xContext(d){const objs=pickObjects(8,state.n*7+state.seed*31+d*5,0);let
   const S=storyProblem(type,w,a,objs[oi++%objs.length]),brk=type==='left'||type==='gone',b=w-a;
   const text=()=>[...S.L.map(l=>[run(l,26,false,NV)]),[run(S.Q,26,true,GR)]];
   const ex=brk?[w,'−',a]:type==='need'?[a,'+','□']:[a,'+',b];
-  act('context',d,{text:text(),pc:storyFrame(w,S.p0),notes:`Number story ${k+1}. Read it aloud. Turn and talk: What do we know? What do we need to find out?`,resp:'talk',cap:`Story ${k+1}`});
-  act('context',d,{text:text(),pc:storyFrame(w,S.p1),s:ex,sOpt:{green:false},roomForPill:true,notes:'Ask: What is the expression? Turn and talk.',resp:'talk',cap:`Story ${k+1}: expression`});
-  act('context',d,{text:text(),pc:storyFrame(w,S.p2),s:type==='need'?[a,'+',b]:ex,sOpt:{green:false},pill:[S.ans,'fill'],notes:`Reveal: ${S.ans}`,resp:'talk',cap:S.ans})})}
+  // v72: the expression appears as the parts appear: first part, then the symbol and the second part, then the solution
+  const full=type==='need'?[a,'+',b]:ex,S3=(pc,sx,o)=>act('context',d,{text:text(),pc,s:sx,sOpt:{green:false,...(o.sOpt||{})},roomForPill:true,resp:'talk',...o,sOpt:{green:false,...(o.sOpt||{})}});
+  S3(storyFrame(w,S.p0),ex,{sOpt:{show:1},notes:`Number story ${k+1}. Read it aloud. ${brk?`There are ${w}.`:`${a} ${type==='need'?'you have':'to start'}.`} The first number appears.`,cap:`Story ${k+1}`});
+  S3(storyFrame(w,S.p1),ex,{notes:`${brk?`${a} ${type==='left'?'go away':'are gone'}: − ${a} appears.`:type==='need'?'How many more do you need? + □ appears.':`${b} more: + ${b} appears.`} Ask: What is the expression? Turn and talk.`,cap:`Story ${k+1}: expression`});
+  S3(storyFrame(w,type==='need'&&w<=10?(j=>j<w?{emoji:objs[(oi-1)%objs.length][1]}:null):S.p2),full,{pill:[S.ans,'fill'],notes:`Reveal the solution: ${S.ans}`,cap:S.ans})})}
 function xPlay(d){const max=XTOP(),cell=max===10?1.05:.58;
  for(const [op,c] of xOps(3,2))xItems(op,c,state.n*43+(op==='build'?13:14)+state.seed).forEach(([w,a])=>{const ex=xExpr(w,a,op),b=w-a,v=op==='build'?w:b;
   const text=[[run('What number am I?',28,true,NV)],[run(`I am ${ex.join(' ')}.`,26,false,NV)]],P=(marks,cr,o)=>act('play',d,{text,pc:xPath(max,cell,marks,[],cr||new Set()),pcBottom:4.56,roomForPill:true,resp:'talk',...o});
