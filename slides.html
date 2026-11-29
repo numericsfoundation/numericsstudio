@@ -7,7 +7,7 @@
  document.addEventListener('DOMContentLoaded',()=>{hide();new MutationObserver(hide).observe(document.body,{childList:true,subtree:true})});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[ps]$/i.test(e.key)){e.preventDefault();e.stopPropagation()}},true);
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a');if(bad(b)){e.preventDefault();e.stopImmediatePropagation()}},true);
-})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v51</title><style>
+})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v52</title><style>
 :root{--navy:#193957;--navy-2:#24496b;--green:#477c3c;--green-2:#3a6831;--cream:#f8f7f2;--muted:#687987;--line:#dce2e5;--bg:#eef1f2;--ink:#243747;--soft:#f5f7f7;--focus:#2f7fd0}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -491,6 +491,16 @@ function pillBox(text,style,y,cx=W/2){const runs=Array.isArray(text)?text:[run(t
  return [box,Tx(x,y,w,h,[runs])]}
 /* An activity slide. q: lines of the teacher question (shown when questions are on, or force:true).
    pc: picture; s: sentence tokens; pill: [text, style]; big: very large symbolic text. */
+/* v52: Grade 1 place value: structure name (1 ten 5 ones) and the bundled ten rod (yellow, as in the place value slides) */
+function pvName(v){const t=Math.floor(v/10),o=v%10;return `${t} ten${t===1?'':'s'} ${o} one${o===1?'':'s'}`}
+function pvLine(v){return [Tx(.7,6.02,11.93,.5,[[run(`${v} is `,24,false,NV),run(pvName(v),26,true,NV)]])]}
+function tenRodY(u){const p=[Rc(0,0,10*u,u,{fill:YL,line:NV,lw:Math.max(1.5,u*2.4),r:u*.08})];for(let i=1;i<10;i++)p.push(Ln(i*u,u*.12,i*u,u*.88,'F6E2A6',Math.max(1,u*1.6)));return pic(p,10*u,u)}
+function tenRodV(u){const p=[Rc(0,0,u,10*u,{fill:YL,line:NV,lw:Math.max(1.5,u*2.4),r:u*.08})];for(let i=1;i<10;i++)p.push(Ln(u*.12,i*u,u*.88,i*u,'F6E2A6',Math.max(1,u*1.6)));return pic(p,u,10*u)}
+function pvPic(v,cell){const t=Math.floor(v/10),o=v%10,rods=[];for(let i=0;i<t;i++)rods.push(tenRodV(cell*.5));
+ return hcat([hcat(rods,cell*.3),frameV(cell,k=>k<o?{fill:YL}:null,'five')],cell*1.1)} // v52: upright, like the lesson's ten frames; ones fill five-wise
+function pvBundle(d,n){const t=Math.floor(n/10);
+ act('structure',d,{q:[t>1?'Bundle the full ten frames.':'Bundle the full ten frame.'],force:true,pc:teenFrames(.53,j=>j<n?{fill:NV}:null),notes:`Say: 10 ones make 1 ten. We bundle the full ten frame${t>1?'s':''}.`,resp:'echo',cap:'Bundle the ten'});
+ act('structure',d,{q:[[run(`${n} is `,32,true,NV),run(pvName(n),38,true,GR),run('.',32,true,NV)]],force:true,pc:pvPic(n,.62),notes:`Say: ${n} is ${pvName(n)}. Students say it with you. The ten frame is now one ten rod; the ones stay in the ten frame.`,resp:'echo',cap:`${n} is ${pvName(n)}`})}
 function act(sec,day,o){const p=chrome(sec,day);
  const qOn=o.q&&(o.force||showQ());
  if(qOn)p.push(Tx(.7,1.18,11.93,1.25,o.q.map(l=>typeof l==='string'?[run(l,o.qSize||32,!o.qRegular,NV)]:l)));
@@ -502,6 +512,7 @@ function act(sec,day,o){const p=chrome(sec,day);
  if(o.s)p.push(Tx(.7,o.pill?4.98:5.2,11.93,.95,sentence(o.s,o.sOpt||{})));
  if(o.pill)p.push(...pillBox(o.pill[0],o.pill[1],o.s?5.88:5.32));
  if(o.extra)p.push(...o.extra);
+ if(lvl()==='G'&&['structure','transform','review'].includes(sec)&&Array.isArray(o.s)&&(o.s.includes('make')||o.s.includes('is'))){const v=+o.s[o.s.length-1];if(v>=10)p.push(...pvLine(v))} // v52: structure name under each reveal
  p.push(Im(.45,6.58,.62,.57,'r_'+(o.resp||'choral')));
  slides.push({kind:'act',sec,day,prims:p,notes:o.notes||'',resp:o.resp||'choral',cap:o.cap||''})}
 
@@ -628,8 +639,8 @@ function cStructure(d){const n=state.n,P=lvl()==='P',brk=state.mode==='break',bo
   for(let a=k;a>=0;a--){const b=k-a,pc=frameH(k<=5?5:10,.95,j=>j<a?{fill:RD}:j<k?{fill:YL}:null);
    act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,notes:`Ask: What are the parts of ${k}?`,resp:'echo',cap:`Parts of ${k}`});
    act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,s:[a,'and',b],sOpt:{green:false},notes:`Click: ${a} and ${b}. Students say it together: ${a} and ${b} make ${k}.${a===0?` Say: We know the parts of ${k}. Now we use them to build ${n}.`:''}`,resp:'echo',cap:`${a} and ${b}`})}
-  act('structure',d,{q:[[run('This is ',32,true,NV),run(10,38,true,NV),run(' and ',32,true,NV),run(k,38,true,NV),run(' more.',32,true,NV)]],force:true,pc:teenFrames(.53,j=>j<n?{fill:NV}:null),s:[10,'and',k],sOpt:{green:false},notes:`Say: This is 10 and ${k} more. Point to the full ten frame, then the ${k} more.`,resp:'echo',cap:`10 and ${k} more`})}
- else act('structure',d,{q:[`This is ${n}.`],force:true,pc:teenFrames(.53,j=>j<n?{fill:NV}:null),s:[n],notes:`Say: This is ${n}. Students say it with you.`,resp:'echo',cap:`This is ${n}`});
+  act('structure',d,{q:[[run('This is ',32,true,NV),run(10,38,true,NV),run(' and ',32,true,NV),run(k,38,true,NV),run(' more.',32,true,NV)]],force:true,pc:teenFrames(.53,j=>j<n?{fill:NV}:null),s:[10,'and',k],sOpt:{green:false},notes:`Say: This is 10 and ${k} more. Point to the full ten frame, then the ${k} more.`,resp:'echo',cap:`10 and ${k} more`});pvBundle(d,n)}
+ else{act('structure',d,{q:[`This is ${n}.`],force:true,pc:teenFrames(.53,j=>j<n?{fill:NV}:null),s:[n],notes:`Say: This is ${n}. Students say it with you.`,resp:'echo',cap:`This is ${n}`});pvBundle(d,n)}
  for(const op of ops)for(const rep of ['ten frames','cubes','rods'])for(let j=0;j<=k;j++){
   if(op==='build'){const a=n-j;let pc;
    if(rep==='ten frames')pc=teenFrames(.53,i=>i<a?{fill:RD}:i<n?{fill:YL}:null);
