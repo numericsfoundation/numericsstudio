@@ -1286,9 +1286,9 @@ function xPath(max,cell,marks={},arrows=[],cross=new Set()){const p=[],top=.95;
   p.push(Ln(x1,y-.1,x1,y+.1,a.c,2.5),Ln(x1,y,x2,y,a.c,3),Ln(x2,y,x2-dir*hd,y-hd*.8,a.c,3),Ln(x2,y,x2-dir*hd,y+hd*.8,a.c,3),Tx(Math.min(x1,x2),y-.5,Math.abs(x2-x1),.4,[[run(a.label,16,true,a.c)]]))}
  return pic(p,max*cell,top+cell)}
 const cross_=(x,y,w,h)=>cross(x,y,w,h,BK,3);
-function xNeighbours(d){const max=XTOP(),cell=max===10?1.05:.58,vals=take(upto(Math.max(3,state.lo),state.n),3,state.n*41+state.seed);
+function xNeighbours(d){const max=XTOP(),cell=max===10?1.05:.58,vals=take(upto(Math.max(3,state.lo),state.n-1),3,state.n*41+state.seed); // v74: the answer stays inside the set's numbers
  const ops=state.mode==='build'?['build']:state.mode==='break'?['break']:['build','break'];
- vals.forEach((v,i)=>{const op=ops[i%ops.length],t=op==='build'?v+1:v-1;if(t<1||t>max)return;const ex=op==='build'?[v,'+',1]:[v,'−',1],q=[`What is ${v} ${op==='build'?'+':'−'} 1?`];
+ vals.forEach((v0,i)=>{const op=ops[i%ops.length],v=op==='build'?v0:v0+1,t=op==='build'?v+1:v-1;if(t<Math.max(1,state.lo>2?state.lo:1)||t>state.n)return;const ex=op==='build'?[v,'+',1]:[v,'−',1],q=[`What is ${v} ${op==='build'?'+':'−'} 1?`];
   act('neighbours',d,{q,pc:xPath(max,cell,upTo(v,NV)),pcBottom:4.56,roomForPill:true,s:ex,sOpt:{green:false},notes:`Point to ${v} on the path. Ask: What is ${ex.join(' ')}?`,resp:'choral',cap:q[0]});
   act('neighbours',d,{q,pc:xPath(max,cell,op==='build'?{...upTo(v,NV),[t]:GR}:{...upTo(v,NV),[t]:GR},[{from:v,to:t,c:op==='build'?FW:BK,label:1}],op==='build'?new Set():new Set([v])),pcBottom:4.56,s:ex,sOpt:{green:false},pill:[`${ex.join('  ')}   is   ${t}`,'green'],notes:`Reveal: ${op==='build'?'one more':'one less'} than ${v} is ${t}. The answer, ${t}, turns green.`,resp:'choral',cap:`${ex.join(' ')} is ${t}`})})}
 function xContext(d){const objs=pickObjects(8,state.n*7+state.seed*31+d*5,0);let oi=0;const used=[];
