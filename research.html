@@ -7,7 +7,7 @@
  document.addEventListener('DOMContentLoaded',()=>{hide();new MutationObserver(hide).observe(document.body,{childList:true,subtree:true})});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[ps]$/i.test(e.key)){e.preventDefault();e.stopPropagation()}},true);
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a');if(bad(b)){e.preventDefault();e.stopImmediatePropagation()}},true);
-})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Research · Numerics Studio v12</title>
+})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Research · Numerics Studio</title>
 <style>
 :root{--nv:#1F3A5F;--gr:#355E3B;--clay:#A59782;--putty:#EAE3D8;--taupe:#D8CFC2;--soft:#F3F1EC;--light:#F6F2EC;--gy:#66717C;--tp:#7A6C58}
 *{box-sizing:border-box}body{margin:0;font-family:'Century Gothic','Trebuchet MS',Arial,sans-serif;color:#24303F;background:var(--soft);line-height:1.45}
