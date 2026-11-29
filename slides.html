@@ -1051,18 +1051,18 @@ function compareG(d,n,nextObj,ri){const lo=Math.max(6,n-8),CA=RD,CB=YL;
    SET.forEach(([label,v,col,tg,r,o])=>{const y=rowY[r];p.push(Tx(0,y,L0-.2,U,[[run(label,28,true,NV)]],{align:'r'}));
     for(let i=0;i<v;i++){p.push({...Rc(L0+i*U,y,U,U,{fill:col,line:divided?NV:col,lw:divided?1.4:.5}),id:tg+'sq'+i});if(divided)p.push(emo(o,L0+i*U,y,U,tg+i))}
     if(!divided)p.push(Rc(L0,y,v*U,U,{line:NV,lw:1.6}),Tx(L0,y,v*U,U,[[run(v,28,true,r===0?WH:NV)]]))});
-   if(showDiff)p.push(Rc(L0+small*U-.04,rowY[a>b?0:1]-.06,diff*U+.08,U+.12,{line:GR,lw:4,r:.06}));
+   if(showDiff)p.push(Rc(L0+small*U-.04,rowY[(a>b)===more?0:1]-.06,diff*U+.08,U+.12,{line:GR,lw:4,r:.06,...(more?{}:{dash:true})}));
    return pic(p,L0+(big+.4)*U,rowY[1]+U)};
-  const Q3=more?`How many more ${bigName} than ${smallName}?`:`How many fewer ${smallName} than ${bigName}?`,ans3=`${diff} ${more?'more':'fewer'}`,sent=more?[big,'is',diff,'more than',small]:[small,'is',diff,'fewer than',big];
+  const Q3=more?`How many more ${bigName} than ${smallName}?`:`How many fewer ${smallName} than ${bigName}?`,one=x=>diff===1?(SING[x]||x.replace(/s$/,'')):x,isA=diff===1?'is':'are',ans3=more?`There ${isA} ${diff} more ${one(bigName)} than ${smallName}.`:`There ${isA} ${diff} fewer ${one(smallName)} than ${bigName}.`,sent=more?[big,'is',diff,'more than',small]:[small,'is',diff,'fewer than',big];
   const S=(q,pc,o={})=>act('context',d,{q:[q],force:true,pc,resp:'talk',...o});
   S(`How many ${A}?`,frames(),{notes:`Ask: How many ${A}? Turn and talk.`,cap:`Compare: How many ${A}?`});
   S(`How many ${A}?`,frames(),{pill:[String(a),'fill'],notes:`Reveal: ${a}.`,cap:`Compare: ${a}`});
   S(`How many ${B}?`,frames(),{notes:`Ask: How many ${B}?`,cap:`Compare: How many ${B}?`});
   S(`How many ${B}?`,frames(),{pill:[String(b),'fill'],notes:`Reveal: ${b}.`,cap:`Compare: ${b}`});
   S(Q3,bars(true),{notes:`The ${A} and ${B} move onto bars. Ask: ${Q3} Turn and talk.`,cap:`Compare: ${Q3}`});
-  S(Q3,bars(true,true),{pill:[ans3,'fill'],notes:`Reveal: ${ans3}. The extra part is outlined.`,cap:`Compare: ${ans3}`});
+  S(Q3,bars(true,true),{pill:[ans3,'fill'],notes:`Reveal: ${ans3} ${more?`The ${bigName} with no partner are outlined.`:`The outline shows the ${smallName} that are missing: the ${bigName} there have no partner.`}`,cap:`Compare: ${diff} ${more?'more':'fewer'}`});
   S(Q3,bars(false,true),{s:n>=15?[small,'+','□','=',big]:sent,sOpt:n>=15?{green:false}:undefined,notes:'The pictures and the lines leave. Only the numbers stay. Read them.',cap:`Compare symbols: ${Q3}`});
-  S(Q3,bars(false,true),{s:n>=15?[small,'+',diff,'=',big]:sent,notes:`Reveal: ${n>=15?`${small} + ${diff} = ${big}`:more?`${big} is ${diff} more than ${small}`:`${small} is ${diff} fewer than ${big}`}.`,cap:`Compare symbols: ${ans3}`})})}
+  S(Q3,bars(false,true),{s:n>=15?[small,'+',diff,'=',big]:sent,notes:`Reveal: ${n>=15?`${small} + ${diff} = ${big}`:more?`${big} is ${diff} more than ${small}`:`${small} is ${diff} fewer than ${big}`}.`,cap:`Compare symbols: ${diff} ${more?'more':'fewer'}`})})}
 /* ---------- Riddles ----------
    Real reasoning: every clue rules some numbers out, no single clue gives the answer, and all the clues together
    leave exactly one number. Riddle kinds depend on the number: narrow it down (all numbers), parts (2 and up).
@@ -1071,11 +1071,11 @@ const FACTS=[[1,'trunk on an elephant','🐘'],[1,'nose on your face','👃'],[1
  [2,'eyes on your face','👀'],[2,'ears on a bunny','🐰'],[2,'feet on a duck','🦆'],[2,'eyes on a cat','🐱'],
  [3,'leaves on a clover','☘️'],[3,'lights on a traffic light','🚦'],
  [4,'legs on a chair','🪑'],[4,'sides on a square','🟥'],[4,'legs on a horse','🐴'],[4,'leaves on a lucky clover','🍀'],
- [5,'toes on one foot','🦶'],[5,'petals on a blossom','🌸'],
+ [5,'petals on a blossom','🌸'],
  [6,'legs on a bee','🐝'],[6,'legs on a beetle','🪲'],[6,'points on a snowflake','❄️'],
  [7,'days in a week','📅'],[7,'colours in a rainbow','🌈'],
  [8,'sides on a stop sign','🛑'],
- [10,'toes on two feet','🦶'],[2,'wheels on a bike','🚲'],[2,'wings on a bird','🐦'],[3,'sides on a triangle','🔺'],[4,'legs on a dog','🐶'],[4,'wheels on a car','🚗'],
+ [2,'wheels on a bike','🚲'],[2,'wings on a bird','🐦'],[3,'sides on a triangle','🔺'],[4,'legs on a dog','🐶'],[4,'wheels on a car','🚗'],
  [5,'fingers on one hand','✋'],[5,'points on a star','⭐'],[6,'legs on an ant','🐜'],[6,'legs on a ladybug','🐞'],[8,'legs on a spider','🕷️'],[8,'arms on an octopus','🐙'],[10,'fingers on two hands','🙌']];
 function riddleClues(x,dom,small,teen){const c=[],D=[...Array(dom).keys()].map(v=>v+1),E={type:'elim'};
  const add=(k,t,f,extra={})=>{const S=D.filter(f);if(S.length>=2&&S.includes(x)&&(!teen||(S.length>=4&&S.length<=dom-3)))c.push({k,t,f,m:E,...extra})}; // v57
