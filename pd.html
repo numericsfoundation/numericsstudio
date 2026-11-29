@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><script>/* NUMERICS_PRINT_OFF (for now): printing and downloads are turned off in Studio. To turn them back on, delete this script. */
+(function(){const RX=/\b(print|download|pdf|powerpoint|csv)\b/i,KEEP=new Set(['exp']);
+ const bad=b=>b&&!KEEP.has(b.id)&&(RX.test(b.textContent||'')||b.hasAttribute('download'));
+ try{window.print=function(){}}catch(e){}
+ const st=document.createElement('style');st.textContent='@media print{html,body{display:none!important}}.dlpanel{display:none!important}';(document.head||document.documentElement).appendChild(st);
+ const hide=()=>document.querySelectorAll('button,a').forEach(b=>{if(bad(b))b.style.display='none'});
+ document.addEventListener('DOMContentLoaded',()=>{hide();new MutationObserver(hide).observe(document.body,{childList:true,subtree:true})});
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[ps]$/i.test(e.key)){e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a');if(bad(b)){e.preventDefault();e.stopImmediatePropagation()}},true);
+})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PD Sessions · Numerics Studio</title><style>
+:root{--nv:#1F3A5F;--soft:#F3F1EC;--tc:#5F6B2E;--tp:#7A6C58}
+*{box-sizing:border-box}body{margin:0;font-family:'Century Gothic','Trebuchet MS',Arial,sans-serif;color:#24303F;background:var(--soft);line-height:1.45;-webkit-user-select:none;user-select:none}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 22px 60px}
+.top{border-bottom:3px solid var(--tc);padding-bottom:10px;margin-bottom:20px}.top h1{margin:0;color:var(--nv);font-size:30px}.top p{margin:6px 0 0;color:var(--tp)}
+.session{background:#fff;border:1px solid #E3DED4;border-radius:14px;padding:18px 20px 22px;margin-bottom:18px}
+.session h2{margin:0 0 4px;color:var(--nv);font-size:22px}.meta{color:var(--tp);font-size:14px;margin-bottom:12px}
+.session p{margin:0 0 14px}video{width:100%;border-radius:10px;background:#000;display:block}
+.next{background:#fff;border:1px dashed #CFC8BB;border-radius:14px;padding:16px 20px;color:var(--tp)}.next b{color:var(--nv)}
+.tag{display:inline-block;background:var(--tc);color:#fff;border-radius:20px;padding:2px 12px;font-size:13px;font-weight:700;margin-right:8px}
+.foot{text-align:center;color:#66717C;font-size:12px;margin-top:26px}
+</style></head><body><div class="wrap">
+<div class="top"><h1>PD Sessions</h1><p>Short narrated sessions on the Numerics program and the Studio. Watch on your own or play them for your team.</p></div>
+<div class="session"><span class="tag">Session 1</span><h2>Introduction to Numerics</h2><div class="meta">4 minutes 29 seconds</div>
+<p>What Numerics is, how a lesson runs over two days, centers days, Grade 1 symbols, and where everything lives in the Studio.</p>
+<video controls preload="metadata" playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture poster="pd/intro-v1-poster.jpg" oncontextmenu="return false"><source src="pd/intro-v1.mp4" type="video/mp4"></video></div>
+<div class="next"><b>Coming next · Session 2:</b> Open the Studio and present your first lesson.</div>
+<div class="foot">© 2026 Numerics. All rights reserved.</div></div>
+<script>document.addEventListener('contextmenu',e=>e.preventDefault());</script></body></html>
