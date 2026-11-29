@@ -896,7 +896,7 @@ function cNeighbours(d){const n=state.n,P=lvl()==='P',brk=state.mode==='break';
   act('neighbours',d,{q,force:true,pc:npath(max,cell,n,n,arr),pill:[ans,'green'],notes:`Reveal: ${n-lo} back to ${lo}, ${hi-n} ahead to ${hi}. ${ans}`,resp:'talk',cap:ans})}
 }
 const UNFAMILIAR=new Set(['avocados','kiwis','bagels','flamingos','hedgehogs','beetles','worms','seals','koalas','lizards','bats','onions','peppers','potatoes','coconuts','pineapples','pretzels','corn cobs','swans']);
-function pickObjects(count,seed,skip=0){const seen=new Set(),list=mix(state.n>10?OBJ.filter(o=>!UNFAMILIAR.has(o[0])):OBJ,seed).filter(o=>!seen.has(o[0])&&seen.add(o[0]));const out=[];for(let i=0;out.length<count;i++)out.push(list[(skip+i)%list.length]);return out}
+function pickObjects(count,seed,skip=0){const seen=new Set(),list=mix(state.n>10||state.unit?OBJ.filter(o=>!UNFAMILIAR.has(o[0])):OBJ,seed).filter(o=>!seen.has(o[0])&&seen.add(o[0]));const out=[];for(let i=0;out.length<count;i++)out.push(list[(skip+i)%list.length]);return out}
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const isAre=k=>k===1?'is':'are';
 // A picture of a story amount: five path (5 or less), ten frame (10 or less), two frames above 10.
@@ -1290,7 +1290,7 @@ function xNeighbours(d){const max=XTOP(),cell=max===10?1.05:.58,vals=take(upto(M
  const ops=state.mode==='build'?['build']:state.mode==='break'?['break']:['build','break'];
  vals.forEach((v,i)=>{const op=ops[i%ops.length],t=op==='build'?v+1:v-1;if(t<1||t>max)return;const ex=op==='build'?[v,'+',1]:[v,'−',1],q=[`What is ${v} ${op==='build'?'+':'−'} 1?`];
   act('neighbours',d,{q,pc:xPath(max,cell,upTo(v,NV)),pcBottom:4.56,roomForPill:true,s:ex,sOpt:{green:false},notes:`Point to ${v} on the path. Ask: What is ${ex.join(' ')}?`,resp:'choral',cap:q[0]});
-  act('neighbours',d,{q,pc:xPath(max,cell,op==='build'?upTo(t,GR):{...upTo(v,NV),...upTo(t,GR)},[{from:v,to:t,c:op==='build'?FW:BK,label:1}],op==='build'?new Set():new Set([v])),pcBottom:4.56,s:ex,sOpt:{green:false},pill:[`${ex.join(' ')} is ${t}`,'green'],notes:`Reveal: ${op==='build'?'one more':'one less'} than ${v} is ${t}. The new whole (1 to ${t}) turns green.`,resp:'choral',cap:`${ex.join(' ')} is ${t}`})})}
+  act('neighbours',d,{q,pc:xPath(max,cell,op==='build'?{...upTo(v,NV),[t]:GR}:{...upTo(v,NV),[t]:GR},[{from:v,to:t,c:op==='build'?FW:BK,label:1}],op==='build'?new Set():new Set([v])),pcBottom:4.56,s:ex,sOpt:{green:false},pill:[`${ex.join('  ')}   is   ${t}`,'green'],notes:`Reveal: ${op==='build'?'one more':'one less'} than ${v} is ${t}. The answer, ${t}, turns green.`,resp:'choral',cap:`${ex.join(' ')} is ${t}`})})}
 function xContext(d){const objs=pickObjects(8,state.n*7+state.seed*31+d*5,0);let oi=0;const used=[];
  const types=state.mode==='build'?['join','sizes','need']:state.mode==='break'?['left','gone','left']:['join','left','need'];
  types.forEach((type,k)=>{const lo=Math.max(4,state.lo),hi=state.n;let w=lo+((state.seed*7+k*5)%(hi-lo+1)),a=w>10?(type==='left'||type==='gone'?w-10:10):1+((state.seed+k*3)%(w-1));
@@ -1300,7 +1300,9 @@ function xContext(d){const objs=pickObjects(8,state.n*7+state.seed*31+d*5,0);let
   const ex=brk?[w,'−',a]:type==='need'?[a,'+','□']:[a,'+',b];
   // v72: the expression appears as the parts appear: first part, then the symbol and the second part, then the solution
   const full=type==='need'?[a,'+',b]:ex,S3=(pc,sx,o)=>act('context',d,{text:text(),pc,s:sx,sOpt:{green:false,...(o.sOpt||{})},roomForPill:true,resp:'talk',...o,sOpt:{green:false,...(o.sOpt||{})}});
-  S3(storyFrame(w,S.p0),ex,{sOpt:{show:1},notes:`Number story ${k+1}. Read it aloud. ${brk?`There are ${w}.`:`${a} ${type==='need'?'you have':'to start'}.`} The first number appears.`,cap:`Story ${k+1}`});
+  S3(storyFrame(w,S.p0),ex,{sOpt:{show:0},notes:`Number story ${k+1}. Read it aloud. Show the first part.`,cap:`Story ${k+1}`});
+  S3(storyFrame(w,S.p0),ex,{sOpt:{show:1},notes:`The first number appears: ${ex[0]}.`,cap:`Story ${k+1}: ${ex[0]}`});
+  S3(storyFrame(w,S.p1),ex,{sOpt:{show:1},notes:'Show the next part.',cap:`Story ${k+1}: next part`});
   S3(storyFrame(w,S.p1),ex,{notes:`${brk?`${a} ${type==='left'?'go away':'are gone'}: − ${a} appears.`:type==='need'?'How many more do you need? + □ appears.':`${b} more: + ${b} appears.`} Ask: What is the expression? Turn and talk.`,cap:`Story ${k+1}: expression`});
   S3(storyFrame(w,type==='need'&&w<=10?(j=>j<w?{emoji:objs[(oi-1)%objs.length][1]}:null):S.p2),full,{pill:[S.ans,'fill'],notes:`Reveal the solution: ${S.ans}`,cap:S.ans})})}
 function xPlay(d){const max=XTOP(),cell=max===10?1.05:.58;
@@ -1311,11 +1313,11 @@ function xPlay(d){const max=XTOP(),cell=max===10?1.05:.58;
   if(op==='build'){
    P(rng_(1,a,RD),null,{notes:`Show ${a}.`,cap:`Show ${a}`});
    P({...rng_(1,a,RD),...rng_(a+1,w,YL)},null,{notes:`Then show ${b} in another colour.`,cap:`Then ${b} more`});
-   P(upTo(w,GR),null,{pill:[`I am ${w}!`,'fill'],notes:`Together they make ${w}. ${a} and ${b} make ${w}.`,cap:`I am ${w}!`})}
+   P({...rng_(1,a,RD),...rng_(a+1,w-1,YL),[w]:GR},null,{pill:[`I am ${w}!`,'fill'],notes:`Together they make ${w}. ${a} and ${b} make ${w}.`,cap:`I am ${w}!`})}
   else{
    P(rng_(1,w,NV),null,{notes:`Show ${w}.`,cap:`Show ${w}`});
    P(rng_(1,w,NV),new Set(upto(b+1,w)),{notes:`Take away ${a}.`,cap:`Take away ${a}`});
-   P({...rng_(1,w,NV),...upTo(b,GR)},new Set(upto(b+1,w)),{pill:[`I am ${b}!`,'fill'],notes:`${b} is left. ${w} take away ${a} is ${b}.`,cap:`I am ${b}!`})}})}
+   P({...rng_(1,w,NV),[b]:GR},new Set(upto(b+1,w)),{pill:[`I am ${b}!`,'fill'],notes:`${b} is left. ${w} take away ${a} is ${b}.`,cap:`I am ${b}!`})}})}
 const CONTENT_X={numerosity:xNumerosity,group:xGroup,visual:xVisual,structure:xStructure,transform:xTransform,retrieval:xRetrieval,review:xReview,neighbours:xNeighbours,context:xContext,play:xPlay};
 
 const CONTENT={numerosity:cNumerosity,group:cGroup,visual:cVisual,structure:cStructure,transform:cTransform,retrieval:cRetrieval,review:cReview,neighbours:cNeighbours,context:cContext,play:cPlay};
