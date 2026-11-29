@@ -406,6 +406,16 @@ function sentence(tokens,{size=48,wordSize=33.6,green=true}={}){const rs=[];
   rs.push(t==='□'?run('□',size*1.4,false,NV):isWord?run(t,wordSize,false,NV):run(t,size,true,last&&green&&t!=='?'?GR:NV));
   if(sp)rs.push(run(sp,size,true,NV))});
  return [rs]}
+/* v58: Grade 1 sentences laid out in fixed slots. Every number (and the box) gets a two-digit slot, so a question
+   (9 + □) and its answer (9 + 2) sit in exactly the same place; each token keeps an id so it morphs in place. */
+function slotS(tokens,{size=48,wordSize=33.6,green=true}={},y,h){const em=pt=>pt/72,out=[],gap=em(size)*.32;
+ const items=tokens.map((t,i)=>{const last=i===tokens.length-1,isWord=typeof t==='string'&&t!=='?'&&t!=='□'&&isNaN(+t);
+  const r=t==='□'?run('□',size*1.4,false,NV):isWord?run(t,wordSize,false,NV):run(t,size,true,last&&green&&t!=='?'?GR:NV);
+  const w=isWord?em(wordSize)*(String(t).length*.56+.25):em(size)*1.22;return {r,w}});
+ const tot=items.reduce((a,b)=>a+b.w,0)+gap*(items.length-1);let x=W/2-tot/2;
+ items.forEach((it,i)=>{if(tokens[i]==='□'){const e=em(size),lh=e*1.18,base=y+(h-lh)/2+lh*.78,bh=e*.72,bw=e*.62; // the box is drawn the size of a numeral, on the same line
+   out.push({...Rc(x+(it.w-bw)/2,base-bh,bw,bh,{line:NV,lw:Math.max(2.5,size/20)}),id:'sym'+i})}
+  else out.push({...Tx(x,y,it.w,h,[[it.r]]),id:'sym'+i});x+=it.w+gap});return out}
 const addS=(a,b,w)=>[a,'and',b,'make',w];
 const subS=(w,a,b)=>b===undefined?[w,'take away',a]:[w,'take away',a,'is',b];
 
@@ -526,13 +536,20 @@ function fourWays(d,n){const rows=[['Number name',NWORD[n]],['Numeral',String(n)
  for(let upto=1;upto<=4;upto++){const ex=[Ln(6.35,2.5,6.35,2.5+upto*.85-.1,'E3DED4',1.5)]; // v55: one line at a time
   rows.slice(0,upto).forEach(([a,b],i)=>{const y=2.45+i*.85;ex.push(Tx(.9,y,5.3,.7,[[run(a,28,false,NV)]],{align:'r'}),Tx(6.6,y,6.2,.7,[[run(b,36,true,GR)]],{align:'l'}))});
   act('structure',d,{q:[`This is ${n}.`],force:true,extra:ex,notes:`Say: ${say[upto-1]} Students repeat.`,resp:'echo',cap:upto<4?`Four ways (${upto}): ${n}`:`Four ways: ${n}`})}}
-function fourAsk(d,n){ // v57: name, numeral, structure, structure name build up into a four-square
- const cells=[[.9,2.45,'Number name'],[6.83,2.45,'Numeral'],[.9,4.38,'Structure'],[6.83,4.38,'Structure name']],W4=5.6,H4=1.85;
+function fourAsk(d,n){ // v58: name, numeral, structure (squares that bundle), structure name build up into a four-square
+ const cells=[[.9,2.5,'Number name'],[6.83,2.5,'Numeral'],[.9,4.5,'Structure'],[6.83,4.5,'Structure name']],W4=5.6,H4=1.9;
  const content=[[[run(NWORD[n],48,true,NV)]],[[run(String(n),64,true,GR)]],null,[[run(pvName(n),40,true,GR)]]];
- const grid=upto=>{const ex=[];cells.forEach(([x,y,l],i)=>{ex.push(Rc(x,y,W4,H4,{fill:i<upto?WH:'F7F5F0',line:'D8CFC2',lw:1.5,r:.12}),Tx(x+.15,y+.08,W4-.3,.35,[[run(l,14,true,TP)]],{align:'l'}));
-   if(i<upto){if(content[i])ex.push({...Tx(x,y+.35,W4,H4-.4,content[i]),id:'four'+i});else ex.push(...place(pvPic(n,.3),y+.4,y+H4-.1,x+W4/2,W4-.4))}});return ex};
- const steps=[['This is the number name. What is its numeral?',1],['This is the number name. What is its numeral?',2,String(n)],['What is its structure?',2],['What is its structure?',3,pvName(n)],['What is its structure name?',3],['What is its structure name?',4,pvName(n)]];
- steps.forEach(([q,upto,ans])=>act('review',d,{q:[q],force:true,extra:grid(upto),notes:ans?`Reveal: ${ans}`:`Ask: ${q}`,resp:'choral',cap:ans?`Name it: ${ans}`:`Name it: ${q}`}))}
+ const sq=.145,squares=(x0,y0,bundled)=>{const p=[],t=Math.floor(n/10),k=n%10,r=rng(n*13+5);
+  for(let i=0;i<n;i++){let x,y;
+   if(!bundled){const c=i%7,rw=Math.floor(i/7);x=c*sq*2.4+(r()-.5)*sq*.6;y=rw*sq*3+(r()-.5)*sq*.5}
+   else if(i<10*t){const f=Math.floor(i/10);x=f*sq*2;y=(9-i%10)*sq}
+   else{const o=i-10*t;x=t*sq*2+sq*1.2+Math.floor(o/5)*sq*1.6;y=(9-o%5*1.25)*sq-sq*.25}
+   p.push({...Rc(x0+x,y0+y,sq,sq,{fill:YL,line:NV,lw:1.2}),id:'sq'+i})}return p};
+ const grid=(upto,st)=>{const ex=[];cells.forEach(([x,y,l],i)=>{ex.push(Rc(x,y,W4,H4,{fill:i<upto?WH:'F7F5F0',line:'D8CFC2',lw:1.5,r:.12}),Tx(x+.15,y+.08,W4-.3,.35,[[run(l,14,true,TP)]],{align:'l'}));
+   if(i<upto){if(content[i])ex.push({...Tx(x,y+.35,W4,H4-.4,content[i]),id:'four'+i});else if(st)ex.push(...squares(x+W4/2-(st==='b'?sq*3.5:sq*7.5),y+.42,st==='b'))}});return ex};
+ const steps=[['This is the number name. What is its numeral?',1],['This is the number name. What is its numeral?',2,null,String(n)],['What is its structure?',2],
+  ['What is its structure?',3,'l',`${n} ones`],['What is its structure?',3,'b',`bundle 10 ones: ${pvName(n)}`],['What is its structure name?',3,'b'],['What is its structure name?',4,'b',pvName(n)]];
+ steps.forEach(([q,upto,st,ans])=>act('review',d,{q:[q],force:true,extra:grid(upto,st),notes:ans?`Reveal: ${ans}`:`Ask: ${q}`,resp:'choral',cap:ans?`Name it: ${ans}`:`Name it: ${q}`}))}
 
 function bondPicImg(w,a,b,c=1.6){const p=[],R=c*.5,cx=[1.8*c,.55*c,3.05*c],cy=[0,1.7*c,1.7*c],v=[w,a,b],col=[null,RD,YL];
  p.push(Ln(cx[0],cy[0]+R*.9,cx[1],cy[1]+R*.1,NV,3),Ln(cx[0],cy[0]+R*.9,cx[2],cy[2]+R*.1,NV,3));
@@ -555,8 +572,8 @@ function explainG(d,what,op){const n=state.n;if(state.rev)return;if(what==='bond
  const big=t=>[sentence(t,{size:80,wordSize:56,green:false})[0]];
  if(what==='bond'&&n===11)act('structure',d,{q:['This is a number bond.','The whole is at the top. The parts are below.'],force:true,pc:bondPic(11,10,1,.95),notes:'Say: This is a number bond. The whole is at the top. The parts are below. The lines join the parts to the whole.',resp:'echo',cap:'Explain: number bond'});
  if(what==='expression'&&n===11){
-  if(op==='build')act('structure',d,{q:['This is an expression.','The plus symbol joins parts to build a whole.'],force:true,big:big(plusS(10,1)),notes:'Say: This is an expression. The plus symbol joins parts to build a whole. 10 + 1 builds 11. We use the symbols so we do not have to draw the pictures. It saves us time.',resp:'echo',cap:'Explain: expression build'});
-  else act('structure',d,{q:['This is an expression.','The minus symbol takes a part away from the whole.'],force:true,big:big(minusS(11,1)),notes:'Say: This is an expression. The minus symbol takes a part away from the whole. 11 − 1 takes 1 away from 11. We use the symbols so we do not have to draw the pictures. It saves us time.',resp:'echo',cap:`Explain: expression ${op}`})}
+  if(op==='build')act('structure',d,{q:['This is an expression.','The addition symbol joins parts to build a whole.'],force:true,big:big(plusS(10,1)),notes:'Say: This is an expression. The addition symbol joins parts to build a whole. 10 + 1 builds 11. We use the symbols so we do not have to draw the pictures. It saves us time.',resp:'echo',cap:'Explain: expression build'});
+  else act('structure',d,{q:['This is an expression.','The subtraction symbol takes a part away from the whole.'],force:true,big:big(minusS(11,1)),notes:'Say: This is an expression. The subtraction symbol takes a part away from the whole. 11 − 1 takes 1 away from 11. We use the symbols so we do not have to draw the pictures. It saves us time.',resp:'echo',cap:`Explain: expression ${op}`})}
  if(what==='equation'&&n===15){const L=op==='build'?'10 + 5':'15 − 5',R=op==='build'?'15':'10';
   act('structure',d,{q:['This is an equation.','The = symbol means the same as. Both sides balance.'],force:true,pc:balancePic(L,R,.9),s:op==='build'?plusS(10,5,15):minusS(15,5,10),notes:`Say: This is an equation. ${L} is the same as ${R}. Both sides balance. The = symbol means the same as.`,resp:'echo',cap:`Explain: equation ${op}`})}}
 
@@ -578,15 +595,17 @@ function pvBundle(d,n){const t=Math.floor(n/10),k=n-10*t,cell=.78; // v57: the s
 function act(sec,day,o){const p=chrome(sec,day);
  const qOn=o.q&&(o.force||showQ());
  if(qOn)p.push(Tx(.7,1.18,11.93,1.25,o.q.map(l=>typeof l==='string'?[run(l,o.qSize||32,!o.qRegular,NV)]:l)));
- if(o.text)p.push(Tx(.9,1.25,11.53,1.75,o.text,{valign:'t'}));
+ if(o.text)p.push(Tx(.9,1.2,11.53,1.9,o.text,{valign:'t',...(lvl()==='G'?{ls:1.4}:{})}));
  if(o.big)p.push(Tx(.7,qOn?2.45:1.9,11.93,2.6,o.big));
  // Same picture area on every activity slide, so a picture sits in exactly the same place on the question and the answer slide.
- const G1=lvl()==='G',top=o.text?(G1&&sec==='context'?2.75:3.25):qOn?2.5:1.45,bottom=o.pcBottom||(G1&&(o.s||o.pill)?4.5:4.9);
+ const G1=lvl()==='G',top=o.text?(G1&&sec==='context'?3.05:3.25):qOn?2.6:1.45,bottom=o.pcBottom||(G1?(o.pill&&o.s?4.55:4.75):4.9);
  if(o.pc)p.push(...place(o.pc,top,bottom));
  const midS=o.s&&!o.pc&&!o.text&&!o.big&&!o.pill; // v55: symbol-only slides
  const gS=lvl()==='G'?{size:58,wordSize:40}:{};
- if(o.s)p.push(midS?Tx(.7,2.75,11.93,1.4,sentence(o.s,{size:80,wordSize:56,...(o.sOpt||{})})):Tx(.7,o.pill?4.95:5.12,11.93,1.05,sentence(o.s,{...gS,...(o.sOpt||{})})));
- if(o.pill)p.push(...pillBox(o.pill[0],o.pill[1],o.s?5.88:5.32));
+ const sY=o.pill?4.8:5.12;
+ if(o.s){if(G1)p.push(...(midS?slotS(o.s,{size:80,wordSize:56,...(o.sOpt||{})},2.75,1.4):slotS(o.s,{...gS,...(o.sOpt||{})},sY,1.05)));
+  else p.push(midS?Tx(.7,2.75,11.93,1.4,sentence(o.s,{size:80,wordSize:56,...(o.sOpt||{})})):Tx(.7,o.pill?4.95:5.12,11.93,1.05,sentence(o.s,{...gS,...(o.sOpt||{})})))}
+ if(o.pill)p.push(...pillBox(o.pill[0],o.pill[1],o.s?(G1?6.0:5.88):5.32));
  if(o.extra)p.push(...o.extra);
  if(lvl()==='G'&&['structure','transform','review'].includes(sec)&&Array.isArray(o.s)&&(o.s.includes('make')||o.s.includes('is')||o.s.includes('='))&&!o.s.includes('?')){const v=+o.s[o.s.length-1];if(v>=10)p.push(...(midS?mv(pvLine(v),0,-1.45):pvLine(v)))} // v52: structure name under each reveal
  p.push(Im(.45,6.58,.62,.57,'r_'+(o.resp||'choral')));
@@ -719,7 +738,7 @@ function cStructure(d){const n=state.n,P=lvl()==='P',brk=state.mode==='break',bo
    act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,s:[a,'and',b],sOpt:{green:false},notes:`Click: ${a} and ${b}. Students say it together: ${a} and ${b} make ${k}.${a===0?` Say: We know the parts of ${k}. Now we use them to build ${n}.`:''}`,resp:'echo',cap:`${a} and ${b}`})}}
  for(const op of ops)for(const rep of (n>=15?['ten frames','number bond','expression','equation']:['ten frames','number bond','expression'])){ // v56: C, P, S; equations from 15
   if(rep!=='ten frames')explainG(d,rep==='number bond'?'bond':rep,op);
-  for(let j=0;j<=k;j++){
+  for(let j=k;j>=0;j--){ // v58: 10 and 1 first, 11 and 0 last
   if(op==='build'){const a=n-j;
    if(rep==='ten frames'){const pc=cubeFr(n,i=>i<a?{fill:RD}:i<n?{fill:YL}:null);
     act('structure',d,{q:[`We can build ${n} with ten frames.`],force:true,pc,notes:`Point to each part. Ask: What are the parts?`,resp:'echo',cap:`${a} and ${j}`});
@@ -804,16 +823,16 @@ function cRetrieval(d){const n=state.n,P=lvl()==='P',both=state.mode==='both';
  const ops=both?[['build',5],['break',5]]:[[state.mode,10]];
  for(const [op,count] of ops){const pattern=[0,1,1,0,0,1,0,1,1,0].slice(0,count);
   if(op==='build'){
-   const yes=take(P?[...Array(n+1).keys()]:Array.from({length:n-9},(_,i)=>10+i),10,n*41+1).map(a=>[a,n-a]);
+   const yes=take(P?[...Array(n+1).keys()]:Array.from({length:n-7},(_,i)=>8+i),10,n*41+1).map(a=>[a,n-a]);
    const near=[n-1,n+1,n-2,n+2].filter(v=>P?v>=1&&v<=AMT(n):v>=11&&v<=20);
-   const no=[];near.forEach(v=>{const lo=P?0:10;for(let a=lo;a<=v;a++)no.push([a,v-a])});
+   const no=[];near.forEach(v=>{const lo=P?0:8;for(let a=lo;a<=v;a++)no.push([a,v-a])});
    const noM=take(no.map((_,i)=>i),10,n*43+2).map(i=>no[i]);let yi=0,ni=0;
    pattern.forEach(isYes=>{const [a,b]=isYes?yes[yi++]:noM[ni++],v=a+b,q=[[run(n,44,true,NV),run(' or not ',34,true,NV),run(n,44,true,NV),run('?',34,true,NV)]];
     const big=[[run(a,120,true,NV),run(' and ',48,false,NV),run(b,120,true,NV)]];
     if(!P){act('retrieval',d,{big:[[run(a,130,true,NV),run('  +  ',70,false,NV),run(b,130,true,NV)]],notes:`Say: ${n} or not ${n}? Think. Use your thumbs. Show me. Check: ${a} + ${b} ${v===n?`builds ${n}: thumbs up`:`builds ${v}, not ${n}: thumbs down`}.`,resp:'individual',cap:`${a} + ${b}`});return}
     act('retrieval',d,{q,big,notes:`Students show thumbs up (${n}) or thumbs down (not ${n}). Give 3 seconds of think time.`,resp:'individual',cap:`${a} and ${b}`});
     act('retrieval',d,{q,big,extra:thumbs(v===n,`It is ${v}.`),notes:v===n?`Thumbs up: ${a} and ${b} make ${n}.`:`Thumbs down: ${a} and ${b} make ${v}. Ask: How do you know?`,resp:'individual',cap:v===n?'👍':'👎 '+v})})}
-  else{const list=P?[...Array(n+1).keys()]:[...Array(n-9).keys(),10],as=take(list,count,n*47+3),r=rng(n*67+9);
+  else{const list=P?[...Array(n+1).keys()]:[...Array(n-7).keys()],as=take(list,count,n*47+3),r=rng(n*67+9);
    pattern.forEach((isYes,i)=>{const a=as[i],b=n-a;let c=b;if(!isYes){c=b===0?1:b===n?b-1:(r()<.5?b-1:b+1)}
     const q=['Is it right?'],big=[[run(n,96,true,NV),run(' take away ',38,false,NV),run(a,96,true,NV),run(' is ',38,false,NV),run(c,96,true,NV)]];
     if(!P){const bigG=n>=15?[[run(n,110,true,NV),run('  −  ',64,false,NV),run(a,110,true,NV),run('  =  ',64,false,NV),run(c,110,true,NV)]]:[[run(n,110,true,NV),run('  −  ',64,false,NV),run(a,110,true,NV)]],sayG=n>=15?`Say: Is it right? Think. Use your thumbs. Show me. Check: ${n} − ${a} is ${b}${c===b?': thumbs up':`, not ${c}: thumbs down`}.`:`Say: Is it ${c}? Think. Use your thumbs. Show me. Check: ${n} − ${a} is ${b}${c===b?': thumbs up':`, not ${c}: thumbs down`}.`;
@@ -1003,33 +1022,31 @@ function cContext(d){const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed
    act('context',d,{q:q('How many in all?'),force:true,pc:chart(false),s:addS(big,small,big+small),pill:[`${big+small} in all`,'fill'],notes:`${big} and ${small} make ${big+small}.`,resp:'talk',cap:`${big+small} in all`})}}
 }
 
-/* v57: Grade 1 compare: each problem moves from ten frames (concrete) to unit bars (pictorial) to number bars (symbolic).
-   The same objects keep their ids, so the slides morph from one to the next. Navy and clay. */
-function compareG(d,n,nextObj,ri){const lo=Math.max(6,n-8),CA=NV,CB='A59782';
+/* v58: Grade 1 compare: the objects sit in two rows, then they morph into cubes, then the cubes join into bars.
+   The same ids carry through, so each step morphs from the one before. Red and yellow, like the counters and cubes. */
+function compareG(d,n,nextObj,ri){const lo=Math.max(6,n-8),CA=RD,CB=YL;
  [true,false].forEach((more,k)=>{const oA=nextObj(),pool=OBJ.filter(o=>o[0]!==oA[0]&&CAT[o[0]]===CAT[oA[0]]&&!UNFAMILIAR.has(o[0])),oB=pool.length?pool[(n*7+k*3+state.seed)%pool.length]:nextObj(),A=oA[0],B=oB[0];
   let a=ri(Math.max(lo,10),n),b=a;while(b===a)b=ri(lo,n);
   const big=Math.max(a,b),small=Math.min(a,b),diff=big-small,bigName=a>b?A:B,smallName=a>b?B:A;
-  const frames=(o,v,tagK,label)=>{const c=.6,p=[Tx(0,0,5*c,.45,[[run(label,24,true,NV)]])];
-   for(let f=0;f<2;f++)for(let i=0;i<10;i++){const x=(i%5)*c,y=.55+f*(2*c+.15)+Math.floor(i/5)*c;p.push(Rc(x,y,c,c,{fill:WH,line:NV,lw:1.4}));const idx=f*10+i;if(idx<v)p.push(...tagIds(token(x,y,c,{emoji:o[1]}),tagK+idx))}
-   return pic(p,5*c,.55+4*c+.15)};
-  const U=.42,Wb=20*U,rowY=[0,U*2.4];
-  const bars=(mode,showDiff)=>{const p=[Ln(-.05,-.15,-.05,U*4.6,NV,2)];
-   [[A,a,CA,'cmpA',0],[B,b,CB,'cmpB',1]].forEach(([label,v,col,tg,r])=>{const y=rowY[r];p.push(Tx(-2.5,y,2.35,U*1.4,[[run(label,22,true,NV)]],{align:'r'}));
-    if(mode==='p'){for(let i=0;i<v;i++)p.push({...Rc(i*U,y+U*.2,U,U,{fill:col,line:WH,lw:1.2}),id:tg+i+'_0'});[5,10,15,20].forEach(m=>p.push(Tx((m-1)*U,y+U*1.25,U,.3,[[run(m,11,false,NV)]])))}
-    else{p.push({...Rc(0,y+U*.2,v*U,U,{fill:col,line:col,lw:1}),id:tg+'bar'},Tx(0,y+U*.2,v*U,U,[[run(v,24,true,r===0?WH:NV)]]))}});
-   if(showDiff)p.push(Rc(small*U,rowY[a>b?0:1]+U*.2-.06,diff*U,U+.12,{line:GR,lw:4,r:.06}));
-   return pic(p,Wb,U*4.6)};
-  const C=hcat([frames(oA,a,'cmpA',A),frames(oB,b,'cmpB',B)],1.8);
+  const U=.7,rowY=[0,U*1.9],L0=2.9;
+  const rows=(mode,showDiff)=>{const p=[];
+   [[A,a,CA,'cmpA',0,oA],[B,b,CB,'cmpB',1,oB]].forEach(([label,v,col,tg,r,o])=>{const y=rowY[r];p.push(Tx(0,y,L0-.2,U,[[run(label,28,true,NV)]],{align:'r'}));
+    for(let i=0;i<v;i++){const x=L0+i*U;
+     if(mode==='o')p.push({...Tx(x,y,U,U,[[run(o[1],U*72*.66,false,NV,{emoji:1})]]),id:tg+i});
+     else p.push({...Rc(x+(mode==='c'?U*.06:0),y+(mode==='c'?U*.06:0),mode==='c'?U*.88:U,mode==='c'?U*.88:U,{fill:col,line:mode==='c'?NV:col,lw:mode==='c'?1.4:.5}),id:tg+i})}
+    if(mode==='b')p.push(Rc(L0,y,v*U,U,{line:NV,lw:1.6}),Tx(L0,y,v*U,U,[[run(v,26,true,r===0?WH:NV)]]))});
+   if(showDiff)p.push(Rc(L0+small*U-.04,rowY[a>b?0:1]-.06,diff*U+.08,U+.12,{line:GR,lw:4,r:.06}));
+   return pic(p,L0+(big+.4)*U,rowY[1]+U)};
   const Q3=more?`How many more ${bigName} than ${smallName}?`:`How many fewer ${smallName} than ${bigName}?`,ans3=`${diff} ${more?'more':'fewer'}`,sent=[big,'is',diff,'more than',small];
-  const S=(q,pc,o={})=>act('context',d,{q:[q],force:true,pc,pcBottom:4.5,resp:'talk',...o});
-  S(`How many ${A}?`,C,{notes:`Ten frames. Ask: How many ${A}? Turn and talk.`,cap:`Compare: How many ${A}?`});
-  S(`How many ${A}?`,C,{pill:[String(a),'fill'],notes:`Reveal: ${a}.`,cap:`Compare: ${a}`});
-  S(`How many ${B}?`,C,{notes:`Ask: How many ${B}?`,cap:`Compare: How many ${B}?`});
-  S(`How many ${B}?`,C,{pill:[String(b),'fill'],notes:`Reveal: ${b}.`,cap:`Compare: ${b}`});
-  S(Q3,bars('p',false),{notes:`The objects line up as unit bars. Ask: ${Q3} Turn and talk.`,cap:`Compare: ${Q3}`});
-  S(Q3,bars('p',true),{pill:[ans3,'fill'],notes:`Reveal: ${ans3}. The extra part is outlined.`,cap:`Compare: ${ans3}`});
-  S(Q3,bars('s',true),{s:n>=15?[small,'+','□','=',big]:sent,sOpt:n>=15?{green:false}:undefined,notes:'The unit bars become number bars. Read the numbers.',cap:`Compare symbols: ${Q3}`});
-  S(Q3,bars('s',true),{s:n>=15?[small,'+',diff,'=',big]:sent,notes:`Reveal: ${n>=15?`${small} + ${diff} = ${big}`:`${big} is ${diff} more than ${small}`}.`,cap:`Compare symbols: ${ans3}`})})}
+  const S=(q,pc,o={})=>act('context',d,{q:[q],force:true,pc,resp:'talk',...o});
+  S(`How many ${A}?`,rows('o'),{notes:`Ask: How many ${A}? Turn and talk.`,cap:`Compare: How many ${A}?`});
+  S(`How many ${A}?`,rows('o'),{pill:[String(a),'fill'],notes:`Reveal: ${a}.`,cap:`Compare: ${a}`});
+  S(`How many ${B}?`,rows('o'),{notes:`Ask: How many ${B}?`,cap:`Compare: How many ${B}?`});
+  S(`How many ${B}?`,rows('o'),{pill:[String(b),'fill'],notes:`Reveal: ${b}.`,cap:`Compare: ${b}`});
+  S(Q3,rows('c'),{notes:`The ${A} and ${B} become cubes. Ask: ${Q3} Turn and talk.`,cap:`Compare: ${Q3}`});
+  S(Q3,rows('c',true),{pill:[ans3,'fill'],notes:`Reveal: ${ans3}. The extra cubes are outlined.`,cap:`Compare: ${ans3}`});
+  S(Q3,rows('b',true),{s:n>=15?[small,'+','□','=',big]:sent,sOpt:n>=15?{green:false}:undefined,notes:'The cubes join into bars. Read the numbers.',cap:`Compare symbols: ${Q3}`});
+  S(Q3,rows('b',true),{s:n>=15?[small,'+',diff,'=',big]:sent,notes:`Reveal: ${n>=15?`${small} + ${diff} = ${big}`:`${big} is ${diff} more than ${small}`}.`,cap:`Compare symbols: ${ans3}`})})}
 /* ---------- Riddles ----------
    Real reasoning: every clue rules some numbers out, no single clue gives the answer, and all the clues together
    leave exactly one number. Riddle kinds depend on the number: narrow it down (all numbers), parts (2 and up).
@@ -1118,6 +1135,7 @@ function numberRiddle(x,dom,seed,used){const r=rng(seed),opts=[];
  const one=FACTS.find(f=>f[0]===x);if(one)return {x,facts:[one],clues:[{t:`I am the ${one[1]}.`,m:{type:'shade',v:x},emo:one[2]}],s:null};
  return null}
 function riddleAnswers(n,seed){const r=rng(seed);if(n<=2)return [n];
+ if(n>10){const pool=[...Array(10).keys()].map(i=>11+i).filter(v=>v!==n),out=[n];for(let i=0;i<2;i++)out.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return mix(out,seed+1)} // v58: Grade 1 riddles stay in 11 to 20
  const pool=[...Array(n-1).keys()].map(i=>i+2),pick=()=>pool.splice(Math.floor(r()*pool.length),1)[0];
  const out=[n];pool.splice(pool.indexOf(n),1);
  if(n>10){const lows=pool.filter(v=>v<=10),highs=pool.filter(v=>v>10);
@@ -1135,7 +1153,7 @@ function cPlay(d){const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(
     5 with the last 3 crossed off); then the answer in the frame and on the path. */
  const usedClues=new Set();
  ops.forEach((op,w)=>{
-  if(w===2||(xs.length===1&&false)){const NR=numberRiddle(xs[w],dom,n*101+S0,usedClues)||numberRiddle(Math.min(n,dom),dom,n*103+S0,usedClues);
+  if(w===2||(xs.length===1&&false)){let NR=numberRiddle(xs[w],dom,n*101+S0,usedClues);if(!NR&&!P)for(const alt of mix([...Array(10).keys()].map(i=>11+i).filter(v=>!xs.includes(v)),n*7+S0)){NR=numberRiddle(alt,dom,n*101+S0,usedClues);if(NR)break}if(!NR)NR=numberRiddle(Math.min(n,dom),dom,n*103+S0,usedClues);
    if(NR){const lines=cur=>[[run('What number am I?',28,true,NV)],[...NR.clues.map((c,i)=>run((i?' ':'')+c.t,24,i===cur,i===cur?GR:NV))]];
     const emoP=e=>pic([Tx(0,0,1.1,1.1,[[run(e,64,false,NV,{emoji:1})]])],1.1,1.1);
     act('play',d,{text:lines(-1),notes:'Number Riddle. Read it together. Turn and talk: What number am I?',resp:'talk',cap:'What number am I?'});
@@ -1235,7 +1253,7 @@ function svgOf(prims,keys){const f=v=>+(+v).toFixed(3),out=[];
   else if(p.t==='ell')out.push(`<ellipse cx="${f(p.x+p.w/2)}" cy="${f(p.y+p.h/2)}" rx="${f(p.w/2)}" ry="${f(p.h/2)}" fill="${p.fill?'#'+p.fill:'none'}"${p.tp?` fill-opacity="${(100-p.tp)/100}"`:''}${p.line?` stroke="#${p.line}" stroke-width="${f(p.lw/72)}"`:''}/>`);
   else if(p.t==='line')out.push(`<line x1="${f(p.x1)}" y1="${f(p.y1)}" x2="${f(p.x2)}" y2="${f(p.y2)}" stroke="#${p.c}" stroke-width="${f(p.lw/72)}" stroke-linecap="round"/>`);
   else if(p.t==='img'){const a=ASSETS[p.k];if(a)out.push(`<image href="${a.src}" x="${f(p.x)}" y="${f(p.y)}" width="${f(p.w)}" height="${f(p.h)}" preserveAspectRatio="xMidYMid meet"/>`)}
-  else if(p.t==='text'){const lhs=p.paras.map(pa=>Math.max(...pa.map(r=>r.pt))/72*1.18),tot=lhs.reduce((a,b)=>a+b,0);
+  else if(p.t==='text'){const lhs=p.paras.map(pa=>Math.max(...pa.map(r=>r.pt))/72*1.18*(p.ls||1)),tot=lhs.reduce((a,b)=>a+b,0);
    let y=p.valign==='t'?p.y:p.y+(p.h-tot)/2;const ax=p.align==='l'?p.x:p.align==='r'?p.x+p.w:p.x+p.w/2,anchor=p.align==='l'?'start':p.align==='r'?'end':'middle';
    p.paras.forEach((pa,i)=>{const base=y+lhs[i]*.78;
     out.push(`<text x="${f(ax)}" y="${f(base)}" text-anchor="${anchor}" xml:space="preserve" font-family="'Century Gothic','Questrial','Trebuchet MS',Arial,sans-serif">${pa.map(r=>`<tspan font-size="${f(r.pt/72)}" fill="#${r.c}"${r.b?' font-weight="700"':''}${r.emoji?` font-family="${EMOJI_FONT}"`:''}>${esc(r.s)}</tspan>`).join('')}</text>`);y+=lhs[i]});}
@@ -1260,7 +1278,7 @@ function pptSlide(pptx,s,page){const sl=pptx.addSlide();sl.background={color:'FF
   else if(p.t==='line'){const dx=p.x2-p.x1,dy=p.y2-p.y1;sl.addShape(ST.line,{x:Math.min(p.x1,p.x2),y:Math.min(p.y1,p.y2),w:Math.max(.001,Math.abs(dx)),h:Math.max(.001,Math.abs(dy)),flipV:dx*dy<0,objectName,line:{color:p.c,width:p.lw,capType:'round'}})}
   else if(p.t==='img'){const a=ASSETS[p.k];const lk=p.link?slides.findIndex(x=>x.kind==='section'&&x.sec===p.link):-1;if(a)sl.addImage({data:a.src,x:p.x,y:p.y,w:p.w,h:p.h,objectName,...(lk>=0?{hyperlink:{slide:lk+1,tooltip:COMP[p.link].name}}:{})})}
   else if(p.t==='text'){const runs=[];p.paras.forEach((pa,i)=>pa.forEach((r,j)=>runs.push({text:r.s,options:{fontSize:+r.pt.toFixed(1),bold:!!r.b,color:r.c,fontFace:r.emoji?'Segoe UI Emoji':'Century Gothic',breakLine:j===pa.length-1&&i<p.paras.length-1}})));
-   sl.addText(runs,{x:p.x,y:p.y,w:p.w,h:p.h,align:p.align==='l'?'left':p.align==='r'?'right':'center',valign:p.valign==='t'?'top':'middle',margin:0,fontFace:'Century Gothic',objectName})}
+   sl.addText(runs,{x:p.x,y:p.y,w:p.w,h:p.h,align:p.align==='l'?'left':p.align==='r'?'right':'center',valign:p.valign==='t'?'top':'middle',margin:0,fontFace:'Century Gothic',objectName,...(p.ls?{lineSpacingMultiple:p.ls}:{})})}
  }
  const notes=(s.notes||'')+(s.resp&&RESP[s.resp]?`\nResponse: ${RESP[s.resp]}.`:'');
  if(notes.trim())sl.addNotes(notes);
