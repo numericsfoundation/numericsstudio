@@ -631,10 +631,11 @@ body.bkMode .section.bbKeep > :not(.modeRow):not(.sectionTitle){display:none}
 <div id="bkPanel">
   <div class="bkCard">
     <h2>Practice Booklet</h2>
-    <div class="bkSub">One booklet for each lesson: cubes, then ten frames (five path within 5), then the parts, then symbols only. 12 problems per page; print double sided.</div>
+    <div class="bkSub">One booklet for each lesson: cubes, then ten frames (five path within 5), then the parts, then symbols only. 12 problems per page; print double sided. The problems come in a new order each time (New order), so two copies are never the same.</div>
     <div class="bkBar">
       <label>Lesson <select id="bkNum"></select></label>
       <div class="bkPills" id="bkSkill"><button type="button" data-v="build" class="on">Build</button><button type="button" data-v="break">Break</button><button type="button" data-v="both">Build and Break</button></div>
+      <button type="button" class="bkGo" style="background:#2F6B6E" onclick="bkRender()">New order</button>
       <button type="button" class="bkGo" onclick="bkCreate()">Create PDF</button>
     </div>
     <div id="bkPreview"></div>
@@ -2224,7 +2225,10 @@ function bkItem(n,op,a,b,k,pics){let r='',ex;
 function bkStrip(n){return `<div class="strip"><div class="sl">The parts of ${n}</div>${[...Array(n+1).keys()].reverse().filter(a=>a>=n-a).map(a=>`<span class="pr"><b>${a}</b><b>${n-a}</b></span>`).join('')}</div>`}
 function bkSection(wholes,op,title,pics,note,strip){let seq=[];
  for(const n of wholes){const cs=bkCombos(n);seq=seq.concat(op==='both'?cs.flatMap(([a,b])=>[['build',n,a,b],['break',n,a,b]]):cs.map(([a,b])=>[op,n,a,b]))}
- const per=12,np=Math.max(1,Math.ceil(seq.length/per)),full=[];while(full.length<np*per)full.push(...seq);const pages=[];
+ const per=12,np=Math.max(1,Math.ceil(seq.length/per)),full=[];
+ const shuf=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}; // v16: a new order every time
+ while(full.length<np*per){let cyc=shuf(seq);for(let t=0;t<20&&full.length&&cyc.length>1&&String(cyc[0])===String(full[full.length-1]);t++)cyc=shuf(seq);full.push(...cyc)}
+ const pages=[];
  for(let p=0;p<np;p++){const its=full.slice(p*per,(p+1)*per);let cols='';
   for(let c=0;c<3;c++)cols+='<div class="col">'+its.filter((_,i)=>i%3===c).map((it,r)=>bkItem(it[1],it[0],it[2],it[3],p*per+r*3+c,pics)).join('')+'</div>';
   pages.push(`<div class="page"><div class="hd"><div><div class="t">${title}</div><div class="s">${note}</div></div><div class="nm">Name <span></span> Date <span></span></div></div>${strip?bkStrip(wholes[0]):''}<div class="cols${strip?' tight':''}">${cols}</div><div class="ft">© 2026 Numerics. All rights reserved.</div></div>`)}
@@ -2237,9 +2241,9 @@ function bkBooklet(sel,op){const rev=String(sel).includes('-'),[lo,hi]=rev?sel.s
  if(!rev)pages=pages.concat(bkSection(wholes,op,`${name} · With the parts`,false,'Use the parts at the top to help you.',true));
  pages=pages.concat(bkSection(wholes,op,name,false,'Write the answer.'));
  return {name,pages}}
-let bkOp='build';
-function bkRender(){const b=bkBooklet(document.getElementById('bkNum').value,bkOp);document.getElementById('bkPreview').innerHTML=b.pages.map(p=>`<div class="bkThumb">${p}</div>`).join('')}
-function bkCreate(){const b=bkBooklet(document.getElementById('bkNum').value,bkOp);
+let bkOp='build',bkLast=null;
+function bkRender(){const b=bkBooklet(document.getElementById('bkNum').value,bkOp);bkLast=b;document.getElementById('bkPreview').innerHTML=b.pages.map(p=>`<div class="bkThumb">${p}</div>`).join('')}
+function bkCreate(){const b=bkLast||bkBooklet(document.getElementById('bkNum').value,bkOp); // prints the order shown in the preview
  const doc=`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Numerics Practice Booklet</title><style>@page{size:8.5in 11in;margin:0}body{margin:0}${BK_CSS}</style></head><body>${b.pages.join('')}</body></html>`;
  openPrintWindow('',doc,'Numerics_Practice_Booklet_'+b.name.replace(/ /g,'_')+'.html')}
 (function(){const st=document.createElement('style');st.textContent='#bkPreview '+BK_CSS.replace(/}\s*/g,'}\n#bkPreview ').replace(/#bkPreview $/,'');document.head.appendChild(st);
