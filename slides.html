@@ -527,7 +527,7 @@ function baseTen(d,teach){const n=state.n,mi={build:0,break:1,both:2}[state.mode
  const hundred=()=>{const c=.2,p=[];for(let i=0;i<100;i++)p.push(Rc((i%10)*c,Math.floor(i/10)*c,c,c,{fill:YL,line:NV,lw:.8}));return hcat([pic(p,10*c,10*c),pic([Tx(0,0,2.6,2,[[run('100',96,true,GR)]])],2.6,2)],.8)};
  items.forEach(k=>{const [q,a,extra]=BT[k];
   act('structure',d,{q:[q],force:true,notes:teach?`Ask: ${q} Then tell the answer on the next slide.`:`Ask: ${q} Students answer.`,resp:teach?'echo':'choral',cap:`Base Ten: ${q}`});
-  act('structure',d,{q:[q],force:true,big:extra?undefined:a,text:undefined,pc:extra?vcat([pic([Tx(0,0,11,1.1,a)],11,1.1),hundred()],.25):undefined,pcBottom:extra?5.9:undefined,notes:teach?`Tell: ${BTA[k]} Students say it with you.`:`Reveal: ${BTA[k]}`,resp:teach?'echo':'choral',cap:`Base Ten: ${BTA[k]}`})})}
+  act('structure',d,{q:[q],force:true,big:extra?undefined:a,text:undefined,pc:extra?vcat([pic([Tx(0,0,11,1.85,a,{ls:1.35})],11,1.85),hundred()],.55):undefined,pcBottom:extra?6.3:undefined,notes:teach?`Tell: ${BTA[k]} Students say it with you.`:`Reveal: ${BTA[k]}`,resp:teach?'echo':'choral',cap:`Base Ten: ${BTA[k]}`})})}
 /* v54: Grade 1: number name, numeral, number structure and structure name for every number */
 const NWORD={10:'ten',11:'eleven',12:'twelve',13:'thirteen',14:'fourteen',15:'fifteen',16:'sixteen',17:'seventeen',18:'eighteen',19:'nineteen',20:'twenty'};
 const nStruct=v=>v===20?'10 and 10 more':`10 and ${v-10} more`;
@@ -539,14 +539,14 @@ function fourWays(d,n){const rows=[['Number name',NWORD[n]],['Numeral',String(n)
 function fourAsk(d,n){ // v58: name, numeral, structure (squares that bundle), structure name build up into a four-square
  const cells=[[.9,2.5,'Number name'],[6.83,2.5,'Numeral'],[.9,4.5,'Structure'],[6.83,4.5,'Structure name']],W4=5.6,H4=1.9;
  const content=[[[run(NWORD[n],48,true,NV)]],[[run(String(n),64,true,GR)]],null,[[run(pvName(n),40,true,GR)]]];
- const sq=.145,squares=(x0,y0,bundled)=>{const p=[],t=Math.floor(n/10),k=n%10,r=rng(n*13+5);
+ const sq=.12,squares=(x0,y0,bundled)=>{const p=[],t=Math.floor(n/10),k=n%10,r=rng(n*13+5);
   for(let i=0;i<n;i++){let x,y;
    if(!bundled){const c=i%7,rw=Math.floor(i/7);x=c*sq*2.4+(r()-.5)*sq*.6;y=rw*sq*3+(r()-.5)*sq*.5}
    else if(i<10*t){const f=Math.floor(i/10);x=f*sq*2;y=(9-i%10)*sq}
-   else{const o=i-10*t;x=t*sq*2+sq*1.2+Math.floor(o/5)*sq*1.6;y=(9-o%5*1.25)*sq-sq*.25}
+   else{const o=i-10*t;x=t*sq*2+sq*1.2+Math.floor(o/5)*sq*1.6;y=(9-o%5)*sq}
    p.push({...Rc(x0+x,y0+y,sq,sq,{fill:YL,line:NV,lw:1.2}),id:'sq'+i})}return p};
  const grid=(upto,st)=>{const ex=[];cells.forEach(([x,y,l],i)=>{ex.push(Rc(x,y,W4,H4,{fill:i<upto?WH:'F7F5F0',line:'D8CFC2',lw:1.5,r:.12}),Tx(x+.15,y+.08,W4-.3,.35,[[run(l,14,true,TP)]],{align:'l'}));
-   if(i<upto){if(content[i])ex.push({...Tx(x,y+.35,W4,H4-.4,content[i]),id:'four'+i});else if(st)ex.push(...squares(x+W4/2-(st==='b'?sq*3.5:sq*7.5),y+.42,st==='b'))}});return ex};
+   if(i<upto){if(content[i])ex.push({...Tx(x,y+.35,W4,H4-.4,content[i]),id:'four'+i});else if(st){const hh=st==='b'?10*sq:(Math.ceil(n/7)-1)*sq*3+sq;ex.push(...squares(x+W4/2-(st==='b'?sq*2.5:sq*7.5),y+.35+(H4-.35-hh)/2,st==='b'))}}});return ex};
  const steps=[['This is the number name. What is its numeral?',1],['This is the number name. What is its numeral?',2,null,String(n)],['What is its structure?',2],
   ['What is its structure?',3,'l',`${n} ones`],['What is its structure?',3,'b',`bundle 10 ones: ${pvName(n)}`],['What is its structure name?',3,'b'],['What is its structure name?',4,'b',pvName(n)]];
  steps.forEach(([q,upto,st,ans])=>act('review',d,{q:[q],force:true,extra:grid(upto,st),notes:ans?`Reveal: ${ans}`:`Ask: ${q}`,resp:'choral',cap:ans?`Name it: ${ans}`:`Name it: ${q}`}))}
@@ -594,11 +594,15 @@ function pvBundle(d,n){const t=Math.floor(n/10),k=n-10*t,cell=.78; // v57: the s
 
 function act(sec,day,o){const p=chrome(sec,day);
  const qOn=o.q&&(o.force||showQ());
- if(qOn)p.push(Tx(.7,1.18,11.93,1.25,o.q.map(l=>typeof l==='string'?[run(l,o.qSize||32,!o.qRegular,NV)]:l)));
- if(o.text)p.push(Tx(.9,1.2,11.53,1.9,o.text,{valign:'t',...(lvl()==='G'?{ls:1.4}:{})}));
+ const LS=lvl()==='G'?1.35:1,qParas=qOn?o.q.map(l=>typeof l==='string'?[run(l,o.qSize||32,!o.qRegular,NV)]:l):null;
+ if(qOn)p.push(Tx(.7,1.18,11.93,1.25,qParas,LS>1?{ls:LS}:{}));
+ if(o.text)p.push(Tx(.9,1.2,11.53,1.9,o.text,{valign:'t',...(LS>1?{ls:LS}:{})}));
  if(o.big)p.push(Tx(.7,qOn?2.45:1.9,11.93,2.6,o.big));
  // Same picture area on every activity slide, so a picture sits in exactly the same place on the question and the answer slide.
- const G1=lvl()==='G',top=o.text?(G1&&sec==='context'?3.05:3.25):qOn?2.6:1.45,bottom=o.pcBottom||(G1?(o.pill&&o.s?4.55:4.75):4.9);
+ const G1=lvl()==='G',paraH=ps=>ps.map(pa=>Math.max(...pa.map(r=>r.pt))/72*1.18*LS),lastPt=ps=>Math.max(...ps[ps.length-1].map(r=>r.pt))/72;
+ let top=o.text?3.25:qOn?2.5:1.45;
+ if(G1){if(o.text){const h=paraH(o.text).reduce((a,b)=>a+b,0);top=1.2+h+lastPt(o.text)}else if(qOn){const h=paraH(qParas).reduce((a,b)=>a+b,0);top=1.18+(1.25+h)/2+lastPt(qParas)}} // v59: gap of one line of the nearby text
+ const bottom=o.pcBottom||(G1?((o.pill&&o.s)||(sec==='context'&&o.text)?4.56:4.88):4.9);
  if(o.pc)p.push(...place(o.pc,top,bottom));
  const midS=o.s&&!o.pc&&!o.text&&!o.big&&!o.pill; // v55: symbol-only slides
  const gS=lvl()==='G'?{size:58,wordSize:40}:{};
@@ -732,7 +736,7 @@ function cStructure(d){const n=state.n,P=lvl()==='P',brk=state.mode==='break',bo
  const k=n-10;
  if(!state.rev)baseTen(d,n===11); // v56: Base Ten first
  pvBundle(d,n);
- if(ops.includes('build')){
+ if(ops.includes('build')&&n>=15){ // v59: parts of the ones only from 15
   for(let a=k;a>=0;a--){const b=k-a,pc=frameH(k<=5?5:10,.95,j=>j<a?{fill:RD}:j<k?{fill:YL}:null);
    act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,notes:`Ask: What are the parts of ${k}?`,resp:'echo',cap:`Parts of ${k}`});
    act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,s:[a,'and',b],sOpt:{green:false},notes:`Click: ${a} and ${b}. Students say it together: ${a} and ${b} make ${k}.${a===0?` Say: We know the parts of ${k}. Now we use them to build ${n}.`:''}`,resp:'echo',cap:`${a} and ${b}`})}}
@@ -988,10 +992,10 @@ function cContext(d){const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed
    const text=st=>[[run('Use the number bank.',26,true,NV)],l1(st>=1),l2(st>=2)];
    const first=kd==='build'?b:w,second=kd==='build'?w:b;
    const pcf=st=>hcat([bankPic(bank,st>=2?[first,second]:st>=1?[first]:[]),kd==='build'?bar(a,b,w,{p1:1,p2:st>=1,g2:st>=1,w:st>=2}):bar(b,a,w,{p2:1,w:st>=1,p1:st>=2,g1:st>=2})],P?1.0:2.4);
-   act('context',d,{text:text(0),pc:pcf(0),pcBottom:P?undefined:5.7,notes:'Missing Numbers. Which number from the bank goes in each blank? Use the whole-and-parts bar to check.',resp:'talk',cap:'Missing Numbers'});
-   act('context',d,{text:text(1),pc:pcf(1),pcBottom:P?undefined:5.7,notes:`The first blank is ${first}. It lights up in the bank and goes in the bar.`,resp:'talk',cap:`First blank: ${first}`});
-   act('context',d,{text:text(2),pc:pcf(2),pcBottom:P?undefined:5.7,notes:`The second blank is ${second}. It lights up in the bank and goes in the bar.`,resp:'talk',cap:`Second blank: ${second}`});
-   act('context',d,{text:text(2),pc:pcf(2),s,notes:'Read the number sentence together.',resp:'talk',cap:'Missing Numbers answer'})})}
+   act('context',d,{text:text(0),pc:pcf(0),pcBottom:P?undefined:4.88,notes:'Missing Numbers. Which number from the bank goes in each blank? Use the whole-and-parts bar to check.',resp:'talk',cap:'Missing Numbers'});
+   act('context',d,{text:text(1),pc:pcf(1),pcBottom:P?undefined:4.88,notes:`The first blank is ${first}. It lights up in the bank and goes in the bar.`,resp:'talk',cap:`First blank: ${first}`});
+   act('context',d,{text:text(2),pc:pcf(2),pcBottom:P?undefined:4.88,notes:`The second blank is ${second}. It lights up in the bank and goes in the bar.`,resp:'talk',cap:`Second blank: ${second}`});
+   act('context',d,{text:text(2),pc:pcf(2),pcBottom:P?undefined:4.88,s,notes:'Read the number sentence together.',resp:'talk',cap:'Missing Numbers answer'})})}
  /* ---- 3. Compare Stories ---- */
  const colPic=(label,w,fn,hl)=>{const fr=P&&n<=5?frameH(5,.75,fn):w<=10?frameH(10,.62,fn):pairFrames(.34,fn);
   return vcat([pic([Tx(0,0,Math.max(3.4,fr.w),.5,[[run(label,26,true,NV)]])],Math.max(3.4,fr.w),.5),pic([...(hl?[Rc(-.15,-.15,fr.w+.3,fr.h+.3,{line:GR,lw:4,r:.15})]:[]),...fr.p],fr.w,fr.h)],.15)};
@@ -1022,31 +1026,36 @@ function cContext(d){const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed
    act('context',d,{q:q('How many in all?'),force:true,pc:chart(false),s:addS(big,small,big+small),pill:[`${big+small} in all`,'fill'],notes:`${big} and ${small} make ${big+small}.`,resp:'talk',cap:`${big+small} in all`})}}
 }
 
-/* v58: Grade 1 compare: the objects sit in two rows, then they morph into cubes, then the cubes join into bars.
-   The same ids carry through, so each step morphs from the one before. Red and yellow, like the counters and cubes. */
+/* v59: Grade 1 compare: each amount is shown in ten frames with its pictures; the pictures move onto divided bars
+   (red and yellow squares); then the pictures and the dividing lines leave, so only the bars and numerals stay.
+   The same ids carry through, so the pictures morph and the bars never move. */
 function compareG(d,n,nextObj,ri){const lo=Math.max(6,n-8),CA=RD,CB=YL;
  [true,false].forEach((more,k)=>{const oA=nextObj(),pool=OBJ.filter(o=>o[0]!==oA[0]&&CAT[o[0]]===CAT[oA[0]]&&!UNFAMILIAR.has(o[0])),oB=pool.length?pool[(n*7+k*3+state.seed)%pool.length]:nextObj(),A=oA[0],B=oB[0];
   let a=ri(Math.max(lo,10),n),b=a;while(b===a)b=ri(lo,n);
-  const big=Math.max(a,b),small=Math.min(a,b),diff=big-small,bigName=a>b?A:B,smallName=a>b?B:A;
-  const U=.7,rowY=[0,U*1.9],L0=2.9;
-  const rows=(mode,showDiff)=>{const p=[];
-   [[A,a,CA,'cmpA',0,oA],[B,b,CB,'cmpB',1,oB]].forEach(([label,v,col,tg,r,o])=>{const y=rowY[r];p.push(Tx(0,y,L0-.2,U,[[run(label,28,true,NV)]],{align:'r'}));
-    for(let i=0;i<v;i++){const x=L0+i*U;
-     if(mode==='o')p.push({...Tx(x,y,U,U,[[run(o[1],U*72*.66,false,NV,{emoji:1})]]),id:tg+i});
-     else p.push({...Rc(x+(mode==='c'?U*.06:0),y+(mode==='c'?U*.06:0),mode==='c'?U*.88:U,mode==='c'?U*.88:U,{fill:col,line:mode==='c'?NV:col,lw:mode==='c'?1.4:.5}),id:tg+i})}
-    if(mode==='b')p.push(Rc(L0,y,v*U,U,{line:NV,lw:1.6}),Tx(L0,y,v*U,U,[[run(v,26,true,r===0?WH:NV)]]))});
+  const big=Math.max(a,b),small=Math.min(a,b),diff=big-small,bigName=a>b?A:B,smallName=a>b?B:A,L0=2.9;
+  const SET=[[A,a,CA,'cmpA',0,oA],[B,b,CB,'cmpB',1,oB]];
+  const emo=(o,x,y,c,id)=>({...Tx(x,y,c,c,[[run(o[1],c*72*.62,false,NV,{emoji:1})]]),id});
+  const frames=()=>{const c=.62,p=[],gy=c*2+.75;
+   SET.forEach(([label,v,col,tg,r,o])=>{const y=r*gy;p.push(Tx(0,y,L0-.2,c*2,[[run(label,28,true,NV)]],{align:'r'}));
+    for(let f=0;f<2;f++)for(let i=0;i<10;i++){const x=L0+f*(5*c+.35)+(i%5)*c,yy=y+Math.floor(i/5)*c;p.push(Rc(x,yy,c,c,{fill:WH,line:NV,lw:1.4}));const idx=f*10+i;if(idx<v)p.push(emo(o,x,yy,c,tg+idx))}});
+   return pic(p,L0+10*c+.35,gy+c*2)};
+  const U=.62,rowY=[0,U*1.9];
+  const bars=(divided,showDiff)=>{const p=[];
+   SET.forEach(([label,v,col,tg,r,o])=>{const y=rowY[r];p.push(Tx(0,y,L0-.2,U,[[run(label,28,true,NV)]],{align:'r'}));
+    for(let i=0;i<v;i++){p.push({...Rc(L0+i*U,y,U,U,{fill:col,line:divided?NV:col,lw:divided?1.4:.5}),id:tg+'sq'+i});if(divided)p.push(emo(o,L0+i*U,y,U,tg+i))}
+    if(!divided)p.push(Rc(L0,y,v*U,U,{line:NV,lw:1.6}),Tx(L0,y,v*U,U,[[run(v,28,true,r===0?WH:NV)]]))});
    if(showDiff)p.push(Rc(L0+small*U-.04,rowY[a>b?0:1]-.06,diff*U+.08,U+.12,{line:GR,lw:4,r:.06}));
    return pic(p,L0+(big+.4)*U,rowY[1]+U)};
   const Q3=more?`How many more ${bigName} than ${smallName}?`:`How many fewer ${smallName} than ${bigName}?`,ans3=`${diff} ${more?'more':'fewer'}`,sent=[big,'is',diff,'more than',small];
   const S=(q,pc,o={})=>act('context',d,{q:[q],force:true,pc,resp:'talk',...o});
-  S(`How many ${A}?`,rows('o'),{notes:`Ask: How many ${A}? Turn and talk.`,cap:`Compare: How many ${A}?`});
-  S(`How many ${A}?`,rows('o'),{pill:[String(a),'fill'],notes:`Reveal: ${a}.`,cap:`Compare: ${a}`});
-  S(`How many ${B}?`,rows('o'),{notes:`Ask: How many ${B}?`,cap:`Compare: How many ${B}?`});
-  S(`How many ${B}?`,rows('o'),{pill:[String(b),'fill'],notes:`Reveal: ${b}.`,cap:`Compare: ${b}`});
-  S(Q3,rows('c'),{notes:`The ${A} and ${B} become cubes. Ask: ${Q3} Turn and talk.`,cap:`Compare: ${Q3}`});
-  S(Q3,rows('c',true),{pill:[ans3,'fill'],notes:`Reveal: ${ans3}. The extra cubes are outlined.`,cap:`Compare: ${ans3}`});
-  S(Q3,rows('b',true),{s:n>=15?[small,'+','□','=',big]:sent,sOpt:n>=15?{green:false}:undefined,notes:'The cubes join into bars. Read the numbers.',cap:`Compare symbols: ${Q3}`});
-  S(Q3,rows('b',true),{s:n>=15?[small,'+',diff,'=',big]:sent,notes:`Reveal: ${n>=15?`${small} + ${diff} = ${big}`:`${big} is ${diff} more than ${small}`}.`,cap:`Compare symbols: ${ans3}`})})}
+  S(`How many ${A}?`,frames(),{notes:`Ask: How many ${A}? Turn and talk.`,cap:`Compare: How many ${A}?`});
+  S(`How many ${A}?`,frames(),{pill:[String(a),'fill'],notes:`Reveal: ${a}.`,cap:`Compare: ${a}`});
+  S(`How many ${B}?`,frames(),{notes:`Ask: How many ${B}?`,cap:`Compare: How many ${B}?`});
+  S(`How many ${B}?`,frames(),{pill:[String(b),'fill'],notes:`Reveal: ${b}.`,cap:`Compare: ${b}`});
+  S(Q3,bars(true),{notes:`The ${A} and ${B} move onto bars. Ask: ${Q3} Turn and talk.`,cap:`Compare: ${Q3}`});
+  S(Q3,bars(true,true),{pill:[ans3,'fill'],notes:`Reveal: ${ans3}. The extra part is outlined.`,cap:`Compare: ${ans3}`});
+  S(Q3,bars(false,true),{s:n>=15?[small,'+','□','=',big]:sent,sOpt:n>=15?{green:false}:undefined,notes:'The pictures and the lines leave. Only the numbers stay. Read them.',cap:`Compare symbols: ${Q3}`});
+  S(Q3,bars(false,true),{s:n>=15?[small,'+',diff,'=',big]:sent,notes:`Reveal: ${n>=15?`${small} + ${diff} = ${big}`:`${big} is ${diff} more than ${small}`}.`,cap:`Compare symbols: ${ans3}`})})}
 /* ---------- Riddles ----------
    Real reasoning: every clue rules some numbers out, no single clue gives the answer, and all the clues together
    leave exactly one number. Riddle kinds depend on the number: narrow it down (all numbers), parts (2 and up).
@@ -1059,7 +1068,7 @@ const FACTS=[[1,'trunk on an elephant','🐘'],[1,'nose on your face','👃'],[1
  [6,'legs on a bee','🐝'],[6,'legs on a beetle','🪲'],[6,'points on a snowflake','❄️'],
  [7,'days in a week','📅'],[7,'colours in a rainbow','🌈'],
  [8,'sides on a stop sign','🛑'],
- [10,'toes on two feet','🦶'],[10,'pins in bowling','🎳'],[2,'wheels on a bike','🚲'],[2,'wings on a bird','🐦'],[3,'sides on a triangle','🔺'],[4,'legs on a dog','🐶'],[4,'wheels on a car','🚗'],
+ [10,'toes on two feet','🦶'],[2,'wheels on a bike','🚲'],[2,'wings on a bird','🐦'],[3,'sides on a triangle','🔺'],[4,'legs on a dog','🐶'],[4,'wheels on a car','🚗'],
  [5,'fingers on one hand','✋'],[5,'points on a star','⭐'],[6,'legs on an ant','🐜'],[6,'legs on a ladybug','🐞'],[8,'legs on a spider','🕷️'],[8,'arms on an octopus','🐙'],[10,'fingers on two hands','🙌']];
 function riddleClues(x,dom,small,teen){const c=[],D=[...Array(dom).keys()].map(v=>v+1),E={type:'elim'};
  const add=(k,t,f,extra={})=>{const S=D.filter(f);if(S.length>=2&&S.includes(x)&&(!teen||(S.length>=4&&S.length<=dom-3)))c.push({k,t,f,m:E,...extra})}; // v57
@@ -1081,7 +1090,7 @@ function riddleFor(x,op,kind,dom,seed,used){const small=dom<=5,teen=dom>10,D=[..
  const remember=cl=>cl.forEach(c=>used.add(c.k+'|'+c.t));
  const S=cl=>D.filter(v=>cl.every(c=>c.f(v)));
  if(kind==='parts'&&x>=2){ // One of my parts is a. My other part is ... (the other part is narrowed, then pinned)
-  const opts=[];for(let a=1;a<x;a++){const b=x-a;
+  const opts=[];for(const a of (dom>10?[10,9,8].filter(v=>v<x):[...Array(Math.max(x-1,0)).keys()].map(v=>v+1))){const b=x-a; // v59: Grade 1 parts riddles use 10, 9 or 8
    const partClue={k:'part',t:`One of my parts is ${a}.`,f:v=>v>=a,m:{type:'part',a}};
    const others=[];
    others.push({k:'otherNum',t:`My other part is ${b}.`,f:v=>v-a===b,m:{type:'join',a,b}});
@@ -1176,7 +1185,7 @@ function cPlay(d){const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(
   act('play',d,{text:text(-1),pcBottom:4.9,pc:emoPic&&lastM.type==='join'?hcat([emoPic,markPath(dom,pc,ansMarks)],.6):markPath(dom,pc,ansMarks),s:R.s&&R.s.length>1?R.s:null,pill:[`I am ${R.x}!`,'fill'],notes:`Reveal: ${R.x}. Ask a student to explain how each clue fits.`,resp:'talk',cap:`I am ${R.x}!`})});
  const hr=rng(n*61+(state.mode==='break'?3:7)+state.seed*7919),hi=(lo,h)=>lo+Math.floor(hr()*(h-lo+1));
  const h0=(n*5+(state.mode==='break'?2:0)+state.seed*3)%HIDERS.length,hiders=[HIDERS[h0],HIDERS[(h0+7)%HIDERS.length]];
- const t0=Math.max(2,n),T5=AMT(n),totals=P&&n<=5?[t0,(()=>{let v=hi(2,T5);if(v===t0)v=t0===T5?hi(2,T5-1):T5;return v})()]:[n,n>=5?hi(Math.min(4,n-1),n-1):n];
+ const t0=Math.max(2,n),T5=AMT(n),totals=P&&n<=5?[t0,(()=>{let v=hi(2,T5);if(v===t0)v=t0===T5?hi(2,T5-1):T5;return v})()]:P?[n,n>=5?hi(Math.min(4,n-1),n-1):n]:[n,(()=>{let v=hi(11,20);if(v===n)v=n===20?19:n+1;return v})()];
  /* Hiding: 1) some show in the frame, the rest are behind the hiding spot; 2) the hiding spot lifts and the hidden ones
     are seen where they were; 3) they move into the frame. Each hidden one keeps its name, so Morph moves it. */
  hiders.forEach(([obj,emo,where,spot],i)=>{const N=totals[i],hid=N===1?1:hi(1,Math.min(N-1,10)),seen=N-hid;
@@ -1191,9 +1200,10 @@ function cPlay(d){const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(
   const cover=area([{...Rc(0,0,aw,ah,{fill:SOFT,line:'C9CED3',lw:1.5,r:.25}),id:tag+'cover'},{...Tx(0,0,aw,ah,[[run(spot,110,false,NV,{emoji:1})]]),id:tag+'spot'}]);
   const seenPic=fr(j=>j<seen?{emoji:emo}:null);
   const allPic=fr(j=>j<seen?{emoji:emo}:j<N?{emoji:emo,id:tag+(j-seen)}:null);
-  act('play',d,{q,force:true,qSize:28,pc:hcat([seenPic,cover],.7),s:[seen,'and','?','make',N],notes:`Turn and talk: How many are hiding? How do you know? (${seen} and ? make ${N})`,resp:'talk',cap:`${N} ${obj}, some hiding`});
-  act('play',d,{q,force:true,qSize:28,pc:hcat([seenPic,area(pile)],.7),s:[seen,'and','?','make',N],notes:`Lift the hiding spot. Count the ones that were hiding together.`,resp:'talk',cap:`${hid} come out`});
-  act('play',d,{q,force:true,qSize:28,pc:hcat([allPic,area([])],.7),s:addS(seen,hid,N),pill:[`${hid} ${hid===1?'was':'were'} hiding`,'fill'],notes:`They move into the frame. ${hid} ${hid===1?'was':'were'} hiding. ${seen} and ${hid} make ${N}.`,resp:'talk',cap:`${hid} hiding`})});
+  const geo=pc=>({...pc,p:pc.p.map(q=>q.id?q:{...q,id:tag+'g'+q.t+Math.round(q.x*100)+'_'+Math.round(q.y*100)})}); // v59: things that stay keep their place
+  act('play',d,{q,force:true,qSize:28,pc:geo(hcat([seenPic,cover],.7)),s:[seen,'and','?','make',N],notes:`Turn and talk: How many are hiding? How do you know? (${seen} and ? make ${N})`,resp:'talk',cap:`${N} ${obj}, some hiding`});
+  act('play',d,{q,force:true,qSize:28,pc:geo(hcat([seenPic,area(pile)],.7)),s:[seen,'and','?','make',N],notes:`Lift the hiding spot. Count the ones that were hiding together.`,resp:'talk',cap:`${hid} come out`});
+  act('play',d,{q,force:true,qSize:28,pc:geo(hcat([allPic,area([])],.7)),s:addS(seen,hid,N),pill:[`${hid} ${hid===1?'was':'were'} hiding`,'fill'],notes:`They move into the frame. ${hid} ${hid===1?'was':'were'} hiding. ${seen} and ${hid} make ${N}.`,resp:'talk',cap:`${hid} hiding`})});
 }
 const CONTENT={numerosity:cNumerosity,group:cGroup,visual:cVisual,structure:cStructure,transform:cTransform,retrieval:cRetrieval,review:cReview,neighbours:cNeighbours,context:cContext,play:cPlay};
 
