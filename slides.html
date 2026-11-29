@@ -1274,7 +1274,9 @@ function xReview(d){for(const [op,c] of xOps(5,3))xPairs(op,c,state.n*37+(op==='
  pairs.forEach(([x,y])=>{const bond=op==='build'?bondPic(w,x,y,1.4):bondPic(w,y,x,1.4),ex=op==='build'?[x,'+','□']:[w,'−','□'],full=op==='build'?[x,'+',y]:[w,'−',x];
   act('review',d,{q,force:true,pc:bond,s:ex,sOpt:{green:false},notes:op==='build'?`Ask: ${x} plus what builds ${w}? Students write it.`:`Ask: ${w} minus what leaves ${y}? Students write it.`,resp:'whiteboard',cap:`${ex.join(' ')} (${w})`});
   act('review',d,{q,force:true,pc:bond,s:full,sOpt:{green:false},notes:`Reveal: ${full.join(' ')}.${x===l&&g!==l?' The parts switched places. The whole is the same.':''}`,resp:'whiteboard',cap:`${full.join(' ')}`})})})}
-/* v69: a number path that never moves: same cells, same numerals, colour marks only */
+/* v69: a number path that never moves: same cells, same numerals, colour marks only.
+   v71 RULE: on a number path a number is shown with every number before it (6 = cells 1 to 6). */
+const upTo=(n,col)=>Object.fromEntries(upto(1,n).map(k=>[k,col]));
 function xPath(max,cell,marks={},arrows=[],cross=new Set()){const p=[],top=.95;
  for(let i=1;i<=max;i++){const x=(i-1)*cell,f=marks[i]||null,dark=f&&f!==YL;
   p.push({...Rc(x,top,cell,cell,{fill:f||WH,line:NV,lw:1.6}),id:'xpc'+i},{...Tx(x,top,cell,cell,[[run(i,cell*72*.36,true,dark?WH:NV)]]),id:'xpt'+i});
@@ -1286,8 +1288,8 @@ const cross_=(x,y,w,h)=>cross(x,y,w,h,BK,3);
 function xNeighbours(d){const max=XTOP(),cell=max===10?1.05:.58,vals=take(upto(Math.max(3,state.lo),state.n),3,state.n*41+state.seed);
  const ops=state.mode==='build'?['build']:state.mode==='break'?['break']:['build','break'];
  vals.forEach((v,i)=>{const op=ops[i%ops.length],t=op==='build'?v+1:v-1;if(t<1||t>max)return;const ex=op==='build'?[v,'+',1]:[v,'−',1],q=[`What is ${v} ${op==='build'?'+':'−'} 1?`];
-  act('neighbours',d,{q,pc:xPath(max,cell,{[v]:NV}),pcBottom:4.56,roomForPill:true,s:ex,sOpt:{green:false},notes:`Point to ${v} on the path. Ask: What is ${ex.join(' ')}?`,resp:'choral',cap:q[0]});
-  act('neighbours',d,{q,pc:xPath(max,cell,{[v]:NV,[t]:GR},[{from:v,to:t,c:op==='build'?FW:BK,label:1}]),pcBottom:4.56,s:ex,sOpt:{green:false},pill:[`${ex.join(' ')} is ${t}`,'green'],notes:`Reveal: ${op==='build'?'one more':'one less'} than ${v} is ${t}. The new number turns green.`,resp:'choral',cap:`${ex.join(' ')} is ${t}`})})}
+  act('neighbours',d,{q,pc:xPath(max,cell,upTo(v,NV)),pcBottom:4.56,roomForPill:true,s:ex,sOpt:{green:false},notes:`Point to ${v} on the path. Ask: What is ${ex.join(' ')}?`,resp:'choral',cap:q[0]});
+  act('neighbours',d,{q,pc:xPath(max,cell,op==='build'?upTo(t,GR):{...upTo(v,NV),...upTo(t,GR)},[{from:v,to:t,c:op==='build'?FW:BK,label:1}],op==='build'?new Set():new Set([v])),pcBottom:4.56,s:ex,sOpt:{green:false},pill:[`${ex.join(' ')} is ${t}`,'green'],notes:`Reveal: ${op==='build'?'one more':'one less'} than ${v} is ${t}. The new whole (1 to ${t}) turns green.`,resp:'choral',cap:`${ex.join(' ')} is ${t}`})})}
 function xContext(d){const objs=pickObjects(8,state.n*7+state.seed*31+d*5,0);let oi=0;const used=[];
  const types=state.mode==='build'?['join','sizes','need']:state.mode==='break'?['left','gone','left']:['join','left','need'];
  types.forEach((type,k)=>{const lo=Math.max(4,state.lo),hi=state.n;let w=lo+((state.seed*7+k*5)%(hi-lo+1)),a=w>10?(type==='left'||type==='gone'?w-10:10):1+((state.seed+k*3)%(w-1));
@@ -1306,11 +1308,11 @@ function xPlay(d){const max=XTOP(),cell=max===10?1.05:.58;
   if(op==='build'){
    P(rng_(1,a,RD),null,{notes:`Show ${a}.`,cap:`Show ${a}`});
    P({...rng_(1,a,RD),...rng_(a+1,w,YL)},null,{notes:`Then show ${b} in another colour.`,cap:`Then ${b} more`});
-   P({...rng_(1,a,RD),...rng_(a+1,w-1,YL),[w]:GR},null,{pill:[`I am ${w}!`,'fill'],notes:`Together they make ${w}. ${a} and ${b} make ${w}.`,cap:`I am ${w}!`})}
+   P(upTo(w,GR),null,{pill:[`I am ${w}!`,'fill'],notes:`Together they make ${w}. ${a} and ${b} make ${w}.`,cap:`I am ${w}!`})}
   else{
    P(rng_(1,w,NV),null,{notes:`Show ${w}.`,cap:`Show ${w}`});
    P(rng_(1,w,NV),new Set(upto(b+1,w)),{notes:`Take away ${a}.`,cap:`Take away ${a}`});
-   P({...rng_(1,b-1,NV),[b]:GR},new Set(upto(b+1,w)),{pill:[`I am ${b}!`,'fill'],notes:`${b} is left. ${w} take away ${a} is ${b}.`,cap:`I am ${b}!`})}})}
+   P({...rng_(1,w,NV),...upTo(b,GR)},new Set(upto(b+1,w)),{pill:[`I am ${b}!`,'fill'],notes:`${b} is left. ${w} take away ${a} is ${b}.`,cap:`I am ${b}!`})}})}
 const CONTENT_X={numerosity:xNumerosity,group:xGroup,visual:xVisual,structure:xStructure,transform:xTransform,retrieval:xRetrieval,review:xReview,neighbours:xNeighbours,context:xContext,play:xPlay};
 
 const CONTENT={numerosity:cNumerosity,group:cGroup,visual:cVisual,structure:cStructure,transform:cTransform,retrieval:cRetrieval,review:cReview,neighbours:cNeighbours,context:cContext,play:cPlay};
