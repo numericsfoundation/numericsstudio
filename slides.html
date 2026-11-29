@@ -7,7 +7,7 @@
  document.addEventListener('DOMContentLoaded',()=>{hide();new MutationObserver(hide).observe(document.body,{childList:true,subtree:true})});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[ps]$/i.test(e.key)){e.preventDefault();e.stopPropagation()}},true);
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a');if(bad(b)){e.preventDefault();e.stopImmediatePropagation()}},true);
-})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v49</title><style>
+})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v50</title><style>
 :root{--navy:#193957;--navy-2:#24496b;--green:#477c3c;--green-2:#3a6831;--cream:#f8f7f2;--muted:#687987;--line:#dce2e5;--bg:#eef1f2;--ink:#243747;--soft:#f5f7f7;--focus:#2f7fd0}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -1287,4 +1287,4 @@ $('present').onclick=e=>{if(e.target.closest('.pbar')||e.target.closest('.pnotes
 drawComponents();syncQ();regenerate();
 
 </script>
-</body></html>
+<footer class="nxcopy" style="text-align:center;color:#66717C;font-size:12px;padding:18px 0 22px;font-family:inherit;clear:both">© 2026 Numerics. All rights reserved.</footer></body></html>
