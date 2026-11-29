@@ -606,7 +606,7 @@ function act(sec,day,o){const p=chrome(sec,day);
  if(o.pc)p.push(...place(o.pc,top,bottom));
  const midS=o.s&&!o.pc&&!o.text&&!o.big&&!o.pill; // v55: symbol-only slides
  const gS=lvl()==='G'?{size:58,wordSize:40}:{};
- const sY=o.pill?4.8:5.12;
+ const sY=o.pill||o.roomForPill?4.8:5.12; // v64: the sentence stays put when the answer banner comes in
 const mY=qOn?Math.max(2.2,top-.16):2.2;
  if(o.s){if(G1)p.push(...(midS?slotS(o.s,{size:130,wordSize:70,...(o.sOpt||{})},mY,2.2):slotS(o.s,{...gS,...(o.sOpt||{})},sY,1.05)));
   else p.push(midS?Tx(.7,2.75,11.93,1.4,sentence(o.s,{size:80,wordSize:56,...(o.sOpt||{})})):Tx(.7,o.pill?4.95:5.12,11.93,1.05,sentence(o.s,{...gS,...(o.sOpt||{})})))}
@@ -1049,7 +1049,7 @@ function compareG(d,n,nextObj,ri){const lo=Math.max(6,n-8),CA=RD,CB=YL;
   const U=.62,rowY=[0,U*1.9];
   const bars=(divided,showDiff)=>{const p=[];
    SET.forEach(([label,v,col,tg,r,o])=>{const y=rowY[r];p.push(Tx(0,y,L0-.2,U,[[run(label,28,true,NV)]],{align:'r'}));
-    for(let i=0;i<v;i++){p.push({...Rc(L0+i*U,y,U,U,{fill:col,line:divided?NV:col,lw:divided?1.4:.5}),id:tg+'sq'+i});if(divided)p.push(emo(o,L0+i*U,y,U,tg+i))}
+    for(let i=0;i<v;i++){p.push({...Rc(L0+i*U,y,U,U,{fill:divided?(col===RD?'F4CCC6':'FAEBB5'):col,line:divided?NV:col,lw:divided?1.4:.5}),id:tg+'sq'+i});if(divided)p.push(emo(o,L0+i*U,y,U,tg+i))}
     if(!divided)p.push(Rc(L0,y,v*U,U,{line:NV,lw:1.6}),Tx(L0,y,v*U,U,[[run(v,28,true,r===0?WH:NV)]]))});
    if(showDiff)p.push(Rc(L0+small*U-.04,rowY[(a>b)===more?0:1]-.06,diff*U+.08,U+.12,{line:GR,lw:4,r:.06,...(more?{}:{dash:true})}));
    return pic(p,L0+(big+.4)*U,rowY[1]+U)};
@@ -1059,10 +1059,10 @@ function compareG(d,n,nextObj,ri){const lo=Math.max(6,n-8),CA=RD,CB=YL;
   S(`How many ${A}?`,frames(),{pill:[String(a),'fill'],notes:`Reveal: ${a}.`,cap:`Compare: ${a}`});
   S(`How many ${B}?`,frames(),{notes:`Ask: How many ${B}?`,cap:`Compare: How many ${B}?`});
   S(`How many ${B}?`,frames(),{pill:[String(b),'fill'],notes:`Reveal: ${b}.`,cap:`Compare: ${b}`});
-  S(Q3,bars(true),{notes:`The ${A} and ${B} move onto bars. Ask: ${Q3} Turn and talk.`,cap:`Compare: ${Q3}`});
-  S(Q3,bars(true,true),{pill:[ans3,'fill'],notes:`Reveal: ${ans3} ${more?`The ${bigName} with no partner are outlined.`:`The outline shows the ${smallName} that are missing: the ${bigName} there have no partner.`}`,cap:`Compare: ${diff} ${more?'more':'fewer'}`});
-  S(Q3,bars(false,true),{s:n>=15?[small,'+','□','=',big]:sent,sOpt:n>=15?{green:false}:undefined,notes:'The pictures and the lines leave. Only the numbers stay. Read them.',cap:`Compare symbols: ${Q3}`});
-  S(Q3,bars(false,true),{s:n>=15?[small,'+',diff,'=',big]:sent,notes:`Reveal: ${n>=15?`${small} + ${diff} = ${big}`:more?`${big} is ${diff} more than ${small}`:`${small} is ${diff} fewer than ${big}`}.`,cap:`Compare symbols: ${diff} ${more?'more':'fewer'}`})})}
+  S(Q3,bars(true),{pcBottom:4.56,notes:`The ${A} and ${B} move onto bars. Ask: ${Q3} Turn and talk.`,cap:`Compare: ${Q3}`});
+  S(Q3,bars(true,true),{pcBottom:4.56,pill:[ans3,'fill'],notes:`Reveal: ${ans3} ${more?`The ${bigName} with no partner are outlined.`:`The outline shows the ${smallName} that are missing: the ${bigName} there have no partner.`}`,cap:`Compare: ${diff} ${more?'more':'fewer'}`});
+  S(Q3,bars(false,true),{pcBottom:4.56,roomForPill:true,s:n>=15?[small,'+','□','=',big]:sent,sOpt:n>=15?{green:false}:undefined,notes:'The pictures and the lines leave. Only the numbers stay. Read them.',cap:`Compare symbols: ${Q3}`});
+  S(Q3,bars(false,true),{pcBottom:4.56,s:n>=15?[small,'+',diff,'=',big]:sent,pill:[ans3,'fill'],notes:`Reveal: ${n>=15?`${small} + ${diff} = ${big}`:more?`${big} is ${diff} more than ${small}`:`${small} is ${diff} fewer than ${big}`}.`,cap:`Compare symbols: ${diff} ${more?'more':'fewer'}`})})}
 /* ---------- Riddles ----------
    Real reasoning: every clue rules some numbers out, no single clue gives the answer, and all the clues together
    leave exactly one number. Riddle kinds depend on the number: narrow it down (all numbers), parts (2 and up).
