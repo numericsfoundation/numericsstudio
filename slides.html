@@ -411,11 +411,11 @@ function sentence(tokens,{size=48,wordSize=33.6,green=true}={}){const rs=[];
 function slotS(tokens,{size=48,wordSize=33.6,green=true}={},y,h){const em=pt=>pt/72,out=[],gap=em(size)*.32;
  const items=tokens.map((t,i)=>{const last=i===tokens.length-1,isWord=typeof t==='string'&&t!=='?'&&t!=='□'&&isNaN(+t);
   const isOp=t==='+'||t==='−'||t==='=',r=t==='□'?run('□',size*1.4,false,NV):isOp?run(t,size*.8,false,NV):isWord?run(t,wordSize,false,NV):run(t,size,true,last&&green&&t!=='?'?GR:NV);
-  const w=isOp?em(size)*.8:isWord?em(wordSize)*(String(t).length*.56+.25):em(size)*1.22;return {r,w}});
+  const w=isOp?em(size)*.8:isWord?em(wordSize)*(String(t).length*.6+.35):em(size)*1.22;return {r,w}});
  const tot=items.reduce((a,b)=>a+b.w,0)+gap*(items.length-1);let x=W/2-tot/2;
  items.forEach((it,i)=>{if(tokens[i]==='□'){const e=em(size),lh=e*1.18,base=y+(h-lh)/2+lh*.78,bh=e*.72,bw=e*.62; // the box is drawn the size of a numeral, on the same line
    out.push({...Rc(x+(it.w-bw)/2,base-bh,bw,bh,{line:NV,lw:Math.max(2.5,size/20)}),id:'sym'+i})}
-  else out.push({...Tx(x,y,it.w,h,[[it.r]]),id:'sym'+i});x+=it.w+gap});return out}
+  else out.push({...Tx(x,y,it.w,h,[[it.r]]),id:'sym'+i,nowrap:true});x+=it.w+gap});return out}
 const addS=(a,b,w)=>[a,'and',b,'make',w];
 const subS=(w,a,b)=>b===undefined?[w,'take away',a]:[w,'take away',a,'is',b];
 
@@ -1295,7 +1295,7 @@ function pptSlide(pptx,s,page){const sl=pptx.addSlide();sl.background={color:'FF
   else if(p.t==='line'){const dx=p.x2-p.x1,dy=p.y2-p.y1;sl.addShape(ST.line,{x:Math.min(p.x1,p.x2),y:Math.min(p.y1,p.y2),w:Math.max(.001,Math.abs(dx)),h:Math.max(.001,Math.abs(dy)),flipV:dx*dy<0,objectName,line:{color:p.c,width:p.lw,capType:'round'}})}
   else if(p.t==='img'){const a=ASSETS[p.k];const lk=p.link?slides.findIndex(x=>x.kind==='section'&&x.sec===p.link):-1;if(a)sl.addImage({data:a.src,x:p.x,y:p.y,w:p.w,h:p.h,objectName,...(lk>=0?{hyperlink:{slide:lk+1,tooltip:COMP[p.link].name}}:{})})}
   else if(p.t==='text'){const runs=[];p.paras.forEach((pa,i)=>pa.forEach((r,j)=>runs.push({text:r.s,options:{fontSize:+r.pt.toFixed(1),bold:!!r.b,color:r.c,fontFace:r.emoji?'Segoe UI Emoji':'Century Gothic',breakLine:j===pa.length-1&&i<p.paras.length-1}})));
-   sl.addText(runs,{x:p.x,y:p.y,w:p.w,h:p.h,align:p.align==='l'?'left':p.align==='r'?'right':'center',valign:p.valign==='t'?'top':'middle',margin:0,fontFace:'Century Gothic',objectName,...(p.ls?{lineSpacingMultiple:p.ls}:{})})}
+   sl.addText(runs,{x:p.x,y:p.y,w:p.w,h:p.h,align:p.align==='l'?'left':p.align==='r'?'right':'center',valign:p.valign==='t'?'top':'middle',margin:0,fontFace:'Century Gothic',objectName,...(p.ls?{lineSpacingMultiple:p.ls}:{}),...(p.nowrap?{wrap:false}:{})})}
  }
  const notes=(s.notes||'')+(s.resp&&RESP[s.resp]?`\nResponse: ${RESP[s.resp]}.`:'');
  if(notes.trim())sl.addNotes(notes);
