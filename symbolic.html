@@ -2212,12 +2212,15 @@ const BK_CSS=`.page{width:8.5in;height:11in;box-sizing:border-box;padding:.55in 
 .vx{display:inline-grid;justify-items:end;font-size:20pt;font-weight:700;line-height:1.15}.vr{min-width:.9in;text-align:right}.vs{float:left;margin-right:.12in}.vl{width:.95in;border-top:2.5px solid #1F3A5F;margin:3px 0 4px}.vx .box{width:.42in;height:.42in;margin:0}
 .it.vert{justify-content:flex-start;padding-top:.12in;align-items:center;padding-left:0}
 .it .r{align-self:center}.it.vert .ex{align-self:center}`;
-// v19: which dots to take in one frame (dots fill the top row of 5 first, then the bottom row).
-// Take from the bottom row when it has enough; otherwise take the number as it looks in a ten frame (the first dots, top row first).
-function bkTakeSet(count,take){const top=Math.min(5,count),bot=count-top,out=new Set();
- if(take<=bot){for(let i=0;i<take;i++)out.add(5+bot-1-i);return out}
- // v23: otherwise take the number as it looks in a ten frame: the first dots, top row first (6 = the row of 5 and 1)
- for(let i=0;i<take;i++)out.add(i<5?i:i);return out}
+// v24: which dots to take in one frame (dots fill the top row of 5 first, then the bottom row).
+// Either the part taken is crossed out from the start (it looks like that number in a frame) or from the end
+// (what is left keeps its frame picture). A group is easy to see when it sits in one row. Pick the way where both
+// the part taken and what is left are easy to see; if neither does that, keep what is left easy to see.
+function bkTakeSet(count,take){const left=count-take,one=(s,e)=>e<s||e<=4||s>=5,out=new Set();
+ const fromStart=one(take,count-1),fromEnd=one(left,count-1); // the group that does not start at the beginning
+ const useStart=fromStart&&!fromEnd; // only when that makes both groups easy to see and the other way does not
+ if(useStart){for(let i=0;i<take;i++)out.add(i)}else{for(let i=left;i<count;i++)out.add(i)}
+ return out}
 function bkFrames(parts,cross){
  // v17: Break with 10 or more taken: the full ten frame gets one X, the ones taken get a slash
  if(cross!=null&&parts[1]>=10){const left=parts[0],take=parts[1],tot=left+take,c=17,fw=5*c,out=[],ones=tot-10,takeOnes=take-10,TS=bkTakeSet(ones,takeOnes);
@@ -2226,10 +2229,10 @@ function bkFrames(parts,cross){
   out.push(`<path d="M2 4 L${fw-2} ${2*c} M${fw-2} 4 L2 ${2*c}" stroke="#000" stroke-width="3"/>`);
   const W=2*fw+8,H=2*c+4;return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${out.join('')}</svg>`}const tot=parts.reduce((x,y)=>x+y,0),five=tot<=5,c=tot<=10?24:17,nf=five?1:Math.max(1,Math.ceil(tot/10)),fw=5*c,out=[],cells=[];
  parts.forEach((n,i)=>{for(let k=0;k<n;k++)cells.push(i)});
- const takeN=cross!=null?parts[1]:0,lastF=Math.ceil(tot/10)-1,lastCount=tot-10*lastF,brkSet=cross!=null?bkTakeSet(lastCount,Math.min(takeN,lastCount)):null,prevTake=Math.max(0,takeN-lastCount);
+ const takeN=cross!=null?parts[1]:0,lastF=Math.ceil(tot/10)-1,lastCount=tot-10*lastF,brkSet=cross!=null?bkTakeSet(lastCount,Math.min(takeN,lastCount)):null,prevTake=Math.max(0,takeN-lastCount),prevSet=bkTakeSet(10,prevTake);
  for(let f=0;f<nf;f++){const x0=f*(fw+8);for(let j=0;j<(five?5:10);j++){const x=x0+(j%5)*c,y=2+Math.floor(j/5)*c;out.push(`<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="#fff" stroke="#1F3A5F" stroke-width="1.1"/>`);
   const idx=f*10+j;if(idx<tot){const p=cells[idx],fill=cross!=null?'#A9B9CC':(p===0?'#1F3A5F':'#B9BEC4');out.push(`<circle cx="${x+c/2}" cy="${y+c/2}" r="${c*.34}" fill="${fill}"/>`);
-   const crossed=cross!=null&&(f===lastF?brkSet.has(j):(f===lastF-1&&j>=10-prevTake));if(crossed)out.push(`<path d="M${x+c-2} ${y+2} L${x+2} ${y+c-2}" stroke="#000" stroke-width="2.6"/>`)}}}
+   const crossed=cross!=null&&(f===lastF?brkSet.has(j):(f===lastF-1&&prevSet.has(j)));if(crossed)out.push(`<path d="M${x+c-2} ${y+2} L${x+2} ${y+c-2}" stroke="#000" stroke-width="2.6"/>`)}}}
  const W=nf*fw+(nf-1)*8,H=five?c+4:2*c+4;return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${out.join('')}</svg>`}
 const BKBOX='<span class="box"></span>';
 function bkCombos(n){const g=[];for(let a=n;a>=Math.ceil(n/2);a--)g.push([a,n-a]);
