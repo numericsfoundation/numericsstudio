@@ -2211,17 +2211,23 @@ const BK_CSS=`.page{width:8.5in;height:11in;box-sizing:border-box;padding:.55in 
 .ft{position:absolute;bottom:.3in;right:.6in;font-size:8pt;color:#66717C}
 .vx{display:inline-grid;justify-items:end;font-size:20pt;font-weight:700;line-height:1.15}.vr{min-width:.9in;text-align:right}.vs{float:left;margin-right:.12in}.vl{width:.95in;border-top:2.5px solid #1F3A5F;margin:3px 0 4px}.vx .box{width:.42in;height:.42in;margin:0}
 .it.vert{justify-content:flex-start;padding-top:.12in}`;
+// v19: which dots to take in one frame (dots fill the top row of 5 first, then the bottom row).
+// Take from the bottom row when it has enough; otherwise take from the full row of 5 (right to left), then the bottom.
+function bkTakeSet(count,take){const top=Math.min(5,count),bot=count-top,out=new Set();
+ if(take<=bot){for(let i=0;i<take;i++)out.add(5+bot-1-i);return out}
+ const fromTop=Math.min(take,top);for(let i=0;i<fromTop;i++)out.add(top-1-i);for(let i=0;i<take-fromTop;i++)out.add(5+bot-1-i);return out}
 function bkFrames(parts,cross){
  // v17: Break with 10 or more taken: the full ten frame gets one X, the ones taken get a slash
- if(cross!=null&&parts[1]>=10){const left=parts[0],take=parts[1],tot=left+take,c=17,fw=5*c,out=[],ones=tot-10,takeOnes=take-10;
+ if(cross!=null&&parts[1]>=10){const left=parts[0],take=parts[1],tot=left+take,c=17,fw=5*c,out=[],ones=tot-10,takeOnes=take-10,TS=bkTakeSet(ones,takeOnes);
   for(let f=0;f<2;f++){const x0=f*(fw+8);for(let j=0;j<10;j++){const x=x0+(j%5)*c,y=2+Math.floor(j/5)*c;out.push(`<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="#fff" stroke="#1F3A5F" stroke-width="1.1"/>`);
-    const has=f===0||j<ones;if(has){out.push(`<circle cx="${x+c/2}" cy="${y+c/2}" r="${c*.34}" fill="#A9B9CC"/>`);if(f===1&&j>=ones-takeOnes)out.push(`<path d="M${x+c-2} ${y+2} L${x+2} ${y+c-2}" stroke="#000" stroke-width="2.6"/>`)}}}
+    const has=f===0||(j<5?j<Math.min(5,ones):j-5<ones-5);if(has){out.push(`<circle cx="${x+c/2}" cy="${y+c/2}" r="${c*.34}" fill="#A9B9CC"/>`);if(f===1&&TS.has(j))out.push(`<path d="M${x+c-2} ${y+2} L${x+2} ${y+c-2}" stroke="#000" stroke-width="2.6"/>`)}}}
   out.push(`<path d="M2 4 L${fw-2} ${2*c} M${fw-2} 4 L2 ${2*c}" stroke="#000" stroke-width="3"/>`);
   const W=2*fw+8,H=2*c+4;return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${out.join('')}</svg>`}const tot=parts.reduce((x,y)=>x+y,0),five=tot<=5,c=tot<=10?24:17,nf=five?1:Math.max(1,Math.ceil(tot/10)),fw=5*c,out=[],cells=[];
  parts.forEach((n,i)=>{for(let k=0;k<n;k++)cells.push(i)});
+ const takeN=cross!=null?parts[1]:0,lastF=Math.ceil(tot/10)-1,lastCount=tot-10*lastF,brkSet=cross!=null?bkTakeSet(lastCount,Math.min(takeN,lastCount)):null,prevTake=Math.max(0,takeN-lastCount);
  for(let f=0;f<nf;f++){const x0=f*(fw+8);for(let j=0;j<(five?5:10);j++){const x=x0+(j%5)*c,y=2+Math.floor(j/5)*c;out.push(`<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="#fff" stroke="#1F3A5F" stroke-width="1.1"/>`);
   const idx=f*10+j;if(idx<tot){const p=cells[idx],fill=cross!=null?'#A9B9CC':(p===0?'#1F3A5F':'#B9BEC4');out.push(`<circle cx="${x+c/2}" cy="${y+c/2}" r="${c*.34}" fill="${fill}"/>`);
-   if(cross===p)out.push(`<path d="M${x+c-2} ${y+2} L${x+2} ${y+c-2}" stroke="#000" stroke-width="2.6"/>`)}}}
+   const crossed=cross!=null&&(f===lastF?brkSet.has(j):(f===lastF-1&&j>=10-prevTake));if(crossed)out.push(`<path d="M${x+c-2} ${y+2} L${x+2} ${y+c-2}" stroke="#000" stroke-width="2.6"/>`)}}}
  const W=nf*fw+(nf-1)*8,H=five?c+4:2*c+4;return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${out.join('')}</svg>`}
 const BKBOX='<span class="box"></span>';
 function bkCombos(n){const g=[];for(let a=n;a>=Math.ceil(n/2);a--)g.push([a,n-a]);
