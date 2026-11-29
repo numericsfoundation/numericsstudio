@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v46</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v47</title><style>
 :root{--navy:#193957;--navy-2:#24496b;--green:#477c3c;--green-2:#3a6831;--cream:#f8f7f2;--muted:#687987;--line:#dce2e5;--bg:#eef1f2;--ink:#243747;--soft:#f5f7f7;--focus:#2f7fd0}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -294,6 +294,8 @@ const COMP={
  context:{name:'Number in Context',ic:'context'},play:{name:'Number Play',ic:'play'}};
 const DAYS={1:['numerosity','group','visual','structure','transform'],2:['retrieval','review','neighbours','context','play']};
 const MODE_LABEL={build:'Build',break:'Break',both:'Build and Break'};
+const RANGE=()=>{const t=state.top||state.n;return state.rev?(t===2?'1 and 2':`1 to ${t}`):String(state.n)}; // v47: review lessons
+const LBL=()=>state.rev?`Numbers ${RANGE()}`:(lvl()==='P'?`Number ${state.n}`:`${state.n}: Ten and More`);
 const RESP={choral:'Choral response',individual:'Individual response',teacher:'Teacher instruction',echo:'I say, you say',whiteboard:'Whiteboard',talk:'Turn and talk'};
 
 const state={n:5,mode:'build',day:'both',q:null,seed:Math.floor(Math.random()*997),selected:new Set([...DAYS[1],...DAYS[2]])};
@@ -471,7 +473,7 @@ const HIDERS=[['bears','🐻','behind the tree','🌳'],['bunnies','🐰','in th
 
 /* ---------- slide builders ---------- */
 const FOOT=p=>Tx(6.73,7.08,6.2,.3,[[run('© 2026 Numerics. All rights reserved.  ·  '+p,9,false,GY)]],{align:'r'});
-function chrome(sec,day){const n=state.n,m=MODE_LABEL[state.mode],pill=lvl()==='P'?`Number ${n}  ·  ${m}`:`${n}  ·  ${m}`;
+function chrome(sec,day){const n=state.n,m=MODE_LABEL[state.mode],pill=state.rev?`${LBL()}  ·  ${m}`:lvl()==='P'?`Number ${n}  ·  ${m}`:`${n}  ·  ${m}`;
  return [Im(.4,.23,.71,.71,'ic_'+COMP[sec].ic),Tx(1.2,.28,7,.62,[[run(COMP[sec].name,17,true,NV),run('   Day '+day,17,false,GY)]],{align:'l'}),
   Rc(10.18,.34,2.7,.5,{fill:PU,r:.25,tp:60}),Tx(10.18,.34,2.7,.5,[[run(pill,13,false,NV)]]),Ln(.45,1.08,12.88,1.08,LNC,1.5)]}
 function pillBox(text,style,y,cx=W/2){const runs=Array.isArray(text)?text:[run(text,28,true,style==='fill'?WH:(style==='green'?GR:NV))];
@@ -496,14 +498,14 @@ function act(sec,day,o){const p=chrome(sec,day);
 
 function coverSlide(day){const n=state.n,P=lvl()==='P';
  const p=[Rc(7.9,0,5.433,7.5,{fill:PU}),
-  Tx(.9,1.75,6.8,1.25,[[run(P?`Number ${n}`:`${n}: Ten and More`,46,true,GR)]],{align:'l'}),
+  Tx(.9,1.75,6.8,1.25,[[run(LBL(),state.rev?38:46,true,GR)]],{align:'l'}),
   Tx(.9,2.95,6.6,.8,[[run(MODE_LABEL[state.mode],38,true,NV)]],{align:'l'}),
   Tx(.9,3.7,6.6,.7,[[run('Day '+day,32,true,TP)]],{align:'l'}),Im(.9,5.75,3.4,.98,'logo'),
   Tx(7.9,.8,5.433,3.4,[[run(n,n>9?200:230,true,NV)]])];
  const cell=.42,fr=P?(n<=5?frameH(5,cell*1.4,i=>i<n?{fill:NV}:null):frameH(10,cell,i=>i<n?{fill:NV}:null))
   :hcat([frameH(10,cell,()=>({fill:NV})),frameH(10,cell,i=>i<n-10?{fill:NV}:null)],.23);
  p.push(...place(fr,4.9,6.2,10.62,4.8));
- slides.push({kind:'cover',day,prims:p,notes:`Lesson cover. ${P?'Number '+n:n+': Ten and More'}, ${MODE_LABEL[state.mode]}, Day ${day}.`,cap:`Day ${day} cover`})}
+ slides.push({kind:'cover',day,prims:p,notes:`Lesson cover. ${LBL()}, ${MODE_LABEL[state.mode]}, Day ${day}.`,cap:`Day ${day} cover`})}
 function titleSlide(){const n=state.n,P=lvl()==='P',days=state.day==='both'?[1,2]:[+state.day];
  const SHORT={numerosity:'Numerosity',group:'Groupitizing',visual:'Visualizing',structure:'Structure',transform:'Transforming',retrieval:'Retrieval',review:'Review',neighbours:'Neighbours',context:'Context',play:'Play'};
  // the number, shown: five path to 5, ten frame to 10, two ten frames for teens
@@ -543,8 +545,8 @@ function teenFrames(cell,fn,order){return pairFrames(cell,fn,order)}
 function tagFor(sec){const n=state.n,P=lvl()==='P',m=state.mode,brk=m==='break',both=m==='both';
  const verb=both?'Build and break':brk?'Break':'Build';
  return {numerosity:P?'See it. Say the number.':'See 10 and more.',group:'See the parts. Tell the whole.',visual:'Picture the other part.',
-  structure:P?(brk?`Break ${n} apart.`:`The parts of ${n}.`):`10 and ${n-10} more is ${n}.`,transform:`${verb} ${n} in different ways.`,
-  retrieval:'Remember it. Say it.',review:brk?`Remember how ${n} breaks apart.`:`Remember the parts of ${n}.`,
+  structure:state.rev?(brk?`Break ${RANGE()} apart.`:`The parts of ${RANGE()}.`):P?(brk?`Break ${n} apart.`:`The parts of ${n}.`):`10 and ${n-10} more is ${n}.`,transform:`${verb} ${state.rev?RANGE():n} in different ways.`,
+  retrieval:'Remember it. Say it.',review:brk?`Remember how ${state.rev?RANGE():n} breaks apart.`:`Remember the parts of ${state.rev?RANGE():n}.`,
   neighbours:'Where numbers live: on the path and in the frame.',context:'Stories, missing numbers and comparing.',
   play:P?`Riddles with ${n}.`:'Riddles and games with 10 and more.'}[sec]}
 
@@ -1007,12 +1009,27 @@ function cPlay(d){const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(
 }
 const CONTENT={numerosity:cNumerosity,group:cGroup,visual:cVisual,structure:cStructure,transform:cTransform,retrieval:cRetrieval,review:cReview,neighbours:cNeighbours,context:cContext,play:cPlay};
 
+/* v47: review lessons (Numbers 1 and 2, 1 to 3 ... 1 to 10). Structure, Transforming, Retrieval and Structure Review
+   take their items from every number in the range, in turn, keeping each question and its reveal together;
+   build items come before break items. The other components already mix amounts up to the top number. */
+const MIXREV=['structure','transform','retrieval','review'];
+function mixReview(sec,d){const R=state.n,runs={};state.top=R;
+ for(let m=1;m<=R;m++){state.n=m;const s0=slides.length;CONTENT[sec](d);runs[m]=slides.splice(s0)}state.n=R;state.top=0;
+ const isBrk=u=>u.some(s=>/take away|^Break |^Take away| is left$/.test(s.cap||''));
+ const unitsOf=m=>{let a=runs[m].slice();if(sec==='structure')a=a.filter(s=>!/^This is |^All the parts/.test(s.cap||''));const u=[];for(let j=0;j+1<a.length;j+=2)u.push([a[j],a[j+1]]);return u};
+ const all={};for(let m=1;m<=R;m++)all[m]=unitsOf(m);
+ const target=all[R].length;
+ for(const brk of [false,true]){const lists={},idx={};let need=all[R].filter(u=>isBrk(u)===brk).length;
+  for(let m=1;m<=R;m++){lists[m]=all[m].filter(u=>isBrk(u)===brk);idx[m]=0}
+  const order=[];for(let m=R;m>=1;m--)if(lists[m].length)order.push(m);
+  let k=0;while(need>0&&order.length){const m=order[k%order.length];const L=lists[m];slides.push(...L[idx[m]%L.length]);idx[m]++;need--;k++}}
+}
 function build(){slides=[];const days=state.day==='both'?[1,2]:[+state.day];
  titleSlide();
  for(const d of days){coverSlide(d);const chosen=DAYS[d].filter(k=>state.selected.has(k));
   if(!chosen.length)continue;
   pathSlide(d,DAYS[d].indexOf(chosen[0]));
-  chosen.forEach((sec,ci)=>{sectionSlide(sec,d,tagFor(sec));CONTENT[sec](d);
+  chosen.forEach((sec,ci)=>{sectionSlide(sec,d,tagFor(sec));if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
  return slides}
@@ -1078,7 +1095,7 @@ async function exportPpt(){
  if(typeof PptxGenJS==='undefined'){showSummary('The PowerPoint library did not load. Please reload the page.',true);return}
  const btn=$('export');btn.disabled=true;btn.textContent='Creating PowerPoint…';
  try{const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.author='Numerics';pptx.company='Numerics';
-  pptx.title=`Numerics ${lvl()==='P'?'Number '+state.n:state.n+': Ten and More'} ${MODE_LABEL[state.mode]}`;
+  pptx.title=`Numerics ${LBL()} ${MODE_LABEL[state.mode]}`;
   slides.forEach((s,i)=>pptSlide(pptx,s,i+1));
   const fname=fileBase()+'.pptx',dl=await getDownloads();
   btn.textContent='Adding Morph…';
@@ -1093,7 +1110,7 @@ async function exportPpt(){
    Builder UI
    ====================================================================== */
 (function(){const sel=$('number');const g1=document.createElement('optgroup');g1.label='Numbers 1 to 10';const g2=document.createElement('optgroup');g2.label='Ten and more (11 to 20)';
- for(let i=1;i<=10;i++)g1.appendChild(new Option('Number '+i,i,i===5,i===5));for(let i=11;i<=20;i++)g2.appendChild(new Option(i+': Ten and More',i));sel.appendChild(g1);sel.appendChild(g2)})();
+ for(let i=1;i<=10;i++)g1.appendChild(new Option('Number '+i,i,i===5,i===5));for(let i=11;i<=20;i++)g2.appendChild(new Option(i+': Ten and More',i));const g3=document.createElement('optgroup');g3.label='Reviews';for(let i=2;i<=10;i++)g3.appendChild(new Option(i===2?'Review 1 and 2':'Review 1 to '+i,'r'+i));sel.appendChild(g1);sel.appendChild(g3);sel.appendChild(g2)})();
 function componentCount(k){const save=slides;slides=[];CONTENT[k](1);const c=slides.length;slides=save;return c+2}
 function drawComponents(){
  $('components').innerHTML=[1,2].map(d=>`<div class="daygroup" data-day="${d}"${state.day!=='both'&&+state.day!==d?' hidden':''}>
@@ -1109,7 +1126,7 @@ function applyDay(v){state.day=v;setSeg('days',v);for(const g of document.queryS
 $('types').onclick=e=>{const b=e.target.closest('button');if(b)applyMode(b.dataset.v)};
 $('days').onclick=e=>{const b=e.target.closest('button');if(b)applyDay(b.dataset.v)};
 $('types').onkeydown=e=>segKeys(e,'types',applyMode);$('days').onkeydown=e=>segKeys(e,'days',applyDay);
-$('number').onchange=()=>{state.n=+$('number').value;state.q=null;syncQ();updateCounts();regenerate()};
+$('number').onchange=()=>{const v=$('number').value;state.rev=v[0]==='r';state.n=+(state.rev?v.slice(1):v);state.q=null;syncQ();updateCounts();regenerate()};
 $('qtoggle').onchange=e=>{state.q=e.target.checked;regenerate()};
 $('newset').onclick=()=>{state.seed++;$('setno').textContent=`New set ready · each press writes a fresh set for this lesson`;const k=index;regenerate();go(k)};
 $('components').onchange=e=>{const k=e.target.dataset.component;if(!k)return;e.target.checked?state.selected.add(k):state.selected.delete(k);regenerate()};
@@ -1118,12 +1135,12 @@ $('components').onclick=e=>{const all=e.target.dataset.all,none=e.target.dataset
 function showSummary(html,warn=false){const el=$('summary');el.innerHTML=html;el.classList.toggle('warn',warn)}
 function updateSummary(){if(!slides.length){showSummary('No components selected.',true);return}
  const per=[1,2].map(d=>slides.filter(s=>s.day===d).length),parts=[];if(per[0])parts.push(`Day 1: ${per[0]}`);if(per[1])parts.push(`Day 2: ${per[1]}`);
- showSummary(`<strong>${slides.length} slides</strong> · ${parts.join(' · ')}<br>${lvl()==='P'?'Number '+state.n:state.n+': Ten and More'} · ${MODE_LABEL[state.mode]}`)}
+ showSummary(`<strong>${slides.length} slides</strong> · ${parts.join(' · ')}<br>${LBL()} · ${MODE_LABEL[state.mode]}`)}
 
 /* ---------- Viewer ---------- */
 function regenerate(){const cur=slides[index],key=cur?`${cur.day}|${cur.sec}`:'';build();lastShown=-1;lastPresented=-1;
  const at=slides.findIndex(s=>s.sec&&`${s.day}|${s.sec}`===key);index=at>=0?at:Math.min(index,Math.max(0,slides.length-1));
- $('previewTitle').textContent=lvl()==='P'?`Number ${state.n} · ${MODE_LABEL[state.mode]}`:`${state.n}: Ten and More · ${MODE_LABEL[state.mode]}`;
+ $('previewTitle').textContent=`${LBL()} · ${MODE_LABEL[state.mode]}`;
  updateSummary();drawChips();drawThumbs();show()}
 const caption=s=>s.cap||'';
 let thumbObserver=null;
@@ -1172,7 +1189,7 @@ $('thumbs').onclick=e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.
 $('chips').onclick=e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)};
 $('export').onclick=exportPpt;
 /* Print teacher notes: every slide as a small picture with its notes and response type, ready to print or save as PDF. */
-function notesDoc(){const n=state.n,title=`Number ${n} · ${MODE_LABEL[state.mode]} · Teacher notes`;
+function notesDoc(){const n=state.n,title=`${LBL()} · ${MODE_LABEL[state.mode]} · Teacher notes`;
  const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
  let html='',lastDay=null,lastSec=null;
  slides.forEach((s,i)=>{if(!s.notes&&s.kind!=='act')return;
