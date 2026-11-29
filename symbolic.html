@@ -2208,7 +2208,13 @@ const BK_CSS=`.page{width:8.5in;height:11in;box-sizing:border-box;padding:.55in 
 .r{height:56px;margin-bottom:8px}.ex{font-size:19pt;font-weight:700;white-space:nowrap}
 .box{display:inline-block;width:.36in;height:.36in;border:2px solid #1F3A5F;vertical-align:-.07in;margin:0 2px}
 .ft{position:absolute;bottom:.3in;right:.6in;font-size:8pt;color:#66717C}`;
-function bkFrames(parts,cross){const tot=parts.reduce((x,y)=>x+y,0),five=tot<=5,c=tot<=10?24:17,nf=five?1:Math.max(1,Math.ceil(tot/10)),fw=5*c,out=[],cells=[];
+function bkFrames(parts,cross){
+ // v17: Break with 10 or more taken: the full ten frame gets one X, the ones taken get a slash
+ if(cross!=null&&parts[1]>=10){const left=parts[0],take=parts[1],tot=left+take,c=17,fw=5*c,out=[],ones=tot-10,takeOnes=take-10;
+  for(let f=0;f<2;f++){const x0=f*(fw+8);for(let j=0;j<10;j++){const x=x0+(j%5)*c,y=2+Math.floor(j/5)*c;out.push(`<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="#fff" stroke="#1F3A5F" stroke-width="1.1"/>`);
+    const has=f===0||j<ones;if(has){out.push(`<circle cx="${x+c/2}" cy="${y+c/2}" r="${c*.34}" fill="#A9B9CC"/>`);if(f===1&&j>=ones-takeOnes)out.push(`<path d="M${x+c-2} ${y+2} L${x+2} ${y+c-2}" stroke="#000" stroke-width="2.6"/>`)}}}
+  out.push(`<path d="M2 4 L${fw-2} ${2*c} M${fw-2} 4 L2 ${2*c}" stroke="#000" stroke-width="3"/>`);
+  const W=2*fw+8,H=2*c+4;return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${out.join('')}</svg>`}const tot=parts.reduce((x,y)=>x+y,0),five=tot<=5,c=tot<=10?24:17,nf=five?1:Math.max(1,Math.ceil(tot/10)),fw=5*c,out=[],cells=[];
  parts.forEach((n,i)=>{for(let k=0;k<n;k++)cells.push(i)});
  for(let f=0;f<nf;f++){const x0=f*(fw+8);for(let j=0;j<(five?5:10);j++){const x=x0+(j%5)*c,y=2+Math.floor(j/5)*c;out.push(`<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="#fff" stroke="#1F3A5F" stroke-width="1.1"/>`);
   const idx=f*10+j;if(idx<tot){const p=cells[idx],fill=cross!=null?'#A9B9CC':(p===0?'#1F3A5F':'#B9BEC4');out.push(`<circle cx="${x+c/2}" cy="${y+c/2}" r="${c*.34}" fill="${fill}"/>`);
