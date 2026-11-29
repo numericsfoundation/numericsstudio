@@ -7,7 +7,7 @@
  document.addEventListener('DOMContentLoaded',()=>{hide();new MutationObserver(hide).observe(document.body,{childList:true,subtree:true})});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[ps]$/i.test(e.key)){e.preventDefault();e.stopPropagation()}},true);
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a');if(bad(b)){e.preventDefault();e.stopImmediatePropagation()}},true);
-})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v53</title><style>
+})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v54</title><style>
 :root{--navy:#193957;--navy-2:#24496b;--green:#477c3c;--green-2:#3a6831;--cream:#f8f7f2;--muted:#687987;--line:#dce2e5;--bg:#eef1f2;--ink:#243747;--soft:#f5f7f7;--focus:#2f7fd0}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -511,9 +511,24 @@ function baseTen(d,teach){const n=state.n,mi={build:0,break:1,both:2}[state.mode
  items.forEach(k=>{const [q,a]=BT[k];
   act('structure',d,{q:[q],force:true,notes:teach?`Ask: ${q} Then tell the answer on the next slide.`:`Ask: ${q} Students answer.`,resp:teach?'echo':'choral',cap:`Base Ten: ${q}`});
   act('structure',d,{q:[q],force:true,big:a,notes:teach?`Tell: ${BTA[k]} Students say it with you.`:`Reveal: ${BTA[k]}`,resp:teach?'echo':'choral',cap:`Base Ten: ${BTA[k]}`})})}
+/* v54: Grade 1: number name, numeral, number structure and structure name for every number */
+const NWORD={10:'ten',11:'eleven',12:'twelve',13:'thirteen',14:'fourteen',15:'fifteen',16:'sixteen',17:'seventeen',18:'eighteen',19:'nineteen',20:'twenty'};
+const nStruct=v=>v===20?'10 and 10 more':`10 and ${v-10} more`;
+function fourWays(d,n){const rows=[['Number name',NWORD[n]],['Numeral',String(n)],['Number structure',nStruct(n)],['Structure name',pvName(n)]],ex=[];
+ rows.forEach(([a,b],i)=>{const y=2.45+i*.85;ex.push(Tx(.9,y,5.3,.7,[[run(a,28,false,NV)]],{align:'r'}),Tx(6.6,y,6.2,.7,[[run(b,36,true,GR)]],{align:'l'}))});
+ ex.push(Ln(6.35,2.5,6.35,5.75,'E3DED4',1.5));
+ act('structure',d,{q:[`This is ${n}.`],force:true,extra:ex,
+  notes:`Say each one, students repeat: The number name is ${NWORD[n]}. The numeral is ${n}. The number structure is ${nStruct(n)}. The structure name is ${pvName(n)}.`,resp:'echo',cap:`Four ways: ${n}`})}
+function fourAsk(d,n){const B=t=>[[run(t,54,true,GR)]];
+ [[`What is the numeral?`,[[run(NWORD[n],44,true,NV)]],B(String(n)),String(n)],
+  [`What is the number name?`,[[run(String(n),60,true,NV)]],B(NWORD[n]),NWORD[n]],
+  [`What is the number structure of ${n}?`,null,B(nStruct(n)+'.'),nStruct(n)],
+  [`What is the structure name of ${n}?`,null,B(pvName(n)+'.'),pvName(n)]].forEach(([q,show,ans,a])=>{
+  act('review',d,{q:[q],force:true,big:show||undefined,notes:`Ask: ${q} Students answer.`,resp:'choral',cap:`Name it: ${q}`});
+  act('review',d,{q:[q],force:true,big:ans,notes:`Reveal: ${a}.`,resp:'choral',cap:`Name it: ${a}`})})}
 function pvBundle(d,n){const t=Math.floor(n/10);if(!state.rev)baseTen(d,n===11);
  act('structure',d,{q:[t>1?'Bundle the full ten frames.':'Bundle the full ten frame.'],force:true,pc:teenFrames(.53,j=>j<n?{fill:NV}:null),notes:`Say: 10 ones make 1 ten. We bundle the full ten frame${t>1?'s':''}.`,resp:'echo',cap:'Bundle the ten'});
- act('structure',d,{q:[[run(`${n} is `,32,true,NV),run(pvName(n),38,true,GR),run('.',32,true,NV)]],force:true,pc:pvPic(n,.62),notes:`Say: ${n} is ${pvName(n)}. Students say it with you. The ten frame is now one ten rod; the ones stay in the ten frame.`,resp:'echo',cap:`${n} is ${pvName(n)}`})}
+ act('structure',d,{q:[[run(`${n} is `,32,true,NV),run(pvName(n),38,true,GR),run('.',32,true,NV)]],force:true,pc:pvPic(n,.62),notes:`Say: ${n} is ${pvName(n)}. Students say it with you. The ten frame is now one ten rod; the ones stay in the ten frame.`,resp:'echo',cap:`${n} is ${pvName(n)}`});fourWays(d,n)}
 function act(sec,day,o){const p=chrome(sec,day);
  const qOn=o.q&&(o.force||showQ());
  if(qOn)p.push(Tx(.7,1.18,11.93,1.25,o.q.map(l=>typeof l==='string'?[run(l,o.qSize||32,!o.qRegular,NV)]:l)));
@@ -716,6 +731,7 @@ function cRetrieval(d){const n=state.n,P=lvl()==='P',both=state.mode==='both';
     act('retrieval',d,{q,big,extra:thumbs(c===b,`It is ${b}.`),notes:c===b?`Thumbs up: ${n} take away ${a} is ${b}.`:`Thumbs down: ${n} take away ${a} is ${b}, not ${c}. Ask: How do you know?`,resp:'individual',cap:c===b?'👍':'👎 '+b})})}}
 }
 function cReview(d){const n=state.n,P=lvl()==='P',U=rodUnit(n),both=state.mode==='both';
+ if(!P&&!state.rev)fourAsk(d,n);
  const ops=both?[['build',5],['break',5]]:[[state.mode,10]];
  for(const [op,count] of ops){
   const reps=count===10?['c','c','c','c','u','u','u','r','r','r']:['c','c','u','r','r'];
@@ -1049,10 +1065,11 @@ const MIXREV=['structure','transform','review']; // v48: review Retrieval Practi
 function mixReview(sec,d){const R=state.n,LO=state.lo||1,runs={};state.top=R;
  for(let m=LO;m<=R;m++){state.n=m;const s0=slides.length;CONTENT[sec](d);runs[m]=slides.splice(s0)}state.n=R;state.top=0;
  const isBrk=u=>u.some(s=>/take away|^Break |^Take away| is left$/.test(s.cap||''));
- const unitsOf=m=>{let a=runs[m].slice();if(sec==='structure'){a=a.filter(s=>!/^This is |^All the parts|^\d+ and \d+ more$|^Base Ten|^Bundle the ten|^\d+ is \d+ tens? /.test(s.cap||''));const b=[];for(let j=0;j<a.length;j++){if(/^Parts of \d+$/.test(a[j].cap||'')&&lvl()==='G'){j++;continue}b.push(a[j])}a=b}const u=[];for(let j=0;j+1<a.length;j+=2)u.push([a[j],a[j+1]]);return u};
+ const unitsOf=m=>{let a=runs[m].slice();if(sec==='structure'){a=a.filter(s=>!/^This is |^All the parts|^\d+ and \d+ more$|^Base Ten|^Bundle the ten|^\d+ is \d+ tens? |^Four ways/.test(s.cap||''));const b=[];for(let j=0;j<a.length;j++){if(/^Parts of \d+$/.test(a[j].cap||'')&&lvl()==='G'){j++;continue}b.push(a[j])}a=b}const u=[];for(let j=0;j+1<a.length;j+=2)u.push([a[j],a[j+1]]);return u};
  const all={};for(let m=LO;m<=R;m++)all[m]=unitsOf(m);
  const target=all[R].length;
  if(sec==='structure'&&R>10)baseTen(d,false); // v53: Grade 1 reviews ask two Base Ten questions
+ if(sec==='review'&&R>10){const pick=LO+((R*3+({build:0,break:1,both:2}[state.mode]||0))%(R-LO+1));const keep=state.n;state.n=pick;fourAsk(d,pick);state.n=keep} // v54
  for(const brk of [false,true]){const lists={},idx={};let need=all[R].filter(u=>isBrk(u)===brk).length;
   for(let m=LO;m<=R;m++){lists[m]=all[m].filter(u=>isBrk(u)===brk);if(LO>1){const nz=lists[m].filter(u=>!/ and 0( make|$)|take away 0( is|$)/.test(u[0].cap||''));if(nz.length)lists[m]=nz}idx[m]=0}
   const order=[];for(let m=R;m>=LO;m--)if(lists[m].length)order.push(m);
