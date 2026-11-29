@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v47</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerics · Lesson Slide Generator v48</title><style>
 :root{--navy:#193957;--navy-2:#24496b;--green:#477c3c;--green-2:#3a6831;--cream:#f8f7f2;--muted:#687987;--line:#dce2e5;--bg:#eef1f2;--ink:#243747;--soft:#f5f7f7;--focus:#2f7fd0}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -1012,7 +1012,7 @@ const CONTENT={numerosity:cNumerosity,group:cGroup,visual:cVisual,structure:cStr
 /* v47: review lessons (Numbers 1 and 2, 1 to 3 ... 1 to 10). Structure, Transforming, Retrieval and Structure Review
    take their items from every number in the range, in turn, keeping each question and its reveal together;
    build items come before break items. The other components already mix amounts up to the top number. */
-const MIXREV=['structure','transform','retrieval','review'];
+const MIXREV=['structure','transform','review']; // v48: review Retrieval Practice is its own: What's the number?
 function mixReview(sec,d){const R=state.n,runs={};state.top=R;
  for(let m=1;m<=R;m++){state.n=m;const s0=slides.length;CONTENT[sec](d);runs[m]=slides.splice(s0)}state.n=R;state.top=0;
  const isBrk=u=>u.some(s=>/take away|^Break |^Take away| is left$/.test(s.cap||''));
@@ -1024,12 +1024,31 @@ function mixReview(sec,d){const R=state.n,runs={};state.top=R;
   const order=[];for(let m=R;m>=1;m--)if(lists[m].length)order.push(m);
   let k=0;while(need>0&&order.length){const m=order[k%order.length];const L=lists[m];slides.push(...L[idx[m]%L.length]);idx[m]++;need--;k++}}
 }
+/* v48: review lessons: Retrieval Practice asks "What's the number?" (students tell the number), wholes cycle from the top number down */
+function cRetrievalRev(d){const R=state.n,both=state.mode==='both';
+ const ops=both?[['build',5],['break',5]]:[[state.mode,10]];
+ for(const [op,count] of ops){const lists={},idx={};
+  for(let m=1;m<=R;m++){const as=op==='build'?(m===1?[1,0]:[...Array(m-1).keys()].map(x=>x+1)):(m===1?[1]:[...Array(m-1).keys()].map(x=>x+1));
+   lists[m]=take(as,count,R*59+m*7+(op==='build'?1:2));idx[m]=0}
+  const q=["What's the number?"];
+  for(let k=0;k<count;k++){const m=R-(k%R),a=lists[m][idx[m]++],b=m-a;
+   if(op==='build'){
+    const big=[[run(a,120,true,NV),run(' and ',48,false,NV),run(b,120,true,NV)]];
+    const big2=[[run(a,96,true,NV),run(' and ',38,false,NV),run(b,96,true,NV),run(' make ',38,false,NV),run(m,96,true,NV)]];
+    act('retrieval',d,{q,big,notes:"Ask: What's the number? Students tell the number. Give 3 seconds of think time.",resp:'choral',cap:`What's the number? ${a} and ${b}`});
+    act('retrieval',d,{q,big:big2,notes:`Reveal. Read the number sentence aloud: ${a} and ${b} make ${m}.`,resp:'choral',cap:`${a} and ${b} make ${m}`})}
+   else{
+    const big=[[run(m,120,true,NV),run(' take away ',48,false,NV),run(a,120,true,NV)]];
+    const big2=[[run(m,96,true,NV),run(' take away ',38,false,NV),run(a,96,true,NV),run(' is ',38,false,NV),run(b,96,true,NV)]];
+    act('retrieval',d,{q,big,notes:"Ask: What's the number? Students tell the number. Give 3 seconds of think time.",resp:'choral',cap:`What's the number? ${m} take away ${a}`});
+    act('retrieval',d,{q,big:big2,notes:`Reveal. Read the number sentence aloud: ${m} take away ${a} is ${b}.`,resp:'choral',cap:`${m} take away ${a} is ${b}`})}}}
+}
 function build(){slides=[];const days=state.day==='both'?[1,2]:[+state.day];
  titleSlide();
  for(const d of days){coverSlide(d);const chosen=DAYS[d].filter(k=>state.selected.has(k));
   if(!chosen.length)continue;
   pathSlide(d,DAYS[d].indexOf(chosen[0]));
-  chosen.forEach((sec,ci)=>{sectionSlide(sec,d,tagFor(sec));if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
+  chosen.forEach((sec,ci)=>{sectionSlide(sec,d,tagFor(sec));if(state.rev&&sec==='retrieval')cRetrievalRev(d);else if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
  return slides}
