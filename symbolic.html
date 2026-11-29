@@ -405,6 +405,7 @@ Select addition or subtraction facts, then generate printable practice sheets or
     <button class="modeBtn" type="button" id="modeFlash" onclick="setMode('flashcards')">Flashcards with answer backs</button>
     <button class="modeBtn" type="button" id="modeMatching" onclick="setMode('matching')">Matching Cards</button>
     <button class="modeBtn" type="button" id="modeBB" onclick="setMode('bb')">Build and Break Within a Number</button>
+    <button class="modeBtn" type="button" id="modeBK" onclick="setMode('booklet')">Practice Booklet</button>
   </div>
 
   <div id="matchingOptions" class="designCard" style="display:none;max-width:700px;margin:16px auto 0">
@@ -609,6 +610,36 @@ body.bbMode .section.bbKeep > :not(.modeRow):not(.sectionTitle){display:none}
 .bbLand .bbSent{gap:5px;font-size:10px}
 .bbLand .bbBx{width:27px;height:25px;font-size:14px}
 </style>
+
+<style>
+#bkPanel{display:none;max-width:1100px;margin:0 auto 18px}
+body.bkMode #bkPanel{display:block}
+body.bkMode .section{display:none}
+body.bkMode .section.bbKeep{display:block}
+body.bkMode .section.bbKeep > :not(.modeRow):not(.sectionTitle){display:none}
+#bkPanel .bkCard{background:#fff;border-radius:10px;box-shadow:0 3px 14px rgba(0,0,0,.08);border:1px solid #e6e2da;padding:20px 24px 26px;margin-bottom:20px}
+#bkPanel h2{margin:0 0 4px;color:#1F3A5F;font-size:22px}#bkPanel .bkSub{color:#66717C;font-size:14px;margin-bottom:14px}
+#bkPanel .bkBar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:12px}
+#bkPanel select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #cfd6dc}
+#bkPanel .bkPills button{font:inherit;padding:8px 14px;border:1px solid #cfd6dc;background:#fff;border-radius:8px;cursor:pointer;margin-right:6px}
+#bkPanel .bkPills button.on{background:#2F6B6E;color:#fff;border-color:#2F6B6E}
+#bkPanel .bkGo{font:inherit;font-weight:700;padding:10px 18px;border:0;border-radius:8px;background:#1F3A5F;color:#fff;cursor:pointer}
+#bkPreview{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;background:#eef1f2;border-radius:10px;padding:14px;max-height:760px;overflow:auto}
+#bkPreview .bkThumb{width:340px;height:440px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#bkPreview .bkThumb > .page{transform:scale(.4166);transform-origin:0 0}
+</style>
+<div id="bkPanel">
+  <div class="bkCard">
+    <h2>Practice Booklet</h2>
+    <div class="bkSub">One booklet for each lesson: cubes, then ten frames (five path within 5), then the parts, then symbols only. 12 problems per page; print double sided.</div>
+    <div class="bkBar">
+      <label>Lesson <select id="bkNum"></select></label>
+      <div class="bkPills" id="bkSkill"><button type="button" data-v="build" class="on">Build</button><button type="button" data-v="break">Break</button><button type="button" data-v="both">Build and Break</button></div>
+      <button type="button" class="bkGo" onclick="bkCreate()">Create PDF</button>
+    </div>
+    <div id="bkPreview"></div>
+  </div>
+</div>
 
 <div id="bbPanel">
   <div class="bbCard">
@@ -1205,6 +1236,8 @@ function setMode(m){
   document.getElementById("matchingOptions").style.display = m === "matching" ? "block" : "none"
   document.getElementById("modeBB").classList.toggle("active", m === "bb")
   document.body.classList.toggle("bbMode", m === "bb")
+  document.getElementById("modeBK").classList.toggle("active", m === "booklet")
+  document.body.classList.toggle("bkMode", m === "booklet")
   document.getElementById("pptOptions").style.display = m === "ppt" ? "block" : "none"
   document.getElementById("pageCountLabel").textContent = m === "ppt" ? "Number of slide groups" : "Number of pages"
   document.getElementById("qppLabel").textContent = m === "ppt" ? "Slides per group" : "Questions per page"
@@ -2158,6 +2191,62 @@ buildAdditionTable()
 buildSubtractionTable()
 updateHint()
 refreshSelections()
+/* ===== Practice Booklet (Grade 1 symbolic practice): v15 ===== */
+const BK_CSS=`.page{width:8.5in;height:11in;box-sizing:border-box;padding:.55in .6in .5in;page-break-after:always;position:relative;font-family:'Century Gothic','Questrial',Arial,sans-serif;color:#1F3A5F;background:#fff}
+.cover{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.cover .big{font-size:54pt;font-weight:700;color:#355E3B}.cover .sub{font-size:22pt;font-weight:700;margin-top:10px}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid #D8CFC2;padding-bottom:6px;margin-bottom:10px}
+.t{font-size:15pt;font-weight:700;white-space:nowrap}.s{font-size:10.5pt;color:#66717C;margin-top:2px}
+.nm{font-size:10.5pt;color:#66717C;white-space:nowrap}.nm span{display:inline-block;width:1.2in;border-bottom:1px solid #999;margin:0 10px 0 4px}
+.strip{border:1.5px solid #D8CFC2;border-radius:8px;padding:6px 8px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center}
+.sl{font-size:10pt;font-weight:700;color:#355E3B;width:100%;text-align:center;margin-bottom:2px}
+.pr{display:inline-flex;border:1.5px solid #1F3A5F;font-size:11pt}.pr b{display:inline-block;min-width:.24in;text-align:center;padding:1px 3px;background:#fff}.pr b+b{border-left:1.5px solid #1F3A5F;background:#C9CDD2}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 .25in}
+.it{height:2.25in;display:flex;flex-direction:column;justify-content:center;border-bottom:1px dotted #E3DED4;padding-left:.1in}
+.tight .it{height:2.05in}
+.r{height:56px;margin-bottom:8px}.ex{font-size:19pt;font-weight:700;white-space:nowrap}
+.box{display:inline-block;width:.36in;height:.36in;border:2px solid #1F3A5F;vertical-align:-.07in;margin:0 2px}
+.ft{position:absolute;bottom:.3in;right:.6in;font-size:8pt;color:#66717C}`;
+function bkFrames(parts,cross){const tot=parts.reduce((x,y)=>x+y,0),five=tot<=5,c=tot<=10?24:17,nf=five?1:Math.max(1,Math.ceil(tot/10)),fw=5*c,out=[],cells=[];
+ parts.forEach((n,i)=>{for(let k=0;k<n;k++)cells.push(i)});
+ for(let f=0;f<nf;f++){const x0=f*(fw+8);for(let j=0;j<(five?5:10);j++){const x=x0+(j%5)*c,y=2+Math.floor(j/5)*c;out.push(`<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="#fff" stroke="#1F3A5F" stroke-width="1.1"/>`);
+  const idx=f*10+j;if(idx<tot){const p=cells[idx],fill=cross!=null?'#A9B9CC':(p===0?'#1F3A5F':'#B9BEC4');out.push(`<circle cx="${x+c/2}" cy="${y+c/2}" r="${c*.34}" fill="${fill}"/>`);
+   if(cross===p)out.push(`<path d="M${x+c-2} ${y+2} L${x+2} ${y+c-2}" stroke="#000" stroke-width="2.6"/>`)}}}
+ const W=nf*fw+(nf-1)*8,H=five?c+4:2*c+4;return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${out.join('')}</svg>`}
+const BKBOX='<span class="box"></span>';
+function bkCombos(n){const g=[];for(let a=n;a>=Math.ceil(n/2);a--)g.push([a,n-a]);
+ if(n>10)return g.filter(([a,b])=>b>0).concat([[n,0]]); // teens: every combination down to half, greater part first, the 0 fact last
+ const main=g.filter(([a,b])=>b>0),turn=main.filter(([a,b])=>a!==b).map(([a,b])=>[b,a]);return main.concat(turn,[[n,0],[0,n]])}
+function bkItem(n,op,a,b,k,pics){let r='',ex;
+ if(op==='build'){if(pics)r=bkFrames([a,b]);ex=n<15?`${a} + ${BKBOX}`:(k%2===0?`${a} + ${b} = ${BKBOX}`:`${BKBOX} = ${a} + ${b}`)}
+ else{if(pics)r=bkFrames([b,a],1);ex=n<15?`${n} − ${a} &nbsp;${BKBOX}`:(k%2===0?`${n} − ${a} = ${BKBOX}`:`${BKBOX} = ${n} − ${a}`)}
+ return `<div class="it">${pics?'<div class="r">'+r+'</div>':''}<div class="ex">${ex}</div></div>`}
+function bkStrip(n){return `<div class="strip"><div class="sl">The parts of ${n}</div>${[...Array(n+1).keys()].reverse().filter(a=>a>=n-a).map(a=>`<span class="pr"><b>${a}</b><b>${n-a}</b></span>`).join('')}</div>`}
+function bkSection(wholes,op,title,pics,note,strip){let seq=[];
+ for(const n of wholes){const cs=bkCombos(n);seq=seq.concat(op==='both'?cs.flatMap(([a,b])=>[['build',n,a,b],['break',n,a,b]]):cs.map(([a,b])=>[op,n,a,b]))}
+ const per=12,np=Math.max(1,Math.ceil(seq.length/per)),full=[];while(full.length<np*per)full.push(...seq);const pages=[];
+ for(let p=0;p<np;p++){const its=full.slice(p*per,(p+1)*per);let cols='';
+  for(let c=0;c<3;c++)cols+='<div class="col">'+its.filter((_,i)=>i%3===c).map((it,r)=>bkItem(it[1],it[0],it[2],it[3],p*per+r*3+c,pics)).join('')+'</div>';
+  pages.push(`<div class="page"><div class="hd"><div><div class="t">${title}</div><div class="s">${note}</div></div><div class="nm">Name <span></span> Date <span></span></div></div>${strip?bkStrip(wholes[0]):''}<div class="cols${strip?' tight':''}">${cols}</div><div class="ft">© 2026 Numerics. All rights reserved.</div></div>`)}
+ return pages}
+function bkBooklet(sel,op){const rev=String(sel).includes('-'),[lo,hi]=rev?sel.split('-').map(Number):[+sel,+sel],wholes=[];for(let w=lo;w<=hi;w++)wholes.push(w);
+ const name=({build:'Build',break:'Break',both:'Build and Break'})[op]+' '+(rev?`${lo} to ${hi}`:hi),small=hi<=5;
+ let pages=[`<div class="page cover"><div class="sub">Symbolic Practice</div><div class="big">${name}</div><div class="sub" style="font-weight:400;margin-top:40px">Name ____________________</div></div>`];
+ pages=pages.concat(bkSection(wholes,op,`${name} · Build it with cubes`,false,'Build and break each one with cubes or counters. Then write the answer.'));
+ pages=pages.concat(bkSection(wholes,op,`${name} · With ${small?'the five path':'ten frames'}`,true,`Use the ${small?'five path':'ten frames'} to help you.`));
+ if(!rev)pages=pages.concat(bkSection(wholes,op,`${name} · With the parts`,false,'Use the parts at the top to help you.',true));
+ pages=pages.concat(bkSection(wholes,op,name,false,'Write the answer.'));
+ return {name,pages}}
+let bkOp='build';
+function bkRender(){const b=bkBooklet(document.getElementById('bkNum').value,bkOp);document.getElementById('bkPreview').innerHTML=b.pages.map(p=>`<div class="bkThumb">${p}</div>`).join('')}
+function bkCreate(){const b=bkBooklet(document.getElementById('bkNum').value,bkOp);
+ const doc=`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Numerics Practice Booklet</title><style>@page{size:8.5in 11in;margin:0}body{margin:0}${BK_CSS}</style></head><body>${b.pages.join('')}</body></html>`;
+ openPrintWindow('',doc,'Numerics_Practice_Booklet_'+b.name.replace(/ /g,'_')+'.html')}
+(function(){const st=document.createElement('style');st.textContent='#bkPreview '+BK_CSS.replace(/}\s*/g,'}\n#bkPreview ').replace(/#bkPreview $/,'');document.head.appendChild(st);
+ const sel=document.getElementById('bkNum');for(let n=3;n<=20;n++)sel.appendChild(new Option(String(n),String(n)));
+ [['11-15','Review 11 to 15'],['11-17','Review 11 to 17'],['15-19','Review 15 to 19'],['11-19','Review 11 to 19']].forEach(([v,t])=>sel.appendChild(new Option(t,v)));
+ sel.onchange=bkRender;document.querySelectorAll('#bkSkill button').forEach(btn=>btn.onclick=()=>{bkOp=btn.dataset.v;document.querySelectorAll('#bkSkill button').forEach(x=>x.classList.toggle('on',x===btn));bkRender()});bkRender()})();
+
 </script>
 
 <footer class="nxcopy" style="text-align:center;color:#66717C;font-size:12px;padding:18px 0 22px;font-family:inherit;clear:both">© 2026 Numerics. All rights reserved.</footer></body>
