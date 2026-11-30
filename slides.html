@@ -519,11 +519,11 @@ const BT=[["What is a number system?",[[run('A number system is a way to organiz
  ["What is a digit?",[[run('A digit is a symbol',44,true,GR)],[run('we use to write numerals.',44,true,GR)]]],
  ["How many digits are there?",[[run('10',66,true,GR)]]],
  ["What are the digits?",[[run('0  1  2  3  4  5  6  7  8  9',60,true,GR)]]],
- ["What is a numeral?",[[run('A numeral is a symbol that represents',36,true,GR)],[run('a number of items without having to draw them',36,true,GR)],[run('or print the words for the count.',36,true,GR)]]],
+ ["What is a numeral?",[[run('A numeral is a symbol',44,true,GR)],[run('that names a number.',44,true,GR)]]],
  ["Why do we have digits?",[[run('We have digits so we can show numbers',40,true,GR)],[run('without having to draw them.',40,true,GR)]],'hundred'],
  ["Why is 10 not a digit?",[[run('10 has two digits: ',42,true,NV),run('1',52,true,GR),run(' and ',42,false,NV),run('0',52,true,GR),run('.',42,true,NV)]]],
  ["What is 10?",[[run('A numeral',54,true,GR)]]]];
-const BTA=["A number system is a way to organize numbers so they are easier to use.","Base Ten","We bundle at every ten.","A digit is a symbol we use to write numerals.","10","0 1 2 3 4 5 6 7 8 9","A numeral is a symbol that represents a number of items without having to draw them or print the words for the count.","We have digits so we can show numbers without having to draw them. Imagine drawing 100 instead of writing it.","10 has two digits: 1 and 0.","A numeral"];
+const BTA=["A number system is a way to organize numbers so they are easier to use.","Base Ten","We bundle at every ten.","A digit is a symbol we use to write numerals.","10","0 1 2 3 4 5 6 7 8 9","A numeral is a symbol that names a number.","We have digits so we can show numbers without having to draw them. Imagine drawing 100 instead of writing it.","10 has two digits: 1 and 0.","A numeral"];
 function baseTen(d,teach,all){const n=state.n,mi={build:0,break:1,both:2}[state.mode]||0;
  const L=BT.length,items=teach||all?[...Array(L).keys()]:(()=>{const st=((n-12)*2+mi*2+(state.rev?(state.lo||0)+n:0))%L;return [st,(st+1)%L]})();
  const hundred=()=>{const c=.2,p=[];for(let i=0;i<100;i++)p.push(Rc((i%10)*c,Math.floor(i/10)*c,c,c,{fill:YL,line:NV,lw:.8}));return hcat([pic(p,10*c,10*c),pic([Tx(0,0,3.6,2,[[run('one hundred',40,true,NV)]])],3.6,2),pic([Tx(0,0,2.6,2,[[run('100',96,true,GR)]])],2.6,2)],.7)}; // v66: picture, number words, numeral
@@ -1514,7 +1514,7 @@ function tRetrievalT(d){const both=state.mode==='both',R=tR(),lo=state.n,hi=stat
    if(!used.has(it.key))break}
   used.add(it.key);
   if(kind===0){const {ex,w}=it,ok=v100ok(w);
-   act('retrieval',d,{extra:slotS(ex,{size:130,wordSize:70,green:false},2.2,2.4),notes:`Say: ${T} tens or not ${T} tens? Think. Use your thumbs. Show me. Check: ${ex.join(' ')} is ${w}: ${ok?'thumbs up':'thumbs down'}.`,resp:'individual',cap:`${ex.join(' ')}: ${T} tens or not?`})}
+   act('retrieval',d,{extra:slotS(ex,{size:130,wordSize:70,green:false},2.2,2.4),notes:`Say: ${T} tens or not ${T} tens? Think. Use your thumbs. Show me. Check: ${ex.join(' ')} is ${w}: ${ok?'thumbs up':'thumbs down'}. Teacher note: ${T} tens means the whole, fully bundled, is ${T} tens and some ones (${lo} to ${hi}).`,resp:'individual',cap:`${ex.join(' ')}: ${T} tens or not?`})}
   else{const {v,a,b}=it,k1=seq.slice(0,i).filter(x=>x[0]===1).length,left=k1>=Math.ceil(n1/2); // v85 (Laurie): What is the whole? The whole on the right, then on the left
    const ex=op==='build'?(left?['□','=',a,'+',b]:[a,'+',b,'=','□']):(left?[b,'=','□','−',a]:['□','−',a,'=',b]),full=ex.map(x=>x==='□'?v:x),gi=ex.indexOf('□');
    act('retrieval',d,{q:['What is the whole?'],force:true,extra:slotS(ex,{size:110,wordSize:64,green:false},2.4,2.4),notes:`Ask: What is the whole? Think. Use your whiteboard. Show me. (${v})`,resp:'whiteboard',cap:`What is the whole? ${ex.join(' ')}`});
