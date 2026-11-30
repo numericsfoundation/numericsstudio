@@ -543,11 +543,8 @@ function fourWays(d,n){const rows=[['Number name',NWORD[n]],['Numeral',String(n)
   rows.slice(0,upto).forEach(([a,b],i)=>{const y=2.45+i*.85;ex.push(Tx(.9,y,5.3,.7,[[run(a,28,false,NV)]],{align:'r'}),Tx(6.6,y,6.2,.7,[[run(b,36,true,GR)]],{align:'l'}))});
   act('structure',d,{q:[`This is ${n}.`],force:true,extra:ex,notes:`Say: ${say[upto-1]} Students repeat.`,resp:'echo',cap:upto<4?`Four ways (${upto}): ${n}`:`Four ways: ${n}`})}}
 /* v100 (Laurie): structure squares with a question everyone answers: thumbs up or thumbs down */
-function thumbsAsk(d,n){const sq=.3,pc=v=>{const t=Math.floor(v/10),k=v%10,p=[];for(let f=0;f<t;f++)for(let i=0;i<10;i++)p.push(Rc(f*sq*1.6,i*sq,sq,sq,{fill:YL,line:NV,lw:1.2}));for(let i=0;i<k;i++)p.push(Rc(t*sq*1.6+sq*.8+Math.floor(i/5)*sq*1.4,(9-i%5)*sq*1.0+(i%5?-(i%5)*sq*.25:0),sq,sq,{fill:YL,line:NV,lw:1.2}));return pic(p,t*sq*1.6+sq*.8+Math.ceil(k/5)*sq*1.4,10*sq)};
- const other=n<19?n+1:n-1,items=[n,other,n];
- items.forEach(v=>{const yes=v===n,q=[`Is this ${n}?`,'Thumbs up or thumbs down.'];
-  act('review',d,{q,force:true,pc:pc(v),notes:`Ask: Is this ${n}? Show me thumbs up or thumbs down.`,resp:'choral',cap:`Is this ${n}? (${v})`});
-  act('review',d,{q,force:true,pc:pc(v),pill:[yes?`Yes. ${pvName(v)} is ${v}.`:`No. ${pvName(v)} is ${v}.`,yes?'fill':'green'],notes:yes?`Thumbs up. ${pvName(v)} is ${v}.`:`Thumbs down. ${pvName(v)} is ${v}, not ${n}.`,resp:'choral',cap:`${yes?'Yes':'No'}: ${pvName(v)} is ${v}`})})}
+function thumbsAsk(d,n){ /* v102 (Laurie): counters in ten frames; one slide each; the teacher confirms */
+ const other=n<19?n+1:n-1;[n,other,n].forEach(v=>act('review',d,{q:[`Is this ${n}?`,'Thumbs up or thumbs down.'],force:true,pc:cfr(2,j=>j<v?{fill:j<10?RD:YL}:null,.62),notes:`Students show thumbs up or thumbs down. You confirm: ${v===n?`yes, 10 and ${n-10} make ${n}`:`no, this is ${v}`}.`,resp:'choral',cap:`Is this ${n}? (${v})`}))}
 function fourAsk(d,n){if(T2())return fourAskT(d,n); // v58: name, numeral, structure (squares that bundle), structure name build up into a four-square
  const cells=[[.9,2.5,'Number name'],[6.83,2.5,'Numeral'],[.9,4.5,'Structure'],[6.83,4.5,'Structure name']],W4=5.6,H4=1.9;
  const content=[[[run(NWORD[n],48,true,NV)]],[[run(String(n),64,true,GR)]],null,[[run(pvName(n),40,true,GR)]]];
@@ -771,7 +768,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  const sym=n>=15;
  /* v100 (Laurie): one representation, two ten frames with counters. Watch the counter move on the screen, then students move theirs. */
  const C=.62,ctr=(a,cross)=>{const p=[],X2=2*C+.55;for(const fx of [0,X2])for(let c=0;c<10;c++)p.push(Rc(fx+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
-   for(let q=0;q<n;q++){const inA=q<a,cell=inA?q:n-1-q,x=(inA?0:X2)+(cell%2)*C,y=Math.floor(cell/2)*C;p.push(...token(x,y,C,{fill:inA?RD:YL,id:'ctr'+q}));if(cross&&cross(q,inA))p.push(Ln(x+C*.2,y+C*.2,x+C*.8,y+C*.8,RD,3),Ln(x+C*.8,y+C*.2,x+C*.2,y+C*.8,RD,3))}
+   for(let q=0;q<n;q++){const inA=q<a,cell=inA?q:n-1-q,x=(inA?0:X2)+(cell%2)*C,y=Math.floor(cell/2)*C;if(cross&&cross(q,inA))continue;p.push(...token(x,y,C,{fill:inA?RD:YL,id:'ctr'+q}))} /* v102: taken counters come off (no Xs) */
    return pic(p,X2+2*C,5*C)};
  const say=(a,b)=>sym?plusS(a,b,n):addS(a,b,n);
  for(const op of ops){
@@ -780,10 +777,9 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
    back.forEach(a=>act('structure',d,{q:[`We can build ${n}.`,'Watch. Move 1 counter back.'],force:true,pc:ctr(a),s:say(a,n-a),notes:`Move 1 counter back. Students move theirs. Say it together: ${say(a,n-a).join(' ')}.`,resp:'choral',cap:`back: ${say(a,n-a).join(' ')}`}))}
   else for(const j of [k,10]){const b=n-j,cr=(q,inA)=>j===10?inA:!inA,S=sym?minusS(n,j,b):subS(n,j,b);
    act('structure',d,{q:[`We can break ${n}.`,`Take away ${j}.`],force:true,pc:ctr(10),s:sym?minusS(n,j):subS(n,j),notes:`We do. Students build ${n} with their counters. Ask: If we take away ${j}, what is left?`,resp:'choral',cap:`${n} take away ${j}`});
-   act('structure',d,{q:[`We can break ${n}.`,`Take away ${j}.`],force:true,pc:ctr(10,cr),s:S,notes:`Watch: the ${j===10?'full ten frame':`${j} in the second frame`} ${j===1?'is':'are'} taken away. Students take theirs away. Say it together: ${S.join(' ')}.`,resp:'choral',cap:S.join(' ')})}}
- {const WQ=[`Fill ${n} on your ten frame board.`,sym?'Write the equation on the next line.':`Write ${n} on the next line.`],WS=sym?plusS(10,k,n):[n];
- act('structure',d,{q:WQ,force:true,notes:`You do. Say: Fill ${n} on your ten frame board. Turn your board over. ${WQ[1]} Hold up your board.`,resp:'whiteboard',cap:`You do: fill ${n}`});
- act('structure',d,{q:WQ,force:true,pc:ctr(10),s:WS,notes:'Watch the boards. Put a check next to each correct answer.',resp:'whiteboard',cap:`${n} on the ten frame board`})}
+   act('structure',d,{q:[`We can break ${n}.`,`Take away ${j}.`],force:true,pc:ctr(10,cr),s:S,notes:`Watch: the ${j===10?'full ten frame':`${j} in the second frame`} ${j===1?'comes':'come'} off. Students take theirs off. Say it together: ${S.join(' ')}.`,resp:'choral',cap:S.join(' ')})}}
+ {const WQ=[`Fill ${n} on your ten frame board.`,sym?`Write 10 + ${k} = ${n} under it.`:`Write 10 and ${k} under it.`];
+ act('structure',d,{q:WQ,force:true,notes:`You do. Say: Fill ${n} on your ten frame board. ${WQ[1]} Hold up your board. Check each board: confirm or correct.`,resp:'whiteboard',cap:`You do: fill ${n}`})} /* v102: no check slide; the teacher checks the boards */
  /* v100: no base ten questions (taken out) */
 }
 /* v45: Transforming never uses a part of 0 (nothing to work out). Numbers 1 and 2 use wholes of 2 and 3. Items are [whole, part]. */
@@ -865,10 +861,11 @@ function cReview(d){if(!R9())return cReview_97.apply(this,arguments);const n=sta
  if(!P&&!state.rev)thumbsAsk(d,n); /* v100 */
  const ops=!P?(both?[['build',3],['break',3]]:[[state.mode,4]]):both?[['build',5],['break',5]]:[[state.mode,10]]; /* v98 (Laurie, small-group trial): Grade 1 review is shorter */
  for(const [op,count] of ops){
-  const reps=!P?(count===4?['f','r','b','s']:['f','b','s']):count===10?['c','c','c','c','u','u','u','r','r','r']:['c','c','u','r','r']; // v55: Grade 1 cubes in frames, rods, bond, then symbols
+  const reps=!P?(count===4?['f','f','s','s']:['f','f','s']) /* v102: ten frames and symbols only (no rods or bonds) */:count===10?['c','c','c','c','u','u','u','r','r','r']:['c','c','u','r','r']; // v55: Grade 1 cubes in frames, rods, bond, then symbols
   const list=op==='build'?(P?[...Array(n).keys()].map(x=>x+1).filter(a=>a<n||n===1):Array.from({length:n-10},(_,i)=>10+i)):(P?[...Array(n).keys()].map(x=>x+1):Array.from({length:n-10},(_,i)=>i+1));
   let vals=take(list.length?list:[n],count,n*53+(op==='build'?5:6));
-  if(!P){const base=op==='build'?[...new Set([...Array.from({length:n-10},(_,i)=>10+i),9,8])]:[...new Set([...Array.from({length:n-10},(_,i)=>i+1),n-9,n-8])],pr=take(base,Math.ceil(count/2),n*59+(op==='build'?5:6));vals=pr.flatMap(a=>[a,n-a]).slice(0,count)} // v56: each part, then its turnaround
+  if(!P&&op==='break'){vals=take([...new Set([1,2,3,...Array.from({length:n-10},(_,i)=>i+1)].filter(a=>a<n-a)),10],count,n*59+6)} /* v102: take away a small part (or the full ten) */
+  else if(!P){const base=op==='build'?[...new Set([...Array.from({length:n-10},(_,i)=>10+i),9,8])]:[...new Set([...Array.from({length:n-10},(_,i)=>i+1),n-9,n-8])],pr=take(base,Math.ceil(count/2),n*59+(op==='build'?5:6));vals=pr.flatMap(a=>[a,n-a]).slice(0,count)} // v56: each part, then its turnaround
   vals.forEach((a,i)=>{const rep=reps[i],b=n-a;
    if(op==='build'){const q=[`The number is ${n}.`,'Here is one part. What is the other part?'];
     const pc=on=>rep==='s'?null:rep==='b'?bondPic(n,a,on?b:'?'):rep==='f'?cubeFr(n,j=>j<a?{fill:RD}:on&&j<n?{fill:YL}:null):rep==='c'?(P?pAmount(n,j=>j<a?{fill:RD}:on?{fill:YL}:null,{outline:n}):teenFrames(.53,j=>j<a?{fill:RD}:on&&j<n?{fill:YL}:null))
@@ -957,7 +954,7 @@ function cContext(d){if(!R9())return cContext_97.apply(this,arguments);const n=s
  if(true){
   const types=!P?(mode==='build'?['join','join']:brk?['left','left']:['join','left']) /* v98 (Laurie, small-group trial): one kind of story, two stories */:mode==='build'?rot(BUILD,n+state.seed).slice(0,3):brk?rot(BREAK,n+state.seed).slice(0,3):[rot(BUILD,n+state.seed)[0],rot(BREAK,n+state.seed)[0],rot(BUILD,n+state.seed)[1]];
   let wholes=!P?[n,ri(11,n),ri(11,n)]:small5?[Math.max(2,n),ri(2,top),ri(2,top)]:[top,top>=4?ri(Math.max(2,Math.ceil(top/2)),top-1):ri(2,top),ri(2,top)];if(small5&&wholes[1]===wholes[2]&&top>2)wholes[2]=wholes[2]===top?ri(2,top-1):top;wholes=mix(wholes,n*3+1+SD);
-  types.forEach((type,k)=>{const w=wholes[k],a=w>=2?pickA(w):1,o=nextObj(),S=storyProblem(type,w,a,o);
+  types.forEach((type,k)=>{const w=wholes[k],a=!P&&type==='left'?[1,2,3][(k+n+state.seed)%3]:w>=2?pickA(w):1 /* v102: take away the small part (1, 2 or 3) */,o=nextObj(),S=storyProblem(type,w,a,o);
    const text=on=>[...S.L.map(l=>[run(l,26,false,NV)]),[run(S.Q,26,true,GR)]];
    act('context',d,{text:text(false),pc:F(w,S.p0),notes:`Number Stories, problem ${k+1}. Read it together. Turn and talk: What do we know? What do we need to find out?`,resp:'talk',cap:`Story ${k+1}`});
    act('context',d,{text:text(true),pc:F(w,S.p1),notes:'Show it. Turn and talk: How many? How do you know?',resp:'talk',cap:`Story ${k+1}: show it`});
@@ -1053,7 +1050,7 @@ function cContext(d){if(!R9())return cContext_97.apply(this,arguments);const n=s
 /* v59: Grade 1 compare: each amount is shown in ten frames with its pictures; the pictures move onto divided bars
    (red and yellow squares); then the pictures and the dividing lines leave, so only the bars and numerals stay.
    The same ids carry through, so the pictures morph and the bars never move. */
-function compareG(d,n,nextObj,ri){const lo=Math.max(6,n-8),CA=RD,CB=YL,G2=T2();
+function compareG(d,n,nextObj,ri){if(R9())return rCompare(d,n,nextObj,ri);const lo=Math.max(6,n-8),CA=RD,CB=YL,G2=T2();
  [true].forEach((more,k)=>{const oA=nextObj(),pool=OBJ /* v97 (Laurie): one compare, one slide that builds */.filter(o=>o[0]!==oA[0]&&CAT[o[0]]===CAT[oA[0]]&&!UNFAMILIAR.has(o[0])&&!NOPIC.has(o[0])),oB=pool.length?pool[(n*7+k*3+state.seed)%pool.length]:nextObj(),A=oA[0],B=oB[0];
   let a=G2?ri(n,Math.min(n+9,state.n>=100?100:n+9)):ri(Math.max(lo,10),n),b=a;while(b===a&&!(G2&&n>=100))b=G2?ri(n,n+9):ri(lo,n);if(G2&&n>=100)b=ri(90,99); // v82: Grade 2 compares numbers of the decade
   const big=Math.max(a,b),small=Math.min(a,b),diff=big-small,bigName=a>b?A:B,smallName=a>b?B:A,L0=2.9;
@@ -1491,7 +1488,7 @@ function tStructureT(d){if(!R9())return tStructureT_97.apply(this,arguments);con
  {const v=nums[2]||nums[1]||nums[0],t=Math.floor(v/10),k=v%10; /* v99: you do */
   const WQ=[`Show ${v} on your place value board.`,'Write the equation.']; /* v99: place value whiteboard (tens space, ones ten frame, a line) */
   act('structure',d,{q:WQ,force:true,notes:`You do. Say: Show ${v} on your place value board. Draw a line for each ten and fill the ones. Write the equation. Show a partner.`,resp:'whiteboard',cap:`You do: draw ${v}`});
-  act('structure',d,{q:WQ,force:true,pc:pvPic(v,.7),s:v===100?null:plusS(10*t,k,v),notes:`Check your board. ${v} is ${pvName(v)}. Then wipe.`,resp:'whiteboard',cap:`${v} is ${pvName(v)}`})}
+  /* v102: no check slide; the teacher checks the boards */}
  /* v100: base ten questions taken out */}
 function tMixBrk(v){return tMix(v,YL,NV,0,1)}
 /* v81 (Laurie): Grade 2 Transforming is bundling and unbundling. 24 is 24 ones (S0), 10 + 14 (S1) or 20 + 4 (S2).
@@ -1512,7 +1509,8 @@ function tTransformT(d){const n=state.n,both=state.mode==='both';let plan=both?[
 function wbRoutine(d,sec){const W=['Write it on the next line.','Hold up your board.','Teacher checks.'],bw=3.9,gap=.35,p=[];
  W.forEach((w,i)=>{const x=i*(bw+gap);p.push(Rc(x,0,bw,1.5,{fill:WH,line:NV,lw:2,r:.18}),Tx(x,.08,bw,.55,[[run(i+1,26,true,GR)]]),Tx(x,.6,bw,.8,[[run(w,24,true,NV)]]))}); /* v100 */
  act(sec,d,{q:['Whiteboards'],force:true,pc:pic(p,3*bw+2*gap,1.5),notes:'The whiteboard routine, the same every time. Turn your board over to the side with lines. Write one answer on each line. Hold up your board. The teacher watches the boards and puts a check next to each correct answer. Wipe only when every line is full.',resp:'whiteboard',cap:'Whiteboard routine'})} /* v98 (Laurie): Write, show a partner, check, wipe */
-function factRetrieval(d,list,note){if(R9())wbRoutine(d,'retrieval');list.forEach(([a,b],i)=>{const w=a+b,ex=[a,'+',b,'=','□'],full=[a,'+',b,'=',w];
+function factRetrieval(d,list,note){if(R9()){list.forEach(([a,b],i)=>act('retrieval',d,{q:['What is the whole?'],force:true,extra:slotS([a,'+',b],{size:120,wordSize:64,green:false},2.6,2.4),notes:`${i===0?note+' ':''}Students say the whole together. You confirm or correct. (${a+b})`,resp:'choral',cap:`${a} + ${b}`}));return}
+ list.forEach(([a,b],i)=>{const w=a+b,ex=[a,'+',b,'=','□'],full=[a,'+',b,'=',w];
   act('retrieval',d,{q:['What is the whole?'],force:true,extra:slotS(ex,{size:110,wordSize:64,green:false},2.4,2.4),notes:R9()?`${i===0?note+' ':''}Write it on the next line. Hold up your board. (${w})`:`${i===0?note+' ':''}Ask: What is the whole? Think. Show me. (${w})`,resp:'whiteboard',cap:ex.join(' ')});
   act('retrieval',d,{q:['What is the whole?'],force:true,extra:slotS(full,{size:110,wordSize:64,green:[4]},2.4,2.4),notes:R9()?`${full.join(' ')}. Watch the boards and put a check next to each correct answer.`:`Reveal: ${full.join(' ')}.`,resp:'whiteboard',cap:full.join(' ')})})}
 function g1Facts(L){const out=[],seen=new Set(),add=(a,b)=>{const k=a+'+'+b;if(a>0&&b>0&&a+b<=L&&!seen.has(k)){seen.add(k);out.push([a,b])}};
@@ -2059,6 +2057,48 @@ function tPlayT_97(d){const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1
   if(rest)Q(hcat([fr(N),area(true,hid)],.7),[L1,L2,L3],{notes:`The other ${rest} move into the next frame. And ${rest} more: ${Tn} + ${rest} = ${N}.`,cap:`And ${rest} more`});
   Q(hcat([fr(N),area(true,hid)],.7),steps,{ans:`${rest?`${toTen} and ${rest} make ${hid}. `:''}${hid} ${hid===1?'is':'are'} ${where}.`,notes:`${LA}. ${hid} ${hid===1?'is':'are'} ${where}.`,cap:`${hid} hiding`})})}
 /* ===== end of the v97 copies ===== */
+/* ===== v102 (Laurie, UFLI): revised-lesson components. Drills are fast and cumulative, one slide per item; the teacher confirms or corrects (no answer slides). ===== */
+function cfr(F,fn,C=.56){const p=[],gap=.5;for(let f=0;f<F;f++)for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C,y=Math.floor(c/2)*C;p.push(Rc(x,y,C,C,{fill:WH,line:NV,lw:1.4}));const t=fn(f*10+c);if(t)p.push(...token(x,y,C,t))}return pic(p,F*2*C+(F-1)*gap,5*C)}
+function revTaught(){const G2=T2(),n=state.n;return G2?upto(11,20):[...upto(1,10),...upto(11,n)]}
+function rNumerosity(d){const n=state.n,G2=T2(),pool=G2?upto(11,20):[...upto(5,10),...upto(11,n)],vals=take(pool,8,n*17+3);
+ vals.forEach((v,i)=>act('numerosity',d,{q:['How many?'],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null),notes:i===0?`Quick look: show for a moment, students say how many together. You confirm or correct. (${v})`:`How many? (${v})`,resp:'choral',cap:`How many? ${v}`}))}
+function rGroup(d){const n=state.n,G2=T2(),pool=G2?upto(11,20):[...upto(6,10),...upto(11,n),n],vals=take(pool,6,n*19+5);
+ vals.forEach((v,i)=>{const a=v>10?10:5;act('group',d,{q:['What are the parts?','What is the whole?'],force:true,pc:cfr(2,j=>j<a?{fill:RD}:j<10&&v<=10&&j<v?{fill:YL}:v>10&&j>=10&&j<v?{fill:YL}:null),notes:`Students say the parts and the whole: ${a} and ${v-a} make ${v}. You confirm or correct.`,resp:'choral',cap:`${a} and ${v-a} make ${v}`})})}
+function rVisual(d){const n=state.n,G2=T2(),items=G2?take(upto(11,19),6,n*23+1).map(v=>[v,20]):n<=11?take(upto(5,9),6,n*23+1).map(v=>[v,10]):[...take(upto(5,9),2,n*23+1).map(v=>[v,10]),...take(upto(11,Math.min(n,19)),4,n*29+1).map(v=>[v,20])];
+ wbQuick(d,'visual');
+ items.forEach(([v,T])=>act('visual',d,{q:[`How many more make ${T}?`],force:true,pc:cfr(T/10,j=>j<v?{fill:RD}:null),notes:`Write it large. Hover. Show. Check the boards (${T-v}). Wipe.`,resp:'whiteboard',cap:`${v}: how many more make ${T}? (${T-v})`}))}
+function wbQuick(d,sec){const W=['Write it large.','Hover.','Show.','Wipe.'],bw=2.75,gap=.3,p=[];W.forEach((w,i)=>{const x=i*(bw+gap);p.push(Rc(x,0,bw,1.5,{fill:WH,line:NV,lw:2,r:.18}),Tx(x,.08,bw,.55,[[run(i+1,26,true,GR)]]),Tx(x,.6,bw,.8,[[run(w,24,true,NV)]]))});
+ act(sec,d,{q:['Whiteboards'],force:true,pc:pic(p,4*bw+3*gap,1.5),notes:'Write the missing part large. Hover: hold the board upside down. Show: everyone turns their board over on the signal. Look at every board. Wipe.',resp:'whiteboard',cap:'Whiteboards: write it large, hover, show, wipe'})}
+function wbLines(d,sec){const W=['Write it on the next line.','Hold up your board.','Teacher checks.'],bw=3.9,gap=.35,p=[];W.forEach((w,i)=>{const x=i*(bw+gap);p.push(Rc(x,0,bw,1.5,{fill:WH,line:NV,lw:2,r:.18}),Tx(x,.08,bw,.55,[[run(i+1,26,true,GR)]]),Tx(x,.6,bw,.8,[[run(w,24,true,NV)]]))});
+ act(sec,d,{q:['Whiteboards'],force:true,pc:pic(p,3*bw+2*gap,1.5),notes:'Turn your board over to the side with lines. Write one answer on each line. Hold up your board. Put a check next to each correct answer. Wipe only when every line is full.',resp:'whiteboard',cap:'Whiteboards: lines'})}
+function rTransform(d){const n=state.n,k=n-10,sym=n>=15,C=.62,X2=2*C+.55;
+ /* counters keep their ids so a move or a take-away animates */
+ const ctr=(a,b)=>{const p=[];for(const fx of [0,X2])for(let c=0;c<10;c++)p.push(Rc(fx+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
+   for(let q=0;q<n;q++){const inA=q<a;if(!inA&&n-1-q>=b)continue;const cell=inA?q:n-1-q,x=(inA?0:X2)+(cell%2)*C,y=Math.floor(cell/2)*C;p.push(...token(x,y,C,{fill:inA?RD:YL,id:'ctr'+q}))}return pic(p,X2+2*C,5*C)};
+ act('transform',d,{q:[`The number is ${n}.`],force:true,pc:ctr(10,k),notes:`The number is ${n}. Students build it with their counters.`,resp:'choral',cap:`The number is ${n}`});
+ [1,2,3].filter(b=>b<n-b).forEach(b=>{const a=n-b,S=sym?plusS(a,b,n):addS(a,b,n),T=sym?minusS(n,b,a):subS(n,b,a);
+  act('transform',d,{q:[`${a} and ${b} make ${n}.`],force:true,pc:ctr(a,b),notes:b===1?`10 and ${b} make ${n}.`:`Move 1 counter. ${a} and ${b} make ${n}. Students move theirs.`,resp:'choral',cap:S.join(' ')});
+  act('transform',d,{q:[`${a} and ${b} make ${n}.`,`If ${b} ${b===1?'is':'are'} taken, what is left?`],force:true,pc:ctr(a,b),notes:`Ask: If ${b} ${b===1?'is':'are'} taken, what is left?`,resp:'choral',cap:`If ${b} taken?`});
+  act('transform',d,{q:[`${a} and ${b} make ${n}.`,`If ${b} ${b===1?'is':'are'} taken, what is left?`],force:true,pc:ctr(a,0),s:T,notes:`Take ${b} away. Students take theirs away. ${T.join(' ')}. Put them back for the next one.`,resp:'choral',cap:T.join(' ')})})}
+function rNeighbours(d){const n=state.n,G2=T2();
+ const chain=G2?[[20,4],[20,5],[21,5],[21,4],[22,4]].map(([a,b])=>[a+(n-20),b]):[[10,1],[9,1],[9,2],[8,2],[8,3]];
+ const lo=G2?Math.floor(n/10)*10:1,hi=G2?lo+10:20,cell=G2?1.0:.58;
+ wbLines(d,'neighbours');
+ chain.forEach(([a,b],i)=>{const prev=i?chain[i-1][0]+chain[i-1][1]:null,m={};if(prev)m[prev]=YL;
+  act('neighbours',d,{q:[`Write ${a} + ${b} on the next line.`,i?'What is the whole? Is it one more or one less?':'What is the whole?'],force:true,pc:dpath(lo,hi,cell,0,null,[],false,m,null,{noEnds:1}),notes:i?`The whole was ${prev} (yellow on the path). Students write ${a} + ${b} and tell the whole: ${a+b}. One ${a+b>prev?'more':'less'}. You confirm or correct.`:`Students write ${a} + ${b} and tell the whole: ${a+b}.`,resp:'whiteboard',cap:`${a} + ${b} (${a+b})`})})}
+function rCompare(d,n,nextObj,ri){const G2=T2(),ops=state.mode==='both'?[true,false]:[state.mode==='build'];
+ const KO=OBJ.filter(o=>KID.has(o[0])&&!NOPIC.has(o[0])); /* things children know */
+ ops.forEach((more,k)=>{const oA=KO[(n*11+k*5+state.seed*3)%KO.length],pool=KO.filter(o=>o[0]!==oA[0]&&CAT[o[0]]===CAT[oA[0]]),oB=pool.length?pool[(n*7+k*3+state.seed)%pool.length]:KO[(n*13+k*7+state.seed+1)%KO.length],A=oA[0],B=oB[0];
+  let a,b;if(G2){a=ri(n+1,n+9);b=a;while(b===a)b=ri(n+1,n+9)}else{a=n;b=ri(Math.max(5,n-6),Math.max(6,n-2))}
+  if(!more&&a<b){} const X=more?(a>b?A:B):(a<b?A:B),Y=X===A?B:A,F=Math.ceil(Math.max(a,b)/10),C=.42;
+  const fr=(o,v)=>cfr(F,j=>j<v?{emoji:o[1],big:1}:null,C),lbl=t=>Tx(0,0,F*2*C+(F-1)*.5,.45,[[run(t,22,true,NV)]]);
+  const both=hcat([vcat([pic([lbl(A)],F*2*C+(F-1)*.5,.45),fr(oA,a)],.1),vcat([pic([lbl(B)],F*2*C+(F-1)*.5,.45),fr(oB,b)],.1)],1.2);
+  const S=10*F,U=Math.min(.36,8/S),L0=2.4,bars=(()=>{const p=[];[[A,a,'F4CCC6'],[B,b,'CFE2F3']].forEach(([t,v,col],r)=>{const y=r*1.1;p.push(Tx(0,y,L0-.2,.7,[[run(t,22,true,NV)]],{align:'r'}),Rc(L0,y,S*U,.7,{fill:'EEEEEE',line:'D0D0D0',lw:1.2}),Rc(L0,y,v*U,.7,{fill:col,line:NV,lw:1.6}),Tx(L0,y,v*U,.7,[[run(v,24,true,NV)]]));for(let t5=5;t5<=S;t5+=5)p.push(Tx(L0+t5*U-.3,y+.72,.6,.3,[[run(t5,12,false,TP)]]))});p.push(Ln(L0,-.15,L0,2.15,NV,2));return pic(p,L0+S*U,2.2)})();
+  const Q=more?`How many more ${X} than ${Y}?`:`How many fewer ${X} than ${Y}?`;
+  act('context',d,{q:[`How many ${A}?`,`How many ${B}?`],force:true,pc:both,notes:`Students tell how many ${A} (${a}) and how many ${B} (${b}). You confirm or correct.`,resp:'talk',cap:`Compare: ${a} and ${b}`});
+  act('context',d,{q:[Q],force:true,pc:bars,notes:`The same amounts as bars. Ask: ${Q} (${Math.abs(a-b)}) You confirm or correct.`,resp:'talk',cap:`Compare: ${Q}`})})}
+const REV={numerosity:rNumerosity,group:rGroup,visual:rVisual,neighbours:rNeighbours};
+const REV_G1={transform:rTransform};
 const CONTENT_T={numerosity:tNumerosityT,group:tGroupT,visual:tVisualT,structure:tStructureT,transform:tTransformT,retrieval:tRetrievalT,review:tReviewT,neighbours:tNeighboursT,context:tContextT,play:tPlayT};
 
 
@@ -2105,7 +2145,7 @@ function build(){slides=[];const days=state.day==='both'?[1,2]:[+state.day];
  for(const d of days){coverSlide(d);const chosen=DAYS[d].filter(k=>state.selected.has(k));
   if(!chosen.length)continue;
   pathSlide(d,DAYS[d].indexOf(chosen[0]));
-  chosen.forEach((sec,ci)=>{sectionSlide(sec,d,tagFor(sec));if(T2())CONTENT_T[sec](d);else if(state.unit)CONTENT_X[sec](d);else if(state.rev&&sec==='retrieval')cRetrievalRev(d);else if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
+  chosen.forEach((sec,ci)=>{sectionSlide(sec,d,tagFor(sec));if(R9()&&REV[sec])REV[sec](d);else if(R9()&&!T2()&&REV_G1[sec])REV_G1[sec](d);else if(T2())CONTENT_T[sec](d);else if(state.unit)CONTENT_X[sec](d);else if(state.rev&&sec==='retrieval')cRetrievalRev(d);else if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
  return slides}
