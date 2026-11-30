@@ -1509,9 +1509,10 @@ function tRetrievalT(d){const both=state.mode==='both',R=tR(),lo=state.n,hi=stat
   for(let tr=0;tr<60;tr++){const v=R[Math.floor(r()*R.length)]; // v86: no item repeats in Retrieval Practice
    if(kind===0){let a,b,w;
     if(op==='build'){if(yes){a=tGP(v,r);b=v-a;w=v}else{w=r()<.5?lo-1-Math.floor(r()*5):hi+1+Math.floor(r()*5);a=tGP(w,r);b=w-a}}
-    else if(v===100){a=1+Math.floor(r()*9);w=v-a;b=a}
-    else{a=yes&&v>lo?1+Math.floor(r()*(v-lo)):v-lo+1+Math.floor(r()*5);if(a>=v)a=v-1;b=a;w=v-a}
-    const ex=op==='build'?[a,'+',b]:[v,'−',a];it={ex,w,key:ex.join(' ')}}
+    let vv=v;if(op!=='build'){ /* v90 (Laurie): subtraction without unbundling a ten, for now: take away ones only */
+     const inD=upto(lo,Math.min(hi,99)).filter(x=>x%10),out=[...upto(Math.max(11,lo-9),lo-1),...upto(hi+1,Math.min(99,hi+9))].filter(x=>x%10),pool=yes&&inD.length?inD:out;vv=pool[Math.floor(r()*pool.length)];a=1+Math.floor(r()*(vv%10));b=a;w=vv-a}
+    const ex=op==='build'?[a,'+',b]:[vv,'−',a];it={ex,w,key:ex.join(' ')}}
+   else if(op!=='build'){const pool=(state.n===100?upto(91,99):R).filter(x=>x%10),vv=pool[Math.floor(r()*pool.length)],a=1+Math.floor(r()*(vv%10));it={v:vv,a,b:vv-a,key:op+vv+':'+a}} /* v90: ones only, no unbundling */
    else{const a=tGP(v,r),b=v-a;it={v,a,b,key:op+v+':'+Math.min(a,b)}}
    if(!used.has(it.key))break}
   used.add(it.key);
@@ -1519,7 +1520,7 @@ function tRetrievalT(d){const both=state.mode==='both',R=tR(),lo=state.n,hi=stat
    act('retrieval',d,{extra:slotS(ex,{size:130,wordSize:70,green:false},2.2,2.4),notes:`Say: ${T} tens or not ${T} tens? Think. Use your thumbs. Show me. Check: ${ex.join(' ')} is ${w}: ${ok?'thumbs up':'thumbs down'}. Teacher note: ${T} tens means the whole, fully bundled, is ${T} tens and some ones (${lo} to ${hi}).`,resp:'individual',cap:`${ex.join(' ')}: ${T} tens or not?`})}
   else{const {v,a,b}=it,k1=seq.slice(0,i).filter(x=>x[0]===1).length,left=k1>=Math.ceil(n1/2); // v85 (Laurie): What is the whole? The whole on the right, then on the left
    const isB=op!=='build',Qr=isB?'What part is left?':'What is the whole?',ans=isB?b:v; // v88 (Laurie): break asks What part is left?
-   const ex=!isB?(left?['□','=',a,'+',b]:[a,'+',b,'=','□']):[v,'−',a,'=','□'] /* v89: break keeps the box on the right */,full=ex.map(x=>x==='□'?ans:x),gi=ex.indexOf('□');
+   const ex=!isB?[a,'+',b,'=','□'] /* v90 (Laurie): the = symbol sits to the right of the expression */:[v,'−',a,'=','□'] /* v89: break keeps the box on the right */,full=ex.map(x=>x==='□'?ans:x),gi=ex.indexOf('□');
    act('retrieval',d,{q:[Qr],force:true,extra:slotS(ex,{size:110,wordSize:64,green:false},2.4,2.4),notes:`Ask: ${Qr} Think. Use your whiteboard. Show me. (${ans})`,resp:'whiteboard',cap:`${Qr} ${ex.join(' ')}`});
    act('retrieval',d,{q:[Qr],force:true,extra:slotS(full,{size:110,wordSize:64,green:[gi]},2.4,2.4),notes:`Reveal: ${ans}. ${full.join(' ')}.`,resp:'whiteboard',cap:full.join(' ')})}});
  function v100ok(w){return inDec(w)}}
