@@ -1415,8 +1415,8 @@ function tStructureT(d){const n=state.n,ops=state.mode==='both'?['build','break'
      act('structure',d,{q,force:true,pc:bondPic(n,b,a,1.6),s:subS(n,a,b),notes:`Reveal: ${n} take away ${a} is ${b}. Say it, students repeat.`,resp:'echo',cap:`Bond: ${n} take away ${a} is ${b}`})}
     else{act('structure',d,{q:['What is the equation?'],force:true,pc:balancePic(`${n} − ${a}`,'?',.8),notes:`Ask: What is the equation? (${n} − ${a} = ${b})`,resp:'echo',cap:`Equation: ${n} − ${a}`});
      act('structure',d,{q:['What is the equation?'],force:true,pc:balancePic(`${n} − ${a}`,String(b),.8),s:minusS(n,a,b),notes:`Reveal: ${n} − ${a} = ${b}. Say it, students repeat: ${n} minus ${a} is the same as ${b}.`,resp:'echo',cap:`Equation: ${n} − ${a} = ${b}`})}}}}
- if(n<=60&&ops.includes('build')){const K=n/10,L=Math.min(1.9,7.4/K),h=Math.min(.5,3.4/(K+1)-.08),rows=tens(0,n).reverse().map(a=>hcat([tRowsH(a&&n-a?[[a,RD],[n-a,YL]]:[[n,RD]],L,h),pic([Tx(0,0,2.6,h,[[run(a,Math.min(26,h*60),true,NV),run(' and ',Math.min(18,h*42),false,NV),run(n-a,Math.min(26,h*60),true,NV)]],{align:'l'})],2.6,h)],.4));
-  act('structure',d,{q:[`The parts of ${n}.`],force:true,pc:vcat(rows,h*.25),notes:`All the ways to build ${n} with tens. Read each one together.`,resp:'echo',cap:`All the parts of ${n}`})}}
+ if(n<=60&&ops.includes('build')){const K=n/10,c=Math.min(.36,7.4/(K*5.6),3.6/((K+1)*2.3)),fw=5*c,gp=c*.6,h=2*c,rows=tens(0,n).reverse().map(a=>{const p=[];for(let f=0;f<K;f++){const fr=frameH(10,c,()=>({fill:a&&f<a/10?RD:a?YL:RD}));p.push(...mv(fr.p,f*(fw+gp),0))}return hcat([pic(p,K*fw+(K-1)*gp,h),pic([Tx(0,0,2.6,h,[[run(a,Math.min(26,h*60),true,NV),run(' and ',Math.min(18,h*42),false,NV),run(n-a,Math.min(26,h*60),true,NV)]],{align:'l'})],2.6,h)],.4)});
+  act('structure',d,{q:[`The parts of ${n}.`],force:true,pc:vcat(rows,h*.3),notes:`All the ways to build ${n} with ten frames. Read each one together.`,resp:'echo',cap:`All the parts of ${n}`})}}
 function tPairs(count,seed){const n=state.n;if(n<=20){const base=[[20,10],[30,10],[30,20],[30,10],[20,10],[30,20]],out=[];for(let i=0;i<count;i++)out.push(base[i%base.length]);return take(out.map((_,i)=>i),count,seed).map(i=>out[i])}
  return take(tens(10,n-10),count,seed).map(a=>[n,a])}
 function tTransformT(d){const both=state.mode==='both',ops=both?[['build',5],['break',5]]:[[state.mode,10]];
@@ -1439,7 +1439,7 @@ function tRetrievalT(d){const n=state.n,both=state.mode==='both',ops=both?[['bui
    pattern.forEach((isYes,i)=>{const a=as[i],b=n-a;let c=b;if(!isYes)c=b===0?10:b===n?b-10:(r()<.5?b-10:b+10);
     act('retrieval',d,{extra:slotS([n,'−',a,'=',c],{size:110,wordSize:64,green:false},2.2,2.4),notes:`Say: Is it right? Think. Use your thumbs. Show me. Check: ${n} − ${a} is ${b}${c===b?': thumbs up':`, not ${c}: thumbs down`}.`,resp:'individual',cap:`${n} − ${a} = ${c}?`})})}}}
 function tReviewT(d){const n=state.n,both=state.mode==='both',ops=both?[['build',5],['break',5]]:[[state.mode,10]];
- for(const [op,count] of ops){const reps=count===10?['f','f','r','r','b','s','s','s','s','s']:['f','r','b','s','s'];
+ for(const [op,count] of ops){const reps=count===10?['f','f','f','f','b','s','s','s','s','s']:['f','f','b','s','s']; // v77: ten frames, no rods
   const vals=take(tens(10,n-10).length?tens(10,n-10):[10],Math.ceil(count/2),n*59+(op==='build'?5:6)).flatMap(a=>a===n-a?[a,a]:[a,n-a]).slice(0,count); // each part, then its turnaround
   vals.forEach((a,i)=>{const rep=reps[i],b=n-a;
    if(op==='build'){const q=[`The number is ${n}.`,'Here is one part. What is the other part?'];
