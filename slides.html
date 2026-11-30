@@ -506,7 +506,7 @@ function pillBox(text,style,y,cx=W/2){const runs=Array.isArray(text)?text:[run(t
 /* An activity slide. q: lines of the teacher question (shown when questions are on, or force:true).
    pc: picture; s: sentence tokens; pill: [text, style]; big: very large symbolic text. */
 /* v52: Grade 1 place value: structure name (1 ten 5 ones) and the bundled ten rod (yellow, as in the place value slides) */
-function pvName(v){const t=Math.floor(v/10),o=v%10;if(typeof T2==='function'&&T2()&&o===0)return `${t} ten${t===1?'':'s'}`;return `${t} ten${t===1?'':'s'} ${o} one${o===1?'':'s'}`}
+function pvName(v){const t=Math.floor(v/10),o=v%10;if(typeof T2==='function'&&T2()&&v===100)return '1 hundred';if(typeof T2==='function'&&T2()&&o===0)return `${t} ten${t===1?'':'s'}`;return `${t} ten${t===1?'':'s'} ${o} one${o===1?'':'s'}`}
 function pvLine(v){return [Tx(.7,6.18,11.93,.5,[[run(`${v} is `,24,false,NV),run(pvName(v),26,true,NV)]])]}
 function tenRodY(u){const p=[Rc(0,0,10*u,u,{fill:YL,line:NV,lw:Math.max(1.5,u*2.4),r:u*.08})];for(let i=1;i<10;i++)p.push(Ln(i*u,u*.12,i*u,u*.88,'F6E2A6',Math.max(1,u*1.6)));return pic(p,10*u,u)}
 function tenRodV(u){const p=[Rc(0,0,u,10*u,{fill:YL,line:NV,lw:Math.max(1.5,u*2.4),r:u*.08})];for(let i=1;i<10;i++)p.push(Ln(u*.12,i*u,u*.88,i*u,'F6E2A6',Math.max(1,u*1.6)));return pic(p,u,10*u)}
@@ -550,7 +550,7 @@ function fourAsk(d,n){ // v58: name, numeral, structure (squares that bundle), s
  const grid=(upto,st)=>{const ex=[];cells.forEach(([x,y,l],i)=>{ex.push(Rc(x,y,W4,H4,{fill:i<upto?WH:'F7F5F0',line:'D8CFC2',lw:1.5,r:.12}),Tx(x+.15,y+.08,W4-.3,.35,[[run(l,14,true,TP)]],{align:'l'}));
    if(i<upto){if(content[i])ex.push({...Tx(x,y+.35,W4,H4-.4,content[i]),id:'four'+i});else if(st){const hh=st==='b'?10*sq:(Math.ceil(n/7)-1)*sq*3+sq;ex.push(...squares(x+W4/2-(st==='b'?sq*2.5:sq*7.5),y+.35+(H4-.35-hh)/2,st==='b'))}}});return ex};
  const steps=[['This is the number name. What is its numeral?',1],['This is the number name. What is its numeral?',2,null,String(n)],['What is its structure?',2],
-  ['What is its structure?',3,'l',`${n} ones`],['What is its structure?',3,'b',`bundle 10 ones: ${pvName(n)}`],['What is its structure name?',3,'b'],['What is its structure name?',4,'b',pvName(n)]];
+  ['What is its structure?',3,'l',`${n} ones`],['What is its structure?',3,'b',(n===100?`bundle 10 ones, then 10 tens: ${pvName(n)}`:`bundle 10 ones: ${pvName(n)}`)],['What is its structure name?',3,'b'],['What is its structure name?',4,'b',pvName(n)]];
  steps.forEach(([q,upto,st,ans])=>act('review',d,{q:[q],force:true,extra:grid(upto,st),notes:ans?`Reveal: ${ans}`:`Ask: ${q}`,resp:'choral',cap:ans?`Name it: ${ans}`:`Name it: ${q}`}))}
 
 function bondPicImg(w,a,b,c=1.6){const p=[],R=c*.5,cx=[1.8*c,.55*c,3.05*c],cy=[0,1.7*c,1.7*c],v=[w,a,b],col=[null,RD,YL];
@@ -1408,17 +1408,23 @@ function tGroupT(d){const n=state.n,q=['What are the parts?','What is the whole?
   act('group',d,{q,force:true,pc:whole,notes:`The ${b} move over to build the whole. Ask: What is the whole? (${v})`,resp:'choral',cap:`The whole: ${v}`});
   act('group',d,{q,force:true,pc:whole,s:plusS(a,b,v),notes:`Reveal: ${a} + ${b} = ${v}. Read it together: ${a} plus ${b} is the same as ${v}.`,resp:'choral',cap:`${a} + ${b} = ${v}`})})}
 function tVisualT(d){const n=state.n,r=rng(n*19+4);
- take(tR(),10,n*5+11).forEach((v,i)=>{const tensOpts=[10,20,30,40,50,60,70,80,90].filter(x=>x<v);let a;
+ take(tR(),10,n*5+11).forEach((v,i)=>{const tensOpts=[10,20,30,40,50,60,70,80,90].filter(x=>x<v&&x>=v-x); // v81: the ten given is the greater partlet a;
   if(i<5&&tensOpts.length)a=tensOpts[Math.floor(r()*tensOpts.length)]; // start with tens
   else{a=tGP(v,r);for(let t=0;t<20&&a%10===0;t++)a=tGP(v,r)} // then tens and ones (greater part first)
   const b=v-a,q=[[run('The whole is ',34,false,NV),run(v,34,true,NV),run('. This is one part.',34,false,NV)],'What is the other part?'];
-  act('visual',d,{q,force:true,pc:tFr(v,j=>j<a?{fill:RD}:null),notes:`Say: The whole is ${v}. This is one part. What is the other part? Students picture the empty frames filling, then say it.`,resp:'individual',cap:`The whole is ${v}`});
-  act('visual',d,{q,force:true,pc:tFr(v,j=>j<a?{fill:RD}:j<v?{fill:YL}:null),s:plusS(a,b,v),notes:`Reveal: ${b}. ${a} + ${b} = ${v}.`,resp:'individual',cap:`${a} and ${b} make ${v}`})})}
+  act('visual',d,{q,force:true,pc:tApart(a,b,0),notes:`Say: The whole is ${v}. This is one part. What is the other part? Students picture the other part, then say it.`,resp:'individual',cap:`The whole is ${v}`});
+  act('visual',d,{q,force:true,pc:tApart(a,b,1),notes:`Reveal the other part in its own frames: ${b}.`,resp:'individual',cap:`The other part: ${b}`});
+  if(a%10)act('visual',d,{q,force:true,pc:tApart(a,b,2),notes:`The ${b} move over to build the whole: ${v}.`,resp:'individual',cap:`Together: ${v}`});
+  act('visual',d,{q,force:true,pc:tApart(a,b,2),s:plusS(a,b,v),notes:`Reveal: ${a} + ${b} = ${v}.`,resp:'individual',cap:`${a} + ${b} = ${v}`})})}
+// v81 (Laurie): start apart, move together. a in red; b in its own frames (yellow), then the b counters move over to build the whole (same ids, so they morph)
+const tApart=(a,b,st)=>{const S=Math.ceil(a/10)*10,F=Math.max(Math.ceil(a/10)+Math.ceil(b/10),Math.ceil((a+b)/10));return tensGrid(F,j=>j<a?{fill:RD,id:'ga'+j}:st===0?null:st===1?(j>=S&&j<S+b?{fill:YL,id:'gb'+(j-S)}:null):(j<a+b?{fill:YL,id:'gb'+(j-a)}:null))};
 // v80: greater part first (a random part, then the greater of the two)
 const tGP=(v,r)=>{const a=1+Math.floor(r()*(v-1));return Math.max(a,v-a)};
 // loose cubes that keep their places while some move into frames
-function tLoose(n,seed,from){const r=rng(seed),cols=8,spots=mix([...Array(32).keys()],seed).slice(0,n),c=.62,p=[];
- spots.forEach((k,i)=>{if(i<from)return;const x=(k%cols)*c*1.25+(r()-.5)*c*.35,y=Math.floor(k/cols)*c*1.25+(r()-.5)*c*.3;p.push(...tagIds(token(x,y,c,{fill:YL,cube:true}),'cube'+i))});return pic(p,cols*c*1.25,4*c*1.25)}
+function tLoose(n,seed,from){const r=rng(seed),rows=Math.max(4,Math.ceil(Math.sqrt(n*1.3/2.2))),cols=Math.max(8,Math.ceil(n*1.3/rows)),c=Math.min(.62,7.5/(cols*1.25),3.3/(rows*1.25)),spots=mix([...Array(rows*cols).keys()],seed).slice(0,n),p=[];
+ spots.forEach((k,i)=>{if(i<from)return;const x=(k%cols)*c*1.25+(r()-.5)*c*.35,y=Math.floor(k/cols)*c*1.25+(r()-.5)*c*.3;p.push(...tagIds(token(x,y,c,{fill:YL,cube:true}),'cube'+i))});return pic(p,cols*c*1.25,rows*c*1.25)}
+// 100: the 10 ten rods bundle into 1 hundred (same rod ids, so they slide together)
+function tHund(u){const p=[];for(let f=0;f<10;f++)p.push(...tagIds(mv(tenRodV(u).p,f*u,0),'rod'+f));p.push({...Rc(0,0,10*u,10*u,{line:NV,lw:3}),id:'hund'});return pic(p,10*u,10*u)}
 // bundle one ten at a time: fill a frame, bundle it; fill the next, bundle it; the ones left fill a frame but cannot be bundled
 function tBundle(d,n){const t=Math.floor(n/10),k=n%10,cell=.62,seed=n*31+7;
  const rod=f=>pic(tagIds(tenRodV(.31).p,'rod'+f),.31,3.1),rods=m=>[...Array(m).keys()].map(rod);
@@ -1427,8 +1433,10 @@ function tBundle(d,n){const t=Math.floor(n/10),k=n%10,cell=.62,seed=n*31+7;
   act('structure',d,{q:['Fill the ten frame.'],force:true,pc:hcat([...rods(f),cubeFrameV(cell,10,f*10),left?tLoose(n,seed,10*(f+1)):null],.7),notes:'Ten cubes move into the ten frame. The frame is full: ten ones.',resp:'echo',cap:`Fill ten frame ${f+1}`});
   act('structure',d,{q:['Bundle the ten.'],force:true,pc:hcat([...rods(f+1),left?tLoose(n,seed,10*(f+1)):null],.7),notes:'Say: Ten ones make one ten. The full ten frame is bundled into a ten rod.',resp:'echo',cap:`Bundle ten ${f+1}`})}
  if(k){act('structure',d,{q:['Fill the ten frame.'],force:true,pc:hcat([...rods(t),cubeFrameV(cell,k,10*t)],.7),notes:`The last ${k} cubes move into a ten frame.`,resp:'echo',cap:'Fill the last frame'});
-  act('structure',d,{q:['Can we bundle these?'],force:true,pc:hcat([...rods(t),cubeFrameV(cell,k,10*t)],.7),pill:[`No. ${k} ones are not enough to make a ten.`,'green'],notes:`Ask: Can we bundle these? No: ${k} ones are not enough to make a ten.`,resp:'echo',cap:`Cannot bundle ${k}`})}
- act('structure',d,{q:[[run(`${n} is `,32,true,NV),run(pvName(n),38,true,GR),run('.',32,true,NV)]],force:true,pc:hcat([...rods(t),k?cubeFrameV(cell,k,10*t):null],.7),notes:`Say: ${n} is ${pvName(n)}. Students say it with you.`,resp:'echo',cap:`${n} is ${pvName(n)}`});
+  act('structure',d,{q:['Can we bundle these?'],force:true,pc:hcat([...rods(t),cubeFrameV(cell,k,10*t)],.7),pill:[`No. ${k} one${k===1?' is':'s are'} not enough to make a ten.`,'green'],notes:`Ask: Can we bundle these? No: ${k} one${k===1?' is':'s are'} not enough to make a ten.`,resp:'echo',cap:`Cannot bundle ${k}`})}
+ if(n===100){act('structure',d,{q:[[run('100 is ',32,true,NV),run('10 tens',38,true,GR),run('.',32,true,NV)]],force:true,pc:hcat(rods(10),.7),notes:'Say: 100 is 10 tens. Students say it with you.',resp:'echo',cap:'100 is 10 tens'});
+  act('structure',d,{q:['Bundle the tens.'],force:true,pc:tHund(.31),pill:['10 tens make 1 hundred.','green'],notes:'The 10 ten rods are bundled into 1 hundred. Say: 10 tens make 1 hundred.',resp:'echo',cap:'Bundle 10 tens'})}
+ act('structure',d,{q:[[run(`${n} is `,32,true,NV),run(pvName(n),38,true,GR),run('.',32,true,NV)]],force:true,pc:n===100?tHund(.31):hcat([...rods(t),k?cubeFrameV(cell,k,10*t):null],.7),notes:`Say: ${n} is ${pvName(n)}. Students say it with you.`,resp:'echo',cap:`${n} is ${pvName(n)}`});
  fourWays(d,n)}
 const tNums=()=>{const R=tR();if(R.length<3)return R;const m=mix(R.filter(v=>v%10),state.n*29+state.seed);return [m[0],m[1],m[2]]};
 function tStructureT(d){const ops=state.mode==='both'?['build','break']:[state.mode],nums=tNums();
@@ -1436,10 +1444,12 @@ function tStructureT(d){const ops=state.mode==='both'?['build','break']:[state.m
  nums.forEach((v,vi)=>{const t=Math.floor(v/10),k=v%10;
   act('structure',d,{q:[`This is ${v}.`],force:true,pc:tFr(v),s:[v],sOpt:{green:false},notes:`Say: This is ${v}. Students say it with you.`,resp:'echo',cap:`This is ${v}`});
   act('structure',d,{q:[`This is ${v}.`,'What is its structure?'],force:true,pc:tFr(v),pill:[`${v} ones`,'green'],notes:`The ten frames show ones. Its structure: ${v} ones.`,resp:'echo',cap:`Structure: ${v} ones`});
-  act('structure',d,{q:[t>1?'Bundle the full ten frames.':'Bundle the full ten frame.','What is its structure name?'],force:true,pc:tPV(v),pill:[`${v} is ${pvName(v)}`,'green'],notes:`Say: 10 ones make 1 ten. Bundled, the structure name is ${pvName(v)}.`,resp:'echo',cap:`${v} is ${pvName(v)}`});
+  act('structure',d,{q:[t>1?'Bundle the full ten frames.':'Bundle the full ten frame.','What is its structure name?'],force:true,pc:tPV(v),pill:[`${v} is ${v===100?'10 tens':pvName(v)}`,'green'],notes:`Say: 10 ones make 1 ten. Bundled, the structure name is ${v===100?'10 tens':pvName(v)}.`,resp:'echo',cap:`${v} is ${v===100?'10 tens':pvName(v)}`});
+  if(v===100)act('structure',d,{q:['Bundle the tens.','What is its structure name?'],force:true,pc:tHund(tC()*.46),pill:['100 is 1 hundred','green'],notes:'Say: 10 tens make 1 hundred. The structure name is 1 hundred.',resp:'echo',cap:'100 is 1 hundred'});
   for(const op of ops)tParts(v,v*37+vi+(op==='build'?1:2)).forEach(([kind,a,b])=>{
-   if(op==='build'){const q=[`We can build ${v} in different ways.`],pc=tPartPic(kind,v,a,false);
-    act('structure',d,{q,force:true,pc,notes:'Point to each part. Ask: What are the parts?',resp:'echo',cap:`${a} and ${b}`});
+   if(op==='build'){const q=[`We can build ${v} in different ways.`],fr=kind==='fr',pc=fr?tApart(a,b,2):tPartPic(kind,v,a,false);
+    act('structure',d,{q,force:true,pc:fr?tApart(a,b,1):pc,notes:'Point to each part. Ask: What are the parts?',resp:'echo',cap:`${a} and ${b}`});
+    if(fr&&a%10)act('structure',d,{q,force:true,pc,notes:`The ${b} move over to build the whole.`,resp:'echo',cap:`Together: ${v}`});
     act('structure',d,{q,force:true,pc,s:plusS(a,b,v),notes:`Reveal: ${a} + ${b} = ${v}. Say it, students repeat: ${a} plus ${b} is the same as ${v}.`,resp:'echo',cap:`${a} + ${b} = ${v}`})}
    else{const tk=kind==='pv'?b:kind==='mix'?10:a,lf=v-tk,q=[`We can break ${v} in different ways.`],pc=kind==='pv'?tPV(v,YL,NV,k,0):kind==='mix'?tMixBrk(v):tFr(v,j=>j<v?{fill:NV,cross:j>=v-tk}:null);
     act('structure',d,{q,force:true,pc,s:[v,'−',tk,'=','□'],sOpt:{green:false},notes:`Point to the part taken away (crossed out). Ask: ${v} − ${tk} is the same as what?`,resp:'echo',cap:`${v} take away ${tk}`});
@@ -1449,10 +1459,10 @@ function tTransformT(d){const n=state.n,both=state.mode==='both',ops=both?[['bui
  for(const [op,count] of ops){const items=[];take(tR(),Math.ceil(count/2),n*23+(op==='build'?1:2)).forEach(v=>{const g=tGP(v,r);items.push([v,g]);if(g!==v-g)items.push([v,v-g])}); // greater part first, then its turnaround
   items.slice(0,count).forEach(([v,a],i)=>{const b=v-a,rep=count===10?(i<4?'frame':i<7?'bond':'sym'):(i<2?'frame':i<4?'bond':'sym');
   if(op==='build'){const q=[[run('Use ',32,true,NV),run(a,38,true,NV),run(' to build ',32,true,NV),run(v,38,true,NV),run('.',32,true,NV)]];
-   const pc=on=>rep==='sym'?null:rep==='bond'?bondPic(v,a,on?b:'?',1.6):tFr(v,j=>j<a?{fill:RD}:on&&j<v?{fill:YL}:null);
-   act('transform',d,{q,force:true,pc:pc(false),s:[a,'+','□','=',v],sOpt:{green:false},notes:`Show ${a}. Ask: ${a} plus what is the same as ${v}? Students write it on whiteboards.`,resp:'whiteboard',cap:`Use ${a} to build ${v}`});
-   if(rep!=='sym')act('transform',d,{q,force:true,pc:pc(true),notes:`Show the other part: ${b}.`,resp:'whiteboard',cap:`Show ${b}`});
-   act('transform',d,{q,force:true,pc:pc(true),s:plusS(a,b,v),notes:`Reveal: ${a} + ${b} = ${v}.${i%2?' The parts switched places. The whole is the same.':''}`,resp:'whiteboard',cap:`${a} + ${b} = ${v}`})}
+   const pc=st=>rep==='sym'?null:rep==='bond'?bondPic(v,a,st?b:'?',1.6):tApart(a,b,st);
+   act('transform',d,{q,force:true,pc:pc(0),s:[a,'+','□','=',v],sOpt:{green:false},notes:`Show ${a}. Ask: ${a} plus what is the same as ${v}? Students write it on whiteboards.`,resp:'whiteboard',cap:`Use ${a} to build ${v}`});
+   if(rep!=='sym')act('transform',d,{q,force:true,pc:pc(1),notes:`Show the other part: ${b}.`,resp:'whiteboard',cap:`Show ${b}`});
+   act('transform',d,{q,force:true,pc:pc(2),s:plusS(a,b,v),notes:`Reveal: ${a} + ${b} = ${v}.${i%2?' The parts switched places. The whole is the same.':''}`,resp:'whiteboard',cap:`${a} + ${b} = ${v}`})}
   else{const q=[[run('Break ',32,true,NV),run(a,38,true,NV),run(' from ',32,true,NV),run(v,38,true,NV),run('.',32,true,NV)]];
    const pc=on=>rep==='sym'?null:rep==='bond'?bondPic(v,on?b:'?',a,1.6):tFr(v,j=>j<v?{fill:NV,cross:on&&j>=b}:null);
    act('transform',d,{q,force:true,pc:pc(false),s:[v,'−',a,'=','□'],sOpt:{green:false},notes:`Show ${v}. Ask: ${v} minus ${a} is the same as what? Students write it on whiteboards.`,resp:'whiteboard',cap:`Break ${a} from ${v}`});
@@ -1475,9 +1485,10 @@ function tReviewT(d){const both=state.mode==='both',ops=both?[['build',5],['brea
   const vals=[];take(tR(),Math.ceil(count/2),state.n*61+(op==='build'?5:6)).forEach(v=>{const a=tGP(v,r);vals.push([v,a],[v,v-a])}); // greater part first, then its turnaround
   vals.slice(0,count).forEach(([v,a],i)=>{const rep=reps[i],b=v-a;
    if(op==='build'){const q=[`The number is ${v}.`,'Here is one part. What is the other part?'];
-    const pc=on=>rep==='s'?null:rep==='b'?bondPic(v,a,on?b:'?',1.4):tFr(v,j=>j<a?{fill:RD}:on&&j<v?{fill:YL}:null);
-    act('review',d,{q,pc:pc(false),s:[a,'+','□','=',v],sOpt:{green:false},notes:'Students write the other part on whiteboards.',resp:'whiteboard',cap:`${a} + □ = ${v}`});
-    act('review',d,{q,pc:pc(true),s:plusS(a,b,v),notes:`Reveal: ${a} + ${b} = ${v}.${i%2?' The parts switched places. The whole is the same.':''}`,resp:'whiteboard',cap:`${a} + ${b} = ${v}`})}
+    const pc=st=>rep==='s'?null:rep==='b'?bondPic(v,a,st?b:'?',1.4):tApart(a,b,st);
+    act('review',d,{q,pc:pc(0),s:[a,'+','□','=',v],sOpt:{green:false},notes:'Students write the other part on whiteboards.',resp:'whiteboard',cap:`${a} + □ = ${v}`});
+    if(rep==='f')act('review',d,{q,pc:pc(1),notes:`Show the other part in its own frames: ${b}.`,resp:'whiteboard',cap:`Show ${b}`});
+    act('review',d,{q,pc:pc(2),s:plusS(a,b,v),notes:`Reveal: ${a} + ${b} = ${v}.${i%2?' The parts switched places. The whole is the same.':''}`,resp:'whiteboard',cap:`${a} + ${b} = ${v}`})}
    else{const left=i>=Math.ceil(count/2),q=left?[`The number is ${v}.`,`${b} is left. What was taken away?`]:[`The number is ${v}.`,`Take away ${a}. What is left?`];
     const pc=on=>rep==='s'?null:rep==='b'?bondPic(v,left&&!on?b:(on?b:'?'),left&&!on?'?':a,1.4):tFr(v,j=>j<b?{fill:NV}:j<v?(left&&!on?null:{fill:NV,cross:true}):null);
     act('review',d,{q,pc:pc(false),s:left?[v,'−','□','=',b]:[v,'−',a,'=','□'],sOpt:{green:false},notes:left?'Students write the part that was taken away.':'Students write what is left on whiteboards.',resp:'whiteboard',cap:left?`${b} is left`:`Take away ${a}`});
