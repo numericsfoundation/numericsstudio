@@ -1329,8 +1329,8 @@ function xReview(d){for(const [op,c] of xOps(5,3))xPairs(op,c,state.n*37+(op==='
    v71 RULE: on a number path a number is shown with every number before it (6 = cells 1 to 6). */
 const upTo=(n,col)=>Object.fromEntries(upto(1,n).map(k=>[k,col]));
 function xPath(max,cell,marks={},arrows=[],cross=new Set()){const p=[],top=.95;
- for(let i=1;i<=max;i++){const x=(i-1)*cell,f=marks[i]||null,dark=f&&f!==YL;
-  p.push(Rc(x,top,cell,cell,{fill:f||WH,line:NV,lw:1.6}),Tx(x,top,cell,cell,[[run(i,cell*72*.36,true,dark?WH:NV)]])); /* v91: path squares stay still */
+ for(let i=1;i<=max;i++){const x=(i-1)*cell,f=marks[i]||null,yl=f===YL&&T2(),dark=f&&(f!==YL||yl);
+  p.push(Rc(x,top,cell,cell,{fill:yl?NV:f||WH,line:NV,lw:1.6}),Tx(x,top,cell,cell,[[run(i,cell*72*(yl?.42:.36),true,yl?YL:dark?WH:NV)]])); /* v96: Grade 2 yellow is the numeral */ /* v91: path squares stay still */
   if(cross.has(i))p.push(...cross_(x+cell*.18,top+cell*.18,cell*.64,cell*.64))}
  for(const a of arrows){const y=top-.35,x1=a.from*cell,x2=a.to*cell,dir=Math.sign(x2-x1)||1,hd=.13;
   p.push(Ln(x1,y-.1,x1,y+.1,a.c,2.5),Ln(x1,y,x2,y,a.c,3),Ln(x2,y,x2-dir*hd,y-hd*.8,a.c,3),Ln(x2,y,x2-dir*hd,y+hd*.8,a.c,3),Tx(Math.min(x1,x2),y-.5,Math.abs(x2-x1),.4,[[run(a.label,16,true,a.c)]]))}
@@ -1552,7 +1552,7 @@ function tReviewT(d){const both=state.mode==='both',ops=both?[['build',5],['brea
     act('review',d,{q,pc:pc(true),s:minusS(v,a,b),notes:left?`Reveal: ${a} was taken away. ${v} − ${a} = ${b}.`:`Reveal: ${v} − ${a} = ${b}.`,resp:'whiteboard',cap:`${v} − ${a} = ${b}`})}})}}
 // decade path (20 to 30): a number is shown with every number before it on the path
 function dpath(lo,hi,cell,shade,big,arrows=[],room=false,marks=null,cr=null,opt={}){const p=[],top=arrows.length||room?.95:0;
- for(let v=lo;v<=hi;v++){const i=v-lo,x=i*cell,f=marks?(marks[v]||null):(v===big&&v<=shade?YL:v<=shade?NV:null),dark=f&&f!==YL;const st=(opt.start===v&&dark)||(lo%10===0&&(v===lo||v===hi)&&f!==YL);p.push(Rc(x,top,cell,cell,{fill:f||WH,line:NV,lw:1.6}),Tx(x,top,cell,cell,[[run(v,cell*72*(st?.42:v===big?.36:.27),true,st?YL:dark?WH:NV)]])); /* v93: the starting number: a big yellow numeral */ /* v91: path squares stay still (no morph, no flash) */if(cr&&cr.has(v))p.push(...cross_(x+cell*.18,top+cell*.18,cell*.64,cell*.64))}
+ for(let v=lo;v<=hi;v++){const i=v-lo,x=i*cell,f=marks?(marks[v]||null):(v===big&&v<=shade?YL:v<=shade?NV:null),yl=f===YL,dark=!!f;const st=yl||(opt.start===v&&dark)||(lo%10===0&&(v===lo||v===hi));p.push(Rc(x,top,cell,cell,{fill:yl?NV:f||WH, /* v96 (Laurie): yellow means the numeral, not the square */line:NV,lw:1.6}),Tx(x,top,cell,cell,[[run(v,cell*72*(st?.42:v===big?.36:.27),true,st?YL:dark?WH:NV)]])); /* v93: the starting number: a big yellow numeral */ /* v91: path squares stay still (no morph, no flash) */if(cr&&cr.has(v))p.push(...cross_(x+cell*.18,top+cell*.18,cell*.64,cell*.64))}
  /* v95 (Laurie): no yellow boxes at the ends; the tens are big yellow numerals */
  for(const a of arrows){const y=top-.35,x1=(a.from-lo+.5)*cell,x2=(a.to-lo+.5)*cell,dir=Math.sign(x2-x1)||1,hd=.13;
   p.push(Ln(x1,y-.1,x1,y+.1,a.c,2.5),Ln(x1,y,x2,y,a.c,3),Ln(x2,y,x2-dir*hd,y-hd*.8,a.c,3),Ln(x2,y,x2-dir*hd,y+hd*.8,a.c,3));if(a.label!=null)p.push(Tx(Math.min(x1,x2),y-.5,Math.abs(x2-x1),.42,[[run(a.label,22,true,a.c)]]))}
