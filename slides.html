@@ -498,7 +498,7 @@ const HIDERS=[['bears','🐻','behind the tree','🌳'],['bunnies','🐰','in th
 const FOOT=p=>Tx(6.73,7.08,6.2,.3,[[run('© 2026 Numerics. All rights reserved.  ·  '+p,9,false,GY)]],{align:'r'});
 function chrome(sec,day){const n=state.n,m=MODE_LABEL[state.mode],pill=state.rev||state.unit?`${LBL()}  ·  ${m}`:lvl()==='P'?`Number ${n}  ·  ${m}`:`${n}  ·  ${m}`;
  return [Im(.4,.23,.71,.71,'ic_'+COMP[sec].ic),Tx(1.2,.28,7,.62,[[run(COMP[sec].name,17,true,NV),run('   Day '+day,17,false,GY)]],{align:'l'}),
-  Rc(10.18,.34,2.7,.5,{fill:PU,r:.25,tp:60}),Tx(10.18,.34,2.7,.5,[[run(pill,13,false,NV)]]),Ln(.45,1.08,12.88,1.08,LNC,1.5)]}
+  ...(()=>{const pw=Math.max(2.7,pill.length*.095+.5),px=12.88-pw;return [Rc(px,.34,pw,.5,{fill:PU,r:.25,tp:60}),Tx(px,.34,pw,.5,[[run(pill,13,false,NV)]])]})(), /* v86: the badge grows to fit long names */Ln(.45,1.08,12.88,1.08,LNC,1.5)]}
 function pillBox(text,style,y,cx=W/2){const runs=Array.isArray(text)?text:[run(text,28,true,style==='fill'?WH:(style==='green'?GR:NV))];
  const len=runs.reduce((t,r)=>t+r.s.length,0),w=Math.max(2.6,len*.205+1.1),h=.72,x=cx-w/2;
  const box=style==='fill'?Rc(x,y,w,h,{fill:GR,r:h/2}):Rc(x,y,w,h,{fill:WH,line:style==='green'?GR:'9AA3AB',lw:1.8,r:h/2});
@@ -634,7 +634,7 @@ function coverSlide(day){const n=state.n,P=lvl()==='P';
   Tx(.9,1.75,6.8,1.25,[[run(LBL(),state.rev?38:46,true,GR)]],{align:'l'}),
   Tx(.9,2.95,6.6,.8,[[run(MODE_LABEL[state.mode],38,true,NV)]],{align:'l'}),
   Tx(.9,3.7,6.6,.7,[[run('Day '+day,32,true,TP)]],{align:'l'}),Im(.9,5.75,3.4,.98,'logo'),
-  Tx(7.9,.8,5.433,3.4,[[run(state.unit&&!T2()?(XE()?'=':state.mode==='break'?'−':state.mode==='both'?'+ −':'+'):n,state.unit&&!T2()?170:n>99?160:n>9?200:230,true,NV)]])];
+  Tx(7.9,.8,5.433,3.4,[[run(state.unit&&!T2()?(XE()?'=':state.mode==='break'?'−':state.mode==='both'?'+ −':'+'):T2()&&n<100?`${n}–${n+9}`:n,state.unit&&!T2()?170:T2()&&n<100?110:n>99?160:n>9?200:230,true,NV)]])];
  if(state.unit&&!T2()){slides.push({kind:'cover',day,prims:p,notes:`Lesson cover. ${LBL()}, ${MODE_LABEL[state.mode]}, Day ${day}.`,cap:`Day ${day} cover`});return}
  const cell=.42,fr=T2()?tensGrid(n/10,()=>({fill:NV})):P?(n<=5?frameH(5,cell*1.4,i=>i<n?{fill:NV}:null):frameH(10,cell,i=>i<n?{fill:NV}:null))
   :hcat([frameH(10,cell,()=>({fill:NV})),frameH(10,cell,i=>i<n-10?{fill:NV}:null)],.23);
@@ -675,7 +675,7 @@ function teenFrames(cell,fn,order){return pairFrames(cell,fn,order)}
 /* ======================================================================
    Components
    ====================================================================== */
-function tagFor(sec){const n=state.n,P=lvl()==='P',m=state.mode,brk=m==='break',both=m==='both';
+function tagFor(sec){const n=typeof T2==='function'&&T2()&&state.n<100?`${state.n}–${state.n+9}`:state.n,P=lvl()==='P',m=state.mode,brk=m==='break',both=m==='both';
  if(state.unit&&!T2()){const sym=both?'the addition and subtraction symbols':brk?'the subtraction symbol':'the addition symbol',N=XE()?'equation':'expression';return {numerosity:'See it. Say the number.',group:`See the parts. Tell the ${N}.`,visual:`Read the ${N}. Picture it.`,structure:T2()?'Tens: how the number is built.':XE()?'What an equation is: the equal symbol.':`What an expression is: ${sym}.`,transform:XE()?'Write the missing number.':'Write the missing part.',retrieval:'Read it. Say the number.',review:`Remember the ${N}s.`,neighbours:T2()?'10 more and 10 less on the path.':'One more and one less on the path.',context:`Stories with ${N}s.`,play:`${XE()?'Equation':'Expression'} riddles.`}[sec]}
  const verb=both?'Build and break':brk?'Break':'Build';
  const PT=P||T2();
@@ -1061,14 +1061,14 @@ function compareG(d,n,nextObj,ri){const lo=Math.max(6,n-8),CA=RD,CB=YL,G2=T2();
    SET.forEach(([label,v,col,tg,r,o])=>{const y=r*gy;p.push(Tx(0,y,L0-.2,c*2,[[run(label,28,true,NV)]],{align:'r'}));
     for(let f=0;f<NF;f++)for(let i=0;i<10;i++){const x=L0+f*(5*c+.35)+(i%5)*c,yy=y+Math.floor(i/5)*c;p.push(Rc(x,yy,c,c,{fill:WH,line:NV,lw:1.4}));const idx=f*10+i;if(idx<v)p.push(emo(o,x,yy,c,tg+idx))}});
    return pic(p,L0+NF*5*c+(NF-1)*.35,gy+c*2)};
-  const U=G2?Math.min(.62,(12-L0-.3)/big):.62,rowY=[0,Math.max(U*1.9,.75)];
+  const U=G2?Math.min(.62,(12-L0-.3)/big):.62,UH=G2?Math.max(U,.55):U,rowY=[0,Math.max(UH*1.6,.9)];
   const bars=(divided,showDiff)=>{const p=[];
-   SET.forEach(([label,v,col,tg,r,o])=>{const y=rowY[r];p.push(Tx(0,y,L0-.2,U,[[run(label,28,true,NV)]],{align:'r'}));
-    for(let i=0;i<v;i++){p.push({...Rc(L0+i*U,y,U,U,{fill:divided?(col===RD?'F4CCC6':'FAEBB5'):col,line:divided?NV:col,lw:divided?1.4:.5}),id:tg+'sq'+i});if(divided)p.push(emo(o,L0+i*U,y,U,tg+i))}
-    if(!divided)p.push(Rc(L0,y,v*U,U,{line:NV,lw:1.6}),Tx(L0,y,v*U,U,[[run(v,G2?Math.min(28,U*72*.75):28,true,r===0?WH:NV)]]))});
-   if(showDiff)p.push(Rc(L0+small*U-.04,rowY[(a>b)===more?0:1]-.06,diff*U+.08,U+.12,{line:GR,lw:4,r:.06,...(more?{}:{dash:true})}));
-   if(G2){const y0=rowY[1]+U+.12,top5=Math.ceil(big/5)*5;p.push(Ln(L0,y0,L0+top5*U,y0,GY,1.5));for(let v=5;v<=top5;v+=5){const xx=L0+v*U;p.push(Ln(xx,y0-.08,xx,y0+.12,GY,1.5),Tx(xx-.4,y0+.13,.8,.34,[[run(v,14,true,v%10?GY:NV)]]))}return pic(p,L0+(Math.max(big,Math.ceil(big/5)*5)+.4)*U,y0+.5)} // v83: a scale under the bars
-   return pic(p,L0+(big+.4)*U,rowY[1]+U)};
+   SET.forEach(([label,v,col,tg,r,o])=>{const y=rowY[r];p.push(Tx(0,y,L0-.2,UH,[[run(label,28,true,NV)]],{align:'r'}));
+    for(let i=0;i<v;i++){p.push({...Rc(L0+i*U,y,U,UH,{fill:divided?(col===RD?'F4CCC6':'FAEBB5'):col,line:divided?NV:col,lw:divided?1.4:.5}),id:tg+'sq'+i});if(divided)p.push(emo(o,L0+i*U,y+(UH-U)/2,U,tg+i))}
+    if(!divided)p.push(Rc(L0,y,v*U,UH,{line:NV,lw:1.6}),Tx(L0,y,v*U,UH,[[run(v,G2?Math.min(28,UH*72*.6):28,true,r===0?WH:NV)]]))});
+   if(showDiff)p.push(Rc(L0+small*U-.04,rowY[(a>b)===more?0:1]-.06,diff*U+.08,UH+.12,{line:GR,lw:4,r:.06,...(more?{}:{dash:true})}));
+   if(G2){const y0=rowY[1]+UH+.12,top5=Math.ceil(big/5)*5;p.push(Ln(L0,y0,L0+top5*U,y0,GY,1.5));for(let v=5;v<=top5;v+=5){const xx=L0+v*U;p.push(Ln(xx,y0-.08,xx,y0+.12,GY,1.5),Tx(xx-.4,y0+.13,.8,.34,[[run(v,14,true,v%10?GY:NV)]]))}return pic(p,L0+(Math.max(big,Math.ceil(big/5)*5)+.4)*U,y0+.5)} // v83: a scale under the bars
+   return pic(p,L0+(big+.4)*U,rowY[1]+UH)};
   const Q3=more?`How many more ${bigName} than ${smallName}?`:`How many fewer ${smallName} than ${bigName}?`,one=x=>diff===1?(SING[x]||x.replace(/s$/,'')):x,isA=diff===1?'is':'are',ans3=more?`There ${isA} ${diff} more ${one(bigName)} than ${smallName}.`:`There ${isA} ${diff} fewer ${one(smallName)} than ${bigName}.`,sent=more?[big,'is',diff,'more than',small]:[small,'is',diff,'fewer than',big];
   const S=(q,pc,o={})=>act('context',d,{q:[q],force:true,pc,resp:'talk',...o});
   S(`How many ${A}?`,frames(),{notes:`Ask: How many ${A}? Turn and talk.`,cap:`Compare: How many ${A}?`});
@@ -1398,6 +1398,7 @@ function tRowsH(parts,L,h){return hcat(parts.flatMap(([v,col])=>Array.from({leng
    bundled into ten rods they are tens (2 tens 4 ones). 24 can be 2 frames and 4 (24 ones), 2 rods and 4 (20 + 4),
    or 1 rod, 1 frame and 4 (10 + 14). Any parts. The place value opening follows Grade 1. */
 const tR=()=>state.n<100?upto(state.n,state.n+9):[100];
+const tD1=()=>state.n<100?tR():upto(90,100); // v86: Number 100's Day 1 skills use 90 to 100 (no repeats)
 const tFr=(v,fn)=>tensGrid(Math.ceil(v/10)||1,fn||(j=>j<v?{fill:NV}:null));
 const tC=()=>TMAX()/10<=3?.46:.36;
 // 2 rods and 4: the tens bundled, the ones in a ten frame
@@ -1410,16 +1411,16 @@ function tMix(v,cR=RD,cF=YL,crossF=0,crossR=0,nR=Math.floor(v/10)-1,empty=0){con
  const rest=v-10*nR,g=tensGrid(Math.ceil(rest/10)||1,j=>j<rest&&!empty?{fill:cF,cross:crossF&&j>=rest-crossF}:null),R=g.p.filter(q=>q.t==='rect'),fr=pic(g.p,Math.max(...R.map(q=>q.x+q.w)),Math.max(...R.map(q=>q.y+q.h)));return hcat([...rods,fr],c*.8)} // v81: (t-1) tens and teen ones (24 = 10 + 14; 74 = 60 + 14)
 const tParts=(v,seed)=>{const t=Math.floor(v/10),k=v%10;return [['pv',t*10,k],['mix',(t-1)*10,v-(t-1)*10],['ones',v,0]]}; // v81 (Laurie): t tens and ones, (t-1) tens and teen ones, or all ones. That's it.
 const tPartPic=(kind,v,a,brk)=>kind==='pv'?(brk?tPV(v,YL,NV,a<10?a:0,0):tPV(v,RD,YL)):kind==='mix'?(brk?tMix(v,NV,NV,0):tMix(v)):tFr(v,brk?(j=>j<v?{fill:NV,cross:j>=v-a}:null):(j=>j<a?{fill:RD}:j<v?{fill:YL}:null));
-function tNumerosityT(d){take(tR(),10,state.n*13+1).forEach((v,i)=>{const asRods=i%3===2;
+function tNumerosityT(d){take(tD1(),10,state.n*13+1).forEach((v,i)=>{const asRods=i%3===2;
  act('numerosity',d,{q:['Say the number.'],pc:asRods?tPV(v):tFr(v),notes:`Show for about 2 seconds. Students say the number together. Check: ${v}. Move on quickly.`,resp:'choral',cap:`Say the number: ${v}`})})}
 function tGroupT(d){const n=state.n,q=['What are the parts?','What is the whole?'],r=rng(n*31+2);
- take(tR(),10,n*7+5).forEach(v=>{const a=tGP(v,r),b=v-a,S=Math.ceil(a/10)*10,F=Math.ceil(a/10)+Math.ceil(b/10); // the other part starts in its own frame, then moves over
+ take(tD1(),10,n*7+5).forEach(v=>{const a=tGP(v,r),b=v-a,S=Math.ceil(a/10)*10,F=Math.ceil(a/10)+Math.ceil(b/10); // the other part starts in its own frame, then moves over
   const apart=tensGrid(F,j=>j<a?{fill:RD,id:'ga'+j}:j>=S&&j<S+b?{fill:YL,id:'gb'+(j-S)}:null),whole=tensGrid(F,j=>j<a?{fill:RD,id:'ga'+j}:j<v?{fill:YL,id:'gb'+(j-a)}:null);
   act('group',d,{q,force:true,pc:apart,notes:`Ask: What are the parts? (${a} and ${b}) Each part is in its own frames.`,resp:'choral',cap:`Parts of ${v}: ${a} and ${b}`});
   act('group',d,{q,force:true,pc:whole,notes:`The ${b} move over to build the whole. Ask: What is the whole? (${v})`,resp:'choral',cap:`The whole: ${v}`});
   act('group',d,{q,force:true,pc:whole,s:plusS(a,b,v),notes:`Reveal: ${a} + ${b} = ${v}. Read it together: ${a} plus ${b} is the same as ${v}.`,resp:'choral',cap:`${a} + ${b} = ${v}`})})}
 function tVisualT(d){const n=state.n,r=rng(n*19+4);
- take(tR(),10,n*5+11).forEach((v,i)=>{const tensOpts=[10,20,30,40,50,60,70,80,90].filter(x=>x<v&&x>=v-x); // v81: the ten given is the greater partlet a;
+ take(tD1(),10,n*5+11).forEach((v,i)=>{const tensOpts=[10,20,30,40,50,60,70,80,90].filter(x=>x<v&&x>=v-x); // v81: the ten given is the greater partlet a;
   if(i<5&&tensOpts.length)a=tensOpts[Math.floor(r()*tensOpts.length)]; // start with tens
   else{a=tGP(v,r);for(let t=0;t<20&&a%10===0;t++)a=tGP(v,r)} // then tens and ones (greater part first)
   const b=v-a,q=[[run('The whole is ',34,false,NV),run(v,34,true,NV),run('. This is one part.',34,false,NV)],'What is the other part?'];
@@ -1470,7 +1471,6 @@ function tStructureT(d){const ops=state.mode==='both'?['build','break']:[state.m
   act('structure',d,{q:[`This is ${v}.`,'What is its structure?'],force:true,pc:P(0),pcBottom:4.4,roomForPill:true,pill:[`${v} ones`,'green'],notes:`The ten frames show ones. Its structure: ${v} ones.`,resp:'echo',cap:`Structure: ${v} ones`});
   act('structure',d,{q:[`Bundle ${m} ten${m>1?'s':''}.`,'What is its structure?'],force:true,pc:P(m),pcBottom:4.4,roomForPill:true,s:plusS(10*m,v-10*m,v),pill:[tStr(v,m),'green'],notes:`The full ten frame${m>1?'s are':' is'} bundled into ${m>1?'ten rods':'a ten rod'}. ${10*m} + ${v-10*m} = ${v}. Its structure: ${tStr(v,m)}.`,resp:'echo',cap:`Bundle ${m}: ${tStr(v,m)}`});
   act('structure',d,{q:['Bundle 1 more ten.','What is its structure?'],force:true,pc:P(t),pcBottom:4.4,roomForPill:true,s:v===100?null:plusS(10*t,k,v),pill:[tStr(v,t),'green'],notes:`Bundle 1 more ten. ${v===100?'100 is 10 tens.':`${10*t} + ${k} = ${v}. Its structure: ${tStr(v,t)}.`}`,resp:'echo',cap:`Bundle 1 more: ${tStr(v,t)}`});
-  if(v===100)act('structure',d,{q:['Bundle the tens.','What is its structure name?'],force:true,pc:tHund(tC()*.46,(f,i)=>'u'+(10*f+i)),pill:['100 is 1 hundred','green'],notes:'Say: 10 tens make 1 hundred. The structure name is 1 hundred.',resp:'echo',cap:'100 is 1 hundred'});
   // all the ways together in a four-square
   {const cells=[[.9,2.45],[6.83,2.45],[.9,4.5],[6.83,4.5]],W4=5.6,H4=1.9,ex=[];
    const box=(i,label,pc,txt,big)=>{const [x,y]=cells[i];ex.push(Rc(x,y,W4,H4,{fill:WH,line:'D8CFC2',lw:1.5,r:.12}),Tx(x+.15,y+.08,W4-.3,.35,[[run(label,14,true,TP)]],{align:'l'}));
@@ -1499,23 +1499,31 @@ function tTransformT(d){const n=state.n,both=state.mode==='both';let plan=both?[
    S(tens(B),[...L,'=',...box(v,B)],false,{notes:bun?`The full ten frame${dm>1?'s':''} bundle${dm>1?'':'s'} into ten rod${dm>1?'s':''}.`:`The ten rod${dm>1?'s':''} unbundle${dm>1?'':'s'} into ten frame${dm>1?'s':''} of ones.`,cap:`${bun?'Bundled':'Unbundled'}: ${v}`});
    S(tens(B),[...L,'=',...R],L.length+1,{notes:`Reveal: ${L.join(' ')} = ${R.join(' ')}. The whole did not change: ${v}.`,cap:`${L.join(' ')} = ${R.join(' ')}`});
    done.push([...L,'=',...R])}}}
-function tRetrievalT(d){const both=state.mode==='both',ops=both?[['build',5],['break',5]]:[[state.mode,10]],R=tR(),lo=state.n,hi=state.n+9,r=rng(state.n*41+state.seed*7);
+function tRetrievalT(d){const both=state.mode==='both',R=tR(),lo=state.n,hi=state.n+9,r=rng(state.n*41+state.seed*7),used=new Set();
  const inDec=x=>x>=lo&&x<=hi,T=Math.floor(lo/10);
- {const seq=both?[[0,'build'],[0,'build'],[0,'build'],[0,'break'],[0,'break'],[1,'build'],[1,'build'],[1,'break'],[1,'break'],[1,'break']]:[...Array(10).keys()].map(i=>[i<5?0:1,state.mode]); // v83: all of one kind, then all of the other
-  seq.forEach(([kind,op],i)=>{const yes=[0,1,1,0,1,1,0,1,0,0][i],v=R[Math.floor(r()*R.length)];
-   if(kind===0){let a,b,w; // build: a + b; break: v − a. Is the answer in the 20s?
+ const seq=both?[[0,'build'],[0,'build'],[0,'build'],[0,'break'],[0,'break'],[1,'build'],[1,'build'],[1,'break'],[1,'break'],[1,'break']]:[...Array(10).keys()].map(i=>[i<5?0:1,state.mode]); // v83: all of one kind, then all of the other
+ const n1=seq.filter(x=>x[0]===1).length;
+ seq.forEach(([kind,op],i)=>{const yes=[0,1,1,0,1,1,0,1,0,0][i];let it=null;
+  for(let tr=0;tr<60;tr++){const v=R[Math.floor(r()*R.length)]; // v86: no item repeats in Retrieval Practice
+   if(kind===0){let a,b,w;
     if(op==='build'){if(yes){a=tGP(v,r);b=v-a;w=v}else{w=r()<.5?lo-1-Math.floor(r()*5):hi+1+Math.floor(r()*5);a=tGP(w,r);b=w-a}}
-    else{a=yes?1+Math.floor(r()*(v-lo)):Math.min(v-1,v-lo+1+Math.floor(r()*5));if(!yes&&a<=v-lo)a=v-lo+1;b=a;w=v-a}
-    const ex=op==='build'?[a,'+',b]:[v,'−',a],ok=inDec(w);
-    act('retrieval',d,{extra:slotS(ex,{size:130,wordSize:70,green:false},2.2,2.4),notes:`Say: ${T} tens or not ${T} tens? Think. Use your thumbs. Show me. Check: ${ex.join(' ')} is ${w}: ${ok?'thumbs up':'thumbs down'}.`,resp:'individual',cap:`${ex.join(' ')}: ${T} tens or not?`})}
-   else{const a=tGP(v,r),b=v-a,k1=seq.slice(0,i).filter(x=>x[0]===1).length,left=k1>=Math.ceil(seq.filter(x=>x[0]===1).length/2); // v85 (Laurie): What is the whole? The whole on the right, then on the left
-    const ex=op==='build'?(left?['□','=',a,'+',b]:[a,'+',b,'=','□']):(left?[b,'=','□','−',a]:['□','−',a,'=',b]),full=ex.map(x=>x==='□'?v:x),gi=ex.indexOf('□');
-    act('retrieval',d,{q:['What is the whole?'],force:true,extra:slotS(ex,{size:110,wordSize:64,green:false},2.4,2.4),notes:`Ask: What is the whole? Think. Use your whiteboard. Show me. (${v})`,resp:'whiteboard',cap:`What is the whole? ${ex.join(' ')}`});
-    act('retrieval',d,{q:['What is the whole?'],force:true,extra:slotS(full,{size:110,wordSize:64,green:[gi]},2.4,2.4),notes:`Reveal: the whole is ${v}. ${full.join(' ')}.`,resp:'whiteboard',cap:full.join(' ')})}})}}
+    else if(v===100){a=1+Math.floor(r()*9);w=v-a;b=a}
+    else{a=yes&&v>lo?1+Math.floor(r()*(v-lo)):v-lo+1+Math.floor(r()*5);if(a>=v)a=v-1;b=a;w=v-a}
+    const ex=op==='build'?[a,'+',b]:[v,'−',a];it={ex,w,key:ex.join(' ')}}
+   else{const a=tGP(v,r),b=v-a;it={v,a,b,key:op+v+':'+Math.min(a,b)}}
+   if(!used.has(it.key))break}
+  used.add(it.key);
+  if(kind===0){const {ex,w}=it,ok=v100ok(w);
+   act('retrieval',d,{extra:slotS(ex,{size:130,wordSize:70,green:false},2.2,2.4),notes:`Say: ${T} tens or not ${T} tens? Think. Use your thumbs. Show me. Check: ${ex.join(' ')} is ${w}: ${ok?'thumbs up':'thumbs down'}.`,resp:'individual',cap:`${ex.join(' ')}: ${T} tens or not?`})}
+  else{const {v,a,b}=it,k1=seq.slice(0,i).filter(x=>x[0]===1).length,left=k1>=Math.ceil(n1/2); // v85 (Laurie): What is the whole? The whole on the right, then on the left
+   const ex=op==='build'?(left?['□','=',a,'+',b]:[a,'+',b,'=','□']):(left?[b,'=','□','−',a]:['□','−',a,'=',b]),full=ex.map(x=>x==='□'?v:x),gi=ex.indexOf('□');
+   act('retrieval',d,{q:['What is the whole?'],force:true,extra:slotS(ex,{size:110,wordSize:64,green:false},2.4,2.4),notes:`Ask: What is the whole? Think. Use your whiteboard. Show me. (${v})`,resp:'whiteboard',cap:`What is the whole? ${ex.join(' ')}`});
+   act('retrieval',d,{q:['What is the whole?'],force:true,extra:slotS(full,{size:110,wordSize:64,green:[gi]},2.4,2.4),notes:`Reveal: the whole is ${v}. ${full.join(' ')}.`,resp:'whiteboard',cap:full.join(' ')})}});
+ function v100ok(w){return inDec(w)}}
 function tReviewT(d){const both=state.mode==='both',ops=both?[['build',5],['break',5]]:[[state.mode,10]];
  fourAsk(d,tNums()[1]||state.n); // number name, numeral, structure, structure name (as Grade 1)
  for(const [op,count] of ops){const reps=count===10?['f','f','f','f','b','s','s','s','s','s']:['f','f','b','s','s'];
-  const vals=[];take(tR().filter(v=>v%10||v===100),10,state.n*61+(op==='build'?5:6)).forEach(v=>{for(let a=10;a<v;a+=10)vals.push([v,a])}); // v82 (Laurie): one part is a ten: 10, then 20, ...
+  const vals=[];[...new Set(take(tR().filter(v=>v%10||v===100),10,state.n*61+(op==='build'?5:6)))].forEach(v=>{for(let a=10;a<v;a+=10)vals.push([v,a])}); // v86: each pair once // v82 (Laurie): one part is a ten: 10, then 20, ...
   vals.slice(0,count).forEach(([v,a],i)=>{const rep=reps[i],b=v-a,nR=a/10;
    if(op==='build'){const q=[`The number is ${v}.`,[run('Here is one part: ',32,true,NV),run(a,38,true,NV),run('. What is the other part?',32,true,NV)]];
     const pc=st=>rep==='s'?null:rep==='b'?bondPic(v,a,st?b:'?',1.4):tMix(v,RD,YL,0,0,nR,st?0:1);
@@ -1597,7 +1605,7 @@ function tPlayT(d){const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1.0,
   const sx=kd==='tens'?plusS(t,k,x):kd==='more'?plusS(x-dd,dd,x):cr?minusS(Math.max(...cr),cr.size,x):plusS(t,k,x);
   P(fin,cr,{s:sx,pill:[`I am ${x}!`,'fill'],notes:`${sx.join(' ')}. I am ${x}.`,cap:`I am ${x}!`})});
  const h0=(n/10*5+(state.mode==='break'?2:0)+state.seed*3)%HIDERS.length,hiders=[HIDERS[h0],HIDERS[(h0+7)%HIDERS.length]];
- hiders.forEach(([obj,emo,where,spot],hi_)=>{const N=Ws[(3+hi_)%Ws.length],Tn=Math.floor((N-1)/10)*10,sLo=Math.max(Math.ceil(N/2),N-9),sOk=upto(sLo,Tn-1).filter(x=>x%10),seen=sOk.length?sOk[Math.floor(r()*sOk.length)]:Math.max(Math.ceil(N/2),1),hid=N-seen,toTen=Math.max(0,Tn-seen),rest=hid-toTen,q=[`There are ${cnt(N,obj)}. Some are hiding.`,`How many are ${where}?`];
+ const seenUsed=new Set();hiders.forEach(([obj,emo,where,spot],hi_)=>{const N=Ws[(3+hi_)%Ws.length],sOk=upto(Math.max(Math.ceil(N/2),N-9),N-1).filter(x=>x%10&&Math.ceil(x/10)*10<=N&&!seenUsed.has(x)&&!seenUsed.has('h'+(N-x))),seen=sOk.length?sOk[Math.floor(r()*sOk.length)]:Math.max(Math.ceil(N/2),1),Tn=Math.ceil(seen/10)*10,hid=N-seen,toTen=Math.max(0,Tn-seen),rest=hid-toTen,_su=(seenUsed.add(seen),seenUsed.add('h'+hid)), /* v86: two different hiding problems; each reaches the next ten */q=[`There are ${cnt(N,obj)}. Some are hiding.`,`How many are ${where}?`];
   const cell=.36,cols=Math.min(5,hid),rows=Math.ceil(hid/5),pad=.3,aw=Math.max(2.6,cols*cell*1.4+2*pad),ah=Math.max(2.2,rows*cell*1.4+2*pad),ox=(aw-cols*cell*1.4)/2,oy=(ah-rows*cell*1.4)/2,tag=`h${hi_}_`;
   const area=extra=>pic([Rc(0,0,aw,ah,{fill:null}),...extra],aw,ah);
   const cover=area([{...Rc(0,0,aw,ah,{fill:SOFT,line:'C9CED3',lw:1.5,r:.25}),id:tag+'cover'},{...Tx(0,0,aw,ah,[[run(spot,100,false,NV,{emoji:1})]]),id:tag+'spot'}]);
