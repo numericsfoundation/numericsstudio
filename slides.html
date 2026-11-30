@@ -411,7 +411,7 @@ function sentence(tokens,{size=48,wordSize=33.6,green=true}={}){const rs=[];
 function slotS(tokens,{size=48,wordSize=33.6,green=true,show=99}={},y,h){if(typeof T2==='function'&&T2()&&state.n>=100&&size>=100)size=Math.round(size*.78); // v76: 100 needs room
  const em=pt=>pt/72,out=[],gap=em(size)*.32;
  const items=tokens.map((t,i)=>{const last=i===tokens.length-1,isWord=typeof t==='string'&&t!=='?'&&t!=='□'&&isNaN(+t);
-  const isOp=t==='+'||t==='−'||t==='=',r=t==='□'?run('□',size*1.4,false,NV):isOp?run(t,size*.8,false,NV):isWord?run(t,wordSize,false,NV):run(t,size,true,last&&green&&t!=='?'?GR:NV);
+  const isOp=t==='+'||t==='−'||t==='=',r=t==='□'?run('□',size*1.4,false,NV):isOp?run(t,size*.8,false,NV):isWord?run(t,wordSize,false,NV):run(t,size,true,(typeof green==='number'?i>=green:last&&green)&&t!=='?'?GR:NV);
   const w=isOp?em(size)*.8:isWord?em(wordSize)*(String(t).length*.6+.35):em(size)*(typeof T2==='function'&&T2()&&state.n>=100?1.85:1.22);return {r,w}}); // v76: three-digit numerals get wider slots (every slot in the lesson, so nothing moves)
  const tot=items.reduce((a,b)=>a+b.w,0)+gap*(items.length-1);let x=W/2-tot/2;
  items.forEach((it,i)=>{if(i>=show){x+=it.w+gap;return} // v72: tokens can appear one part at a time, in their final places
@@ -669,7 +669,7 @@ function tagFor(sec){const n=state.n,P=lvl()==='P',m=state.mode,brk=m==='break',
  const verb=both?'Build and break':brk?'Break':'Build';
  const PT=P||T2();
  return {numerosity:PT?'See it. Say the number.':'See 10 and more.',group:'See the parts. Tell the whole.',visual:'Picture the other part.',
-  structure:state.rev?(brk?`Break ${RANGE()} apart.`:`The parts of ${RANGE()}.`):PT?(brk?`Break ${n} apart.`:`The parts of ${n}.`):`10 and ${n-10} more is ${n}.`,transform:`${verb} ${state.rev?RANGE():n} in different ways.`,
+  structure:state.rev?(brk?`Break ${RANGE()} apart.`:`The parts of ${RANGE()}.`):PT?(brk?`Break ${n} apart.`:`The parts of ${n}.`):`10 and ${n-10} more is ${n}.`,transform:T2()?(both?'Bundle and unbundle tens.':brk?'Unbundle tens.':'Bundle tens.'):`${verb} ${state.rev?RANGE():n} in different ways.`,
   retrieval:'Remember it. Say it.',review:brk?`Remember how ${state.rev?RANGE():n} breaks apart.`:`Remember the parts of ${state.rev?RANGE():n}.`,
   neighbours:'Where numbers live: on the path and in the frame.',context:'Stories, missing numbers and comparing.',
   play:PT?`Riddles with ${n}.`:'Riddles and games with 10 and more.'}[sec]}
@@ -1394,10 +1394,9 @@ function tPV(v,cT=YL,cO=NV,crossO=0,crossT=0){const t=Math.floor(v/10),k=v%10,c=
  const ones=frameH(10,c,j=>j<k?{fill:cO,cross:crossO&&j>=k-crossO}:null);
  return hcat([...rods,k||!t?pic(tagIds(ones.p,'pvo'),ones.w,ones.h):null],c*.8)}
 // 1 rod and the rest in ten frames (10 + 14)
-function tMix(v,cR=RD,cF=YL,crossF=0){const c=tC(),u=c*.46,r=tenRodV(u);r.p=r.p.map((q,j)=>j===0?{...q,fill:cR}:q);const rest=v-10,fr=tensGrid(Math.ceil(rest/10),j=>j<rest?{fill:cF,cross:crossF&&j>=rest-crossF}:null);
- return hcat([pic(tagIds(r.p,'mxr'),u,10*u),fr],c*.8)}
-const tParts=(v,seed)=>{const t=Math.floor(v/10)*10,k=v%10,r=rng(seed),out=[];if(k)out.push(['pv',t,k]);if(v>10)out.push(['mix',10,v-10]);
- let a=tGP(v,r);for(let i=0;i<20&&(a===t||a===10||a===v-10||a===k||a===v-k);i++)a=tGP(v,r);out.push(['fr',a,v-a]);return out}; // greater part first
+function tMix(v,cR=RD,cF=YL,crossF=0,crossR=0){const c=tC(),u=c*.46,nR=Math.floor(v/10)-1,rods=[];for(let i=0;i<nR;i++){const r=tenRodV(u);r.p=r.p.map((q,j)=>j===0?{...q,fill:cR}:q);if(crossR)r.p.push(...cross(-u*.3,u*2,u*1.6,u*6,BK,4));rods.push(pic(tagIds(r.p,'mxr'+i),u,10*u))}
+ const rest=v-10*nR,g=tensGrid(Math.ceil(rest/10),j=>j<rest?{fill:cF,cross:crossF&&j>=rest-crossF}:null),R=g.p.filter(q=>q.t==='rect'),fr=pic(g.p,Math.max(...R.map(q=>q.x+q.w)),Math.max(...R.map(q=>q.y+q.h)));return hcat([...rods,fr],c*.8)} // v81: (t-1) tens and teen ones (24 = 10 + 14; 74 = 60 + 14)
+const tParts=(v,seed)=>{const t=Math.floor(v/10),k=v%10;return [['pv',t*10,k],['mix',(t-1)*10,v-(t-1)*10],['ones',v,0]]}; // v81 (Laurie): t tens and ones, (t-1) tens and teen ones, or all ones. That's it.
 const tPartPic=(kind,v,a,brk)=>kind==='pv'?(brk?tPV(v,YL,NV,a<10?a:0,0):tPV(v,RD,YL)):kind==='mix'?(brk?tMix(v,NV,NV,0):tMix(v)):tFr(v,brk?(j=>j<v?{fill:NV,cross:j>=v-a}:null):(j=>j<a?{fill:RD}:j<v?{fill:YL}:null));
 function tNumerosityT(d){take(tR(),10,state.n*13+1).forEach((v,i)=>{const asRods=i%3===2;
  act('numerosity',d,{q:['Say the number.'],pc:asRods?tPV(v):tFr(v),notes:`Show for about 2 seconds. Students say the number together. Check: ${v}. Move on quickly.`,resp:'choral',cap:`Say the number: ${v}`})})}
@@ -1433,7 +1432,7 @@ function tBundle(d,n){const t=Math.floor(n/10),k=n%10,cell=.62,seed=n*31+7;
   act('structure',d,{q:['Fill the ten frame.'],force:true,pc:hcat([...rods(f),cubeFrameV(cell,10,f*10),left?tLoose(n,seed,10*(f+1)):null],.7),notes:'Ten cubes move into the ten frame. The frame is full: ten ones.',resp:'echo',cap:`Fill ten frame ${f+1}`});
   act('structure',d,{q:['Bundle the ten.'],force:true,pc:hcat([...rods(f+1),left?tLoose(n,seed,10*(f+1)):null],.7),notes:'Say: Ten ones make one ten. The full ten frame is bundled into a ten rod.',resp:'echo',cap:`Bundle ten ${f+1}`})}
  if(k){act('structure',d,{q:['Fill the ten frame.'],force:true,pc:hcat([...rods(t),cubeFrameV(cell,k,10*t)],.7),notes:`The last ${k} cubes move into a ten frame.`,resp:'echo',cap:'Fill the last frame'});
-  act('structure',d,{q:['Can we bundle these?'],force:true,pc:hcat([...rods(t),cubeFrameV(cell,k,10*t)],.7),pill:[`No. ${k} one${k===1?' is':'s are'} not enough to make a ten.`,'green'],notes:`Ask: Can we bundle these? No: ${k} one${k===1?' is':'s are'} not enough to make a ten.`,resp:'echo',cap:`Cannot bundle ${k}`})}
+  act('structure',d,{q:[`Can we bundle the ${k} one${k===1?'':'s'}?`],force:true,pc:hcat([...rods(t),cubeFrameV(cell,k,10*t)],.7),pill:[`No. ${k} one${k===1?' is':'s are'} not enough to make a ten.`,'green'],notes:`Ask: Can we bundle these? No: ${k} one${k===1?' is':'s are'} not enough to make a ten.`,resp:'echo',cap:`Cannot bundle ${k}`})}
  if(n===100){act('structure',d,{q:[[run('100 is ',32,true,NV),run('10 tens',38,true,GR),run('.',32,true,NV)]],force:true,pc:hcat(rods(10),.7),notes:'Say: 100 is 10 tens. Students say it with you.',resp:'echo',cap:'100 is 10 tens'});
   act('structure',d,{q:['Bundle the tens.'],force:true,pc:tHund(.31),pill:['10 tens make 1 hundred.','green'],notes:'The 10 ten rods are bundled into 1 hundred. Say: 10 tens make 1 hundred.',resp:'echo',cap:'Bundle 10 tens'})}
  act('structure',d,{q:[[run(`${n} is `,32,true,NV),run(pvName(n),38,true,GR),run('.',32,true,NV)]],force:true,pc:n===100?tHund(.31):hcat([...rods(t),k?cubeFrameV(cell,k,10*t):null],.7),notes:`Say: ${n} is ${pvName(n)}. Students say it with you.`,resp:'echo',cap:`${n} is ${pvName(n)}`});
@@ -1446,28 +1445,32 @@ function tStructureT(d){const ops=state.mode==='both'?['build','break']:[state.m
   act('structure',d,{q:[`This is ${v}.`,'What is its structure?'],force:true,pc:tFr(v),pill:[`${v} ones`,'green'],notes:`The ten frames show ones. Its structure: ${v} ones.`,resp:'echo',cap:`Structure: ${v} ones`});
   act('structure',d,{q:[t>1?'Bundle the full ten frames.':'Bundle the full ten frame.','What is its structure name?'],force:true,pc:tPV(v),pill:[`${v} is ${v===100?'10 tens':pvName(v)}`,'green'],notes:`Say: 10 ones make 1 ten. Bundled, the structure name is ${v===100?'10 tens':pvName(v)}.`,resp:'echo',cap:`${v} is ${v===100?'10 tens':pvName(v)}`});
   if(v===100)act('structure',d,{q:['Bundle the tens.','What is its structure name?'],force:true,pc:tHund(tC()*.46),pill:['100 is 1 hundred','green'],notes:'Say: 10 tens make 1 hundred. The structure name is 1 hundred.',resp:'echo',cap:'100 is 1 hundred'});
-  for(const op of ops)tParts(v,v*37+vi+(op==='build'?1:2)).forEach(([kind,a,b])=>{
-   if(op==='build'){const q=[`We can build ${v} in different ways.`],fr=kind==='fr',pc=fr?tApart(a,b,2):tPartPic(kind,v,a,false);
-    act('structure',d,{q,force:true,pc:fr?tApart(a,b,1):pc,notes:'Point to each part. Ask: What are the parts?',resp:'echo',cap:`${a} and ${b}`});
-    if(fr&&a%10)act('structure',d,{q,force:true,pc,notes:`The ${b} move over to build the whole.`,resp:'echo',cap:`Together: ${v}`});
+  for(const op of ops)tParts(v).forEach(([kind,a,b])=>{const brk=op==='break',q=[`We can ${brk?'break':'build'} ${v} in different ways.`];
+   if(kind==='ones'){const pc=tFr(v);act('structure',d,{q,force:true,pc,notes:'Point to the ten frames. Ask: What is its structure?',resp:'echo',cap:`${v} in ten frames`});
+    act('structure',d,{q,force:true,pc,pill:[`${v} ones`,'green'],notes:`Reveal: ${v} ones. The ten frames are not bundled.`,resp:'echo',cap:`${v} ones`});return}
+   if(v===100&&kind==='pv'){const pc=tPV(100);act('structure',d,{q,force:true,pc,notes:'Point to the ten rods. Ask: What is its structure?',resp:'echo',cap:'100 in ten rods'});
+    act('structure',d,{q,force:true,pc,pill:['10 tens','green'],notes:'Reveal: 10 tens.',resp:'echo',cap:'10 tens'});return}
+   if(!brk){const pc=kind==='pv'?tPV(v,RD,YL):tMix(v);
+    act('structure',d,{q,force:true,pc,notes:'Point to each part. Ask: What are the parts?',resp:'echo',cap:`${a} and ${b}`});
     act('structure',d,{q,force:true,pc,s:plusS(a,b,v),notes:`Reveal: ${a} + ${b} = ${v}. Say it, students repeat: ${a} plus ${b} is the same as ${v}.`,resp:'echo',cap:`${a} + ${b} = ${v}`})}
-   else{const tk=kind==='pv'?b:kind==='mix'?10:a,lf=v-tk,q=[`We can break ${v} in different ways.`],pc=kind==='pv'?tPV(v,YL,NV,k,0):kind==='mix'?tMixBrk(v):tFr(v,j=>j<v?{fill:NV,cross:j>=v-tk}:null);
+   else{const tk=kind==='pv'?b:a,lf=v-tk,pc=kind==='pv'?tPV(v,YL,NV,b,0):tMixBrk(v);
     act('structure',d,{q,force:true,pc,s:[v,'−',tk,'=','□'],sOpt:{green:false},notes:`Point to the part taken away (crossed out). Ask: ${v} − ${tk} is the same as what?`,resp:'echo',cap:`${v} take away ${tk}`});
     act('structure',d,{q,force:true,pc,s:minusS(v,tk,lf),notes:`Reveal: ${v} − ${tk} = ${lf}. Say it, students repeat.`,resp:'echo',cap:`${v} − ${tk} = ${lf}`})}})})}
-function tMixBrk(v){const c=tC(),u=c*.46,r=tenRodV(u);r.p.push(...cross(-u*.3,u*2,u*1.6,u*6,BK,4));const rest=v-10,fr=tensGrid(Math.ceil(rest/10),j=>j<rest?{fill:NV}:null);return hcat([pic(tagIds(r.p,'mxr'),u,10*u),fr],c*.8)}
-function tTransformT(d){const n=state.n,both=state.mode==='both',ops=both?[['build',6],['break',6]]:[[state.mode,10]],r=rng(n*23+5);
- for(const [op,count] of ops){const items=[];take(tR(),Math.ceil(count/2),n*23+(op==='build'?1:2)).forEach(v=>{const g=tGP(v,r);items.push([v,g]);if(g!==v-g)items.push([v,v-g])}); // greater part first, then its turnaround
-  items.slice(0,count).forEach(([v,a],i)=>{const b=v-a,rep=count===10?(i<4?'frame':i<7?'bond':'sym'):(i<2?'frame':i<4?'bond':'sym');
-  if(op==='build'){const q=[[run('Use ',32,true,NV),run(a,38,true,NV),run(' to build ',32,true,NV),run(v,38,true,NV),run('.',32,true,NV)]];
-   const pc=st=>rep==='sym'?null:rep==='bond'?bondPic(v,a,st?b:'?',1.6):tApart(a,b,st);
-   act('transform',d,{q,force:true,pc:pc(0),s:[a,'+','□','=',v],sOpt:{green:false},notes:`Show ${a}. Ask: ${a} plus what is the same as ${v}? Students write it on whiteboards.`,resp:'whiteboard',cap:`Use ${a} to build ${v}`});
-   if(rep!=='sym')act('transform',d,{q,force:true,pc:pc(1),notes:`Show the other part: ${b}.`,resp:'whiteboard',cap:`Show ${b}`});
-   act('transform',d,{q,force:true,pc:pc(2),s:plusS(a,b,v),notes:`Reveal: ${a} + ${b} = ${v}.${i%2?' The parts switched places. The whole is the same.':''}`,resp:'whiteboard',cap:`${a} + ${b} = ${v}`})}
-  else{const q=[[run('Break ',32,true,NV),run(a,38,true,NV),run(' from ',32,true,NV),run(v,38,true,NV),run('.',32,true,NV)]];
-   const pc=on=>rep==='sym'?null:rep==='bond'?bondPic(v,on?b:'?',a,1.6):tFr(v,j=>j<v?{fill:NV,cross:on&&j>=b}:null);
-   act('transform',d,{q,force:true,pc:pc(false),s:[v,'−',a,'=','□'],sOpt:{green:false},notes:`Show ${v}. Ask: ${v} minus ${a} is the same as what? Students write it on whiteboards.`,resp:'whiteboard',cap:`Break ${a} from ${v}`});
-   if(rep!=='sym')act('transform',d,{q,force:true,pc:pc(true),notes:`Cross out ${a}. ${b} are left.`,resp:'whiteboard',cap:`Take away ${a}`});
-   act('transform',d,{q,force:true,pc:pc(true),s:minusS(v,a,b),notes:`Reveal: ${v} − ${a} = ${b}.`,resp:'whiteboard',cap:`${v} − ${a} = ${b}`})}})}}
+function tMixBrk(v){return tMix(v,YL,NV,0,1)}
+/* v81 (Laurie): Grade 2 Transforming is bundling and unbundling. 24 is 24 ones (S0), 10 + 14 (S1) or 20 + 4 (S2).
+   Build = bundle (S0 to S1, S1 to S2, S0 to S2); Break = unbundle (the reverse). Three steps: equation with boxes, the new picture, the full equation. */
+function tTransformT(d){const n=state.n,both=state.mode==='both',ops=both?[['build',6],['break',6]]:[[state.mode,10]];
+ const tens=(v,S)=>{const t=Math.floor(v/10);return S===0?0:S===1?t-1:t};
+ const toks=(v,S)=>{const t=Math.floor(v/10),k=v%10;return S===0?(v===100?[100,'ones']:[v]):S===1?[(t-1)*10,'+',v-(t-1)*10]:v===100?[10,'tens']:[t*10,'+',k]};
+ const box=(v,S)=>toks(v,S).map(x=>typeof x==='number'?'□':x);
+ const picS=(v,S)=>S===0?tFr(v):S===1?tMix(v,YL,NV):tPV(v);
+ for(let [op,count] of ops){if(n===100)count=3; // 100 is one number: each move once
+  const moves=op==='build'?[[0,1],[1,2],[0,2]]:[[2,1],[1,0],[2,0]],vals=take(tR().filter(v=>v%10||v===100),count,n*23+(op==='build'?1:2));
+  [...Array(count).keys()].forEach(i=>{const v=vals[i%vals.length],[A,B]=moves[i%3],m=Math.abs(tens(v,B)-tens(v,A)),bun=B>A;
+   const q=[[run(bun?'Bundle ':'Unbundle ',32,true,NV),run(m,38,true,NV),run(m===1?' ten.':' tens.',32,true,NV)]],L=toks(v,A),R=toks(v,B);
+   act('transform',d,{q,force:true,pc:picS(v,A),s:[...L,'=',...box(v,B)],sOpt:{green:false},notes:`Show ${L.join(' ')}. Say: ${bun?'Bundle':'Unbundle'} ${m} ten${m===1?'':'s'}. What is the structure now? Students write it on whiteboards.`,resp:'whiteboard',cap:`${bun?'Bundle':'Unbundle'} ${m}: ${v}`});
+   act('transform',d,{q,force:true,pc:picS(v,B),notes:bun?`Bundle ${m} full ten frame${m===1?'':'s'} into ten rod${m===1?'':'s'}.`:`Unbundle ${m} ten rod${m===1?'':'s'} into ten frame${m===1?'':'s'} of ones.`,resp:'whiteboard',cap:`${bun?'Bundled':'Unbundled'}: ${v}`});
+   act('transform',d,{q,force:true,pc:picS(v,B),s:[...L,'=',...R],sOpt:{green:L.length+1},notes:`Reveal: ${L.join(' ')} = ${R.join(' ')}. The whole did not change: ${v}.`,resp:'whiteboard',cap:`${L.join(' ')} = ${R.join(' ')}`})})}}
 function tRetrievalT(d){const both=state.mode==='both',ops=both?[['build',5],['break',5]]:[[state.mode,10]],R=tR(),lo=state.n,hi=state.n+9,r=rng(state.n*41+state.seed*7);
  const inDec=x=>x>=lo&&x<=hi,T=Math.floor(lo/10);
  for(const [op,count] of ops){const kinds=[...Array(count).keys()].map(i=>i%2); // 0: two tens or not; 1: the whole is given
