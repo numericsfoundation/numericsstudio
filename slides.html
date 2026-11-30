@@ -341,7 +341,7 @@ function token(x,y,cell,c){const p=[],d=cell*.68,o=(cell-d)/2;
  if(c.ghost)p.push({...Rc(x+cell*.06,y+cell*.06,cell*.88,cell*.88,{fill:WH,tp:28}),...(c.id?{id:c.id+'g'}:{})});
  if(c.ringed)p.push(Rc(x+cell*.08,y+cell*.08,cell*.84,cell*.84,{line:GR,lw:2.5,r:cell*.15}));
  else if(c.fill&&c.cube){const lw=Math.max(1.2,cell*2.2);p.push(Rc(x+cell*.36,y+cell*.12,cell*.28,cell*.14,{fill:c.fill,line:NV,lw}),Rc(x+cell*.17,y+cell*.24,cell*.66,cell*.62,{fill:c.fill,line:NV,lw}))} // v55: Unifix cube in a frame
- else if(c.fill)p.push(El(x+o,y+o,d,d,{fill:c.fill,line:c.ring||null,lw:c.ring?2:0}));
+ else if(c.fill)p.push({...El(x+o,y+o,d,d,{fill:c.fill,line:c.ring||null,lw:c.ring?2:0}),...(c.id?{id:c.id}:{})}); // v79: an id lets a counter move (morph)
  if(c.cross)p.push(...cross(x+cell*.2,y+cell*.2,cell*.6,cell*.6,BK,Math.max(2.5,cell*3)));
  if(c.q)p.push(Tx(x,y,cell,cell,[[run('?',cell*72*.5,true,NV)]]));
  return p}
@@ -1402,9 +1402,10 @@ const tPartPic=(kind,v,a,brk)=>kind==='pv'?(brk?tPV(v,YL,NV,a<10?a:0,0):tPV(v,RD
 function tNumerosityT(d){take(tR(),10,state.n*13+1).forEach((v,i)=>{const asRods=i%3===2;
  act('numerosity',d,{q:['Say the number.'],pc:asRods?tPV(v):tFr(v),notes:`Show for about 2 seconds. Students say the number together. Check: ${v}. Move on quickly.`,resp:'choral',cap:`Say the number: ${v}`})})}
 function tGroupT(d){const n=state.n,q=['What are the parts?','What is the whole?'],r=rng(n*31+2);
- take(tR(),10,n*7+5).forEach(v=>{const a=1+Math.floor(r()*(v-1)),b=v-a,pc=tFr(v,j=>j<a?{fill:RD}:j<v?{fill:YL}:null);
-  act('group',d,{q,force:true,pc,notes:`Ask: What's the first part? (${a}) What's the second part? (${b}) What's the whole? (${v}) Red is one part, yellow is the other.`,resp:'choral',cap:`Parts of ${v}`});
-  act('group',d,{q,force:true,pc,s:addS(a,b,v),notes:`Say: ${a} and ${b} make ${v}. Say it with me.`,resp:'choral',cap:`${a} and ${b} make ${v}`})})}
+ take(tR(),10,n*7+5).forEach(v=>{const a=1+Math.floor(r()*(v-1)),b=v-a,S=Math.ceil(a/10)*10,F=Math.ceil(a/10)+Math.ceil(b/10); // v79: the other part starts in its own frame, then moves over to build the whole
+  const apart=tensGrid(F,j=>j<a?{fill:RD,id:'ga'+j}:j>=S&&j<S+b?{fill:YL,id:'gb'+(j-S)}:null),whole=tensGrid(F,j=>j<a?{fill:RD,id:'ga'+j}:j<v?{fill:YL,id:'gb'+(j-a)}:null);
+  act('group',d,{q,force:true,pc:apart,notes:`Ask: What are the parts? (${a} and ${b}) What is the whole? Each part is in its own frames.`,resp:'choral',cap:`Parts of ${v}: ${a} and ${b}`});
+  act('group',d,{q,force:true,pc:whole,s:addS(a,b,v),notes:`Say: ${a} and ${b} make ${v}. Say it with me.`,resp:'choral',cap:`${a} and ${b} make ${v}`})})}
 function tVisualT(d){const n=state.n,r=rng(n*19+4);
  take(tR(),10,n*5+11).forEach((v,i)=>{const tensOpts=[10,20,30,40,50,60,70,80,90].filter(x=>x<v);let a;
   if(i<5&&tensOpts.length)a=tensOpts[Math.floor(r()*tensOpts.length)]; // start with tens
