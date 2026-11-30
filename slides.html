@@ -756,7 +756,7 @@ function cStructure(d){const n=state.n,P=lvl()==='P',brk=state.mode==='break',bo
   return}
  const k=n-10;
  /* v99 (Laurie, UFLI New Concept): connect to what we know, I do (bundle), we do (one picture with its symbols), you do (whiteboards), then one or two base ten words */
- act('structure',d,{q:['We know 10.',`Today: ${n===20?'10 and 10 more':`10 and ${k} more`}.`],force:true,pc:cubeFr(10,i=>i<10?{fill:RD}:null),notes:`Connect: We know 10: one full ten frame. Today we learn ${n}: 10 and ${k} more.`,resp:'echo',cap:'We know 10'});
+ act('structure',d,{q:['We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`],force:true,pc:cubeFr(10,i=>i<10?{fill:RD}:null),notes:`Connect: We know 10: one full ten frame. Today we learn ${n}: 10 and ${k} more.`,resp:'echo',cap:'We know 10'});
  pvBundle(d,n);
  if(ops.includes('build')&&n>=15){ // v59: parts of the ones only from 15
   for(let a=k;a>=0;a-=Math.max(1,Math.ceil(k/3))){const b=k-a,pc=frameH(k<=5?5:10,.95,j=>j<a?{fill:RD}:j<k?{fill:YL}:null);
@@ -1456,7 +1456,7 @@ function tBundle(d,n){const t=Math.floor(n/10),k=n%10,cell=.62,seed=n*31+7;
 const tNums=()=>{const R=tR();if(R.length<3)return R;const m=mix(R.filter(v=>v%10),state.n*29+state.seed);return [m[0],m[1],m[2]]};
 function tStructureT(d){const ops=state.mode==='both'?['build','break']:[state.mode],nums=tNums();
  {const v=nums[0],t=Math.floor(v/10),k=v%10; /* v99 (UFLI): connect to what we know */
-  act('structure',d,{q:[`We know 10 and ${k} make ${10+k}.`,`Today: ${10*t} and ${k} make ${v}.`],force:true,pc:hcat([pvPic(10+k,.6),pvPic(v,.6)],1.4),notes:`Connect: we know 10 and ${k} make ${10+k}. Today: ${10*t} and ${k} make ${v}.`,resp:'echo',cap:'We know'})}
+  act('structure',d,{q:[`We know 10 and ${k} make ${10+k}.`,`Today we will learn ${10*t} and ${k} make ${v}.`],force:true,pc:hcat([pvPic(10+k,.6),pvPic(v,.6)],1.4),notes:`Connect: we know 10 and ${k} make ${10+k}. Today: ${10*t} and ${k} make ${v}.`,resp:'echo',cap:'We know'})}
  tBundle(d,nums[0]); // I do
  [nums[1]||nums[0]].forEach((v,vi)=>{const t=Math.floor(v/10),k=v%10,m=t-1,P=nR=>tPieces(v,nR); /* v98: two numbers, not three */
   act('structure',d,{q:[`This is ${v}.`,'What is its structure?'],force:true,pc:P(0),pcBottom:4.4,roomForPill:true,s:[v],sOpt:{green:false},notes:`Say: This is ${v}. Ask: What is its structure?`,resp:'echo',cap:`This is ${v}`});
