@@ -337,7 +337,7 @@ function place(pc,top,bottom,cx=W/2,maxW=12.2){const k=Math.min(1,maxW/pc.w,(bot
 
 /* ---------- representations ---------- */
 function token(x,y,cell,c){const p=[],d=cell*.68,o=(cell-d)/2;
- if(c.emoji)p.push({...Tx(x,y,cell,cell,[[run(c.emoji,cell*72*(c.small?.32:c.big?.78:.52),false,NV,{emoji:1})]]),...(c.id?{id:c.id}:{})});
+ if(c.emoji)p.push({...Tx(x,y,cell,cell,[[run(c.emoji,cell*72*(c.small?.32:c.big?.86:.52),false,NV,{emoji:1})]]),...(c.id?{id:c.id}:{})});
  if(c.ghost)p.push({...Rc(x+cell*.06,y+cell*.06,cell*.88,cell*.88,{fill:WH,tp:28}),...(c.id?{id:c.id+'g'}:{})});
  if(c.ringed)p.push(Rc(x+cell*.08,y+cell*.08,cell*.84,cell*.84,{line:GR,lw:2.5,r:cell*.15}));
  else if(c.fill&&c.cube){const lw=Math.max(1.2,cell*2.2);p.push(Rc(x+cell*.36,y+cell*.12,cell*.28,cell*.14,{fill:c.fill,line:NV,lw}),Rc(x+cell*.17,y+cell*.24,cell*.66,cell*.62,{fill:c.fill,line:NV,lw}))} // v55: Unifix cube in a frame
@@ -411,7 +411,7 @@ function sentence(tokens,{size=48,wordSize=33.6,green=true}={}){const rs=[];
 function slotS(tokens,{size=48,wordSize=33.6,green=true,show=99}={},y,h){if(typeof T2==='function'&&T2()&&state.n>=100&&size>=100)size=Math.round(size*.78); // v76: 100 needs room
  const em=pt=>pt/72,out=[],gap=em(size)*.32;
  const items=tokens.map((t,i)=>{const last=i===tokens.length-1,isWord=typeof t==='string'&&t!=='?'&&t!=='□'&&isNaN(+t);
-  const isOp=t==='+'||t==='−'||t==='=',r=t==='□'?run('□',size*1.4,false,NV):isOp?run(t,size*.8,false,NV):isWord?run(t,wordSize,false,NV):run(t,size,true,(typeof green==='number'?i>=green:last&&green)&&t!=='?'?GR:NV);
+  const isOp=t==='+'||t==='−'||t==='=',r=t==='□'?run('□',size*1.4,false,NV):isOp?run(t,size*.8,false,NV):isWord?run(t,wordSize,false,NV):run(t,size,true,(Array.isArray(green)?green.includes(i):typeof green==='number'?i>=green:last&&green)&&t!=='?'?GR:NV);
   const w=isOp?em(size)*.8:isWord?em(wordSize)*(String(t).length*.6+.35):em(size)*(typeof T2==='function'&&T2()&&state.n>=100?1.85:1.22);return {r,w}}); // v76: three-digit numerals get wider slots (every slot in the lesson, so nothing moves)
  const tot=items.reduce((a,b)=>a+b.w,0)+gap*(items.length-1);let x=W/2-tot/2;
  items.forEach((it,i)=>{if(i>=show){x+=it.w+gap;return} // v72: tokens can appear one part at a time, in their final places
@@ -614,11 +614,12 @@ function act(sec,day,o){const p=chrome(sec,day);
  const G1=lvl()==='G',paraH=ps=>ps.map(pa=>Math.max(...pa.map(r=>r.pt))/72*1.18*LS),lastPt=ps=>Math.max(...ps[ps.length-1].map(r=>r.pt))/72;
  let top=o.text?3.25:qOn?2.5:1.45;
  if(G1){if(o.text){const h=paraH(o.text).reduce((a,b)=>a+b,0);top=1.2+h+lastPt(o.text)}else if(qOn){const qs=(o.qSize||32)/72,h=qParas.length*qs*1.18*LS;top=1.18+(1.25+h)/2+qs}} // v59: gap of one line of the nearby text
+ if(o.gapAdd)top+=o.gapAdd;
  const bottom=o.pcBottom||(G1?((o.pill&&o.s)||(sec==='context'&&o.text)?4.56:4.88):4.9);
  if(o.pc)p.push(...place(o.pc,top,bottom));
  const midS=o.s&&!o.pc&&!o.text&&!o.big&&!o.pill; // v55: symbol-only slides
  const gS=lvl()==='G'?{size:58,wordSize:40}:{};
- const sY=o.pill||o.roomForPill?4.8:5.12; // v64: the sentence stays put when the answer banner comes in
+ const sY=o.sY||(o.pill||o.roomForPill?4.8:5.12); // v64: the sentence stays put when the answer banner comes in
 const mY=qOn?Math.max(2.2,top-.16):2.2;
  if(o.s){if(G1)p.push(...(midS?slotS(o.s,{size:130,wordSize:70,...(o.sOpt||{})},mY,2.2):slotS(o.s,{...gS,...(o.sOpt||{})},sY,1.05)));
   else p.push(midS?Tx(.7,2.75,11.93,1.4,sentence(o.s,{size:80,wordSize:56,...(o.sOpt||{})})):Tx(.7,o.pill?4.95:5.12,11.93,1.05,sentence(o.s,{...gS,...(o.sOpt||{})})))}
@@ -1055,7 +1056,7 @@ function compareG(d,n,nextObj,ri){const lo=Math.max(6,n-8),CA=RD,CB=YL,G2=T2();
   let a=G2?ri(n,Math.min(n+9,state.n>=100?100:n+9)):ri(Math.max(lo,10),n),b=a;while(b===a&&!(G2&&n>=100))b=G2?ri(n,n+9):ri(lo,n);if(G2&&n>=100)b=ri(90,99); // v82: Grade 2 compares numbers of the decade
   const big=Math.max(a,b),small=Math.min(a,b),diff=big-small,bigName=a>b?A:B,smallName=a>b?B:A,L0=2.9;
   const SET=[[A,a,CA,'cmpA',0,oA],[B,b,CB,'cmpB',1,oB]];
-  const emo=(o,x,y,c,id)=>({...Tx(x,y,c,c,[[run(o[1],c*72*(G2?.8:.62),false,NV,{emoji:1})]]),id});
+  const emo=(o,x,y,c,id)=>({...Tx(x,y,c,c,[[run(o[1],c*72*(G2?.86:.62),false,NV,{emoji:1})]]),id});
   const NF=G2?Math.ceil(big/10):2,frames=()=>{const c=G2?Math.min(.62,(12-L0-(NF-1)*.35)/(5*NF)):.62,p=[],gy=c*2+.75;
    SET.forEach(([label,v,col,tg,r,o])=>{const y=r*gy;p.push(Tx(0,y,L0-.2,c*2,[[run(label,28,true,NV)]],{align:'r'}));
     for(let f=0;f<NF;f++)for(let i=0;i<10;i++){const x=L0+f*(5*c+.35)+(i%5)*c,yy=y+Math.floor(i/5)*c;p.push(Rc(x,yy,c,c,{fill:WH,line:NV,lw:1.4}));const idx=f*10+i;if(idx<v)p.push(emo(o,x,yy,c,tg+idx))}});
@@ -1507,8 +1508,10 @@ function tRetrievalT(d){const both=state.mode==='both',ops=both?[['build',5],['b
     else{a=yes?1+Math.floor(r()*(v-lo)):Math.min(v-1,v-lo+1+Math.floor(r()*5));if(!yes&&a<=v-lo)a=v-lo+1;b=a;w=v-a}
     const ex=op==='build'?[a,'+',b]:[v,'−',a],ok=inDec(w);
     act('retrieval',d,{extra:slotS(ex,{size:130,wordSize:70,green:false},2.2,2.4),notes:`Say: ${T} tens or not ${T} tens? Think. Use your thumbs. Show me. Check: ${ex.join(' ')} is ${w}: ${ok?'thumbs up':'thumbs down'}.`,resp:'individual',cap:`${ex.join(' ')}: ${T} tens or not?`})}
-   else{const a=tGP(v,r),b=v-a,c=yes?b:(r()<.5?b-1:b+1),ex=op==='build'?[a,'+',c,'=',v]:[v,'−',a,'=',c];
-    act('retrieval',d,{q:[`The whole is ${v}.`],force:true,extra:slotS(ex,{size:110,wordSize:64,green:false},2.4,2.4),notes:`Say: The whole is ${v}. Is it right? Think. Use your thumbs. Show me. Check: ${op==='build'?`${a} + ${b} = ${v}`:`${v} − ${a} = ${b}`}${c===b?': thumbs up':`, not ${c}: thumbs down`}.`,resp:'individual',cap:`The whole is ${v}: ${ex.join(' ')}?`})}})}}
+   else{const a=tGP(v,r),b=v-a,k1=seq.slice(0,i).filter(x=>x[0]===1).length,left=k1>=Math.ceil(seq.filter(x=>x[0]===1).length/2); // v85 (Laurie): What is the whole? The whole on the right, then on the left
+    const ex=op==='build'?(left?['□','=',a,'+',b]:[a,'+',b,'=','□']):(left?[b,'=','□','−',a]:['□','−',a,'=',b]),full=ex.map(x=>x==='□'?v:x),gi=ex.indexOf('□');
+    act('retrieval',d,{q:['What is the whole?'],force:true,extra:slotS(ex,{size:110,wordSize:64,green:false},2.4,2.4),notes:`Ask: What is the whole? Think. Use your whiteboard. Show me. (${v})`,resp:'whiteboard',cap:`What is the whole? ${ex.join(' ')}`});
+    act('retrieval',d,{q:['What is the whole?'],force:true,extra:slotS(full,{size:110,wordSize:64,green:[gi]},2.4,2.4),notes:`Reveal: the whole is ${v}. ${full.join(' ')}.`,resp:'whiteboard',cap:full.join(' ')})}})}}
 function tReviewT(d){const both=state.mode==='both',ops=both?[['build',5],['break',5]]:[[state.mode,10]];
  fourAsk(d,tNums()[1]||state.n); // number name, numeral, structure, structure name (as Grade 1)
  for(const [op,count] of ops){const reps=count===10?['f','f','f','f','b','s','s','s','s','s']:['f','f','b','s','s'];
@@ -1572,10 +1575,10 @@ function tContextT(d){const mode=state.mode,brk=mode==='break',both=mode==='both
   clues=clues||[...need].sort((p,q)=>p-q);seenB.add(clues.join(','));
   const first=kd==='build'?b:w,second=kd==='build'?w:b,text=st=>[[run('Use the clues.',26,true,NV)],l1(st>=1),l2(st>=2)];
   const pcf=st=>hcat([bankPic(clues,st>=2?[first,second]:st>=1?[first]:[]),kd==='build'?bar(a,b,w,{p1:1,p2:st>=1,g2:st>=1,w:st>=2}):bar(b,a,w,{p2:1,w:st>=1,p1:st>=2,g1:st>=2})],1.4);
-  act('context',d,{text:text(0),pc:pcf(0),pcBottom:5.05,notes:'Missing Numbers. Which number from the clues goes in each blank? Use the whole-and-parts bar to check.',resp:'talk',cap:'Missing Numbers'});
-  act('context',d,{text:text(1),pc:pcf(1),pcBottom:5.05,notes:`The first blank is ${first}. It lights up in the clues and goes in the bar.`,resp:'talk',cap:`First blank: ${first}`});
-  act('context',d,{text:text(2),pc:pcf(2),pcBottom:5.05,notes:`The second blank is ${second}. It lights up in the clues and goes in the bar.`,resp:'talk',cap:`Second blank: ${second}`});
-  act('context',d,{text:text(2),pc:pcf(2),pcBottom:5.05,s:sx,notes:'Read the equation together.',resp:'talk',cap:sx.join(' ')})});
+  act('context',d,{text:text(0),pc:pcf(0),pcBottom:5.15,gapAdd:.3,sY:5.5,notes:'Missing Numbers. Which number from the clues goes in each blank? Use the whole-and-parts bar to check.',resp:'talk',cap:'Missing Numbers'});
+  act('context',d,{text:text(1),pc:pcf(1),pcBottom:5.15,gapAdd:.3,sY:5.5,notes:`The first blank is ${first}. It lights up in the clues and goes in the bar.`,resp:'talk',cap:`First blank: ${first}`});
+  act('context',d,{text:text(2),pc:pcf(2),pcBottom:5.15,gapAdd:.3,sY:5.5,notes:`The second blank is ${second}. It lights up in the clues and goes in the bar.`,resp:'talk',cap:`Second blank: ${second}`});
+  act('context',d,{text:text(2),pc:pcf(2),pcBottom:5.15,gapAdd:.3,sY:5.5,s:sx,notes:'Read the equation together.',resp:'talk',cap:sx.join(' ')})});
  compareG(d,n,nextObj,(x,y)=>x+Math.floor(r()*(y-x+1)))}
 function tPlayT(d){const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1.0,both=state.mode==='both',ops=both?['build','break','build']:[state.mode,state.mode,state.mode],r=rng(n*83+state.seed*7919),R=tR(),pickR=()=>R[Math.floor(r()*R.length)];
  const rng_=(a,b,col)=>{const o={};for(let v=a;v<=b;v++)o[v]=col;return o};
