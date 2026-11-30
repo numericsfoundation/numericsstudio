@@ -770,8 +770,9 @@ function cStructure(d){const n=state.n,P=lvl()==='P',brk=state.mode==='break',bo
   else{const b=n-j,pc=hcat([cubeFr(n,i=>i<n?{fill:NV,cross:j===10?i<10:i>=b}:null),bondPic(n,b,j,.9)],.8),S=sym? /* v99: take away 10 crosses the full ten frame */minusS(n,j,b):subS(n,j,b);
    act('structure',d,{q:[`We can break ${n}.`,'What is left?'],force:true,pc:hcat([cubeFr(n,i=>i<n?{fill:NV,cross:j===10?i<10:i>=b}:null),bondPic(n,'?',j,.9)],.8),s:sym?minusS(n,j):subS(n,j),notes:`We do. Point to the part taken away (crossed out). Ask: What is left?`,resp:'choral',cap:`${n} take away ${j}`});
    act('structure',d,{q:[`We can break ${n}.`,'What is left?'],force:true,pc,s:S,notes:`Reveal. Say it together: ${S.join(' ')}.`,resp:'choral',cap:S.join(' ')})}}
- act('structure',d,{q:[`Show ${n} on your whiteboard.`],force:true,notes:`You do. Write it, show a partner: draw ${n} as 1 ten and ${k} ones (a ten rod and ${k} cubes), and write the numeral.`,resp:'whiteboard',cap:`You do: show ${n}`});
- act('structure',d,{q:[`Show ${n} on your whiteboard.`],force:true,pc:pvPic(n,.7),pill:[`${n} is ${pvName(n)}.`,'green'],notes:`Check. Wipe.`,resp:'whiteboard',cap:`${n} is ${pvName(n)}`});
+ {const WQ=[`Fill ${n} on your ten frame board.`,sym?`Write the equation.`:`Write ${n}.`],WS=sym?plusS(10,k,n):[n]; /* v99: ten frame whiteboard (two ten frames, a line to write on) */ /* v99 (Laurie): say exactly how to show it */
+ act('structure',d,{q:WQ,force:true,notes:`You do. Say: Fill ${n} on your ten frame board. ${sym?'Write the equation.':`Write ${n}.`} Show a partner.`,resp:'whiteboard',cap:`You do: draw ${n}`});
+ act('structure',d,{q:WQ,force:true,pc:cubeFr(n,i=>i<10?{fill:RD}:i<n?{fill:YL}:null),s:WS,notes:`Check your board. Then wipe.`,resp:'whiteboard',cap:`${n} in ten frames`})}
  if(!state.rev)baseTen(d,n===11,false,n===11?2:1);
 }
 /* v45: Transforming never uses a part of 0 (nothing to work out). Numbers 1 and 2 use wholes of 2 and 3. Items are [whole, part]. */
@@ -1477,8 +1478,9 @@ function tStructureT(d){const ops=state.mode==='both'?['build','break']:[state.m
     act('structure',d,{q:[`We can break ${v} in different ways.`],force:true,pc,s:[v,'−',tk,'=','□'],sOpt:{green:false},notes:`Point to the part taken away (crossed out). Ask: ${v} − ${tk} is the same as what?`,resp:'echo',cap:`${v} take away ${tk}`});
     act('structure',d,{q:[`We can break ${v} in different ways.`],force:true,pc,s:minusS(v,tk,lf),notes:`Reveal: ${v} − ${tk} = ${lf}. Say it, students repeat.`,resp:'echo',cap:`${v} − ${tk} = ${lf}`})})}});
  {const v=nums[2]||nums[1]||nums[0],t=Math.floor(v/10),k=v%10; /* v99: you do */
-  act('structure',d,{q:[`Show ${v} on your whiteboard.`],force:true,notes:`You do. Write it, show a partner: draw ${v} as ${t} tens and ${k} ones, and write ${10*t} + ${k} = ${v}.`,resp:'whiteboard',cap:`You do: show ${v}`});
-  act('structure',d,{q:[`Show ${v} on your whiteboard.`],force:true,pc:pvPic(v,.7),s:v===100?null:plusS(10*t,k,v),pill:[`${v} is ${pvName(v)}.`,'green'],notes:'Check. Wipe.',resp:'whiteboard',cap:`${v} is ${pvName(v)}`})}
+  const WQ=[`Show ${v} on your place value board.`,'Write the equation.']; /* v99: place value whiteboard (tens space, ones ten frame, a line) */
+  act('structure',d,{q:WQ,force:true,notes:`You do. Say: Show ${v} on your place value board. Draw a line for each ten and fill the ones. Write the equation. Show a partner.`,resp:'whiteboard',cap:`You do: draw ${v}`});
+  act('structure',d,{q:WQ,force:true,pc:pvPic(v,.7),s:v===100?null:plusS(10*t,k,v),notes:`Check your board. ${v} is ${pvName(v)}. Then wipe.`,resp:'whiteboard',cap:`${v} is ${pvName(v)}`})}
  baseTen(d,state.n===20,false,state.n===20?2:1); /* v99: one or two base ten words, not the whole set */}
 function tMixBrk(v){return tMix(v,YL,NV,0,1)}
 /* v81 (Laurie): Grade 2 Transforming is bundling and unbundling. 24 is 24 ones (S0), 10 + 14 (S1) or 20 + 4 (S2).
