@@ -933,15 +933,16 @@ function rStructReview(d){const n=state.n,G20=T2()&&n===20,m=G20?10:n-1,ops=stat
   if(op==='build'){const ws=[9,8,7,6,5],rnd=mix(ws,n*7+1),fL=ws.map(a=>R_(BF(m,a,m-a))),fR=ws.map(a=>R_(BF(n,AR(a),n-AR(a))));
    const FL=a=>cfr(2,j=>j<m?{fill:j<a?RD:YL,id:'ra'+j}:null,.42);
    const FR=a=>G20?cfr(2,j=>j<10?{fill:RD,id:'rt'+j}:{fill:j-10<a?RD:YL,id:'rb'+(j-10)},.42):cfr(2,j=>j<n?{fill:j<a?RD:YL,id:'rb'+j}:null,.42);
-   rnd.forEach((a,i)=>{const L=rnd.slice(0,i+1).map((x,jj)=>R_(BF(m,x,m-x),jj===i)),Rd=rnd.slice(0,i).map(x=>R_(BF(n,AR(x),n-AR(x))));
-    act('review',d,{force:true,extra:splitSets(FL(a),FR(a),L,[...Rd,R_(BF(n,AR(a),null),1)],fL,fR),notes:`${m} is ${a} and ${m-a}. Ask: so ${n} is ${AR(a)} and what? Students say it or show it with their counters.`,resp:'choral',cap:`Review: ${n} is ${AR(a)} and ?`});
-    act('review',d,{force:true,extra:splitSets(FL(a),FR(a),rnd.slice(0,i+1).map((x,jj)=>R_(BF(m,x,m-x),jj===i)),[...rnd.slice(0,i).map(x=>R_(BF(n,AR(x),n-AR(x)))),R_(BF(n,AR(a),n-AR(a)),1)],fL,fR),notes:`Yes. ${n} is ${AR(a)} and ${n-AR(a)}.`,resp:'choral',cap:`Review: ${n} is ${AR(a)} and ${n-AR(a)}`})});
+   /* v136 (Laurie): asked in random order, but every row has its own place in the ordered list, so the pattern stays */
+   rnd.forEach((a,i)=>{const done=rnd.slice(0,i),L=ws.map(x=>R_(BF(m,x,m-x),x===a)),Rr=sh=>ws.map(x=>R_(BF(n,AR(x),done.includes(x)||(sh&&x===a)?n-AR(x):null),x===a));
+    act('review',d,{force:true,extra:splitSets(FL(a),FR(a),L,Rr(0),fL,fR),notes:`${m} is ${a} and ${m-a}. Ask: so ${n} is ${AR(a)} and what? Students say it.`,resp:'choral',cap:`Review: ${n} is ${AR(a)} and ?`});
+    act('review',d,{force:true,extra:splitSets(FL(a),FR(a),L,Rr(1),fL,fR),notes:`Yes. ${n} is ${AR(a)} and ${n-AR(a)}.`,resp:'choral',cap:`Review: ${n} is ${AR(a)} and ${n-AR(a)}`})});
    act('review',d,{force:true,extra:splitSets(FL(5),FR(5),ws.map(x=>R_(BF(m,x,m-x))),ws.map(x=>R_(BF(n,AR(x),n-AR(x)))),fL,fR),notes:`Read the list together, both sides.`,resp:'choral',cap:`Read it together`})}
   else{const ts=[1,2,3,4,5].filter(t=>t<n-t),rnd=mix(ts,n*7+2),fL=ts.map(t=>R_(KF(m,t,m-t))),fR=ts.map(t=>R_(KF(n,t,n-t)));
    const F=(tot,t,col,pre)=>cfr(2,j=>j<tot?{fill:col,id:pre+j,cross:j>=tot-t,xw:1}:null,.42);
-   rnd.forEach((t,i)=>{const L=()=>rnd.slice(0,i+1).map((x,jj)=>R_(KF(m,x,m-x),jj===i)),Rd=()=>rnd.slice(0,i).map(x=>R_(KF(n,x,n-x)));
-    act('review',d,{force:true,extra:splitSets(F(m,t,BLU,'ka'),F(n,t,RD,'kb'),L(),[...Rd(),R_(KF(n,t,null),1)],fL,fR),notes:`${m} take away ${t} is ${m-t}. Ask: so ${n} take away ${t} is what? Students say it or show it with their counters.`,resp:'choral',cap:`Review: ${n} take away ${t} is ?`});
-    act('review',d,{force:true,extra:splitSets(F(m,t,BLU,'ka'),F(n,t,RD,'kb'),L(),[...Rd(),R_(KF(n,t,n-t),1)],fL,fR),notes:`Yes. ${n} take away ${t} is ${n-t}.`,resp:'choral',cap:`Review: ${n} take away ${t} is ${n-t}`})});
+   rnd.forEach((t,i)=>{const done=rnd.slice(0,i),L=()=>ts.map(x=>R_(KF(m,x,m-x),x===t)),Rr=sh=>ts.map(x=>R_(KF(n,x,done.includes(x)||(sh&&x===t)?n-x:null),x===t)); /* v136: ordered list */
+    act('review',d,{force:true,extra:splitSets(F(m,t,BLU,'ka'),F(n,t,RD,'kb'),L(),Rr(0),fL,fR),notes:`${m} take away ${t} is ${m-t}. Ask: so ${n} take away ${t} is what? Students say it.`,resp:'choral',cap:`Review: ${n} take away ${t} is ?`});
+    act('review',d,{force:true,extra:splitSets(F(m,t,BLU,'ka'),F(n,t,RD,'kb'),L(),Rr(1),fL,fR),notes:`Yes. ${n} take away ${t} is ${n-t}.`,resp:'choral',cap:`Review: ${n} take away ${t} is ${n-t}`})});
    act('review',d,{force:true,extra:splitSets(F(m,0,BLU,'ka'),F(n,0,RD,'kb'),ts.map(x=>R_(KF(m,x,m-x))),ts.map(x=>R_(KF(n,x,n-x))),fL,fR),notes:`Read the list together, both sides.`,resp:'choral',cap:`Read it together`})}}}
 function cReview(d){if(!R9())return cReview_97.apply(this,arguments);if(state.n===11)return rStructReview(d);const n=state.n,P=lvl()==='P',U=rodUnit(n),both=state.mode==='both';
  if(!P&&!state.rev)thumbsAsk(d,n); /* v100 */
