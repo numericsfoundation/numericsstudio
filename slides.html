@@ -896,7 +896,20 @@ function cTransform(d){const n=state.n,P=lvl()==='P',U=rodUnit(P&&n<=2?3:n),both
 function thumbs(yes,note){const sz=.72,p=[Im(W/2-sz/2,4.72,sz,sz,yes?'thumb_up':'thumb_down')];
  if(!yes)p.push(Tx(W/2-2,5.5,4,.5,[[run(note,24,true,NV)]]));
  return p}
-function cRetrieval(d){const n=state.n,P=lvl()==='P',both=state.mode==='both';
+/* v140 (Laurie): Retrieval Practice is like heart words: each lesson works one named set of facts, symbolic only, the pattern first, then mixed.
+   11: build and break 1 to 5. 12: 6 to 8. 13: 7 to 9. 14: 5 to 10. 15: 1 to 10. Grade 2's 20: 1 to 10.
+   Build asks for the whole (a + b), break asks for the part left (w − t). One slide per fact; students say it, the teacher confirms. */
+const RP_SET={11:[1,5],12:[6,8],13:[7,9],14:[5,10],15:[1,10]};
+function rpSet(){const n=state.n;if(T2())return n===20?[1,10]:null;return RP_SET[n]||null}
+function rRetrieval(d){const [lo,hi]=rpSet(),ops=state.mode==='both'?['build','break']:[state.mode],both=ops.length>1;
+ const facts=op=>{const out=[];for(let w=Math.max(2,lo);w<=hi;w++)for(let k=1;k<=Math.floor(w/2);k++)out.push(op==='build'?[w-k,k]:[w,k]);return out};
+ for(const op of ops){let P=facts(op);
+  const cap=both?6:10;if(P.length>cap){const ws=[...new Set(P.map(f=>op==='build'?f[0]+f[1]:f[0]))];let keep=[];for(let i=ws.length-1;i>=0;i--){const g=P.filter(f=>(op==='build'?f[0]+f[1]:f[0])===ws[i]);if(keep.length&&keep.length+g.length>cap)break;keep=g.concat(keep)}P=keep} /* big sets: the pattern runs through the top wholes */
+  const M=mix(P,state.n*29+(op==='build'?1:2)).filter((f,i,a)=>!(i===0&&f===P[P.length-1])).slice(0,both?4:6);
+  const Q=[op==='build'?'What is the whole?':'What part is left?'];
+  [...P.map(f=>[f,'pattern']),...M.map(f=>[f,'mixed'])].forEach(([[a,b],ph],i)=>{const e=op==='build'?[a,'+',b]:[a,'−',b],v=op==='build'?a+b:a-b;
+   act('retrieval',d,{q:Q,force:true,extra:slotS(e,{size:120,wordSize:64,green:false},2.6,2.4),notes:`${i===0?`Build and break ${lo} to ${hi}: the pattern first, then mixed. `:''}Students say it together. You confirm or correct. (${v})`,resp:'choral',cap:`${ph==='pattern'?'Pattern':'Mixed'}: ${e.join(' ')}`})})}}
+function cRetrieval(d){if(R9()&&rpSet())return rRetrieval(d);const n=state.n,P=lvl()==='P',both=state.mode==='both';
  if(!P){const L=Math.min(10,Math.max(5,n-6));factRetrieval(d,g1Facts(L),`Facts within ${L}${L>5?': 5 and more, the turnarounds, then 4 and more (one away from 5 and more), a double':': one more, the turnarounds, then the facts of 5'}.`);return}
  const ops=both?[['build',5],['break',5]]:[[state.mode,10]];
  for(const [op,count] of ops){const pattern=[0,1,1,0,0,1,0,1,1,0].slice(0,count);
@@ -1607,7 +1620,7 @@ function g1Facts(L){const out=[],seen=new Set(),add=(a,b)=>{const k=a+'+'+b;if(a
  return out}
 function g2Facts(n){const out=[],up=(n<=20?[1,2,3,4,5]:[6,7,8,9]),near=n<=20?[2,3,4]:[5,6,7];
  up.forEach(b=>out.push([10,b]));up.slice().reverse().forEach(a=>out.push([a,10]));near.forEach(b=>out.push([9,b]));out.push(n<=20?[5,5]:[7,7]);near.slice().reverse().forEach(a=>out.push([a,9]));return out}
-function tRetrievalT(d){const L=g2Facts(state.n);factRetrieval(d,L,state.n<=20?'Facts within 15: ten and more, the turnarounds, then 9 and more (one away from ten and more), 5 + 5.':'Facts within 20: ten and more, the turnarounds, then 9 and more, a double.')}
+function tRetrievalT(d){if(R9()&&rpSet())return rRetrieval(d); /* v140 */const L=g2Facts(state.n);factRetrieval(d,L,state.n<=20?'Facts within 15: ten and more, the turnarounds, then 9 and more (one away from ten and more), 5 + 5.':'Facts within 20: ten and more, the turnarounds, then 9 and more, a double.')}
 function tReviewT(d){if(!R9())return tReviewT_97.apply(this,arguments);if(state.n===20)return rStructReview(d); /* v134 */const both=state.mode==='both',ops=both?[['build',3],['break',3]]:[[state.mode,4]]; /* v98: shorter */
  fourAsk(d,tNums()[1]||state.n); // number name, numeral, structure, structure name (as Grade 1)
  for(const [op,count] of ops){const reps=count===4?['f','f','b','s']:['f','b','s'];
