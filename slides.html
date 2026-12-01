@@ -1079,7 +1079,7 @@ function rContext2(d){const n=state.n,D=CTX[n],EQ=T2()?'=':'is',mode=state.mode,
  const lineW=t=>.25+t.length*.165;
  const storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.75,1.75+k*.62+.03,lineW(t),.46,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.85,1.75+k*.62,6.2,.5,[NUMR(t,22)],{align:'l'})]); /* v149: the sentence being read is highlighted light green */
  const answerX=(tpl,v)=>{const [p0,p1]=tpl.split('_');return [Tx(.7,6.4,11.93,.6,[[run(p0,24,false,NV),run(v==null?'____':String(v),v==null?24:27,v!=null,v==null?NV:GR),run(p1,24,false,NV)]])]}; /* v149: answer sentence frame from the start, blank until the check */
- const boxes=v=>v?[Tx(0,4.45,13.33,.9,[NUMR(`${v[0]} ${v[1]} ${v[2]} ${EQ} ${v[4]}`,40)])]:[Tx(0,4.45,13.33,.9,[[run('Write the equation.',26,false,'8A93A0')]])]; /* v152 (Laurie): no boxes around the parts of the equation */
+ const boxes=v=>v?[Tx(0,5.2,13.33,.9,[NUMR(`${v[0]} ${v[1]} ${v[2]} ${EQ} ${v[4]}`,40)])]:[Tx(0,5.2,13.33,.9,[[run('Write the equation.',26,false,'8A93A0')]])]; /* v152 (Laurie): no boxes around the parts of the equation */
  const eq2=e=>[]; /* v154 (Laurie): no second equation */
  /* bond: [top, left, right]; build = parts are the two numbers, ? on top; break = top is the start, left is taken, right is what is left */
  const bondV=(e,k,show)=>e[1]==='+'?[k>=3?(show?val(e):'?'):'',k>=1?e[0]:'',k>=2?e[2]:'']:[k>=1?e[0]:'',k>=2?e[2]:'',k>=3?(show?val(e):'?'):''];
@@ -1103,12 +1103,18 @@ function rContext2(d){const n=state.n,D=CTX[n],EQ=T2()?'=':'is',mode=state.mode,
    for(let j=0;j<N;j++){const blk=Math.floor(j/10),q=j%10,x=7.9+(q%5)*c,y=1.55+blk*(2*c*1.12+.35)+Math.floor(q/5)*c*1.12; /* blocks of 10 stacked */p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]]));
     if(!B&&k>=2&&j>=e[0]-e[2])p.push(Ln(x+.06,y+.06,x+c-.06,y+c-.06,'000000',2),Ln(x+c-.06,y+.06,x+.06,y+c-.06,'000000',2))}
    return p};
+  /* v155 (Laurie): after the sentence slides the story pictures stay on the slide, smaller, under the story */
+  const objsS=()=>{const B=e[1]==='+',N=B?e[0]+e[2]:e[0],c=.54,p=[];
+   for(let j=0;j<N;j++){const blk=Math.floor(j/10),q=j%10,x=.85+blk*(5*c+.3)+(q%5)*c,y=3.75+Math.floor(q/5)*c*1.1;p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]]));
+    if(!B&&j>=e[0]-e[2])p.push(Ln(x+.05,y+.05,x+c-.05,y+c-.05,'000000',1.6),Ln(x+c-.05,y+.05,x+.05,y+c-.05,'000000',1.6))}
+   return p};
+  const keep=()=>learn?[]:objsS();
   act('context',d,{force:true,extra:[...storyX(sent),...pic(0),...answerX(tpl)],notes:`${R_}, ${kind}. Read it aloud: ${say}`,resp:R_==='I do'?'say':'say',cap:`${R_} ${kind}: hear it`});
   if(!learn){[1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...objs(Math.min(k,2)),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k<3?'Show it with the pictures.':'What do we need to find?'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: sentence ${k}`}));
-   act('context',d,{force:true,extra:[...storyX(sent),...pic(3),...answerX(tpl)],notes:`${R_}. Show the story in the ten frames and the number bond. Where is the ? ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: ten frame and bond`})}
+   act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3),...answerX(tpl)],notes:`${R_}. Show the story in the ten frames and the number bond. Where is the ? ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: ten frame and bond`})}
   else [1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...pic(k),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k<3?'Where does the number go in the bond?':'What do we need to find? Put ? in the bond.'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} ${kind}: sentence ${k}`}));
-  act('context',d,{force:true,extra:[...storyX(sent),...pic(3),...boxes(null),...answerX(tpl)],notes:R_==='I do'?`Write the equation in the boxes: ${e.join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_} ${kind}: write it`});
-  act('context',d,{force:true,extra:[...storyX(sent),...pic(3,true),...boxes([e[0],e[1],e[2],null,val(e)]),...eq2(e),...answerX(tpl,val(e))],notes:`${e.join(' ')} ${EQ} ${val(e)}.${e[1]==='−'?` ${val(e)} + ${e[2]} ${EQ} ${e[0]}.`:''} Students check and fix. Read the answer sentence together.`,resp:'whiteboard',cap:`${R_}: ${e.join(' ')} ${EQ} ${val(e)}`})})}
+  act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3),...boxes(null),...answerX(tpl)],notes:R_==='I do'?`Write the equation in the boxes: ${e.join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_} ${kind}: write it`});
+  act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3,true),...boxes([e[0],e[1],e[2],null,val(e)]),...eq2(e),...answerX(tpl,val(e))],notes:`${e.join(' ')} ${EQ} ${val(e)}.${e[1]==='−'?` ${val(e)} + ${e[2]} ${EQ} ${e[0]}.`:''} Students check and fix. Read the answer sentence together.`,resp:'whiteboard',cap:`${R_}: ${e.join(' ')} ${EQ} ${val(e)}`})})}
 function cContext(d){if(!R9())return cContext_97.apply(this,arguments);if(state.n===11&&!T2())return rContext2(d);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
  const small5=P&&n<=5,top=P&&n<=3?3:small5?5:Math.max(2,n),brk=mode==='break',both=mode==='both';
  const objs=pickObjects(14,n*7+(mode==='break'?29:both?53:3)+state.seed*31,(d-1)*14);let oi=0;const nextObj=()=>objs[(oi++)%objs.length];
