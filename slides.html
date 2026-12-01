@@ -1344,7 +1344,51 @@ function riddleAnswers(n,seed){if(!R9())return riddleAnswers_97.apply(this,argum
   const lo=lows[Math.floor(r()*lows.length)];pool.splice(pool.indexOf(lo),1);out.push(lo);out.push(highs.length?highs[Math.floor(r()*highs.length)]:pick())}
  else{out.push(pick());out.push(pool.length?pick():n)}
  return mix(out,seed+1)}
-function cPlay(d){if(!R9())return cPlay_97.apply(this,arguments);const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(n<=3?3:n<=5?5:10):20,S0=state.seed*7919;
+
+/* v156 (Laurie): Number Play = Last One Standing. Partners see all the numbers at once and cross off the card that makes each number;
+   the card left standing is the mystery number. Then the check crosses off one card per slide, then the answer.
+   Cards: 6, labelled by shapes in order of sides (circle, triangle, square, rectangle, pentagon, hexagon), label above the card. */
+const LOS_SH=['circle','triangle','square','rectangle','pentagon','hexagon'];
+function losShape(k){const key='los_'+k;if(ASSETS[key])return key;const cv=document.createElement('canvas');cv.width=cv.height=96;const g=cv.getContext('2d');g.fillStyle='#EEF0F2';g.strokeStyle='#8A93A0';g.lineWidth=4;g.beginPath();const c=48,R=34;
+ const poly=(n,rot)=>{for(let i=0;i<n;i++){const a=rot+2*Math.PI*i/n,x=c+R*Math.cos(a),y=c+R*Math.sin(a);i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()};
+ if(k==='circle')g.arc(c,c,R*.9,0,2*Math.PI);else if(k==='square')g.rect(c-28,c-28,56,56);else if(k==='rectangle')g.rect(c-40,c-22,80,44);else if(k==='triangle'){g.moveTo(c,c-34);g.lineTo(c+36,c+28);g.lineTo(c-36,c+28);g.closePath()}else poly(k==='pentagon'?5:6,k==='pentagon'?-Math.PI/2:0);
+ g.fill();g.stroke();ASSETS[key]={src:cv.toDataURL('image/png'),w:96,h:96};return key}
+const LOS={11:{
+ build:[{cards:[['e','7 + 3',10],['f',12,10],['e','6 + 2',8],['b',9,5,4],['e','9 + 2',11],['f',13,10]],nums:[13,8,10,12,9]},
+        {cards:[['b',12,10,2],['e','5 + 5',10],['f',11,8],['e','6 + 3',9],['e','10 + 4',14],['b',7,4,3]],nums:[14,9,10,12,7]}],
+ break:[{cards:[['e','11 − 2',9],['f',13,10],['e','12 − 1',11],['b',8,5,3],['e','11 − 4',7],['f',10,10]],nums:[9,13,8,7,10]},
+        {cards:[['e','11 − 5',6],['b',12,10,2],['e','10 − 2',8],['f',9,9],['e','13 − 3',10],['e','14 − 3',11]],nums:[6,12,8,9,10]}]},
+ 20:{
+ build:[{cards:[['e','20 + 3',23],['f',25,20],['b',22,20,2],['e','20 + 4',24],['e','21 + 5',26],['f',21,20]],nums:[23,25,22,26,21]},
+        {cards:[['e','22 + 6',28],['e','20 + 7',27],['f',26,20],['b',29,20,9],['e','23 + 2',25],['f',24,20]],nums:[28,26,29,25,24]}],
+ break:[{cards:[['e','29 − 2',27],['f',24,20],['b',26,20,6],['e','28 − 5',23],['f',21,20],['e','25 − 3',22]],nums:[27,24,26,23,21]},
+        {cards:[['b',25,20,5],['e','26 − 2',24],['e','29 − 1',28],['f',23,20],['e','27 − 6',21],['e','28 − 2',26]],nums:[25,24,23,21,26]}]}};
+function rPlayLOS(d){const n=state.n,D=LOS[n],EQ=T2()?'=':'is',HG='CDEFC2',mode=state.mode;
+ const sets=mode==='both'?[D.build[0],D.break[0]]:D[mode];
+ const valOf=c=>c[0]==='e'?c[2]:c[1];
+ const X0=5.48,Y0=1.55,CW=2.4,CH=2.05,GX=.16,GY=.92;
+ const cardAt=i=>[X0+(i%3)*(CW+GX),Y0+Math.floor(i/3)*(CH+GY)];
+ const content=(c,x,y)=>{const cx=x+CW/2,cy=y+CH/2;
+  if(c[0]==='e')return [Tx(x,y,CW,CH,[NUMR(c[1],c[1].length>6?36:44)])];
+  if(c[0]==='b'){const f=bondPic(String(c[1]),String(c[2]),String(c[3]),.55);return mv(f.p,cx-f.w/2,cy-f.h/2)}
+  const tot=c[1],red=c[2],F=tot>20?3:2,C=F===3?.21:.29,f=cfr(F,j=>j<tot?{fill:j<red?RD:YL,id:'lc'+j}:null,C);return mv(f.p,cx-f.w/2,cy-f.h/2)};
+ const board=(set,gone,win)=>{const p=[];set.cards.forEach((c,i)=>{const [x,y]=cardAt(i),out=gone.includes(i),w=win===i;
+   p.push(Im(x+CW/2-.17,y-.42,.34,.34,losShape(LOS_SH[i])));
+   p.push(Rc(x,y,CW,CH,{fill:w?HG:WH,line:out?'C9CED4':w?GR:NV,lw:w?3:2,r:.14}));
+   p.push(...content(c,x,y));
+   if(out)p.push(Rc(x+.03,y+.03,CW-.06,CH-.06,{fill:WH,tp:35,r:.12}),Ln(x+.3,y+.2,x+CW-.3,y+CH-.2,'000000',5),Ln(x+CW-.3,y+.2,x+.3,y+CH-.2,'000000',5))});return p};
+ const left=(set,hl,ans)=>{const p=[Tx(.6,1.15,4.6,.6,[[run('What number am I?',32,true,NV)]],{align:'l'}),Tx(.6,1.75,4.6,.4,[[run('Cross off the card that makes each number.',16,false,'5A6573')]],{align:'l'})];
+  set.nums.forEach((v,i)=>{const x=.6+(i<3?i*1.4:(i-3)*1.4+.7),y=2.35+(i<3?0:1.45),cur=i===hl;p.push(Rc(x,y,1.2,1.2,{fill:cur?HG:WH,line:NV,lw:cur?3:2,r:.12}),Tx(x,y,1.2,1.2,[[run(String(v),40,true,NV)]]))});
+  if(ans){const c=set.cards[ans.i];p.push(Rc(.6,5.2,4.0,1.3,{fill:HG,line:HG,lw:0,r:.14}),Tx(.6,5.25,4.0,.65,[[run(`I am ${ans.v}!`,36,true,GR)]]),Tx(.6,5.85,4.0,.55,c[0]==='e'?[NUMR(`${c[1]} ${EQ} ${ans.v}`,24)]:[[run(c[0]==='b'?`${c[2]} and ${c[3]} make ${ans.v}`:`${ans.v}`,22,false,NV)]]))}
+  return p};
+ sets.forEach((set,k)=>{const R_=k===0?'I do':'We do';
+  const wi=set.cards.findIndex(c=>!set.nums.includes(valOf(c))),wv=valOf(set.cards[wi]);
+  act('play',d,{force:true,extra:[...left(set),...board(set,[])],notes:`${R_}. Partners: read each card. Find the card that makes each number and cross it off. The card left standing is the mystery number.`,resp:'talk',cap:`${R_}: Last One Standing`});
+  let gone=[];set.nums.forEach((v,i)=>{const ci=set.cards.findIndex(c=>valOf(c)===v);gone=gone.concat([ci]);
+   act('play',d,{force:true,extra:[...left(set,i),...board(set,gone)],notes:`Check: ${v}. Which card makes ${v}? How do you know? Cross it off.`,resp:'say',cap:`${R_}: check ${v}`})});
+  act('play',d,{force:true,extra:[...left(set),...board(set,gone,wi)],notes:'Last one standing. What number am I?',resp:'say',cap:`${R_}: last one standing`});
+  act('play',d,{force:true,extra:[...left(set,null,{i:wi,v:wv}),...board(set,gone,wi)],notes:`I am ${wv}!`,resp:'say',cap:`${R_}: I am ${wv}!`})})}
+function cPlay(d){if(!R9())return cPlay_97.apply(this,arguments);if(state.n===11&&!T2())return rPlayLOS(d);const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(n<=3?3:n<=5?5:10):20,S0=state.seed*7919;
  const ops0=!P?(both?['build','break']:[state.mode,state.mode]):both?['build','break','build']:[state.mode,state.mode,state.mode]; /* v98: Grade 1 two riddles, answers only in the numbers taught */
  const xs=riddleAnswers(P?Math.max(n,Math.min(AMT(n),n<=5?5:n)):Math.max(...T1()),n*83+(state.mode==='break'?5:1)+S0);if(P&&n<=5&&!xs.includes(n)){const k=xs.findIndex(v=>v!==5);xs[k>=0?k:0]=n}
  const kinds=xs.map((x,i)=>i===1&&x>=2?'parts':'narrow'),ops=ops0.slice(0,xs.length);
@@ -1782,7 +1826,7 @@ function tContextT(d){if(!R9())return tContextT_97.apply(this,arguments);if(stat
   act('context',d,{text:text(2),pc:pcf(2),pcBottom:5.15,gapAdd:.3,sY:5.5,notes:`The second blank is ${second}. It lights up in the clues and goes in the bar.`,resp:'talk',cap:`Second blank: ${second}`});
   act('context',d,{text:text(2),pc:pcf(2),pcBottom:5.15,gapAdd:.3,sY:5.5,s:sx,notes:'Read the equation together.',resp:'talk',cap:sx.join(' ')})});
  compareG(d,n,nextObj,(x,y)=>x+Math.floor(r()*(y-x+1)))}
-function tPlayT(d){if(!R9())return tPlayT_97.apply(this,arguments);const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1.0,both=state.mode==='both',ops=both?['build','break','build']:[state.mode,state.mode,state.mode],r=rng(n*83+state.seed*7919),R=tR(),pickR=()=>R[Math.floor(r()*R.length)];
+function tPlayT(d){if(!R9())return tPlayT_97.apply(this,arguments);if(state.n===20)return rPlayLOS(d);const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1.0,both=state.mode==='both',ops=both?['build','break','build']:[state.mode,state.mode,state.mode],r=rng(n*83+state.seed*7919),R=tR(),pickR=()=>R[Math.floor(r()*R.length)];
  const rng_=(a,b,col)=>{const o={};for(let v=a;v<=b;v++)o[v]=col;return o};
  const Ws=mix(R.filter(v=>v%10||v===100),n*89+state.seed*13); // v82: every riddle a different kind of clue (no clue pattern repeats in a lesson)
  const kinds=n===100?(both?['tens','takeNext','more']:state.mode==='build'?['tens','more']:['takeNext','take']):both?['more','take']:state.mode==='build'?['more','more']:['take','take']; /* v98 (Laurie, small-group trial): one kind of riddle, two riddles, inside the decade */
