@@ -759,7 +759,9 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
   return}
  const k=n-10,G20=T2()&&n===20; /* v131 (Laurie): Grade 2's 20 mirrors 11; the split slide adds 10 to a part (10 is 9 and 1 | 20 is 19 and 1) */
  /* v99 (Laurie, UFLI New Concept): connect to what we know, I do (bundle), we do (one picture with its symbols), you do (whiteboards), then one or two base ten words */
- const sym=n>=15&&!G20;
+ const sym=n>=15||G20; /* v132 (Laurie): Grade 2 uses + and =, the = to the right of the expression */
+ const BF=(w,a,b)=>G20?[[String(a),1],[' + ',0],[b==null?'___':String(b),1],[' = ',0],[String(w),1]]:[[String(w),1],[' is ',0],[String(a),1],[' and ',0],[b==null?'___':String(b),1]];
+ const KF=(w,t,v)=>G20?[[String(w),1],[' − ',0],[String(t),1],[' = ',0],[v==null?'___':String(v),1]]:[[String(w),1],[' take away ',0],[String(t),1],[' is ',0],[v==null?'___':String(v),1]];
  /* v100 (Laurie): one representation, two ten frames with counters. Watch the counter move on the screen, then students move theirs. */
  const C=.62,ctr=(a,cross)=>{const p=[],X2=2*C+.55;for(const fx of [0,X2])for(let c=0;c<10;c++)p.push(Rc(fx+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
    for(let q=0;q<n;q++){const inA=q<a,cell=inA?q:n-1-q,x=(inA?0:X2)+(cell%2)*C,y=Math.floor(cell/2)*C;if(cross&&cross(q,inA))continue;p.push(...token(x,y,C,{fill:inA?RD:YL,id:'ctr'+q}))} /* v102: taken counters come off (no Xs) */
@@ -775,7 +777,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  /* v111 (Laurie): you do as a list, one line below the next, the ten frames on the left */
  const LIST=(lines,cur,notes,cap,full,X=0)=>{const R=(ln,i)=>ln.map(([t,num],k)=>run(t,num?40:28,!!num,i===cur&&k===ln.length-1&&t!=='___'?GR:NV)); /* v115: spacing rule */
   act('structure',d,{force:true,extra:frameList((f=>{const k=Math.min(1,(4.15-1.45)/f.h);return pic(mv(f.p,0,0,k),f.w*k,f.h*k)})(cfr(2,j=>j<n?{fill:j<10?RD:YL,id:'ct'+j,cross:j>=n-X,xw:1}:null,.58)),lines.map(R),(full||lines).map(R)),notes,resp:'whiteboard',cap})}; /* v123 (Laurie): structure has writing too: students move their counters and print the missing part */
- const tk=(t,ans)=>[[String(n),1],[sym?' − ':' take away ',0],[String(t),1],[sym?' = ':' is ',0],[ans==null?'___':String(ans),1]],bl=(a,ans)=>[[String(n),1],[sym?' = ':' is ',0],[String(a),1],[sym?' + ':' and ',0],[ans==null?'___':String(ans),1]];
+ const tk=(t,ans)=>G20?KF(n,t,ans):[[String(n),1],[sym?' − ':' take away ',0],[String(t),1],[sym?' = ':' is ',0],[ans==null?'___':String(ans),1]],bl=(a,ans)=>G20?BF(n,a,ans):[[String(n),1],[sym?' = ':' is ',0],[String(a),1],[sym?' + ':' and ',0],[ans==null?'___':String(ans),1]];
  const intro=()=>{ /* v111 (Laurie): one representation and one size: counters in two ten frames, frames at the top, text below */
   const C=.58,FW=2*(2*C)+.5,FH=5*C,T=(a,b)=>[Tx(.7,4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,5.1,11.93,.7,[NUMR(b,34)])]:[])]; /* v121: numerals bold, words regular */
   const loose=(()=>{const r=rng(n*31+7),spots=mix([...Array(24).keys()],n*31+7).slice(0,n);return spots.map(sp=>[(sp%6)*(FW/6)+(r()-.5)*.1,Math.floor(sp/6)*(FH/4)+(r()-.5)*.1])})();
@@ -787,13 +789,13 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
   A(lc('loose'),'How many?',null,'Show the loose counters. Ask: How many? We can fill a ten frame to find out.','How many?');
   A(lc('fill'),k>=10?'Fill the ten frames.':'Fill the ten frame.',null,'The counters move into the ten frames: a full ten frame and 1 more.','Fill the ten frame');
   A(lc('frames'),sym?`10 + ${k} = ${n}`:`10 and ${k} more is ${n}.`,null,`10 and ${k} more is ${n}. Students say it with you.`,`10 and ${k} more is ${n}`); /* v113 (Laurie): parts first after filling the frame, then the formation line */
-  A(lc('frames'),sym?`${n} = 10 + ${k}`:`${n} is 10 and ${k}.`,`${n} is ${pvName(n)}.`,`${n} is 10 and ${k}. ${n} is ${pvName(n)}. Students say it with you.`,`${n} is 10 and ${k}`)
+  A(lc('frames'),G20?`${n} is ${pvName(n)}.`:sym?`${n} = 10 + ${k}`:`${n} is 10 and ${k}.`,G20?null:`${n} is ${pvName(n)}.`,`${n} is 10 and ${k}. ${n} is ${pvName(n)}. Students say it with you.`,`${n} is 10 and ${k}`)
   /* v114 (Laurie): formation is an action: students move counters to show the number on their ten frame boards, then write it */
-  A(cfr(2,()=>null,C),`Show ${n} with your cubes.`,`Write 10 and ${k} under it.`,`Students fill one ten frame with red counters and put ${k} more in the next frame${k>1?' with yellow counters':' with a yellow counter'}. They write 10 and ${k} under it. You check the boards.`,`Formation: show ${n}`,'whiteboard')};
+  A(cfr(2,()=>null,C),`Show ${n} with your cubes.`,G20?`Write 10 + ${k} = ${n} under it.`:`Write 10 and ${k} under it.`,`Students fill one ten frame with red counters and put ${k} more in the next frame${k>1?' with yellow counters':' with a yellow counter'}. They write 10 and ${k} under it. You check the boards.`,`Formation: show ${n}`,'whiteboard')};
 
  /* v112 (Laurie): for 11 the intro is one review slide that builds: the ten frame on the left changes, the list of the ways to build (or break) 10 on the right fills in, the newest line green */
  const REVIEW10=op=>{const items=op==='build'?[9,8,7,6,5]:[1,2,3,4,5];items.forEach((v,k)=>{ /* v115: spacing rule */
-  const ln=(w,i,blank)=>(op==='build'?[['10',1],[' is ',0],[String(w),1],[' and ',0],[blank?'___':String(10-w),1]]:[['10',1],[' take away ',0],[String(w),1],[' is ',0],[blank?'___':String(10-w),1]]).map(([t,num])=>run(t,num?40:28,!!num,i===k?GR:NV));
+  const ln=(w,i,blank)=>(op==='build'?BF(10,w,blank?null:10-w):KF(10,w,blank?null:10-w)).map(([t,num])=>run(t,num?40:28,!!num,i===k?GR:NV));
   const fr=cfr(1,j=>{const shown=op==='build'?10:10-v;return j<shown?{fill:op==='build'&&j>=v?YL:RD,id:'rv'+j}:null},.62),Q=[NUMR(op==='build'?'We know the ways to build 10.':'We know the ways to break 10.',32)];
   /* v115 (Laurie): break 10 take away v: the counters come off with the answer blank, students say it, then the answer confirms */
   act('structure',d,{q:Q,force:true,extra:frameList(fr,items.slice(0,k+1).map((w,i)=>ln(w,i,i===k)),items.map(w=>ln(w,-1)),{title:1}),notes:op==='build'?`${10-v} ${10-v===1?'counter turns':'counters turn'} yellow. Ask: 10 is ${v} and what? Students say it.`:`${v} ${v===1?'comes':'come'} off. Ask: 10 take away ${v} is? Students say it.`,resp:'choral',cap:op==='build'?`Ways to build 10: ${v} and ?`:`Ways to break 10: take away ${v} is ?`}); /* v119: build asks, then confirms, like break */
@@ -814,7 +816,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
    /* v114 (Laurie): I do, then we do, then you do. The morph-through is split: the first half I do, the rest we do */
    /* v123 (Laurie): build on the split slide too: 10 on the left, 11 on the right, a line between, parts in red and yellow.
       Each row: the 10 fact, then one more yellow counter on the 11 side with the 11 fact blank, then the answer. First half I do, the rest we do. */
-   {const ws=ways,h=Math.ceil(ws.length/2),tok=(w,a,b)=>[[String(w),1],[' is ',0],[String(a),1],[' and ',0],[b==null?'___':String(b),1]];
+   {const ws=ways,h=Math.ceil(ws.length/2),tok=BF;
     const R_=(t,cur)=>t.map(([x,num])=>run(x,num?34:26,!!num,cur?GR:NV)),fL=ws.map(a=>R_(tok(m,a,m-a))),AR=a=>G20?a+10:a,fR=ws.map(a=>R_(tok(n,AR(a),n-AR(a))));
     const F=(tot,a,pre)=>cfr(2,j=>j<tot?{fill:j<a?RD:YL,id:pre+j}:null,.42);
     ws.forEach((a,i)=>{const I=i<h,Rl=I?'I do':'We do',L=()=>ws.slice(0,i+1).map((x,jj)=>R_(tok(m,x,m-x),jj===i)),Rd=()=>ws.slice(0,i).map(x=>R_(tok(n,AR(x),n-AR(x))));
@@ -827,7 +829,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  }else{
    /* v122 (Laurie): break on one split slide: 10 (blue, known) on the left, 11 (red, developing) on the right, a line between.
       Each row: the 10 fact with its counters X'd, then the 11 fact blank with its counters X'd from the end, then the answer. First half I do, the rest we do. */
-   {const ts0=[1,2,3,4,5].filter(t=>t<n-t),h=Math.ceil(ts0.length/2),tok=(w,t,v)=>[[String(w),1],[' take away ',0],[String(t),1],[' is ',0],[v==null?'___':String(v),1]];
+   {const ts0=[1,2,3,4,5].filter(t=>t<n-t),h=Math.ceil(ts0.length/2),tok=KF;
     const R_=(tk_,cur)=>tk_.map(([x,num])=>run(x,num?34:26,!!num,cur?GR:NV)),fL=ts0.map(t=>R_(tok(m,t,m-t))),fR=ts0.map(t=>R_(tok(n,t,n-t)));
     const F=(tot,t,col,pre)=>cfr(2,j=>j<tot?{fill:col,id:pre+j,cross:j>=tot-t,xw:1}:null,.42);
     ts0.forEach((t,i)=>{const I=i<h,Rl=I?'I do':'We do',L=()=>ts0.slice(0,i+1).map((x,jj)=>R_(tok(m,x,m-x),jj===i)),Rd=()=>ts0.slice(0,i).map(x=>R_(tok(n,x,n-x)));
@@ -2154,10 +2156,10 @@ function rTransform(d){const n=state.n,k=n-10,C=.62,mode=state.mode;
   act('transform',d,{q:Q,force:true,pc:left(n,t),s:[n,'−',t],sOpt:{green:false},notes:`${t?`${t} ${t===1?'is':'are'} X'd`:'Nothing is taken'}. ${e}.${r==='I do'?'':' Students check their expression.'}`,resp:IC(r),cap:`${r}: ${e}`})};
  const rndB=b=>{const a=n-b,QE=[NUMR(`${a} + ${b}`,36)];
   act('transform',d,{q:QE,force:true,pc:fr(a,b),notes:`${a} + ${b}. Students write the numeral.`,resp:'whiteboard',cap:`${a} + ${b}`});
-  act('transform',d,{q:QE,force:true,pc:fr(a,b),s:[a,'+',b,'is',n],notes:`${a} + ${b} is ${n}. Students check their boards.`,resp:'whiteboard',cap:`${a} + ${b} is ${n}`})};
+  act('transform',d,{q:QE,force:true,pc:fr(a,b),s:[a,'+',b,T2()?'=':'is',n],notes:`${a} + ${b} is ${n}. Students check their boards.`,resp:'whiteboard',cap:`${a} + ${b} is ${n}`})};
  const rndT=t=>{const QE=[NUMR(`${n} − ${t}`,36)];
   act('transform',d,{q:QE,force:true,pc:left(n),notes:`${n} − ${t}. Students write the numeral.`,resp:'whiteboard',cap:`${n} − ${t}`});
-  act('transform',d,{q:QE,force:true,pc:left(n,t),s:[n,'−',t,'is',n-t],notes:`${n} − ${t} is ${n-t}. Students check their boards.`,resp:'whiteboard',cap:`${n} − ${t} is ${n-t}`})};
+  act('transform',d,{q:QE,force:true,pc:left(n,t),s:[n,'−',t,T2()?'=':'is',n-t],notes:`${n} − ${t} is ${n-t}. Students check their boards.`,resp:'whiteboard',cap:`${n} − ${t} is ${n-t}`})};
  if(mode!=='break'){BOu.forEach((b,i)=>doB(b,i===0?'I do':i===1?'We do':'You do'));Bu.forEach(b=>rndB(b))}
  if(mode!=='build'){TOu.forEach((t,i)=>doT(t,i===0?'I do':i===1?'We do':'You do'));Tu.forEach(t=>rndT(t))}}
 function rNeighbours(d){const n=state.n,G2=T2();
