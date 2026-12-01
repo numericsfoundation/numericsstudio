@@ -740,7 +740,74 @@ function cVisual(d){if(!R9())return cVisual_97.apply(this,arguments);const n=sta
   act('visual',d,{q,force:true,pc:pc(false),s:hideTen?['?','and',k,'make',v]:[10,'and','?','make',v],notes:`Students picture the empty frame filling, then show the other part on their fingers${hideTen?' (or say it: a full ten)':''}. Wait for every hand.`,resp:'individual',cap:`The number is ${v}`});
   act('visual',d,{q,force:true,pc:pc(true),s:addS(10,k,v),notes:`Reveal the other part: ${hideTen?10:k}. Say: 10 and ${k} make ${v}.`,resp:'individual',cap:`10 and ${k} make ${v}`})});
 }
-function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const n=state.n,P=lvl()==='P',brk=state.mode==='break',both=state.mode==='both',U=rodUnit(n);
+
+/* ======================================================================
+   v161 (Laurie): PRIMARY REVISED (1 to 10). Same pattern as revised Grade 1, with Primary rules:
+   words only ("3 and 2 make 5", "5 take away 2 is 3"), five path to 5, ten frame (5 on top, then below) for 6 to 10,
+   nothing past 5 in lessons 1 to 5, 0 only as a part and last, a number on its own is one colour, parts are red and yellow.
+   ====================================================================== */
+function PR(){return R9()&&lvl()==='P'}
+const PDOM=n=>n<=3?3:n<=5?5:10;
+function pPath(top,fn,C=.7){const p=[],rows=top>5?2:1;for(let j=0;j<rows*5;j++){const x=(j%5)*C,y=Math.floor(j/5)*C;p.push(Rc(x,y,C,C,{fill:WH,line:NV,lw:1.6}));const t=fn(j);if(t)p.push(...token(x,y,C,t))}return pic(p,5*C,rows*C)}
+const pParts=(top,a,b,cross,C)=>pPath(top,j=>j<a+b?{fill:cross!=null?RD:(j<a?RD:YL),id:'pc'+j,...(cross!=null&&j>=a+b-cross?{cross:true,xw:1}:{})}:null,C);
+const pAdd=(a,b,n)=>`${a} and ${b} make ${n}`,pSub=(n,t,v)=>`${n} take away ${t} is ${v}`;
+function pBuildItems(n,turn){const a=[];for(let x=n-1;x>=Math.ceil(n/2)&&x>=1;x--)a.push([x,n-x]);if(turn)a.slice().forEach(([x,y])=>{if(x!==y)a.push([y,x])});if(n<=2)a.push([n,0]);return a} /* greater part first, then the turnarounds; 0 last */
+function pBreakItems(n,all){const a=[];for(let t=1;t<=(all?n-1:Math.floor(n/2));t++)a.push(t);if(n===1)a.push(1);return a}
+function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build','break']:[state.mode],m=n-1,C=.72;
+ const T=(a,b)=>[Tx(.7,4.2,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,4.95,11.93,.7,[NUMR(b,34)])]:[])];
+ const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:3.9,extra:T(t1,t2),notes,resp:resp||'say',cap});
+ /* Review: what we know (the ways to build or break the number before), one slide that builds */
+ if(m>=2)for(const op of ops){const items=op==='build'?pBuildItems(m).filter(x=>x[1]>0):pBreakItems(m);
+  items.forEach((it,k)=>{const lines=items.slice(0,k+1).map((x,i)=>{const txt=op==='build'?pAdd(x[0],x[1],m):pSub(m,x,m-x);return NUMR(txt,30).map(r=>i===k?{...r,color:GR}:r)});
+   const fr=op==='build'?pParts(top,it[0],it[1],null,.6):pParts(top,m-it,it,it,.6);
+   act('structure',d,{q:[NUMR(op==='build'?`We know the ways to build ${m}.`:`We know the ways to break ${m}.`,32)],force:true,extra:frameList(fr,lines,items.map(x=>NUMR(op==='build'?pAdd(x[0],x[1],m):pSub(m,x,m-x),30)),{title:1}),notes:'Students say each one with you.',resp:'say',cap:`We know ${m}`})})}
+ /* Introduce and formation */
+ if(m>=1){A(pPath(top,j=>j<m?{fill:RD,id:'pc'+j}:null,C),`We know ${m}.`,`Today we will learn ${m} and 1 more.`,`Connect: we know ${m}. Today we learn ${n}.`,`We know ${m}`);
+  A(pPath(top,j=>j<n?{fill:j<m?RD:YL,id:'pc'+j}:null,C),pAdd(m,1,n)+'.',null,`${m} and 1 more. Students say it with you.`,`${m} and 1 make ${n}`)}
+ A(pPath(top,j=>j<n?{fill:RD,id:'pc'+j}:null,C),`This is ${n}.`,null,`This is ${n}. Students say it with you.`,`This is ${n}`);
+ A(pPath(top,()=>null,C),`Show ${n} with your counters.`,null,`Students put ${n} counters on their ${top>5?'ten frame':'five path'}. You check.`,`Show ${n}`,'build');
+ /* I do, we do, you do */
+ for(const op of ops){const items=op==='build'?pBuildItems(n,1):pBreakItems(n,1);
+  items.forEach((it,i)=>{const R_=i===0?'I do':i===1?'We do':'You do';
+   if(op==='build'){const [a,b]=it,fr=pParts(top,a,b,null,C);
+    A(fr,`${a} and ___ make ${n}.`,null,`${R_}. ${a} red and ${b} yellow. Ask: ${a} and what make ${n}? ${R_==='I do'?'Think aloud.':R_==='We do'?'Say it together.':'Students show it with their counters and say it.'}`,`${R_}: ${a} and ? make ${n}`,R_==='You do'?'build':'say');
+    A(fr,pAdd(a,b,n)+'.',null,`${pAdd(a,b,n)}.`,`${R_}: ${pAdd(a,b,n)}`)}
+   else{const t=it,fr=pParts(top,n-t,t,t,C);
+    A(fr,`${n} take away ${t} is ___.`,null,`${R_}. ${t} ${t===1?'is':'are'} taken away. Ask: what is left? ${R_==='You do'?'Students take them off their counters and say it.':''}`,`${R_}: ${n} take away ${t} is ?`,R_==='You do'?'build':'say');
+    A(fr,pSub(n,t,n-t)+'.',null,`${pSub(n,t,n-t)}.`,`${R_}: ${pSub(n,t,n-t)}`)}})}}
+/* Numbers in Context, Primary: learning problem first, then stories; pictures, then the five path or ten frame, then the sentence */
+const POBJ=[['cat','cats','🐱'],['duck','ducks','🦆'],['apple','apples','🍎'],['fish','fish','🐟'],['frog','frogs','🐸'],['star','stars','⭐'],['bee','bees','🐝'],['ball','balls','⚽'],['car','cars','🚗'],['bird','birds','🐦'],['pig','pigs','🐖'],['cookie','cookies','🍪'],['bunny','bunnies','🐰'],['boat','boats','⛵'],['flower','flowers','🌼'],['bear','bears','🐻'],['lemon','lemons','🍋'],['snail','snails','🐌'],['turtle','turtles','🐢'],['cupcake','cupcakes','🧁'],['owl','owls','🦉'],['carrot','carrots','🥕'],['penguin','penguins','🐧'],['balloon','balloons','🎈'],['shell','shells','🐚'],['kite','kites','🪁'],['bus','buses','🚌'],['crab','crabs','🦀'],['mouse','mice','🐭'],['pear','pears','🍐']];
+function rContextP(d){const n=state.n,top=PDOM(n),mode=state.mode,HG='CDEFC2';
+ const lineW=t=>.25+t.length*.165,storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.75,1.75+k*.62+.03,lineW(t),.46,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.85,1.75+k*.62,6.2,.5,[NUMR(t,22)],{align:'l'})]);
+ const answerX=(tpl,v)=>{const [p0,p1]=tpl.split('_');if(v==null)return [Tx(.7,6.4,11.93,.6,[[run(p0,24,false,NV),run('____',24,false,NV),run(p1,24,false,NV)]])];const L=(p0+v+p1).length*.205+.5;return [Rc(.7+11.93/2-L/2,6.3,L,.75,{fill:HG,line:HG,lw:0,r:.06}),Tx(.7,6.3,11.93,.75,[[run(p0,30,false,NV),run(String(v),34,true,GR),run(p1,30,false,NV)]])]};
+ const path=(e,k)=>{const B=e[1]==='+',f=B?pParts(top,e[0],k>=2?e[2]:0,null,.62):pParts(top,e[0]-(k>=2?e[2]:0),k>=2?e[2]:0,k>=2?e[2]:null,.62);return mv(f.p,8.0,2.0)};
+ const objs=(e,k,em)=>{if(k<1)return [];const B=e[1]==='+',N=B?(k>=2?e[0]+e[2]:e[0]):e[0],c=.66,p=[];for(let j=0;j<N;j++){const x=7.9+(j%5)*c,y=1.6+Math.floor(j/5)*c*1.15;p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]]));if(!B&&k>=2&&j>=e[0]-e[2])p.push(Ln(x+.06,y+.06,x+c-.06,y+c-.06,'000000',2),Ln(x+c-.06,y+.06,x+.06,y+c-.06,'000000',2))}return p};
+ const val=e=>e[1]==='+'?e[0]+e[2]:e[0]-e[2],say=e=>e[1]==='+'?pAdd(e[0],e[2],val(e)):pSub(e[0],e[2],val(e));
+ const pk=(i)=>POBJ[((n*7+i*11+(mode==='break'?5:mode==='both'?13:0))%POBJ.length+POBJ.length)%POBJ.length];
+ const story=(e,o)=>{const [sg,pl,em]=o,B=e[1]==='+',v=val(e);
+  if(B)return [[`There ${e[0]===1?'is':'are'} ${e[0]} ${e[0]===1?sg:pl}.`,`${e[2]} more ${e[2]===1?'comes':'come'}.`,`How many ${pl} are there now?`],`There are _ ${pl} now.`,em];
+  return [[`There are ${e[0]} ${pl}.`,`${e[2]} ${e[2]===1?'goes':'go'} away.`,`How many ${pl} are left?`],v===1?`There is _ ${sg} left.`:`There are _ ${pl} left.`,em]};
+ const learn=e=>e[1]==='+'?[[`One part is ${e[0]}.`,`The other part is ${e[2]}.`,'What is the number?'],'The number is _.']:[[`Start with ${e[0]}.`,`Take away ${e[2]}.`,'How much is left?'],v=>v===1?'There is _ left.':'There are _ left.'];
+ const bI=pBuildItems(n,1).filter(x=>x[1]>0),kI=pBreakItems(n,n<=4);
+ const bE=i=>{const it=bI.length?bI[i%bI.length]:[n,0];return [it[0],'+',it[1]]},kE=i=>[n,'−',kI[i%kI.length]];
+ const plan=mode==='both'?[[bE(0),1,'I do'],[kE(0),0,'We do'],[bE(1),0,'You do']]:mode==='build'?[[bE(0),1,'I do'],[bE(1),0,'We do'],[bE(2),0,'You do']]:[[kE(0),1,'I do'],[kE(1),0,'We do'],[kE(2),0,'You do']];
+ plan.slice(0,n===1?1:n===2?2:3).forEach(([e,isL,R_],pi)=>{const v=val(e);let sent,tpl,em=null; /* 1: one problem; 2: two (only 1 and 1) */
+  if(isL||n===1){const L=learn(e);sent=L[0];tpl=typeof L[1]==='function'?L[1](v):L[1]}else{const o=story(e,pk(pi));sent=o[0];tpl=o[1];em=o[2]}
+  const kind=em?'story':'learning problem';
+  act('context',d,{force:true,extra:[...storyX(sent),...answerX(tpl)],notes:`${R_}, ${kind}. Read it aloud: ${sent.join(' ')}`,resp:'say',cap:`${R_} ${kind}: hear it`});
+  [1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...(em?objs(e,Math.min(k,2),em):path(e,Math.min(k,2))),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k<3?(em?'Show it with the pictures.':'Show it on the path.'):'What do we need to find?'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} ${kind}: sentence ${k}`}));
+  if(em)act('context',d,{force:true,extra:[...storyX(sent),...path(e,2),...answerX(tpl)],notes:`${R_}. Show the story with counters on the ${top>5?'ten frame':'five path'}. Students show it with their counters.`,resp:'build',cap:`${R_} story: show it with counters`});
+  act('context',d,{force:true,extra:[...storyX(sent,2),...path(e,2),Tx(0,4.6,13.33,.9,[NUMR(say(e)+'.',32)]),...answerX(tpl,v)],notes:`${say(e)}. Read it together.`,resp:'say',cap:`${R_}: ${say(e)}`})})}
+/* Last One Standing, Primary: words on the cards, five path or ten frame pictures, numbers only up to the lesson's range */
+function losGenP(n,op,k){const top=PDOM(n),r=rng(n*131+(op==='break'?17:3)+k*977),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
+ const dom=[...Array(top).keys()].map(i=>i+1),others=mix(dom.filter(v=>v!==n),n*7+k*3+(op==='break'?1:0)).slice(0,Math.min(5,top-1));
+ const word=v=>{if(op==='break'){const ts=[...Array(top-v).keys()].map(i=>i+1);if(!ts.length)return ['f',v,v];const t=ts[ri(0,ts.length-1)];return ['w',`${v+t} take away ${t}`,v,`${v+t} take away ${t} is ${v}`]}
+  if(v===1)return ['w','1 and 0',1,'1 and 0 make 1'];const a=ri(Math.ceil(v/2),v-1);return ['w',`${a} and ${v-a}`,v,`${a} and ${v-a} make ${v}`]};
+ const kinds=mix(['w','f','w','f','w','f'],n*5+k);
+ const cards=others.map((v,i)=>kinds[i]==='w'?word(v):['f',v,v>5?(v>=6?5:v):v]);
+ const ans=word(n);cards.splice(ri(0,cards.length),0,ans[0]==='w'?ans:['f',n,n]);
+ return {cards,nums:mix(others,n*3+k+2),P:1}}
+function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR())return rStructP(d);const n=state.n,P=lvl()==='P',brk=state.mode==='break',both=state.mode==='both',U=rodUnit(n);
  const ops=both?['build','break']:[state.mode];
  if(P){
   act('structure',d,{pc:pAmount(n,j=>j<n?{fill:NV}:null),s:[n],notes:`Say: This is ${n}. Students say it with you.`,resp:'echo',q:[`This is ${n}.`],cap:`This is ${n}`});
@@ -1168,7 +1235,7 @@ function rContext2(d){const n=state.n,D=(!T2()&&n===20)?CTX.g20:CTX[n],EQ=(T2()|
   else [1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...pic(k),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k<3?'Where does the number go in the bond?':'What do we need to find? Put ? in the bond.'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} ${kind}: sentence ${k}`}));
   act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3),...boxes(null),...answerX(tpl)],notes:R_==='I do'?`Write the equation in the boxes: ${e.slice(0,3).join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_} ${kind}: write it`});
   act('context',d,{force:true,extra:[...storyX(sent,2),...keep(),...pic(3,true),...boxes([e[0],e[1],e[2],null,val(e)]),...eq2(e),...answerX(tpl,ans(e))],notes:`${e.slice(0,3).join(' ')} ${EQ} ${val(e)}.${e[1]==='−'?` ${val(e)} + ${e[2]} ${EQ} ${e[0]}.`:''} Students check and fix. Read the answer sentence together.`,resp:'whiteboard',cap:`${R_}: ${e.slice(0,3).join(' ')} ${EQ} ${val(e)}`})})}
-function cContext(d){if(!R9())return cContext_97.apply(this,arguments);if(G1R())return rContext2(d);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
+function cContext(d){if(!R9())return cContext_97.apply(this,arguments);if(G1R())return rContext2(d);if(PR())return rContextP(d);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
  const small5=P&&n<=5,top=P&&n<=3?3:small5?5:Math.max(2,n),brk=mode==='break',both=mode==='both';
  const objs=pickObjects(14,n*7+(mode==='break'?29:both?53:3)+state.seed*31,(d-1)*14);let oi=0;const nextObj=()=>objs[(oi++)%objs.length];
  const F=(w,fn)=>storyFrame(w,fn);
@@ -1426,11 +1493,13 @@ function losGen(n,op,k){const r=rng(n*97+(op==='break'?31:7)+k*1009),ri=(lo,hi)=
  const ans=expr(n),cards=vals.map((v,i)=>kinds[i]==='e'?expr(v):kinds[i]==='f'?frm(v):bond(v));
  const at=ri(0,5);cards.splice(at,0,ans);return {cards,nums:mix(vals,n*3+k+1)}}
 function rPlayLOS(d){const n=state.n,D=(T2()||n===11)?LOS[n]:null,EQ=(T2()||state.n>=15)?'=':'is',HG='CDEFC2',mode=state.mode;
- const sets=D?(mode==='both'?[D.build[0],D.break[0]]:D[mode]):(mode==='both'?[losGen(n,'build',0),losGen(n,'break',0)]:[losGen(n,mode,0),losGen(n,mode,1)]);
- const valOf=c=>c[0]==='e'?c[2]:c[1];
+ const sets=PR()?(mode==='both'?[losGenP(n,'build',0),losGenP(n,'break',0)]:[losGenP(n,mode,0),losGenP(n,mode,1)]):D?(mode==='both'?[D.build[0],D.break[0]]:D[mode]):(mode==='both'?[losGen(n,'build',0),losGen(n,'break',0)]:[losGen(n,mode,0),losGen(n,mode,1)]);
+ const valOf=c=>c[0]==='e'||c[0]==='w'?c[2]:c[1];
  const X0=5.48,Y0=1.55,CW=2.4,CH=2.05,GX=.16,GY=.92;
  const cardAt=i=>[X0+(i%3)*(CW+GX),Y0+Math.floor(i/3)*(CH+GY)];
  const content=(c,x,y)=>{const cx=x+CW/2,cy=y+CH/2;
+  if(c[0]==='w')return [Tx(x+.1,y,CW-.2,CH,[NUMR(c[1],c[1].length>10?24:36)])];
+  if(c[0]==='f'&&PR()){const f=pPath(PDOM(n),j=>j<c[1]?{fill:RD,id:'lc'+j}:null,.4);return mv(f.p,cx-f.w/2,cy-f.h/2)}
   if(c[0]==='e')return [Tx(x,y,CW,CH,[NUMR(c[1],c[1].length>6?36:44)])];
   if(c[0]==='b'){const f=bondPic(String(c[1]),String(c[2]),String(c[3]),.55);return mv(f.p,cx-f.w/2,cy-f.h/2)}
   const tot=c[1],red=c[2],F=tot>20?3:2,C=F===3?.21:.29,f=cfr(F,j=>j<tot?{fill:j<red?RD:YL,id:'lc'+j}:null,C);return mv(f.p,cx-f.w/2,cy-f.h/2)};
@@ -1441,7 +1510,7 @@ function rPlayLOS(d){const n=state.n,D=(T2()||n===11)?LOS[n]:null,EQ=(T2()||stat
    if(out)p.push(Rc(x+.03,y+.03,CW-.06,CH-.06,{fill:WH,tp:35,r:.12}),Ln(x+.3,y+.2,x+CW-.3,y+CH-.2,'000000',5),Ln(x+CW-.3,y+.2,x+.3,y+CH-.2,'000000',5))});return p};
  const left=(set,hl,ans)=>{const p=[Tx(.6,1.15,4.6,.6,[[run('What number am I?',32,true,NV)]],{align:'l'}),Tx(.6,1.75,4.6,.4,[[run('Cross off the card that makes each number.',16,false,'5A6573')]],{align:'l'})];
   set.nums.forEach((v,i)=>{const x=.6+(i<3?i*1.4:(i-3)*1.4+.7),y=2.35+(i<3?0:1.45),cur=i===hl;p.push(Rc(x,y,1.2,1.2,{fill:cur?HG:WH,line:NV,lw:cur?3:2,r:.12}),Tx(x,y,1.2,1.2,[[run(String(v),40,true,NV)]]))});
-  if(ans){const c=set.cards[ans.i];p.push(Rc(.6,5.2,4.0,1.3,{fill:HG,line:HG,lw:0,r:.14}),Tx(.6,5.25,4.0,.65,[[run(`I am ${ans.v}!`,36,true,GR)]]),Tx(.6,5.85,4.0,.55,c[0]==='e'?[NUMR(`${c[1]} ${EQ} ${ans.v}`,24)]:[[run(c[0]==='b'?`${c[2]} and ${c[3]} make ${ans.v}`:`${ans.v}`,22,false,NV)]]))}
+  if(ans){const c=set.cards[ans.i];p.push(Rc(.6,5.2,4.0,1.3,{fill:HG,line:HG,lw:0,r:.14}),Tx(.6,5.25,4.0,.65,[[run(`I am ${ans.v}!`,36,true,GR)]]),Tx(.6,5.85,4.0,.55,c[0]==='w'?[NUMR(c[3],22)]:c[0]==='e'?[NUMR(`${c[1]} ${EQ} ${ans.v}`,24)]:[[run(c[0]==='b'?`${c[2]} and ${c[3]} make ${ans.v}`:`${ans.v}`,22,false,NV)]]))}
   return p};
  sets.forEach((set,k)=>{const R_=k===0?'I do':'We do';
   const wi=set.cards.findIndex(c=>!set.nums.includes(valOf(c))),wv=valOf(set.cards[wi]);
@@ -1450,7 +1519,7 @@ function rPlayLOS(d){const n=state.n,D=(T2()||n===11)?LOS[n]:null,EQ=(T2()||stat
    act('play',d,{force:true,extra:[...left(set,i),...board(set,gone)],notes:`Check: ${v}. Which card makes ${v}? How do you know? Cross it off.`,resp:'say',cap:`${R_}: check ${v}`})});
   act('play',d,{force:true,extra:[...left(set),...board(set,gone,wi)],notes:'Last one standing. What number am I?',resp:'say',cap:`${R_}: last one standing`});
   act('play',d,{force:true,extra:[...left(set,null,{i:wi,v:wv}),...board(set,gone,wi)],notes:`I am ${wv}!`,resp:'say',cap:`${R_}: I am ${wv}!`})})}
-function cPlay(d){if(!R9())return cPlay_97.apply(this,arguments);if(G1R())return rPlayLOS(d);const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(n<=3?3:n<=5?5:10):20,S0=state.seed*7919;
+function cPlay(d){if(!R9())return cPlay_97.apply(this,arguments);if(G1R())return rPlayLOS(d);if(PR())return rPlayLOS(d);const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(n<=3?3:n<=5?5:10):20,S0=state.seed*7919;
  const ops0=!P?(both?['build','break']:[state.mode,state.mode]):both?['build','break','build']:[state.mode,state.mode,state.mode]; /* v98: Grade 1 two riddles, answers only in the numbers taught */
  const xs=riddleAnswers(P?Math.max(n,Math.min(AMT(n),n<=5?5:n)):Math.max(...T1()),n*83+(state.mode==='break'?5:1)+S0);if(P&&n<=5&&!xs.includes(n)){const k=xs.findIndex(v=>v!==5);xs[k>=0?k:0]=n}
  const kinds=xs.map((x,i)=>i===1&&x>=2?'parts':'narrow'),ops=ops0.slice(0,xs.length);
