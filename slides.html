@@ -544,7 +544,7 @@ function fourWays(d,n){const rows=[['Number name',NWORD[n]],['Numeral',String(n)
   act('structure',d,{q:[`This is ${n}.`],force:true,extra:ex,notes:`Say: ${say[upto-1]} Students repeat.`,resp:'echo',cap:upto<4?`Four ways (${upto}): ${n}`:`Four ways: ${n}`})}}
 /* v100 (Laurie): structure squares with a question everyone answers: thumbs up or thumbs down */
 function thumbsAsk(d,n){ /* v102 (Laurie): counters in ten frames; one slide each; the teacher confirms */
- const other=n<19?n+1:n-1;[n,other,n].forEach(v=>act('review',d,{q:[`Is this ${n}?`,'Thumbs up or thumbs down.'],force:true,pc:cfr(2,j=>j<v?{fill:j<10?RD:YL}:null,.62),notes:`Students show thumbs up or thumbs down. You confirm: ${v===n?`yes, 10 and ${n-10} make ${n}`:`no, this is ${v}`}.`,resp:'choral',cap:`Is this ${n}? (${v})`}))}
+ const other=n<19?n+1:n-1;[n,other,n].forEach(v=>act('review',d,{q:[`Is this ${n}?`],force:true,pc:cfr(2,j=>j<v?{fill:j<10?RD:YL}:null,.62),notes:`Students show thumbs up or thumbs down. You confirm: ${v===n?`yes, 10 and ${n-10} make ${n}`:`no, this is ${v}`}.`,resp:'choral',cap:`Is this ${n}? (${v})`}))}
 function fourAsk(d,n){if(T2())return fourAskT(d,n); // v58: name, numeral, structure (squares that bundle), structure name build up into a four-square
  const cells=[[.9,2.5,'Number name'],[6.83,2.5,'Numeral'],[.9,4.5,'Structure'],[6.83,4.5,'Structure name']],W4=5.6,H4=1.9;
  const content=[[[run(NWORD[n],48,true,NV)]],[[run(String(n),64,true,GR)]],null,[[run(pvName(n),40,true,GR)]]];
@@ -779,7 +779,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
   for(let a=k;a>=0;a-=Math.max(1,Math.ceil(k/3))){const b=k-a,pc=frameH(k<=5?5:10,.95,j=>j<a?{fill:RD}:j<k?{fill:YL}:null);
    act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,notes:`Ask: What are the parts of ${k}?`,resp:'echo',cap:`Parts of ${k}`});
    act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,s:[a,'and',b],sOpt:{green:false},notes:`Click: ${a} and ${b}. Students say it together: ${a} and ${b} make ${k}.`,resp:'echo',cap:`${a} and ${b}`})}}
- act('structure',d,{q:[`Fill ${n} on your ten frame board.`,sym?`Write 10 + ${k} = ${n} under it.`:`Write 10 and ${k} under it.`],force:true,pc:fr(j=>j<10?{fill:RD}:j<n?{fill:YL}:null),notes:`Form it. Students fill ${n} on their ten frame board and write ${X(10,k)} under it. Check each board: confirm or correct.`,resp:'whiteboard',cap:`Form it: ${n} is ${X(10,k)}`});
+ act('structure',d,{q:[sym?`${n} = 10 + ${k}`:`${n} is 10 and ${k}.`],force:true, /* v109: instruction only on the slide */pc:fr(j=>j<10?{fill:RD}:j<n?{fill:YL}:null),notes:`Form it. Students fill ${n} on their ten frame board and write ${X(10,k)} under it. Check each board: confirm or correct.`,resp:'whiteboard',cap:`Form it: ${n} is ${X(10,k)}`});
  };
  /* v105 (Laurie): the work with 10 first, then 11 is introduced, then the work with 11 */
  for(const op of ops){
@@ -2088,7 +2088,6 @@ function rNumerosity(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,
 function rGroup(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,6,n*19+5);
  vals.forEach((v,i)=>{const a=v>10?10:5;act('group',d,{q:['What are the parts?',"What's the number?"],force:true,pc:cfr(2,j=>j<a?{fill:RD}:j<10&&v<=10&&j<v?{fill:YL}:v>10&&j>=10&&j<v?{fill:YL}:null),notes:`Students say the parts and the whole: ${a} and ${v-a} make ${v}. You confirm or correct.`,resp:'choral',cap:`${a} and ${v-a} make ${v}`})})}
 function rVisual(d){const n=state.n,items=take(upto(11,19),6,n*23+1); /* v103 (Laurie): The number is 20. This is one part. What is the other part? */
- wbQuick(d,'visual');
  items.forEach(v=>act('visual',d,{q:['The number is 20.','This is one part. What is the other part?'],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null),notes:`Write the other part large. Hover. Show. Check the boards (${20-v}). Wipe.`,resp:'whiteboard',cap:`20: one part ${v} (${20-v})`}))}
 function wbQuick(d,sec){const W=['Write it large.','Hover.','Show.','Wipe.'],bw=2.75,gap=.3,p=[];W.forEach((w,i)=>{const x=i*(bw+gap);p.push(Rc(x,0,bw,1.5,{fill:WH,line:NV,lw:2,r:.18}),Tx(x,.08,bw,.55,[[run(i+1,26,true,GR)]]),Tx(x,.6,bw,.8,[[run(w,24,true,NV)]]))});
  act(sec,d,{q:['Whiteboards'],force:true,pc:pic(p,4*bw+3*gap,1.5),notes:'Write the missing part large. Hover: hold the board upside down. Show: everyone turns their board over on the signal. Look at every board. Wipe.',resp:'whiteboard',cap:'Whiteboards: write it large, hover, show, wipe'})}
