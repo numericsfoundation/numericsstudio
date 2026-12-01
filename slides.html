@@ -784,7 +784,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  /* v105 (Laurie): the work with 10 first, then 11 is introduced, then the work with 11 */
  for(const op of ops){
  if(op==='build'){
-   ways.forEach(a=>S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`Watch the counters. Say it together: ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`${m} is ${a} and ${m-a}`));
+   ways.forEach(a=>{S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`Ask: ${m} ${IS} ${a} ${PLUS} what?`,`${m} is ${a} and ?`,'choral',4);S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`Say it together: ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`${m} is ${a} and ${m-a}`)}); /* v106: the answer comes on the next slide */
    [9,8,7].filter(a=>a<m).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',m],null,`Students build it with counters and write ${a} ${PLUS} ${m-a}. Check the boards.`,`Use ${a} to build ${m}`,'whiteboard'));
  }else{
    [1,2,3,4,5].filter(t=>t<=m-t).forEach(t=>{S2(null,cf(m,10),[m,TAKE,t,IS,m-t],null,`Ask: ${m} take away ${t} is?`,`${m} take away ${t} is ?`,'choral',4);S2(null,cf(m-t,10),[m,TAKE,t,IS,m-t],null,`Watch the counters come off. Say it together: ${m} take away ${t} is ${m-t}.`,`${m} take away ${t} is ${m-t}`)}); /* v106: the answer comes on the next slide */
@@ -794,7 +794,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  for(const op of ops){
  if(op==='build'){
    ways.slice(0,4).forEach(a=>{S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`I do. ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`I do: ${m} is ${a} and ${m-a}`);
-    S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,n-a],`One more counter. So ${n} ${IS} ${a} ${PLUS} ${n-a}.`,`I do: so ${n} is ${a} and ${n-a}`)});
+    S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,'___'],`One more counter. Ask: so ${n} ${IS} ${a} ${PLUS} what?`,`I do: so ${n} is ${a} and ?`);S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,n-a],`So ${n} ${IS} ${a} ${PLUS} ${n-a}.`,`I do: so ${n} is ${a} and ${n-a}`)});
    ways.slice(1,4).forEach(a=>S2(null,cf(m,a),[m,IS,a,PLUS,m-a],['So',n,IS,'___'],`You do. Students write ${a} ${PLUS} ${n-a}. You confirm or correct.`,`You do: so ${n} is ${a} and ${n-a}`,'whiteboard'));
    [n-3,n-2,Math.ceil(n/2)].filter((a,i,arr)=>a>0&&a<n&&arr.indexOf(a)===i).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',n],null,`Students build it with counters and write ${a} ${PLUS} ${n-a}. Check the boards.`,`Use ${a} to build ${n}`,'whiteboard'))
  }else{
