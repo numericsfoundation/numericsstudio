@@ -394,8 +394,8 @@ const rodUnit=n=>Math.min(1.22,11.5/n);
 function npath(max,cell,shade,big,arrows=[],room=false){const p=[],top=arrows.length||room?.95:0;
  for(let i=1;i<=max;i++){const x=(i-1)*cell,on=i<=shade;
   p.push(Rc(x,top,cell,cell,{fill:on?NV:WH,line:NV,lw:1.6}));
-  p.push(Tx(x,top,cell,cell,[[run(i,cell*72*(i===big?(max===20?.5:.38):.27),true,i===big&&max===20?(on?YL:GR):on?WH:NV)]]))}
- if(max===20)for(const B of [10,20])p.push(Rc((B-1)*cell-.06,top-.06,cell+.12,cell+.12,{line:YL,lw:5,r:.06})); // v57: benchmarks ringed in yellow
+  const r9t=R9()&&max===20&&(i===10||i===20||i===big);p.push(Tx(x,top,cell,cell,[[run(i,cell*72*(r9t?.5:i===big?(max===20?.5:.38):.27),true,r9t?(on?YL:'C99A1E'):i===big&&max===20?(on?YL:GR):on?WH:NV)]]))}
+ if(max===20&&!R9())for(const B of [10,20])p.push(Rc((B-1)*cell-.06,top-.06,cell+.12,cell+.12,{line:YL,lw:5,r:.06})); // v57: benchmarks ringed in yellow
  for(const a of arrows){const y=top-.35,x1=a.from*cell,x2=a.to*cell,dir=Math.sign(x2-x1)||1,hd=.13;
   p.push(Ln(x1,y-.1,x1,y+.1,a.c,2.5),Ln(x1,y,x2,y,a.c,3),Ln(x2,y,x2-dir*hd,y-hd*.8,a.c,3),Ln(x2,y,x2-dir*hd,y+hd*.8,a.c,3));
   if(a.label!=null)p.push(Tx(Math.min(x1,x2),y-.5,Math.abs(x2-x1),.42,[[run(a.label,22,true,a.c)]]))}
@@ -770,16 +770,16 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  const C=.62,ctr=(a,cross)=>{const p=[],X2=2*C+.55;for(const fx of [0,X2])for(let c=0;c<10;c++)p.push(Rc(fx+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
    for(let q=0;q<n;q++){const inA=q<a,cell=inA?q:n-1-q,x=(inA?0:X2)+(cell%2)*C,y=Math.floor(cell/2)*C;if(cross&&cross(q,inA))continue;p.push(...token(x,y,C,{fill:inA?RD:YL,id:'ctr'+q}))} /* v102: taken counters come off (no Xs) */
    return pic(p,X2+2*C,5*C)};
- const say=(a,b)=>sym?plusS(a,b,n):addS(a,b,n);
+ /* v103 (Laurie, UFLI New Concept): form it, then decoding (read it, from the fact before) and encoding (build it) */
+ const fr=fn=>cfr(2,fn,.6),X=(a,b)=>sym?`${a} + ${b}`:`${a} and ${b}`;
+ act('structure',d,{q:[`Fill ${n} on your ten frame board.`,sym?`Write 10 + ${k} = ${n} under it.`:`Write 10 and ${k} under it.`],force:true,pc:fr(j=>j<10?{fill:RD}:j<n?{fill:YL}:null),notes:`Form it. Students fill ${n} on their ten frame board and write ${X(10,k)} under it. Check each board: confirm or correct.`,resp:'whiteboard',cap:`Form it: ${n} is ${X(10,k)}`});
  for(const op of ops){
-  if(op==='build'){const seq=[10,9,8].filter(a=>a>=n-a||a===10),back=seq.slice(0,-1).reverse();
-   seq.forEach((a,i)=>act('structure',d,{q:[`We can build ${n}.`,i===0?'Watch. Then build it with your counters.':'Watch. Move 1 counter.'],force:true,pc:ctr(a),s:say(a,n-a),notes:i===0?`We do. Show 10 and ${k}. Students build it with their counters on the ten frame board. Say it together.`:`Move 1 counter from the first ten frame to the second. Students move theirs. Say it together: ${say(a,n-a).join(' ')}.`,resp:'choral',cap:say(a,n-a).join(' ')}));
-   back.forEach(a=>act('structure',d,{q:[`We can build ${n}.`,'Watch. Move 1 counter back.'],force:true,pc:ctr(a),s:say(a,n-a),notes:`Move 1 counter back. Students move theirs. Say it together: ${say(a,n-a).join(' ')}.`,resp:'choral',cap:`back: ${say(a,n-a).join(' ')}`}))}
-  else for(const j of [k,10]){const b=n-j,cr=(q,inA)=>j===10?inA:!inA,S=sym?minusS(n,j,b):subS(n,j,b);
-   act('structure',d,{q:[`We can break ${n}.`,`Take away ${j}.`],force:true,pc:ctr(10),s:sym?minusS(n,j):subS(n,j),notes:`We do. Students build ${n} with their counters. Ask: If we take away ${j}, what is left?`,resp:'choral',cap:`${n} take away ${j}`});
-   act('structure',d,{q:[`We can break ${n}.`,`Take away ${j}.`],force:true,pc:ctr(10,cr),s:S,notes:`Watch: the ${j===10?'full ten frame':`${j} in the second frame`} ${j===1?'comes':'come'} off. Students take theirs off. Say it together: ${S.join(' ')}.`,resp:'choral',cap:S.join(' ')})}}
- {const WQ=[`Fill ${n} on your ten frame board.`,sym?`Write 10 + ${k} = ${n} under it.`:`Write 10 and ${k} under it.`];
- act('structure',d,{q:WQ,force:true,notes:`You do. Say: Fill ${n} on your ten frame board. ${WQ[1]} Hold up your board. Check each board: confirm or correct.`,resp:'whiteboard',cap:`You do: fill ${n}`})} /* v102: no check slide; the teacher checks the boards */
+  if(op==='build'){const m=n-1;
+   [9,8,7,6].filter(a=>m-a>=1&&a>=m-a).forEach(a=>act('structure',d,{q:[sym?`${m} = ${a} + ${m-a}, so ${n} = ${a} + ___`:`${m} is ${a} and ${m-a}, so ${n} is ___`],force:true,pc:fr(j=>j<a?{fill:RD}:j<m?{fill:YL}:null),notes:`Decoding. Students write ${X(a,m-a+1)}. You confirm or correct.`,resp:'whiteboard',cap:`${m} is ${X(a,m-a)}, so ${n} is ${X(a,m-a+1)}`}));
+   [n-3,n-2,Math.ceil(n/2)].filter((a,i,arr)=>a>0&&a<n&&arr.indexOf(a)===i).forEach((a,i)=>act('structure',d,{q:[`Use ${a} to build ${n}.`],force:true,pc:fr(()=>null),notes:`Encoding${i===0?' (I do: model this one)':i===1?' (we do)':' (you do)'}. Students build it with counters and write ${a} + ${n-a}. Check the boards.`,resp:'whiteboard',cap:`Use ${a} to build ${n} (${a} + ${n-a})`}))}
+  else{
+   [2,3,4,5].filter(t=>t<n-t).forEach(t=>act('structure',d,{q:[sym?`${n} − ${t-1} = ${n-t+1}, so ${n} − ${t} = ___`:`${n} take away ${t-1} is ${n-t+1}, so ${n} take away ${t} is ___`],force:true,pc:fr(j=>j<n-t+1?{fill:j<10?RD:YL}:null),notes:`Decoding. Taking one more leaves one less. Students write ${n-t}. You confirm or correct.`,resp:'whiteboard',cap:`${n} take away ${t} is ${n-t}`}));
+   [3,1,2].filter(t=>t<n-t).forEach((t,i)=>act('structure',d,{q:[`Take ${t} from ${n}.`,'What is left?'],force:true,pc:fr(j=>j<n?{fill:j<10?RD:YL}:null),notes:`Encoding${i===0?' (I do: model this one)':i===1?' (we do)':' (you do)'}. Students take ${t} counters off and write ${sym?`${n} − ${t} = ${n-t}`:`${n} take away ${t} is ${n-t}`}. Check the boards.`,resp:'whiteboard',cap:`Take ${t} from ${n} (${n-t} left)`}))}}
  /* v100: no base ten questions (taken out) */
 }
 /* v45: Transforming never uses a part of 0 (nothing to work out). Numbers 1 and 2 use wholes of 2 and 3. Items are [whole, part]. */
@@ -868,18 +868,18 @@ function cReview(d){if(!R9())return cReview_97.apply(this,arguments);const n=sta
   else if(!P){const base=op==='build'?[...new Set([...Array.from({length:n-10},(_,i)=>10+i),9,8])]:[...new Set([...Array.from({length:n-10},(_,i)=>i+1),n-9,n-8])],pr=take(base,Math.ceil(count/2),n*59+(op==='build'?5:6));vals=pr.flatMap(a=>[a,n-a]).slice(0,count)} // v56: each part, then its turnaround
   vals.forEach((a,i)=>{const rep=reps[i],b=n-a;
    if(op==='build'){const q=[`The number is ${n}.`,'Here is one part. What is the other part?'];
-    const pc=on=>rep==='s'?null:rep==='b'?bondPic(n,a,on?b:'?'):rep==='f'?cubeFr(n,j=>j<a?{fill:RD}:on&&j<n?{fill:YL}:null):rep==='c'?(P?pAmount(n,j=>j<a?{fill:RD}:on?{fill:YL}:null,{outline:n}):teenFrames(.53,j=>j<a?{fill:RD}:on&&j<n?{fill:YL}:null))
+    const pc=on=>rep==='s'?(R9()?cfr(2,j=>j<a?{fill:RD}:on&&j<n?{fill:YL}:null,.6):null) /* v103: frames and symbols together */:rep==='b'?bondPic(n,a,on?b:'?'):rep==='f'?cubeFr(n,j=>j<a?{fill:RD}:on&&j<n?{fill:YL}:null):rep==='c'?(P?pAmount(n,j=>j<a?{fill:RD}:on?{fill:YL}:null,{outline:n}):teenFrames(.53,j=>j<a?{fill:RD}:on&&j<n?{fill:YL}:null))
      :rep==='u'?(P?cubes([[{n:a},{n:on?b:0}]],n<=5?1.15:.95):cubes([[{n:Math.min(10,a)}],[{n:Math.max(0,a-10)},{n:on?b:0}]],.62))
      :rods([[{v:a},on?{v:b}:{v:b,q:true}]],U);
     act('review',d,{q,pc:pc(false),s:rep==='s'?(n>=15?[a,'+','□','=',n]:[a,'+','□']):[a,'and','?','make',n],notes:'Students write the other part on whiteboards.',resp:'whiteboard',cap:`${a} and ? make ${n}`});
     act('review',d,{q,pc:pc(true),s:rep==='s'?(n>=15?plusS(a,b,n):plusS(a,b)):addS(a,b,n),sOpt:rep==='s'&&n<15?{green:false}:undefined,notes:`Reveal: ${a} and ${b} make ${n}.`,resp:'whiteboard',cap:`${a} and ${b} make ${n}`})}
    else{const left=i>=Math.ceil(count/2); // second half: what was taken away?
     const q=left?[`The number is ${n}.`,`${b} is left. What was taken away?`]:[`The number is ${n}.`,`Take away ${a}. What is left?`];
-    const pc=on=>rep==='s'?null:rep==='b'?bondPic(n,left&&!on?b:(on?b:'?'),left&&!on?'?':a):rep==='f'?cubeFr(n,j=>j<b?{fill:NV}:j<n?(left&&!on?null:{fill:NV,cross:true}):null):rep==='c'?(P?pAmount(n,j=>j<b?{fill:NV}:left&&!on?null:{fill:NV,cross:true},{outline:n}):teenFrames(.53,j=>j<b?{fill:NV}:j<n?(left&&!on?null:{fill:NV,cross:true}):null))
+    const pc=on=>rep==='s'?(R9()?cfr(2,j=>j<(on||left?b:n)?{fill:j<10?RD:YL}:null,.6):null):rep==='b'?bondPic(n,left&&!on?b:(on?b:'?'),left&&!on?'?':a):rep==='f'?cubeFr(n,j=>j<b?{fill:NV}:j<n?(left&&!on?null:{fill:NV,cross:true}):null):rep==='c'?(P?pAmount(n,j=>j<b?{fill:NV}:left&&!on?null:{fill:NV,cross:true},{outline:n}):teenFrames(.53,j=>j<b?{fill:NV}:j<n?(left&&!on?null:{fill:NV,cross:true}):null))
      :rep==='u'?(P?cubes(left&&!on?[[{n:b}]]:[[{n,cross:a}]],n<=5?1.15:.95):cubes(left&&!on?[[{n:Math.min(10,b)}],[{n:Math.max(0,b-10)}]]:[[{n:10}],[{n:n-10,cross:a}]],.62))
      :rods([left&&!on?[{v:b},{v:a,q:true}]:[{v:b},{v:a,cross:true}]],U);
     act('review',d,{q,pc:pc(false),s:rep==='s'?(n>=15?(left?[n,'−','□','=',b]:[n,'−',a,'=','□']):(left?[n,'−','□']:[n,'−',a])):left?[n,'take away','?','is',b]:[n,'take away',a,'is','?'],notes:left?'Students write the part that was taken away.':'Students write what is left on whiteboards.',resp:'whiteboard',cap:left?`${b} is left`:`Take away ${a}`});
-    act('review',d,{q,pc:pc(true),s:rep==='s'?(n>=15?minusS(n,a,b):minusS(n,a)):subS(n,a,b),sOpt:rep==='s'&&n<15?{green:false}:undefined,extra:rep==='s'&&n<15?[Tx(.7,4.85,11.93,.8,[[run(left?`${a} was taken away`:`${b} is left`,40,true,GR)]])]:undefined,notes:left?`Reveal: ${a} was taken away. ${n} take away ${a} is ${b}.`:`Reveal: ${n} take away ${a} is ${b}.`,resp:'whiteboard',cap:`${n} take away ${a} is ${b}`})}})}
+    act('review',d,{q,pc:pc(true),s:rep==='s'?(n>=15?minusS(n,a,b):minusS(n,a)):subS(n,a,b),sOpt:rep==='s'&&n<15?{green:false}:undefined,extra:rep==='s'&&n<15&&!R9()?[Tx(.7,4.85,11.93,.8,[[run(left?`${a} was taken away`:`${b} is left`,40,true,GR)]])]:undefined,notes:left?`Reveal: ${a} was taken away. ${n} take away ${a} is ${b}.`:`Reveal: ${n} take away ${a} is ${b}.`,resp:'whiteboard',cap:`${n} take away ${a} is ${b}`})}})}
 }
 function cNeighbours(d){const n=state.n,P=lvl()==='P',brk=state.mode==='break';
  const max=P?(n<=5?5:10):20,cell=P?(max===5?1.4:1.05):.58;
@@ -1050,7 +1050,7 @@ function cContext(d){if(!R9())return cContext_97.apply(this,arguments);const n=s
 /* v59: Grade 1 compare: each amount is shown in ten frames with its pictures; the pictures move onto divided bars
    (red and yellow squares); then the pictures and the dividing lines leave, so only the bars and numerals stay.
    The same ids carry through, so the pictures morph and the bars never move. */
-function compareG(d,n,nextObj,ri){if(R9())return rCompare(d,n,nextObj,ri);const lo=Math.max(6,n-8),CA=RD,CB=YL,G2=T2();
+function compareG(d,n,nextObj,ri){if(R9())return; /* v103 (Laurie): no more or fewer in Number in Context */const lo=Math.max(6,n-8),CA=RD,CB=YL,G2=T2();
  [true].forEach((more,k)=>{const oA=nextObj(),pool=OBJ /* v97 (Laurie): one compare, one slide that builds */.filter(o=>o[0]!==oA[0]&&CAT[o[0]]===CAT[oA[0]]&&!UNFAMILIAR.has(o[0])&&!NOPIC.has(o[0])),oB=pool.length?pool[(n*7+k*3+state.seed)%pool.length]:nextObj(),A=oA[0],B=oB[0];
   let a=G2?ri(n,Math.min(n+9,state.n>=100?100:n+9)):ri(Math.max(lo,10),n),b=a;while(b===a&&!(G2&&n>=100))b=G2?ri(n,n+9):ri(lo,n);if(G2&&n>=100)b=ri(90,99); // v82: Grade 2 compares numbers of the decade
   const big=Math.max(a,b),small=Math.min(a,b),diff=big-small,bigName=a>b?A:B,smallName=a>b?B:A,L0=2.9;
@@ -2060,13 +2060,13 @@ function tPlayT_97(d){const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1
 /* ===== v102 (Laurie, UFLI): revised-lesson components. Drills are fast and cumulative, one slide per item; the teacher confirms or corrects (no answer slides). ===== */
 function cfr(F,fn,C=.56){const p=[],gap=.5;for(let f=0;f<F;f++)for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C,y=Math.floor(c/2)*C;p.push(Rc(x,y,C,C,{fill:WH,line:NV,lw:1.4}));const t=fn(f*10+c);if(t)p.push(...token(x,y,C,t))}return pic(p,F*2*C+(F-1)*gap,5*C)}
 function revTaught(){const G2=T2(),n=state.n;return G2?upto(11,20):[...upto(1,10),...upto(11,n)]}
-function rNumerosity(d){const n=state.n,G2=T2(),pool=G2?upto(11,20):[...upto(5,10),...upto(11,n)],vals=take(pool,8,n*17+3);
- vals.forEach((v,i)=>act('numerosity',d,{q:['How many?'],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null),notes:i===0?`Quick look: show for a moment, students say how many together. You confirm or correct. (${v})`:`How many? (${v})`,resp:'choral',cap:`How many? ${v}`}))}
-function rGroup(d){const n=state.n,G2=T2(),pool=G2?upto(11,20):[...upto(6,10),...upto(11,n),n],vals=take(pool,6,n*19+5);
- vals.forEach((v,i)=>{const a=v>10?10:5;act('group',d,{q:['What are the parts?','What is the whole?'],force:true,pc:cfr(2,j=>j<a?{fill:RD}:j<10&&v<=10&&j<v?{fill:YL}:v>10&&j>=10&&j<v?{fill:YL}:null),notes:`Students say the parts and the whole: ${a} and ${v-a} make ${v}. You confirm or correct.`,resp:'choral',cap:`${a} and ${v-a} make ${v}`})})}
-function rVisual(d){const n=state.n,G2=T2(),items=G2?take(upto(11,19),6,n*23+1).map(v=>[v,20]):n<=11?take(upto(5,9),6,n*23+1).map(v=>[v,10]):[...take(upto(5,9),2,n*23+1).map(v=>[v,10]),...take(upto(11,Math.min(n,19)),4,n*29+1).map(v=>[v,20])];
+function rNumerosity(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,8,n*17+3);
+ vals.forEach((v,i)=>act('numerosity',d,{q:["What's the number?"],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null),notes:i===0?`Quick look: show for a moment, students say how many together. You confirm or correct. (${v})`:`How many? (${v})`,resp:'choral',cap:`How many? ${v}`}))}
+function rGroup(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,6,n*19+5);
+ vals.forEach((v,i)=>{const a=v>10?10:5;act('group',d,{q:['What are the parts?',"What's the number?"],force:true,pc:cfr(2,j=>j<a?{fill:RD}:j<10&&v<=10&&j<v?{fill:YL}:v>10&&j>=10&&j<v?{fill:YL}:null),notes:`Students say the parts and the whole: ${a} and ${v-a} make ${v}. You confirm or correct.`,resp:'choral',cap:`${a} and ${v-a} make ${v}`})})}
+function rVisual(d){const n=state.n,items=take(upto(11,19),6,n*23+1); /* v103 (Laurie): The number is 20. This is one part. What is the other part? */
  wbQuick(d,'visual');
- items.forEach(([v,T])=>act('visual',d,{q:[`How many more make ${T}?`],force:true,pc:cfr(T/10,j=>j<v?{fill:RD}:null),notes:`Write it large. Hover. Show. Check the boards (${T-v}). Wipe.`,resp:'whiteboard',cap:`${v}: how many more make ${T}? (${T-v})`}))}
+ items.forEach(v=>act('visual',d,{q:['The number is 20.','This is one part. What is the other part?'],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null),notes:`Write the other part large. Hover. Show. Check the boards (${20-v}). Wipe.`,resp:'whiteboard',cap:`20: one part ${v} (${20-v})`}))}
 function wbQuick(d,sec){const W=['Write it large.','Hover.','Show.','Wipe.'],bw=2.75,gap=.3,p=[];W.forEach((w,i)=>{const x=i*(bw+gap);p.push(Rc(x,0,bw,1.5,{fill:WH,line:NV,lw:2,r:.18}),Tx(x,.08,bw,.55,[[run(i+1,26,true,GR)]]),Tx(x,.6,bw,.8,[[run(w,24,true,NV)]]))});
  act(sec,d,{q:['Whiteboards'],force:true,pc:pic(p,4*bw+3*gap,1.5),notes:'Write the missing part large. Hover: hold the board upside down. Show: everyone turns their board over on the signal. Look at every board. Wipe.',resp:'whiteboard',cap:'Whiteboards: write it large, hover, show, wipe'})}
 function wbLines(d,sec){const W=['Write it on the next line.','Hold up your board.','Teacher checks.'],bw=3.9,gap=.35,p=[];W.forEach((w,i)=>{const x=i*(bw+gap);p.push(Rc(x,0,bw,1.5,{fill:WH,line:NV,lw:2,r:.18}),Tx(x,.08,bw,.55,[[run(i+1,26,true,GR)]]),Tx(x,.6,bw,.8,[[run(w,24,true,NV)]]))});
@@ -2097,7 +2097,7 @@ function rCompare(d,n,nextObj,ri){const G2=T2(),ops=state.mode==='both'?[true,fa
   const Q=more?`How many more ${X} than ${Y}?`:`How many fewer ${X} than ${Y}?`;
   act('context',d,{q:[`How many ${A}?`,`How many ${B}?`],force:true,pc:both,notes:`Students tell how many ${A} (${a}) and how many ${B} (${b}). You confirm or correct.`,resp:'talk',cap:`Compare: ${a} and ${b}`});
   act('context',d,{q:[Q],force:true,pc:bars,notes:`The same amounts as bars. Ask: ${Q} (${Math.abs(a-b)}) You confirm or correct.`,resp:'talk',cap:`Compare: ${Q}`})})}
-const REV={numerosity:rNumerosity,group:rGroup,visual:rVisual,neighbours:rNeighbours};
+const REV={numerosity:rNumerosity,group:rGroup,visual:rVisual}; /* v103: Number Neighbours back to the path */
 const REV_G1={transform:rTransform};
 const CONTENT_T={numerosity:tNumerosityT,group:tGroupT,visual:tVisualT,structure:tStructureT,transform:tTransformT,retrieval:tRetrievalT,review:tReviewT,neighbours:tNeighboursT,context:tContextT,play:tPlayT};
 
