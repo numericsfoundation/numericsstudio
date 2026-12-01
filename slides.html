@@ -690,7 +690,7 @@ function tagFor(sec){const n=typeof T2==='function'&&T2()&&state.n<100?`${state.
  return {numerosity:PT?'See it. Say the number.':'See 10 and more.',group:'See the parts. Tell the whole.',visual:'Picture the other part.',
   structure:state.rev?(brk?`Break ${RANGE()} apart.`:`The parts of ${RANGE()}.`):PT?(brk?`Break ${n} apart.`:`The parts of ${n}.`):`10 and ${n-10} more is ${n}.`,transform:R9()&&(state.n===20||!T2())?'Write the expression.':T2()?(both?'Bundle and unbundle tens.':brk?'Unbundle tens.':'Bundle tens.'):`${verb} ${state.rev?RANGE():n} in different ways.`,
   retrieval:'Remember it. Say it.',review:brk?`Remember how ${state.rev?RANGE():n} breaks apart.`:`Remember the parts of ${state.rev?RANGE():n}.`,
-  neighbours:R9()&&(state.n===11&&!T2()||state.n===20&&T2())?'Change one symbol.':'Where numbers live: on the path and in the frame.',context:R9()&&(state.n===11&&!T2()||state.n===20&&T2())?'Hear it. Model it. Write it.':'Stories, missing numbers and comparing.',
+  neighbours:(G1R()||R9()&&state.n===20&&T2())?'Change one symbol.':'Where numbers live: on the path and in the frame.',context:(G1R()||R9()&&state.n===20&&T2())?'Hear it. Model it. Write it.':'Stories, missing numbers and comparing.',
   play:PT?`Riddles with ${n}.`:'Riddles and games with 10 and more.'}[sec]}
 
 /* v45: amounts. Numbers 1 to 3 (and reviews up to 1 to 3) use 1 to 3; Numbers 4 and 5 use 1 to 5; Numbers 6 to 10 use 1 to 10. */
@@ -795,14 +795,14 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
   A(cfr(2,()=>null,C),`Show ${n} with your counters.`,G20?`Write 10 + ${k} = ${n} under it.`:`Write 10 and ${k} under it.`,`Students fill one ten frame with red counters and put ${k} more in the next frame${k>1?' with yellow counters':' with a yellow counter'}. They write 10 and ${k} under it. You check the boards.`,`Formation: show ${n}`,'whiteboard')};
 
  /* v112 (Laurie): for 11 the intro is one review slide that builds: the ten frame on the left changes, the list of the ways to build (or break) 10 on the right fills in, the newest line green */
- const REVIEW10=op=>{const items=op==='build'?[9,8,7,6,5]:[1,2,3,4,5];items.forEach((v,k)=>{ /* v115: spacing rule */
-  const ln=(w,i,blank)=>(op==='build'?BF(10,w,blank?null:10-w):KF(10,w,blank?null:10-w)).map(([t,num])=>run(t,num?40:28,!!num,i===k?GR:NV));
-  const fr=cfr(1,j=>{const shown=op==='build'?10:10-v;return j<shown?{fill:op==='build'&&j>=v?YL:RD,id:'rv'+j}:null},.62),Q=[NUMR(op==='build'?'We know the ways to build 10.':'We know the ways to break 10.',32)];
+ const REVIEW10=op=>{const M=G20?10:n-1,items=op==='build'?(M===10?[9,8,7,6,5]:[10,9,8,7,6].filter(a=>a<M&&a>=M-a)):[1,2,3,4,5].filter(t=>t<=M-t); /* v157: 12 to 15 review the number before */items.forEach((v,k)=>{ /* v115: spacing rule */
+  const ln=(w,i,blank)=>(op==='build'?BF(M,w,blank?null:M-w):KF(M,w,blank?null:M-w)).map(([t,num])=>run(t,num?40:28,!!num,i===k?GR:NV));
+  const fr=cfr(M>10?2:1,j=>{const shown=op==='build'?M:M-v;return j<shown?{fill:op==='build'&&j>=v?YL:RD,id:'rv'+j}:null},M>10?.5:.62),Q=[NUMR(op==='build'?`We know the ways to build ${M}.`:`We know the ways to break ${M}.`,32)];
   /* v115 (Laurie): break 10 take away v: the counters come off with the answer blank, students say it, then the answer confirms */
-  act('structure',d,{q:Q,force:true,extra:frameList(fr,items.slice(0,k+1).map((w,i)=>ln(w,i,i===k)),items.map(w=>ln(w,-1)),{title:1}),notes:op==='build'?`${10-v} ${10-v===1?'counter turns':'counters turn'} yellow. Ask: 10 is ${v} and what? Students say it.`:`${v} ${v===1?'comes':'come'} off. Ask: 10 take away ${v} is? Students say it.`,resp:'choral',cap:op==='build'?`Ways to build 10: ${v} and ?`:`Ways to break 10: take away ${v} is ?`}); /* v119: build asks, then confirms, like break */
+  act('structure',d,{q:Q,force:true,extra:frameList(fr,items.slice(0,k+1).map((w,i)=>ln(w,i,i===k)),items.map(w=>ln(w,-1)),{title:1}),notes:op==='build'?`${M-v} ${M-v===1?'counter turns':'counters turn'} yellow. Ask: ${M} is ${v} and what? Students say it.`:`${v} ${v===1?'comes':'come'} off. Ask: ${M} take away ${v} is? Students say it.`,resp:'choral',cap:op==='build'?`Ways to build ${M}: ${v} and ?`:`Ways to break ${M}: take away ${v} is ?`}); /* v119: build asks, then confirms, like break */
   const ex=frameList(fr,items.slice(0,k+1).map((w,i)=>ln(w,i)),items.map(w=>ln(w,-1)),{title:1});
-  act('structure',d,{q:Q,force:true,extra:ex,notes:op==='build'?`Yes. 10 is ${v} and ${10-v}.`:`Yes. 10 take away ${v} is ${10-v}.`,resp:'choral',cap:op==='build'?`Ways to build 10: ${v} and ${10-v}`:`Ways to break 10: take away ${v} is ${10-v}`})})};
- if(n===11||G20){for(const op of ops)REVIEW10(op)} else
+  act('structure',d,{q:Q,force:true,extra:ex,notes:op==='build'?`Yes. ${M} is ${v} and ${M-v}.`:`Yes. ${M} take away ${v} is ${M-v}.`,resp:'choral',cap:op==='build'?`Ways to build ${M}: ${v} and ${M-v}`:`Ways to break ${M}: take away ${v} is ${M-v}`})})};
+ if(G1R()||G20){for(const op of ops)REVIEW10(op)} else
  for(const op of ops){
  if(op==='build'){
    ways.forEach(a=>{S2(null,cf1(m,a),[m,IS,a,PLUS,m-a],null,`Ask: ${m} ${IS} ${a} ${PLUS} what?`,`${m} is ${a} and ?`,'choral',4);S2(null,cf1(m,a),[m,IS,a,PLUS,m-a],null,`Say it together: ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`${m} is ${a} and ${m-a}`)}); /* v106: the answer comes on the next slide */
@@ -900,6 +900,8 @@ function thumbs(yes,note){const sz=.72,p=[Im(W/2-sz/2,4.72,sz,sz,yes?'thumb_up':
 /* v140 (Laurie): Retrieval Practice is like heart words: each lesson works one named set of facts, symbolic only, the pattern first, then mixed.
    11: build and break 1 to 5. 12: 6 to 8. 13: 7 to 9. 14: 5 to 10. 15: 1 to 10. Grade 2's 20: 1 to 10.
    Build asks for the whole (a + b), break asks for the part left (w − t). One slide per fact; students say it, the teacher confirms. */
+/* v157 (Laurie): the revised pattern runs for Grade 1 11 to 15 */
+function G1R(){return R9()&&!T2()&&state.n>=11&&state.n<=15}
 const RP_SET={11:[1,5],12:[6,8],13:[7,9],14:[5,10],15:[1,10]};
 function rpSet(){const n=state.n;if(T2())return n===20?[1,10]:null;return RP_SET[n]||null}
 function rRetrieval(d){const [lo,hi]=rpSet(),ops=state.mode==='both'?['build','break']:[state.mode],both=ops.length>1;
@@ -958,7 +960,7 @@ function rStructReview(d){const n=state.n,G20=T2()&&n===20,m=G20?10:n-1,ops=stat
     act('review',d,{force:true,extra:splitSets(F(m,t,BLU,'ka'),F(n,t,RD,'kb'),L(),Rr(0),fL,fR),notes:`${m} take away ${t} is ${m-t}. Ask: so ${n} take away ${t} is what? Students say it.`,resp:'choral',cap:`Review: ${n} take away ${t} is ?`});
     act('review',d,{force:true,extra:splitSets(F(m,t,BLU,'ka'),F(n,t,RD,'kb'),L(),Rr(1),fL,fR),notes:`Yes. ${n} take away ${t} is ${n-t}.`,resp:'choral',cap:`Review: ${n} take away ${t} is ${n-t}`})});
    act('review',d,{force:true,extra:splitSets(F(m,0,BLU,'ka'),F(n,0,RD,'kb'),ts.map(x=>R_(KF(m,x,m-x))),ts.map(x=>R_(KF(n,x,n-x))),fL,fR),notes:`Read the list together, both sides.`,resp:'choral',cap:`Read it together`})}}}
-function cReview(d){if(!R9())return cReview_97.apply(this,arguments);if(state.n===11)return rStructReview(d);const n=state.n,P=lvl()==='P',U=rodUnit(n),both=state.mode==='both';
+function cReview(d){if(!R9())return cReview_97.apply(this,arguments);if(G1R())return rStructReview(d);const n=state.n,P=lvl()==='P',U=rodUnit(n),both=state.mode==='both';
  if(!P&&!state.rev)thumbsAsk(d,n); /* v100 */
  const ops=!P?(both?[['build',3],['break',3]]:[[state.mode,4]]):both?[['build',5],['break',5]]:[[state.mode,10]]; /* v98 (Laurie, small-group trial): Grade 1 review is shorter */
  for(const [op,count] of ops){
@@ -988,7 +990,8 @@ function cReview(d){if(!R9())return cReview_97.apply(this,arguments);if(state.n=
 /* v144 (Laurie): build chains add only, break chains subtract only, build and break chains do both. Every step changes one symbol and lands on a neighbour, except the symbol change. */
 const NN_CHAIN={11:{build:[[10,'+',1],[9,'+',1],[9,'+',2],[8,'+',2],[8,'+',3],[7,'+',3],[7,'+',4]],break:[[10,'−',1],[11,'−',1],[11,'−',2],[10,'−',2],[10,'−',3],[11,'−',3],[11,'−',4]],both:[[10,'+',1],[9,'+',1],[9,'+',2],[9,'−',2],[10,'−',2],[10,'−',1],[11,'−',1]]},
  20:{build:[[19,'+',1],[18,'+',1],[18,'+',2],[17,'+',2],[17,'+',3],[16,'+',3],[16,'+',4]],break:[[19,'−',1],[20,'−',1],[20,'−',2],[19,'−',2],[19,'−',3],[20,'−',3],[20,'−',4]],both:[[19,'+',1],[18,'+',1],[18,'+',2],[18,'−',2],[19,'−',2],[19,'−',1],[20,'−',1]]}};
-function rNeighbours2(d){const n=state.n,ch=NN_CHAIN[n][state.mode],EQ=T2()?'=':'is',val=([a,o,b])=>o==='+'?a+b:a-b,nm=o=>o==='+'?'addition':'subtraction';
+function nnChain(n,m){const a=n-1;return m==='build'?[[a,'+',1],[a-1,'+',1],[a-1,'+',2],[a-2,'+',2],[a-2,'+',3],[a-3,'+',3],[a-3,'+',4]]:m==='break'?[[a,'−',1],[n,'−',1],[n,'−',2],[a,'−',2],[a,'−',3],[n,'−',3],[n,'−',4]]:[[a,'+',1],[a-1,'+',1],[a-1,'+',2],[a-1,'−',2],[a,'−',2],[a,'−',1],[n,'−',1]]} /* v157: same pattern for every number */
+function rNeighbours2(d){const n=state.n,ch=(NN_CHAIN[n]||{})[state.mode]||nnChain(n,state.mode),EQ=T2()?'=':'is',val=([a,o,b])=>o==='+'?a+b:a-b,nm=o=>o==='+'?'addition':'subtraction';
  const big=e=>slotS(e,{size:110,wordSize:64,green:false},2.6,2.6),Q=t=>[NUMR(t,32)];
  ch.forEach((f,i)=>{const e=[f[0],f[1],f[2]],full=[...e,EQ,val(f)];let say;
   if(i===0)say=`Start with ${f.join(' ')}.`;else{const p=ch[i-1];say=p[1]!==f[1]?`Change ${nm(p[1])} to ${nm(f[1])}.`:p[0]!==f[0]?`Change the ${p[0]} to ${f[0]}.`:`Change the ${p[2]} to ${f[2]}.`}
@@ -1001,7 +1004,7 @@ function rNeighbours2(d){const n=state.n,ch=NN_CHAIN[n][state.mode],EQ=T2()?'=':
  /* v144 (Laurie): the whole chain on one slide, in the rows of the mat, to check and read together */
  const lh=Math.min(.56,3.9/ch.length),y0=2.4;
  act('neighbours',d,{q:Q('Check your chain with a partner.'),force:true,extra:ch.map((f,i)=>Tx(3.2,y0+i*lh,6.93,lh,[[f[0],' '+f[1]+' ',f[2],' '+EQ+' ',val(f)].map((t,k)=>run(String(t).trim()===String(t)?t:t,k%2?26:32,!(k%2),NV))])),notes:'Turn and talk: partners check every row of their mats against the chain and fix together. Then ask: what do you notice about the answers?',resp:'talk',cap:'Check your chain with a partner'})}
-function cNeighbours(d){if(R9()&&state.n===11&&!T2())return rNeighbours2(d);const n=state.n,P=lvl()==='P',brk=state.mode==='break';
+function cNeighbours(d){if(G1R())return rNeighbours2(d);const n=state.n,P=lvl()==='P',brk=state.mode==='break';
  const max=P?(n<=5?5:10):20,cell=P?(max===5?1.4:1.05):.58;
  const framePic=(fn,small)=>P?(max===5?frameH(5,small?1.0:1.3,fn):frameH(10,small?.8:1.0,fn)):teenFrames(small?.32:.5,fn);
  act('neighbours',d,{q:[`Welcome to ${n}.`],pc:npath(max,cell,n,n,[],true),notes:`Show the number path. Point to ${n}.`,resp:'choral',cap:`Welcome to ${n}`});
@@ -1075,6 +1078,28 @@ const CTX={ /* v149 (Laurie, Tang Math model): learning problem first, story sec
   learn:{build:[[17,'+',3],[14,'+',6]],break:[[20,'−',3],[20,'−',6]]},
   build:[['You have 15 shells.','You find 5 more.','How many shells do you have now?',[15,'+',5],'You have _ shells now.','🐚'],['16 kites are in the sky.','4 more go up.','How many kites are in the sky now?',[16,'+',4],'There are _ kites in the sky now.','🪁'],['You have 18 balloons.','You get 2 more.','How many balloons do you have now?',[18,'+',2],'You have _ balloons now.','🎈']],
   break:[['You have 20 crayons.','You lose 2.','How many crayons do you have now?',[20,'−',2],'You have _ crayons now.','🖍️'],['There are 20 ducks on the pond.','5 fly away.','How many ducks are on the pond now?',[20,'−',5],'There are _ ducks on the pond now.','🦆'],['You have 20 marbles.','You give 4 away.','How many marbles do you have now?',[20,'−',4],'You have _ marbles now.','🔵']]}};
+/* v157 (Laurie): Numbers in Context for 12 to 15. Result unknown only (missing parts start at 16). New objects for every number. */
+Object.assign(CTX,{
+ 12:{read:{build:['You have 9 hats.','You get 3 more.','How many hats do you have now?',[9,'+',3]],break:['You have 12 fish.','3 swim away.','How many fish do you have now?',[12,'−',3]]},
+  learn:{build:[[9,'+',3]],break:[[12,'−',4]]},
+  build:[['There are 8 bees on a flower.','4 more bees fly in.','How many bees are on the flower now?',[8,'+',4],'There are _ bees on the flower now.','🐝'],['You have 7 strawberries.','You pick 5 more.','How many strawberries do you have now?',[7,'+',5],'You have _ strawberries now.','🍓']],
+  break:[['There are 12 fish in the pond.','3 swim away.','How many fish are in the pond now?',[12,'−',3],'There are _ fish in the pond now.','🐟'],['You have 12 leaves.','The wind blows 5 away.','How many leaves do you have now?',[12,'−',5],'You have _ leaves now.','🍂']],
+  both:{learn:[5,'+',7],stories:[['There are 12 boats at the dock.','4 sail away.','How many boats are at the dock now?',[12,'−',4],'There are _ boats at the dock now.','⛵'],['There are 9 hats on the shelf.','You put 3 more on the shelf.','How many hats are on the shelf now?',[9,'+',3],'There are _ hats on the shelf now.','🎩']]}},
+ 13:{read:{build:['You have 8 snails.','5 more come.','How many snails do you have now?',[8,'+',5]],break:['You have 13 bananas.','You eat 5.','How many bananas do you have now?',[13,'−',5]]},
+  learn:{build:[[8,'+',5]],break:[[13,'−',4]]},
+  build:[['There are 9 butterflies in the garden.','4 more fly in.','How many butterflies are in the garden now?',[9,'+',4],'There are _ butterflies in the garden now.','🦋'],['You have 6 carrots.','You pick 7 more.','How many carrots do you have now?',[6,'+',7],'You have _ carrots now.','🥕']],
+  break:[['There are 13 balls in the bin.','You take out 6.','How many balls are in the bin now?',[13,'−',6],'There are _ balls in the bin now.','⚽'],['There are 13 cherries in the bowl.','You eat 3.','How many cherries are in the bowl now?',[13,'−',3],'There are _ cherries in the bowl now.','🍒']],
+  both:{learn:[7,'+',6],stories:[['There are 13 bananas on the table.','You eat 5.','How many bananas are on the table now?',[13,'−',5],'There are _ bananas on the table now.','🍌'],['There are 8 snails on a rock.','5 more crawl on.','How many snails are on the rock now?',[8,'+',5],'There are _ snails on the rock now.','🐌']]}},
+ 14:{read:{build:['You have 9 turtles.','5 more come.','How many turtles do you have now?',[9,'+',5]],break:['You have 14 rocks.','6 fall out.','How many rocks do you have now?',[14,'−',6]]},
+  learn:{build:[[9,'+',5]],break:[[14,'−',6]]},
+  build:[['There are 8 cows in the field.','6 more come in.','How many cows are in the field now?',[8,'+',6],'There are _ cows in the field now.','🐄'],['You have 7 pears.','You get 7 more.','How many pears do you have now?',[7,'+',7],'You have _ pears now.','🍐']],
+  break:[['There are 14 lemons in the basket.','You use 5.','How many lemons are in the basket now?',[14,'−',5],'There are _ lemons in the basket now.','🍋'],['There are 14 owls in the tree.','4 fly away.','How many owls are in the tree now?',[14,'−',4],'There are _ owls in the tree now.','🦉']],
+  both:{learn:[6,'+',8],stories:[['There are 14 rocks in the pail.','6 fall out.','How many rocks are in the pail now?',[14,'−',6],'There are _ rocks in the pail now.','🪨'],['There are 9 turtles on a log.','5 more climb on.','How many turtles are on the log now?',[9,'+',5],'There are _ turtles on the log now.','🐢']]}},
+ 15:{read:{build:['You have 6 penguins.','9 more come.','How many penguins do you have now?',[6,'+',9]],break:['You have 15 donuts.','You eat 8.','How many donuts do you have now?',[15,'−',8]]},
+  learn:{build:[[9,'+',6]],break:[[15,'−',7]]},
+  build:[['There are 8 pigs in the mud.','7 more pigs run in.','How many pigs are in the mud now?',[8,'+',7],'There are _ pigs in the mud now.','🐖'],['You have 9 cards.','You get 6 more.','How many cards do you have now?',[9,'+',6],'You have _ cards now.','🃏']],
+  break:[['There are 15 eggs in the box.','You use 6.','How many eggs are in the box now?',[15,'−',6],'There are _ eggs in the box now.','🥚'],['There are 15 ants on the hill.','7 walk away.','How many ants are on the hill now?',[15,'−',7],'There are _ ants on the hill now.','🐜']],
+  both:{learn:[7,'+',8],stories:[['There are 15 donuts on the plate.','You eat 8.','How many donuts are on the plate now?',[15,'−',8],'There are _ donuts on the plate now.','🍩'],['There are 6 penguins on the ice.','9 more slide over.','How many penguins are on the ice now?',[6,'+',9],'There are _ penguins on the ice now.','🐧']]}}});
 function rContext2(d){const n=state.n,D=CTX[n],EQ=T2()?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='CDEFC2',HY='FFF2C2';
  const lineW=t=>.25+t.length*.165;
  const storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.75,1.75+k*.62+.03,lineW(t),.46,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.85,1.75+k*.62,6.2,.5,[NUMR(t,22)],{align:'l'})]); /* v149: the sentence being read is highlighted light green */
@@ -1115,7 +1140,7 @@ function rContext2(d){const n=state.n,D=CTX[n],EQ=T2()?'=':'is',mode=state.mode,
   else [1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...pic(k),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k<3?'Where does the number go in the bond?':'What do we need to find? Put ? in the bond.'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} ${kind}: sentence ${k}`}));
   act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3),...boxes(null),...answerX(tpl)],notes:R_==='I do'?`Write the equation in the boxes: ${e.join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_} ${kind}: write it`});
   act('context',d,{force:true,extra:[...storyX(sent,2),...keep(),...pic(3,true),...boxes([e[0],e[1],e[2],null,val(e)]),...eq2(e),...answerX(tpl,val(e))],notes:`${e.join(' ')} ${EQ} ${val(e)}.${e[1]==='−'?` ${val(e)} + ${e[2]} ${EQ} ${e[0]}.`:''} Students check and fix. Read the answer sentence together.`,resp:'whiteboard',cap:`${R_}: ${e.join(' ')} ${EQ} ${val(e)}`})})}
-function cContext(d){if(!R9())return cContext_97.apply(this,arguments);if(state.n===11&&!T2())return rContext2(d);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
+function cContext(d){if(!R9())return cContext_97.apply(this,arguments);if(G1R())return rContext2(d);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
  const small5=P&&n<=5,top=P&&n<=3?3:small5?5:Math.max(2,n),brk=mode==='break',both=mode==='both';
  const objs=pickObjects(14,n*7+(mode==='break'?29:both?53:3)+state.seed*31,(d-1)*14);let oi=0;const nextObj=()=>objs[(oi++)%objs.length];
  const F=(w,fn)=>storyFrame(w,fn);
@@ -1363,8 +1388,17 @@ const LOS={11:{
         {cards:[['e','22 + 6',28],['e','20 + 7',27],['f',26,20],['b',29,20,9],['e','23 + 2',25],['f',24,20]],nums:[28,26,29,25,24]}],
  break:[{cards:[['e','29 − 2',27],['f',24,20],['b',26,20,6],['e','28 − 5',23],['f',21,20],['e','25 − 3',22]],nums:[27,24,26,23,21]},
         {cards:[['b',25,20,5],['e','26 − 2',24],['e','29 − 1',28],['f',23,20],['e','27 − 6',21],['e','28 − 2',26]],nums:[25,24,23,21,26]}]}};
+/* v157: Last One Standing for any number without hand-made puzzles: the answer card plus five neighbours, each shown as an expression, ten frames or a bond */
+function losGen(n,op,k){const r=rng(n*97+(op==='break'?31:7)+k*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
+ const pool=[...Array(9).keys()].map(i=>n-5+i).filter(v=>v!==n&&v>=4);const vals=mix(pool,n*13+k*7+(op==='break'?3:0)).slice(0,5);
+ const expr=v=>{if(op==='break'){const t=ri(1,5);return ['e',`${v+t} − ${t}`,v]}const lo=Math.ceil(v/2),hi=Math.max(lo,Math.min(9,v-1));let a=ri(lo,hi);if(a<=0||a>=v)a=v-1;return ['e',`${a} + ${v-a}`,v] /* parts up to 9: the facts students are learning, never 10 and some more */};
+ const bond=v=>{const a=Math.ceil(v/2)+ri(0,2),b=v-a;return b>0?['b',v,a,b]:['b',v,v-1,1]};
+ const frm=v=>['f',v,v>10?10:v];
+ const kinds=mix(['e','e','f','b','e','f'],n*5+k+(op==='break'?11:0));
+ const ans=expr(n),cards=vals.map((v,i)=>kinds[i]==='e'?expr(v):kinds[i]==='f'?frm(v):bond(v));
+ const at=ri(0,5);cards.splice(at,0,ans);return {cards,nums:mix(vals,n*3+k+1)}}
 function rPlayLOS(d){const n=state.n,D=LOS[n],EQ=T2()?'=':'is',HG='CDEFC2',mode=state.mode;
- const sets=mode==='both'?[D.build[0],D.break[0]]:D[mode];
+ const sets=D?(mode==='both'?[D.build[0],D.break[0]]:D[mode]):(mode==='both'?[losGen(n,'build',0),losGen(n,'break',0)]:[losGen(n,mode,0),losGen(n,mode,1)]);
  const valOf=c=>c[0]==='e'?c[2]:c[1];
  const X0=5.48,Y0=1.55,CW=2.4,CH=2.05,GX=.16,GY=.92;
  const cardAt=i=>[X0+(i%3)*(CW+GX),Y0+Math.floor(i/3)*(CH+GY)];
@@ -1388,7 +1422,7 @@ function rPlayLOS(d){const n=state.n,D=LOS[n],EQ=T2()?'=':'is',HG='CDEFC2',mode=
    act('play',d,{force:true,extra:[...left(set,i),...board(set,gone)],notes:`Check: ${v}. Which card makes ${v}? How do you know? Cross it off.`,resp:'say',cap:`${R_}: check ${v}`})});
   act('play',d,{force:true,extra:[...left(set),...board(set,gone,wi)],notes:'Last one standing. What number am I?',resp:'say',cap:`${R_}: last one standing`});
   act('play',d,{force:true,extra:[...left(set,null,{i:wi,v:wv}),...board(set,gone,wi)],notes:`I am ${wv}!`,resp:'say',cap:`${R_}: I am ${wv}!`})})}
-function cPlay(d){if(!R9())return cPlay_97.apply(this,arguments);if(state.n===11&&!T2())return rPlayLOS(d);const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(n<=3?3:n<=5?5:10):20,S0=state.seed*7919;
+function cPlay(d){if(!R9())return cPlay_97.apply(this,arguments);if(G1R())return rPlayLOS(d);const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(n<=3?3:n<=5?5:10):20,S0=state.seed*7919;
  const ops0=!P?(both?['build','break']:[state.mode,state.mode]):both?['build','break','build']:[state.mode,state.mode,state.mode]; /* v98: Grade 1 two riddles, answers only in the numbers taught */
  const xs=riddleAnswers(P?Math.max(n,Math.min(AMT(n),n<=5?5:n)):Math.max(...T1()),n*83+(state.mode==='break'?5:1)+S0);if(P&&n<=5&&!xs.includes(n)){const k=xs.findIndex(v=>v!==5);xs[k>=0?k:0]=n}
  const kinds=xs.map((x,i)=>i===1&&x>=2?'parts':'narrow'),ops=ops0.slice(0,xs.length);
