@@ -994,7 +994,10 @@ function rNeighbours2(d){const n=state.n,ch=NN_CHAIN[n][state.mode],EQ=T2()?'=':
   if(i===0)say=`Start with ${f.join(' ')}.`;else{const p=ch[i-1];say=p[1]!==f[1]?`Change ${nm(p[1])} to ${nm(f[1])}.`:p[0]!==f[0]?`Change the ${p[0]} to ${f[0]}.`:`Change the ${p[2]} to ${f[2]}.`}
   const prev=i?ch[i-1]:null;
   /* v144 (Laurie): no answer during the chain; students write each step on their mats and check the whole chain at the end */
-  act('neighbours',d,{q:Q(say),force:true,extra:[],notes:`Say: ${say} Students write the new expression and its value on the next row of their mat. (${full.join(' ')})`,resp:'whiteboard',cap:say})});
+  /* v146 (Laurie): show the expression being changed (no value), with the symbol to change circled, so it is clear which one */
+  let ex=[];if(prev){const pe=[prev[0],prev[1],prev[2]],k=prev[1]!==f[1]?1:prev[0]!==f[0]?0:2,ws=[2.2,1.2,2.2],tot=ws.reduce((a,b)=>a+b),x0=(13.33-tot)/2,y=2.9,h=1.5;let x=x0;
+   pe.forEach((t,ii)=>{ex.push(Tx(x,y,ws[ii],h,[[run(t,ii===1?80:96,ii!==1,NV)]]));if(ii===k)ex.push(El(x+ws[ii]/2-1.0,y+.05,2.0,1.4,{fill:null,line:YL,lw:6}));x+=ws[ii]})}
+  act('neighbours',d,{q:Q(say),force:true,extra:ex,notes:`Say: ${say} Students write the new expression and its value on the next row of their mat. (${full.join(' ')})`,resp:'whiteboard',cap:say})});
  /* v144 (Laurie): the whole chain on one slide, in the rows of the mat, to check and read together */
  const lh=Math.min(.56,3.9/ch.length),y0=2.4;
  act('neighbours',d,{q:Q('Check your chain with a partner.'),force:true,extra:ch.map((f,i)=>Tx(3.2,y0+i*lh,6.93,lh,[[f[0],' '+f[1]+' ',f[2],' '+EQ+' ',val(f)].map((t,k)=>run(String(t).trim()===String(t)?t:t,k%2?26:32,!(k%2),NV))])),notes:'Turn and talk: partners check every row of their mats against the chain and fix together. Then ask: what do you notice about the answers?',resp:'talk',cap:'Check your chain with a partner'})}
