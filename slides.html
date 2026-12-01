@@ -985,7 +985,7 @@ function cReview(d){if(!R9())return cReview_97.apply(this,arguments);if(state.n=
 }
 /* v141 (Laurie, UFLI Day 2 Word Work): Number Neighbours is a chain. Each step changes one symbol (a number, or + to −).
    The teacher says the change, students write the new expression and its value, the next slide confirms. */
-const NN_CHAIN={11:[[10,'+',1],[9,'+',1],[9,'+',2],[8,'+',2],[8,'+',3],[8,'−',3]],20:[[20,'+',1],[20,'+',3],[20,'−',3],[20,'−',5],[20,'−',2],[20,'+',2],[20,'+',8]]};
+const NN_CHAIN={11:[[10,'+',1],[9,'+',1],[9,'+',2],[8,'+',2],[8,'+',3],[8,'−',3]],20:[[19,'+',1],[18,'+',1],[18,'+',2],[17,'+',2],[17,'+',3],[17,'−',3]]}; /* v143 (Laurie): 20 chain tightened to the 19 and 20 facts, mirroring the 11 chain */
 function rNeighbours2(d){const n=state.n,ch=NN_CHAIN[n],EQ=T2()?'=':'is',val=([a,o,b])=>o==='+'?a+b:a-b,nm=o=>o==='+'?'addition':'subtraction';
  const big=e=>slotS(e,{size:110,wordSize:64,green:false},2.6,2.6),Q=t=>[NUMR(t,32)];
  ch.forEach((f,i)=>{const e=[f[0],f[1],f[2]],full=[...e,EQ,val(f)];let say;
