@@ -772,15 +772,22 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  const cf=(cnt,red)=>cfr(2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58),cf1=(cnt,red)=>cfr(m<=10?1:2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58); /* v110: the work with 10 uses one ten frame */
  const ways=[9,8,7,6,5].filter(a=>m-a>=1&&a>=m-a);
  const S2=(text,pc,t1,t2,notes,cap,resp,sh)=>act('structure',d,{...(text?{q:[text]}:{}),force:true,pc,pcBottom:4.15,extra:L(t1,t2,sh),notes,resp:resp||'choral',cap});
- const intro=()=>{
- act('structure',d,{q:['We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`],force:true,pc:cfr(1,()=>({fill:RD}),.58) /* v110: counters, no ids (nothing morphs into the loose cubes) */,notes:`Connect: We know 10: one full ten frame. Today we learn ${n}: 10 and ${k} more.`,resp:'echo',cap:'We know 10'});
- pvBundle(d,n);
- if(ops.includes('build')&&n>=15){ // v59: parts of the ones only from 15
-  for(let a=k;a>=0;a-=Math.max(1,Math.ceil(k/3))){const b=k-a,pc=frameH(k<=5?5:10,.95,j=>j<a?{fill:RD}:j<k?{fill:YL}:null);
-   act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,notes:`Ask: What are the parts of ${k}?`,resp:'echo',cap:`Parts of ${k}`});
-   act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,s:[a,'and',b],sOpt:{green:false},notes:`Click: ${a} and ${b}. Students say it together: ${a} and ${b} make ${k}.`,resp:'echo',cap:`${a} and ${b}`})}}
- act('structure',d,{q:[sym?`${n} = 10 + ${k}`:`${n} is 10 and ${k}.`],force:true, /* v109: instruction only on the slide */pc:fr(j=>j<10?{fill:RD}:j<n?{fill:YL}:null),notes:`Form it. Students fill ${n} on their ten frame board and write ${X(10,k)} under it. Check each board: confirm or correct.`,resp:'whiteboard',cap:`Form it: ${n} is ${X(10,k)}`});
- };
+ /* v111 (Laurie): you do as a list, one line below the next, the ten frames on the left */
+ const LIST=(lines,cur,notes,cap)=>{const ex=[...mv(cf(n,10).p,.9,1.75,1)];lines.forEach((ln,i)=>ex.push(Tx(4.5,1.45+i*.85,8.3,.8,[ln.map(([t,num],k)=>run(t,num?40:28,!!num,i===cur&&k===ln.length-1&&t!=='___'?GR:NV))],{align:'l'})));
+  act('structure',d,{force:true,extra:ex,notes,resp:'whiteboard',cap})};
+ const tk=(t,ans)=>[[String(n),1],[sym?' − ':' take away ',0],[String(t),1],[sym?' = ':' is ',0],[ans==null?'___':String(ans),1]],bl=(a,ans)=>[[String(n),1],[sym?' = ':' is ',0],[String(a),1],[sym?' + ':' and ',0],[ans==null?'___':String(ans),1]];
+ const intro=()=>{ /* v111 (Laurie): one representation and one size: counters in two ten frames, frames at the top, text below */
+  const C=.58,FW=2*(2*C)+.5,FH=5*C,T=(a,b)=>[Tx(.7,4.35,11.93,.7,[[run(a,34,true,NV)]]),...(b?[Tx(.7,5.1,11.93,.7,[[run(b,34,true,NV)]])]:[])];
+  const loose=(()=>{const r=rng(n*31+7),spots=mix([...Array(24).keys()],n*31+7).slice(0,n);return spots.map(sp=>[(sp%6)*(FW/6)+(r()-.5)*.1,Math.floor(sp/6)*(FH/4)+(r()-.5)*.1])})();
+  const lc=(mode)=>{const p=[];if(mode!=='loose')for(let f=0;f<2;f++)for(let c=0;c<10;c++)p.push(Rc(f*(2*C+.5)+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
+   for(let j=0;j<n;j++){let x,y;const inF=mode!=='loose';if(inF){const f=Math.floor(j/10),c=j%10;x=f*(2*C+.5)+(c%2)*C;y=Math.floor(c/2)*C}else{[x,y]=loose[j];}
+    p.push(...token(x,y,C,{fill:mode==='frames'?(j<10?RD:YL):RD,id:'lc'+j}))}return pic(p,FW,FH)};
+  const A=(pc,t1,t2,notes,cap)=>act('structure',d,{force:true,pc,pcBottom:4.15,extra:T(t1,t2),notes,resp:'echo',cap});
+  A(cfr(2,j=>j<10?{fill:RD}:null,C),'We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`,`Connect: we know 10. Today we learn ${n}.`,'We know 10');
+  A(lc('loose'),'How many?',null,'Show the loose counters. Ask: How many? We can fill a ten frame to find out.','How many?');
+  A(lc('fill'),'Fill the ten frame.',null,'The counters move into the ten frames: a full ten frame and 1 more.','Fill the ten frame');
+  A(lc('frames'),sym?`${n} = 10 + ${k}`:`${n} is 10 and ${k}.`,`${n} is ${pvName(n)}.`,`${n} is 10 and ${k}. ${n} is ${pvName(n)}. Students say it with you.`,`${n} is 10 and ${k}`)};
+
  /* v105 (Laurie): the work with 10 first, then 11 is introduced, then the work with 11 */
  for(const op of ops){
  if(op==='build'){
@@ -795,11 +802,11 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  if(op==='build'){
    ways.slice(0,4).forEach(a=>{S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`I do. ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`I do: ${m} is ${a} and ${m-a}`);
     S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,'___'],`One more counter. Ask: so ${n} ${IS} ${a} ${PLUS} what?`,`I do: so ${n} is ${a} and ?`);S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,n-a],`So ${n} ${IS} ${a} ${PLUS} ${n-a}.`,`I do: so ${n} is ${a} and ${n-a}`)});
-   ways.slice(1,4).forEach(a=>S2(null,cf(m,a),[m,IS,a,PLUS,m-a],['So',n,IS,'___'],`You do. Students write ${a} ${PLUS} ${n-a}. You confirm or correct.`,`You do: so ${n} is ${a} and ${n-a}`,'whiteboard'));
+   {const as=[9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([bl(10,k),...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students write ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`))}
    [n-3,n-2,Math.ceil(n/2)].filter((a,i,arr)=>a>0&&a<n&&arr.indexOf(a)===i).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',n],null,`Students build it with counters and write ${a} ${PLUS} ${n-a}. Check the boards.`,`Use ${a} to build ${n}`,'whiteboard'))
  }else{
    [1,2,3,4,5].filter(t=>t<n-t).forEach(t=>{S2(null,cf(n,10),[n,TAKE,t,IS,n-t],null,`I do. ${n} take away ${t} is?`,`I do: ${n} take away ${t} is ?`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`I do. Watch: ${t} ${t===1?'comes':'come'} off.`,`I do: ${n} take away ${t}: counters off`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`I do. ${n} take away ${t} is ${n-t}.`,`I do: ${n} take away ${t} is ${n-t}`)});
-   [3,4,5].filter(t=>t<n-t).forEach(t=>S2(null,cf(n-t+1,10),[n,TAKE,t-1,IS,n-t+1],['So',n,TAKE,t,IS,'___'],`You do. Students write ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,'whiteboard'));
+   {const ts=[2,3,4,5].filter(t=>t<n-t);ts.forEach((t,i)=>LIST([tk(1,n-1),...ts.slice(0,i+1).map((x,jj)=>tk(x,jj<i?n-x:null))],-1,`You do. Students write ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`))}
    [3,1,2].filter(t=>t<n-t).forEach(t=>S2(null,cf(n,10),['Take',t,'from',n],null,`Students take ${t} off and write what is left: ${n-t}. Check the boards.`,`Take ${t} from ${n}`,'whiteboard'))
  }}
  /* v100: no base ten questions (taken out) */
@@ -2095,8 +2102,7 @@ function wbLines(d,sec){const W=['Write it on the next line.','Hold up your boar
  act(sec,d,{q:['Whiteboards'],force:true,pc:pic(p,3*bw+2*gap,1.5),notes:'Turn your board over to the side with lines. Write one answer on each line. Hold up your board. Put a check next to each correct answer. Wipe only when every line is full.',resp:'whiteboard',cap:'Whiteboards: lines'})}
 function rTransform(d){const n=state.n,k=n-10,sym=n>=15,C=.62,X2=2*C+.55;
  /* counters keep their ids so a move or a take-away animates */
- const ctr=(a,b)=>{const p=[];for(const fx of [0,X2])for(let c=0;c<10;c++)p.push(Rc(fx+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
-   for(let q=0;q<n;q++){const inA=q<a;if(!inA&&n-1-q>=b)continue;const cell=inA?q:n-1-q,x=(inA?0:X2)+(cell%2)*C,y=Math.floor(cell/2)*C;p.push(...token(x,y,C,{fill:inA?RD:YL,id:'ctr'+q}))}return pic(p,X2+2*C,5*C)};
+ const ctr=(a,b)=>cfr(2,j=>j<a+b?{fill:j<a?RD:YL,id:'ctr'+j}:null,C); /* v111: counters fill in order, so 9 and 2 fills the ten frame */
  act('transform',d,{q:[`The number is ${n}.`],force:true,pc:ctr(10,k),notes:`The number is ${n}. Students build it with their counters.`,resp:'choral',cap:`The number is ${n}`});
  [1,2,3].filter(b=>b<n-b).forEach(b=>{const a=n-b,S=sym?plusS(a,b,n):addS(a,b,n),T=sym?minusS(n,b,a):subS(n,b,a);
   act('transform',d,{q:[`${a} and ${b} make ${n}.`],force:true,pc:ctr(a,b),notes:b===1?`10 and ${b} make ${n}.`:`Move 1 counter. ${a} and ${b} make ${n}. Students move theirs.`,resp:'choral',cap:S.join(' ')});
