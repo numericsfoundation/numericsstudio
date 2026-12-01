@@ -787,7 +787,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
    ways.forEach(a=>{S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`Ask: ${m} ${IS} ${a} ${PLUS} what?`,`${m} is ${a} and ?`,'choral',4);S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`Say it together: ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`${m} is ${a} and ${m-a}`)}); /* v106: the answer comes on the next slide */
    [9,8,7].filter(a=>a<m).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',m],null,`Students build it with counters and write ${a} ${PLUS} ${m-a}. Check the boards.`,`Use ${a} to build ${m}`,'whiteboard'));
  }else{
-   [1,2,3,4,5].filter(t=>t<=m-t).forEach(t=>{S2(null,cf(m,10),[m,TAKE,t,IS,m-t],null,`Ask: ${m} take away ${t} is?`,`${m} take away ${t} is ?`,'choral',4);S2(null,cf(m-t,10),[m,TAKE,t,IS,m-t],null,`Watch the counters come off. Say it together: ${m} take away ${t} is ${m-t}.`,`${m} take away ${t} is ${m-t}`)}); /* v106: the answer comes on the next slide */
+   [1,2,3,4,5].filter(t=>t<=m-t).forEach(t=>{S2(null,cf(m,10),[m,TAKE,t,IS,m-t],null,`Ask: ${m} take away ${t} is?`,`${m} take away ${t} is ?`,'choral',4);S2(null,cf(m-t,10),[m,TAKE,t,IS,m-t],null,`Watch: ${t} ${t===1?'comes':'come'} off. Ask: what is left?`,`${m} take away ${t}: counters off`,'choral',4);S2(null,cf(m-t,10),[m,TAKE,t,IS,m-t],null,`Say it together: ${m} take away ${t} is ${m-t}.`,`${m} take away ${t} is ${m-t}`)}); /* v108: ask, then the counters come off, then the answer */ /* v106: the answer comes on the next slide */
    [1,2,3].forEach(t=>S2(null,cf(m,10),['Take',t,'from',m],null,`Students take ${t} off and write what is left: ${m-t}. Check the boards.`,`Take ${t} from ${m}`,'whiteboard'));
  }}
  intro();
@@ -798,7 +798,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
    ways.slice(1,4).forEach(a=>S2(null,cf(m,a),[m,IS,a,PLUS,m-a],['So',n,IS,'___'],`You do. Students write ${a} ${PLUS} ${n-a}. You confirm or correct.`,`You do: so ${n} is ${a} and ${n-a}`,'whiteboard'));
    [n-3,n-2,Math.ceil(n/2)].filter((a,i,arr)=>a>0&&a<n&&arr.indexOf(a)===i).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',n],null,`Students build it with counters and write ${a} ${PLUS} ${n-a}. Check the boards.`,`Use ${a} to build ${n}`,'whiteboard'))
  }else{
-   [1,2,3,4,5].filter(t=>t<n-t).forEach(t=>{S2(null,cf(n,10),[n,TAKE,t,IS,n-t],null,`I do. ${n} take away ${t} is?`,`I do: ${n} take away ${t} is ?`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`I do. The counters come off: ${n} take away ${t} is ${n-t}.`,`I do: ${n} take away ${t} is ${n-t}`)});
+   [1,2,3,4,5].filter(t=>t<n-t).forEach(t=>{S2(null,cf(n,10),[n,TAKE,t,IS,n-t],null,`I do. ${n} take away ${t} is?`,`I do: ${n} take away ${t} is ?`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`I do. Watch: ${t} ${t===1?'comes':'come'} off.`,`I do: ${n} take away ${t}: counters off`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`I do. ${n} take away ${t} is ${n-t}.`,`I do: ${n} take away ${t} is ${n-t}`)});
    [3,4,5].filter(t=>t<n-t).forEach(t=>S2(null,cf(n-t+1,10),[n,TAKE,t-1,IS,n-t+1],['So',n,TAKE,t,IS,'___'],`You do. Students write ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,'whiteboard'));
    [3,1,2].filter(t=>t<n-t).forEach(t=>S2(null,cf(n,10),['Take',t,'from',n],null,`Students take ${t} off and write what is left: ${n-t}. Check the boards.`,`Take ${t} from ${n}`,'whiteboard'))
  }}
@@ -901,6 +901,7 @@ function cReview(d){if(!R9())return cReview_97.apply(this,arguments);const n=sta
      :rep==='u'?(P?cubes(left&&!on?[[{n:b}]]:[[{n,cross:a}]],n<=5?1.15:.95):cubes(left&&!on?[[{n:Math.min(10,b)}],[{n:Math.max(0,b-10)}]]:[[{n:10}],[{n:n-10,cross:a}]],.62))
      :rods([left&&!on?[{v:b},{v:a,q:true}]:[{v:b},{v:a,cross:true}]],U);
     act('review',d,{q,pc:pc(false),s:rep==='s'?(n>=15?(left?[n,'−','□','=',b]:[n,'−',a,'=','□']):(left?[n,'−','□']:[n,'−',a])):left?[n,'take away','?','is',b]:[n,'take away',a,'is','?'],notes:left?'Students write the part that was taken away.':'Students write what is left on whiteboards.',resp:'whiteboard',cap:left?`${b} is left`:`Take away ${a}`});
+    if(R9()&&rep==='s'&&!left)act('review',d,{q,pc:pc(true),s:n>=15?[n,'−',a,'=','□']:[n,'−',a],notes:`Watch: ${a} ${a===1?'comes':'come'} off.`,resp:'whiteboard',cap:`Take away ${a}: counters off`}); /* v108 */
     act('review',d,{q,pc:pc(true),s:rep==='s'?(n>=15?minusS(n,a,b):minusS(n,a)):subS(n,a,b),sOpt:rep==='s'&&n<15?{green:false}:undefined,extra:rep==='s'&&n<15&&!R9()?[Tx(.7,4.85,11.93,.8,[[run(left?`${a} was taken away`:`${b} is left`,40,true,GR)]])]:undefined,notes:left?`Reveal: ${a} was taken away. ${n} take away ${a} is ${b}.`:`Reveal: ${n} take away ${a} is ${b}.`,resp:'whiteboard',cap:`${n} take away ${a} is ${b}`})}})}
 }
 function cNeighbours(d){const n=state.n,P=lvl()==='P',brk=state.mode==='break';
@@ -2101,6 +2102,7 @@ function rTransform(d){const n=state.n,k=n-10,sym=n>=15,C=.62,X2=2*C+.55;
  [1,2,3].filter(b=>b<n-b).forEach(b=>{const a=n-b,S=sym?plusS(a,b,n):addS(a,b,n),T=sym?minusS(n,b,a):subS(n,b,a);
   act('transform',d,{q:[`${a} and ${b} make ${n}.`],force:true,pc:ctr(a,b),notes:b===1?`10 and ${b} make ${n}.`:`Move 1 counter. ${a} and ${b} make ${n}. Students move theirs.`,resp:'choral',cap:S.join(' ')});
   act('transform',d,{q:[`${a} and ${b} make ${n}.`,`If ${b} ${b===1?'is':'are'} taken, what is left?`],force:true,pc:ctr(a,b),notes:`Ask: If ${b} ${b===1?'is':'are'} taken, what is left?`,resp:'choral',cap:`If ${b} taken?`});
+  act('transform',d,{q:[`${a} and ${b} make ${n}.`,`If ${b} ${b===1?'is':'are'} taken, what is left?`],force:true,pc:ctr(a,0),notes:`Watch: ${b} ${b===1?'comes':'come'} off. Students take theirs off.`,resp:'choral',cap:`${b} off`}); /* v108: the counters come off on their own slide */
   act('transform',d,{q:[`${a} and ${b} make ${n}.`,`If ${b} ${b===1?'is':'are'} taken, what is left?`],force:true,pc:ctr(a,0),s:T,notes:`Take ${b} away. Students take theirs away. ${T.join(' ')}. Put them back for the next one.`,resp:'choral',cap:T.join(' ')})})}
 function rNeighbours(d){const n=state.n,G2=T2();
  const chain=G2?[[20,4],[20,5],[21,5],[21,4],[22,4]].map(([a,b])=>[a+(n-20),b]):[[10,1],[9,1],[9,2],[8,2],[8,3]];
