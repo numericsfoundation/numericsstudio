@@ -825,16 +825,16 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
    {const as=[10,9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students say it: ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`,as.map(x=>bl(x,n-x))))} /* v119: the first line is blank too */
    /* v116 (Laurie): encode moved to Transforming */
  }else{
-   /* v118 (Laurie): break on one slide that builds: 10 take away ... left of the frames, so 11 take away ... on the right.
-      Each row: the 10 fact with the counters X'd out, then one more counter with the 11 fact blank, then the answer. First half I do, the rest we do. */
+   /* v122 (Laurie): break on one split slide: 10 (blue, known) on the left, 11 (red, developing) on the right, a line between.
+      Each row: the 10 fact with its counters X'd, then the 11 fact blank with its counters X'd from the end, then the answer. First half I do, the rest we do. */
    {const ts0=[1,2,3,4].filter(t=>t<n-t),h=Math.ceil(ts0.length/2),tok=(w,t,v)=>[[String(w),1],[' take away ',0],[String(t),1],[' is ',0],[v==null?'___':String(v),1]];
-    const R_=(tk_,cur)=>tk_.map(([x,num])=>run(x,num?40:28,!!num,cur?GR:NV)),fL=ts0.map(t=>R_(tok(m,t,m-t))),fR=ts0.map(t=>R_(tok(n,t,n-t)));
-    const fr=(t,more)=>cfr(2,j=>j<10?{fill:RD,id:'ct'+j,cross:j>=10-t,xw:1}:j<n&&more?{fill:YL,id:'ct'+j}:null,.58);
+    const R_=(tk_,cur)=>tk_.map(([x,num])=>run(x,num?34:26,!!num,cur?GR:NV)),fL=ts0.map(t=>R_(tok(m,t,m-t))),fR=ts0.map(t=>R_(tok(n,t,n-t)));
+    const F=(tot,t,col,pre)=>cfr(2,j=>j<tot?{fill:col,id:pre+j,cross:j>=tot-t,xw:1}:null,.46);
     ts0.forEach((t,i)=>{const I=i<h,Rl=I?'I do':'We do',L=()=>ts0.slice(0,i+1).map((x,jj)=>R_(tok(m,x,m-x),jj===i)),Rd=()=>ts0.slice(0,i).map(x=>R_(tok(n,x,n-x)));
-     const sl=(fp,R,notes,cap)=>act('structure',d,{force:true,extra:sidesList(fp,L(),R,fL,fR),notes,resp:'choral',cap});
-     sl(fr(t,0),Rd(),I?`I do. ${m} take away ${t} is ${m-t}.`:`We do. Say it together: ${m} take away ${t} is ${m-t}.`,`${Rl}: ${m} take away ${t} is ${m-t}`);
-     sl(fr(t,1),[...Rd(),R_(tok(n,t,null),1)],I?`One more counter. Ask: so ${n} take away ${t} is what?`:`One more counter. Ask: so ${n} take away ${t} is what? Students say it together.`,`${Rl}: so ${n} take away ${t} is ?`);
-     sl(fr(t,1),[...Rd(),R_(tok(n,t,n-t),1)],I?`So ${n} take away ${t} is ${n-t}.`:`Yes. ${n} take away ${t} is ${n-t}.`,`${Rl}: so ${n} take away ${t} is ${n-t}`)})}
+     const sl=(xR,R,notes,cap)=>act('structure',d,{force:true,extra:splitSets(F(m,t,BLU,'ka'),F(n,xR,RD,'kb'),L(),R,fL,fR),notes,resp:'choral',cap});
+     sl(0,Rd(),I?`I do. ${m} take away ${t} is ${m-t}.`:`We do. Say it together: ${m} take away ${t} is ${m-t}.`,`${Rl}: ${m} take away ${t} is ${m-t}`);
+     sl(t,[...Rd(),R_(tok(n,t,null),1)],I?`Now ${n}. ${t} ${t===1?'comes':'come'} off. Ask: so ${n} take away ${t} is what?`:`Now ${n}. ${t} ${t===1?'comes':'come'} off. Ask: so ${n} take away ${t} is what? Students say it together.`,`${Rl}: so ${n} take away ${t} is ?`);
+     sl(t,[...Rd(),R_(tok(n,t,n-t),1)],I?`So ${n} take away ${t} is ${n-t}.`:`Yes. ${n} take away ${t} is ${n-t}.`,`${Rl}: so ${n} take away ${t} is ${n-t}`)})}
    {const ts=[1,2,3,4,5].filter(t=>t<n-t);ts.forEach((t,i)=>LIST([...ts.slice(0,i+1).map((x,jj)=>tk(x,jj<i?n-x:null))],-1,`You do. Students say it: ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,ts.map(x=>tk(x,n-x)),t))}
    /* v116 (Laurie): encode moved to Transforming */
  }}
@@ -2174,6 +2174,13 @@ const REV_G1={transform:rTransform};
    the group centred up and down in the space left. The group is sized for the finished list so nothing moves as lines are added. */
 /* v121 (Laurie): numerals bold and a little larger, words regular, so the digits stand out */
 const NUMR=(str,size)=>String(str).split(/(\d+)/).filter(x=>x!=='').map(x=>/^\d+$/.test(x)?run(x,Math.round(size*1.15),true,NV):run(x,size,false,NV));
+/* v122 (Laurie): SPLIT SLIDE. A line down the middle. Left: the known number (10) in blue. Right: the new number (11) in red.
+   Each side has its two ten frames on top and its list under them; the lists are sized for the finished list so nothing moves. */
+const BLU='3A7CC1';
+function splitSets(fL,fR,L,R,fullL,fullR){const p=[],mid=13.33/2,top=1.4,bottom=6.45;p.push(Ln(mid,top,mid,bottom-.1,'C9CED4',1.5));
+ const n=Math.max(fullL.length,fullR.length),lh=.6,listH=n*lh,fh=Math.max(fL.h,fR.h),gap=.35,y0=top+Math.max(0,(bottom-top-fh-gap-listH)/2);
+ [[fL,L,fullL,mid/2],[fR,R,fullR,mid+mid/2]].forEach(([f,ls,full,cx])=>{p.push(...mv(f.p,cx-f.w/2,y0));const w=Math.max(...full.map(ln=>ln.reduce((a,r)=>a+runW(r),0)))+.2;
+  ls.forEach((ln,i)=>{if(ln)p.push(Tx(cx-w/2,y0+fh+gap+i*lh,w,lh,[ln],{align:'l'}))})});return p}
 const SP={W:13.33,margin:.8,gap:.7,underTitle:.45,titleBottom:2.05,topNoTitle:1.3,bottom:6.45,lh:.82};
 const runW=r=>[...r.s].reduce((w,ch)=>w+(ch===' '?.28:/[0-9]/.test(ch)?(r.b?.6:.55):/[A-Z]/.test(ch)?.68:.5),0)*r.pt/72;
 function frameList(fp,lines,full,o={}){ /* fp = pic (p,w,h); lines/full = arrays of run arrays */
