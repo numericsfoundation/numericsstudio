@@ -690,7 +690,7 @@ function tagFor(sec){const n=typeof T2==='function'&&T2()&&state.n<100?`${state.
  return {numerosity:PT?'See it. Say the number.':'See 10 and more.',group:'See the parts. Tell the whole.',visual:'Picture the other part.',
   structure:state.rev?(brk?`Break ${RANGE()} apart.`:`The parts of ${RANGE()}.`):PT?(brk?`Break ${n} apart.`:`The parts of ${n}.`):`10 and ${n-10} more is ${n}.`,transform:R9()&&(state.n===20||!T2())?'Write the expression.':T2()?(both?'Bundle and unbundle tens.':brk?'Unbundle tens.':'Bundle tens.'):`${verb} ${state.rev?RANGE():n} in different ways.`,
   retrieval:'Remember it. Say it.',review:brk?`Remember how ${state.rev?RANGE():n} breaks apart.`:`Remember the parts of ${state.rev?RANGE():n}.`,
-  neighbours:R9()&&(state.n===11&&!T2()||state.n===20&&T2())?'Change one symbol.':'Where numbers live: on the path and in the frame.',context:'Stories, missing numbers and comparing.',
+  neighbours:R9()&&(state.n===11&&!T2()||state.n===20&&T2())?'Change one symbol.':'Where numbers live: on the path and in the frame.',context:R9()&&(state.n===11&&!T2()||state.n===20&&T2())?'Hear it. Model it. Write it.':'Stories, missing numbers and comparing.',
   play:PT?`Riddles with ${n}.`:'Riddles and games with 10 and more.'}[sec]}
 
 /* v45: amounts. Numbers 1 to 3 (and reviews up to 1 to 3) use 1 to 3; Numbers 4 and 5 use 1 to 5; Numbers 6 to 10 use 1 to 10. */
@@ -1055,7 +1055,31 @@ function storyProblem(type,w,a,o){const obj=o[0],emo=o[1],b=w-a,E=(x={})=>({emoj
  return {L,Q,ans,s,p0,p1,p2:p2||p1,w}}
 // answer of a story problem, for Story Code
 const storyAnswer=(type,w,a)=>type==='join'||type==='sizes'||type==='start'?(type==='start'?a:w):w-a;
-function cContext(d){if(!R9())return cContext_97.apply(this,arguments);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
+/* v142 (Laurie, UFLI Day 2 connected text and dictation): Numbers in Context. One story read together, then dictation as I do, we do, you do.
+   Each dictation story: hear it (the box frame only), model it with a number bond (parts in story order, the unknown as ?), write the equation in the boxes, check.
+   Stories use only this lesson's facts. Grade 1 writes 'is', Grade 2 writes '='. */
+const CTX={11:{read:{break:['You have 11 grapes.','You eat 3.','How many grapes do you have now?',[11,'−',3]],build:['You have 9 cupcakes.','You make 2 more.','How many cupcakes do you have now?',[9,'+',2]]},
+  break:[['You have 11 pencils.','You give 2 to a friend.','How many pencils do you have now?',[11,'−',2]],['There are 11 birds in a tree.','4 fly away.','How many birds are in the tree now?',[11,'−',4]],['You have 11 books.','You give away 5.','How many books do you have now?',[11,'−',5]]],
+  build:[['You have 8 buttons.','You find 3 more.','How many buttons do you have now?',[8,'+',3]],['7 bunnies are in the yard.','4 more hop in.','How many bunnies are in the yard now?',[7,'+',4]],['You have 6 stickers.','You get 5 more.','How many stickers do you have now?',[6,'+',5]]]},
+ 20:{read:{break:['You have 20 stickers.','You give 3 to a friend.','How many stickers do you have now?',[20,'−',3]],build:['You have 18 blocks.','You get 2 more.','How many blocks do you have now?',[18,'+',2]]},
+  break:[['You have 20 crayons.','You lose 2.','How many crayons do you have now?',[20,'−',2]],['There are 20 ducks on the pond.','5 fly away.','How many ducks are on the pond now?',[20,'−',5]],['You have 20 marbles.','You give 4 away.','How many marbles do you have now?',[20,'−',4]]],
+  build:[['You have 15 shells.','You find 5 more.','How many shells do you have now?',[15,'+',5]],['16 kites are in the sky.','4 more go up.','How many kites are in the sky now?',[16,'+',4]],['You have 17 balloons.','You get 3 more.','How many balloons do you have now?',[17,'+',3]]]}};
+function rContext2(d){const n=state.n,D=CTX[n],EQ=T2()?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b;
+ const story=L=>L.slice(0,3).map(t=>NUMR(t,26));
+ const boxes=v=>{const ws=[1.25,.75,1.25,.75,1.25],gap=.22,tot=ws.reduce((a,b)=>a+b)+4*gap;let x=(13.33-tot)/2;const y=5.5,h=.8,p=[];
+  ws.forEach((w,i)=>{if(i===3)p.push(Tx(x,y,w,h,[[run(EQ,34,false,NV)]]));else{p.push(Rc(x,y,w,h,{fill:WH,line:NV,lw:2,r:.08}));if(v&&v[i]!=null)p.push(Tx(x,y,w,h,[[run(v[i],38,true,i===4?GR:NV)]]))}x+=w+gap});return p};
+ const bondAt=(w,a,b)=>{const f=bondPic(w,a,b,.85);return mv(f.p,(13.33-f.w)/2,3.0)};
+ const bondOf=(e,show)=>e[1]==='+'?bondAt(show?val(e):'?',e[0],e[2]):bondAt(e[0],e[2],show?val(e):'?'); /* story order: break = taken, then left; build = start, then added */
+ const ops=mode==='both'?['build','break']:[mode];
+ const r=D.read[ops[ops.length-1]];
+ act('context',d,{q:story(r),force:true,notes:`Read it together. Tell someone near you the numbers in the story. What do we do with them? You confirm. (${r[3].join(' ')} ${EQ} ${val(r[3])})`,resp:'talk',cap:'Read it together'});
+ const list=mode==='both'?[[D.build[0],'I do'],[D.break[1],'We do'],[D.build[2],'You do'],[D.break[2],'You do']]:D[mode].map((st,i)=>[st,['I do','We do','You do'][i]]);
+ list.forEach(([st,R_])=>{const e=st[3],say=st.slice(0,3).join(' ');
+  act('context',d,{q:[NUMR('Listen.',30)],force:true,extra:boxes(null),notes:`${R_}. Read the story three times: ${say}`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_}: listen`});
+  act('context',d,{q:story(st),force:true,extra:[...bondOf(e,false),...boxes(null)],notes:`${R_}. Ask: How many at the start? Did we get more or take some away? How many? ${R_==='I do'?'Think aloud as the bond fills in.':'Students answer.'}`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_}: model it`});
+  act('context',d,{q:story(st),force:true,extra:[...bondOf(e,false),...boxes(null)],notes:R_==='I do'?`Write the equation in the boxes: ${e.join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_}: write it`});
+  act('context',d,{q:story(st),force:true,extra:[...bondOf(e,true),...boxes([e[0],e[1],e[2],null,val(e)])],notes:`${e.join(' ')} ${EQ} ${val(e)}. Students check the numbers, the symbol and the value, and fix.`,resp:'whiteboard',cap:`${R_}: ${e.join(' ')} ${EQ} ${val(e)}`})})}
+function cContext(d){if(!R9())return cContext_97.apply(this,arguments);if(state.n===11&&!T2())return rContext2(d);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
  const small5=P&&n<=5,top=P&&n<=3?3:small5?5:Math.max(2,n),brk=mode==='break',both=mode==='both';
  const objs=pickObjects(14,n*7+(mode==='break'?29:both?53:3)+state.seed*31,(d-1)*14);let oi=0;const nextObj=()=>objs[(oi++)%objs.length];
  const F=(w,fn)=>storyFrame(w,fn);
@@ -1675,7 +1699,7 @@ const NOGIVE=new Set(['clouds','stars','snowflakes','snowmen','ships','canoes','
 const NOSTORY=new Set(['police cars']);
 const KID=new Set(['acorns','apples','balloons','balls','bananas','baseballs','bees','books','buttons','candies','chicks','coins','cookies','crayons','dinosaurs','ducks','eggs','feathers','fish','flowers','gems','ladybugs','lollipops','maple leaves','muffins','paper clips','pencils','paintbrushes','puzzle pieces','rocks','roses','shells','strawberries','tennis balls','tulips','butterflies','frogs','snails','mushrooms','pretzels','notebooks','stickers','marbles','blocks','beads','toy cars','cards']);
 const GIVE=o=>!ANIMAL.has(o[0])&&!NOGIVE.has(o[0]);
-function tContextT(d){if(!R9())return tContextT_97.apply(this,arguments);const mode=state.mode,brk=mode==='break',both=mode==='both',SD=state.seed*7919,n=state.n,r=rng(n*71+(brk?7:both?13:1)+SD+d*1009),R=tR(),pickR=()=>R[Math.floor(r()*R.length)],part=w=>1+Math.floor(r()*(w-1));
+function tContextT(d){if(!R9())return tContextT_97.apply(this,arguments);if(state.n===20)return rContext2(d); /* v142 */const mode=state.mode,brk=mode==='break',both=mode==='both',SD=state.seed*7919,n=state.n,r=rng(n*71+(brk?7:both?13:1)+SD+d*1009),R=tR(),pickR=()=>R[Math.floor(r()*R.length)],part=w=>1+Math.floor(r()*(w-1));
  const objs=pickObjects(200,n*7+(brk?29:both?53:3)+state.seed*31,(d-1)*14).filter(o=>!NOSTORY.has(o[0])&&KID.has(o[0])); /* v91: things a child relates to, in amounts that make sense */let oi=0;const used=new Set(),nextObj=(f)=>{for(let t=0;t<objs.length;t++){const o=objs[(oi+t)%objs.length];if(!used.has(o[0])&&(!f||f(o))){used.add(o[0]);oi+=t+1;return o}}return objs[(oi++)%objs.length]};
  const BUILD=['join','need','join'] /* v97: no big-and-small */,BREAK=['left','gone','box'],rot=(arr,k)=>arr.slice(k%arr.length).concat(arr.slice(0,k%arr.length)),k0=n/10+state.seed;
  const types=mode==='build'?['join','join']:brk?['left','left']:['join','left']; /* v98 (Laurie, small-group trial): one kind of story, two stories, no crossing a ten */
