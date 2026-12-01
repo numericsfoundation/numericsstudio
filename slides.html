@@ -769,11 +769,11 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  /* v104 (Laurie): morph through the facts once (I do), then students write them (you do); big number text on two lines */
  const m=n-1,PLUS=sym?'+':'and',IS=sym?'=':'is',TAKE=sym?'−':'take away';
  const L=(t1,t2,sh)=>[...slotS(t1,{size:60,wordSize:36,green:false,show:sh||99},4.35,.9),...(t2?slotS(t2,{size:60,wordSize:36,green:false},5.5,.9):[])];
- const cf=(cnt,red)=>cfr(2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58);
+ const cf=(cnt,red)=>cfr(2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58),cf1=(cnt,red)=>cfr(m<=10?1:2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58); /* v110: the work with 10 uses one ten frame */
  const ways=[9,8,7,6,5].filter(a=>m-a>=1&&a>=m-a);
  const S2=(text,pc,t1,t2,notes,cap,resp,sh)=>act('structure',d,{...(text?{q:[text]}:{}),force:true,pc,pcBottom:4.15,extra:L(t1,t2,sh),notes,resp:resp||'choral',cap});
  const intro=()=>{
- act('structure',d,{q:['We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`],force:true,pc:cubeFr(10,i=>i<10?{fill:RD}:null),notes:`Connect: We know 10: one full ten frame. Today we learn ${n}: 10 and ${k} more.`,resp:'echo',cap:'We know 10'});
+ act('structure',d,{q:['We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`],force:true,pc:cfr(1,()=>({fill:RD}),.58) /* v110: counters, no ids (nothing morphs into the loose cubes) */,notes:`Connect: We know 10: one full ten frame. Today we learn ${n}: 10 and ${k} more.`,resp:'echo',cap:'We know 10'});
  pvBundle(d,n);
  if(ops.includes('build')&&n>=15){ // v59: parts of the ones only from 15
   for(let a=k;a>=0;a-=Math.max(1,Math.ceil(k/3))){const b=k-a,pc=frameH(k<=5?5:10,.95,j=>j<a?{fill:RD}:j<k?{fill:YL}:null);
@@ -784,11 +784,11 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  /* v105 (Laurie): the work with 10 first, then 11 is introduced, then the work with 11 */
  for(const op of ops){
  if(op==='build'){
-   ways.forEach(a=>{S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`Ask: ${m} ${IS} ${a} ${PLUS} what?`,`${m} is ${a} and ?`,'choral',4);S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`Say it together: ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`${m} is ${a} and ${m-a}`)}); /* v106: the answer comes on the next slide */
-   [9,8,7].filter(a=>a<m).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',m],null,`Students build it with counters and write ${a} ${PLUS} ${m-a}. Check the boards.`,`Use ${a} to build ${m}`,'whiteboard'));
+   ways.forEach(a=>{S2(null,cf1(m,a),[m,IS,a,PLUS,m-a],null,`Ask: ${m} ${IS} ${a} ${PLUS} what?`,`${m} is ${a} and ?`,'choral',4);S2(null,cf1(m,a),[m,IS,a,PLUS,m-a],null,`Say it together: ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`${m} is ${a} and ${m-a}`)}); /* v106: the answer comes on the next slide */
+   [9,8,7].filter(a=>a<m).forEach(a=>S2(null,cf1(0,0),['Use',a,'to build',m],null,`Students build it with counters and write ${a} ${PLUS} ${m-a}. Check the boards.`,`Use ${a} to build ${m}`,'whiteboard'));
  }else{
-   [1,2,3,4,5].filter(t=>t<=m-t).forEach(t=>{S2(null,cf(m,10),[m,TAKE,t,IS,m-t],null,`Ask: ${m} take away ${t} is?`,`${m} take away ${t} is ?`,'choral',4);S2(null,cf(m-t,10),[m,TAKE,t,IS,m-t],null,`Watch: ${t} ${t===1?'comes':'come'} off. Ask: what is left?`,`${m} take away ${t}: counters off`,'choral',4);S2(null,cf(m-t,10),[m,TAKE,t,IS,m-t],null,`Say it together: ${m} take away ${t} is ${m-t}.`,`${m} take away ${t} is ${m-t}`)}); /* v108: ask, then the counters come off, then the answer */ /* v106: the answer comes on the next slide */
-   [1,2,3].forEach(t=>S2(null,cf(m,10),['Take',t,'from',m],null,`Students take ${t} off and write what is left: ${m-t}. Check the boards.`,`Take ${t} from ${m}`,'whiteboard'));
+   [1,2,3,4,5].filter(t=>t<=m-t).forEach(t=>{S2(null,cf1(m,10),[m,TAKE,t,IS,m-t],null,`Ask: ${m} take away ${t} is?`,`${m} take away ${t} is ?`,'choral',4);S2(null,cf1(m-t,10),[m,TAKE,t,IS,m-t],null,`Watch: ${t} ${t===1?'comes':'come'} off. Ask: what is left?`,`${m} take away ${t}: counters off`,'choral',4);S2(null,cf1(m-t,10),[m,TAKE,t,IS,m-t],null,`Say it together: ${m} take away ${t} is ${m-t}.`,`${m} take away ${t} is ${m-t}`)}); /* v108: ask, then the counters come off, then the answer */ /* v106: the answer comes on the next slide */
+   [1,2,3].forEach(t=>S2(null,cf1(m,10),['Take',t,'from',m],null,`Students take ${t} off and write what is left: ${m-t}. Check the boards.`,`Take ${t} from ${m}`,'whiteboard'));
  }}
  intro();
  for(const op of ops){
