@@ -1077,16 +1077,16 @@ const CTX={ /* v149 (Laurie, Tang Math model): learning problem first, story sec
   break:[['You have 20 crayons.','You lose 2.','How many crayons do you have now?',[20,'−',2],'You have _ crayons now.'],['There are 20 ducks on the pond.','5 fly away.','How many ducks are on the pond now?',[20,'−',5],'There are _ ducks on the pond now.'],['You have 20 marbles.','You give 4 away.','How many marbles do you have now?',[20,'−',4],'You have _ marbles now.']]}};
 function rContext2(d){const n=state.n,D=CTX[n],EQ=T2()?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='CDEFC2',HY='FFF2C2';
  const lineW=t=>.25+t.length*.18;
- const storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.7+11.93/2-lineW(t)/2,1.3+k*.5+.02,lineW(t),.44,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.7,1.3+k*.5,11.93,.46,[NUMR(t,24)])]); /* v149: the sentence being read is highlighted light green */
- const answerX=(tpl,v)=>{const [p0,p1]=tpl.split('_');return [Tx(.7,6.8,11.93,.5,[[run(p0,24,false,NV),run(v==null?'____':String(v),v==null?24:27,v!=null,v==null?NV:GR),run(p1,24,false,NV)]])]}; /* v149: answer sentence frame from the start, blank until the check */
- const boxes=v=>{const ws=[1.25,.75,1.25,.75,1.25],gap=.22,tot=ws.reduce((a,b)=>a+b)+4*gap;let x=(13.33-tot)/2;const y=5.3,h=.78,p=[];
+ const storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.7+11.93/2-lineW(t)/2,1.25+k*.48+.02,lineW(t),.44,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.7,1.25+k*.48,11.93,.46,[NUMR(t,24)])]); /* v149: the sentence being read is highlighted light green */
+ const answerX=(tpl,v)=>{const [p0,p1]=tpl.split('_');return [Tx(.7,6.85,11.93,.5,[[run(p0,24,false,NV),run(v==null?'____':String(v),v==null?24:27,v!=null,v==null?NV:GR),run(p1,24,false,NV)]])]}; /* v149: answer sentence frame from the start, blank until the check */
+ const boxes=v=>{const ws=[1.25,.75,1.25,.75,1.25],gap=.22,tot=ws.reduce((a,b)=>a+b)+4*gap;let x=(13.33-tot)/2;const y=5.45,h=.72,p=[];
   ws.forEach((w,i)=>{if(i===3)p.push(Tx(x,y,w,h,[[run(EQ,34,false,NV)]]));else{p.push(Rc(x,y,w,h,{fill:WH,line:NV,lw:2,r:.08}));if(v&&v[i]!=null)p.push(Tx(x,y,w,h,[[run(v[i],38,true,i===4?GR:NV)]]))}x+=w+gap});return p};
- const eq2=e=>e[1]==='−'?[Tx(0,6.15,13.33,.5,[NUMR(`${val(e)} + ${e[2]} ${EQ} ${e[0]}`,26)])]:[]; /* v149: take-away problems also show the parts building back to the number */
+ const eq2=e=>e[1]==='−'?[Tx(0,6.3,13.33,.45,[NUMR(`${val(e)} + ${e[2]} ${EQ} ${e[0]}`,26)])]:[]; /* v149: take-away problems also show the parts building back to the number */
  /* bond: [top, left, right]; build = parts are the two numbers, ? on top; break = top is the start, left is taken, right is what is left */
  const bondV=(e,k,show)=>e[1]==='+'?[k>=3?(show?val(e):'?'):'',k>=1?e[0]:'',k>=2?e[2]:'']:[k>=1?e[0]:'',k>=2?e[2]:'',k>=3?(show?val(e):'?'):''];
- const bondAt=(v,hl,x)=>{const f=bondPic(v[0],v[1],v[2],.8);const p=f.p.map(o=>o.id==='bondc'+hl?{...o,fill:HY}:o);return mv(p,x==null?(13.33-f.w)/2:x,2.95)};
+ const bondAt=(v,hl,x)=>{const f=bondPic(v[0],v[1],v[2],.7);const p=f.p.map(o=>o.id==='bondc'+hl?{...o,fill:HY}:o);return mv(p,x==null?(13.33-f.w)/2:x,3.1)};
  const hlOf=(e,k)=>e[1]==='+'?[null,1,2,0][k]:[null,0,1,2][k];
- const frames=(e,k)=>{if(k<1)return [];const B=e[1]==='+',f=cfr(2,j=>B?(j<e[0]?{fill:RD,id:'cx'+j}:(k>=2&&j<e[0]+e[2])?{fill:YL,id:'cx'+j}:null):(j<e[0]?{fill:RD,id:'cx'+j,cross:k>=2&&j>=e[0]-e[2],xw:1}:null),.42);return mv(f.p,7.6,3.0)};
+ const frames=(e,k)=>{if(k<1)return [];const B=e[1]==='+',f=cfr(2,j=>B?(j<e[0]?{fill:RD,id:'cx'+j}:(k>=2&&j<e[0]+e[2])?{fill:YL,id:'cx'+j}:null):(j<e[0]?{fill:RD,id:'cx'+j,cross:k>=2&&j>=e[0]-e[2],xw:1}:null),.37);return mv(f.p,7.5,3.15)};
  const learnS=e=>e[1]==='+'?[`One part is ${e[0]}.`,`The other part is ${e[2]}.`,'What is the number?']:[`Start with ${e[0]}.`,`Take away ${e[2]}.`,'How much is left?'];
  const learnA=e=>e[1]==='+'?'The number is _.':'There are _ left.';
  const ops=mode==='both'?['build','break']:[mode];
@@ -1096,7 +1096,7 @@ function rContext2(d){const n=state.n,D=CTX[n],EQ=T2()?'=':'is',mode=state.mode,
  const S=st=>[st.slice(0,3),st[3],st[4],false];
  const list=mode==='both'?[[L(['build',0]),'I do'],[S(D.break[0]),'We do'],[S(D.build[1]),'You do']] /* v150 (Laurie): 3 problems: learning I do, story We do, story You do */
   :[[L([mode,0]),'I do'],[S(D[mode][0]),'We do'],[S(D[mode][1]),'You do']];
- list.forEach(([[sent,e,tpl,learn],R_])=>{const kind=learn?'learning problem':'story',say=sent.join(' '),bx=learn?3.6:null,
+ list.forEach(([[sent,e,tpl,learn],R_])=>{const kind=learn?'learning problem':'story',say=sent.join(' '),bx=learn?4.0:null,
    sp=learn?(Rx=>[...Rx]):(Rx=>Rx);
   const pic=(k,show)=>[...bondAt(bondV(e,k,show),show?hlOf(e,3):hlOf(e,k),bx),...(learn?frames(e,show?3:k):[])];
   act('context',d,{force:true,extra:[...storyX(sent),...pic(0),...answerX(tpl)],notes:`${R_}, ${kind}. Read it aloud: ${say}`,resp:R_==='I do'?'say':'say',cap:`${R_} ${kind}: hear it`});
