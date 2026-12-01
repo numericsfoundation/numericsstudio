@@ -918,7 +918,23 @@ function cRetrieval(d){const n=state.n,P=lvl()==='P',both=state.mode==='both';
     act('retrieval',d,{q,big,notes:'Students show thumbs up (right) or thumbs down (not right). Give 3 seconds of think time.',resp:'individual',cap:`${n} take away ${a} is ${c}?`});
     act('retrieval',d,{q,big,extra:thumbs(c===b,`It is ${b}.`),notes:c===b?`Thumbs up: ${n} take away ${a} is ${b}.`:`Thumbs down: ${n} take away ${a} is ${b}, not ${c}. Ask: How do you know?`,resp:'individual',cap:c===b?'👍':'👎 '+b})})}}
 }
-function cReview(d){if(!R9())return cReview_97.apply(this,arguments);const n=state.n,P=lvl()==='P',U=rodUnit(n),both=state.mode==='both';
+/* v134 (Laurie, UFLI Day 2 concept review): Structure Review re-shows Day 1, nothing new. The split slide builds row by row
+   (10 on the left, the number on the right), students read each pair together, the teacher confirms. Same frames and colours as Day 1. */
+function rStructReview(d){const n=state.n,G20=T2()&&n===20,m=G20?10:n-1,ops=state.mode==='both'?['build','break']:[state.mode];
+ const BF=(w,a,b)=>G20?[[String(a),1],[' + ',0],[String(b),1],[' = ',0],[String(w),1]]:[[String(w),1],[' is ',0],[String(a),1],[' and ',0],[String(b),1]];
+ const KF=(w,t,v)=>G20?[[String(w),1],[' − ',0],[String(t),1],[' = ',0],[String(v),1]]:[[String(w),1],[' take away ',0],[String(t),1],[' is ',0],[String(v),1]];
+ const R_=(t,cur)=>t.map(([x,num])=>run(x,num?34:26,!!num,cur?GR:NV)),AR=a=>G20?a+10:a;
+ for(const op of ops){
+  if(op==='build'){const ws=[9,8,7,6,5],fL=ws.map(a=>R_(BF(m,a,m-a))),fR=ws.map(a=>R_(BF(n,AR(a),n-AR(a))));
+   const FL=a=>cfr(2,j=>j<m?{fill:j<a?RD:YL,id:'ra'+j}:null,.42);
+   const FR=a=>G20?cfr(2,j=>j<10?{fill:RD,id:'rt'+j}:{fill:j-10<a?RD:YL,id:'rb'+(j-10)},.42):cfr(2,j=>j<n?{fill:j<a?RD:YL,id:'rb'+j}:null,.42);
+   ws.forEach((a,i)=>act('review',d,{force:true,extra:splitSets(FL(a),FR(a),ws.slice(0,i+1).map((x,jj)=>R_(BF(m,x,m-x),jj===i)),ws.slice(0,i+1).map((x,jj)=>R_(BF(n,AR(x),n-AR(x)),jj===i)),fL,fR),
+    notes:`Read it together: ${m} is ${a} and ${m-a}, so ${n} is ${AR(a)} and ${n-AR(a)}.`,resp:'choral',cap:`We know: ${n} is ${AR(a)} and ${n-AR(a)}`}))}
+  else{const ts=[1,2,3,4,5].filter(t=>t<n-t),fL=ts.map(t=>R_(KF(m,t,m-t))),fR=ts.map(t=>R_(KF(n,t,n-t)));
+   const F=(tot,t,col,pre)=>cfr(2,j=>j<tot?{fill:col,id:pre+j,cross:j>=tot-t,xw:1}:null,.42);
+   ts.forEach((t,i)=>act('review',d,{force:true,extra:splitSets(F(m,t,BLU,'ka'),F(n,t,RD,'kb'),ts.slice(0,i+1).map((x,jj)=>R_(KF(m,x,m-x),jj===i)),ts.slice(0,i+1).map((x,jj)=>R_(KF(n,x,n-x),jj===i)),fL,fR),
+    notes:`Read it together: ${m} take away ${t} is ${m-t}, so ${n} take away ${t} is ${n-t}.`,resp:'choral',cap:`We know: ${n} take away ${t} is ${n-t}`}))}}}
+function cReview(d){if(!R9())return cReview_97.apply(this,arguments);if(state.n===11)return rStructReview(d);const n=state.n,P=lvl()==='P',U=rodUnit(n),both=state.mode==='both';
  if(!P&&!state.rev)thumbsAsk(d,n); /* v100 */
  const ops=!P?(both?[['build',3],['break',3]]:[[state.mode,4]]):both?[['build',5],['break',5]]:[[state.mode,10]]; /* v98 (Laurie, small-group trial): Grade 1 review is shorter */
  for(const [op,count] of ops){
@@ -1582,7 +1598,7 @@ function g1Facts(L){const out=[],seen=new Set(),add=(a,b)=>{const k=a+'+'+b;if(a
 function g2Facts(n){const out=[],up=(n<=20?[1,2,3,4,5]:[6,7,8,9]),near=n<=20?[2,3,4]:[5,6,7];
  up.forEach(b=>out.push([10,b]));up.slice().reverse().forEach(a=>out.push([a,10]));near.forEach(b=>out.push([9,b]));out.push(n<=20?[5,5]:[7,7]);near.slice().reverse().forEach(a=>out.push([a,9]));return out}
 function tRetrievalT(d){const L=g2Facts(state.n);factRetrieval(d,L,state.n<=20?'Facts within 15: ten and more, the turnarounds, then 9 and more (one away from ten and more), 5 + 5.':'Facts within 20: ten and more, the turnarounds, then 9 and more, a double.')}
-function tReviewT(d){if(!R9())return tReviewT_97.apply(this,arguments);const both=state.mode==='both',ops=both?[['build',3],['break',3]]:[[state.mode,4]]; /* v98: shorter */
+function tReviewT(d){if(!R9())return tReviewT_97.apply(this,arguments);if(state.n===20)return rStructReview(d); /* v134 */const both=state.mode==='both',ops=both?[['build',3],['break',3]]:[[state.mode,4]]; /* v98: shorter */
  fourAsk(d,tNums()[1]||state.n); // number name, numeral, structure, structure name (as Grade 1)
  for(const [op,count] of ops){const reps=count===4?['f','f','b','s']:['f','b','s'];
   const vals=[];[...new Set(take(tR().filter(v=>v%10||v===100),10,state.n*61+(op==='build'?5:6)))].forEach(v=>{for(let a=10;a<v;a+=10)vals.push([v,a])}); // v86: each pair once // v82 (Laurie): one part is a ten: 10, then 20, ...
