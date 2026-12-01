@@ -773,8 +773,8 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  const ways=[9,8,7,6,5].filter(a=>m-a>=1&&a>=m-a);
  const S2=(text,pc,t1,t2,notes,cap,resp,sh)=>act('structure',d,{...(text?{q:[text]}:{}),force:true,pc,pcBottom:4.15,extra:L(t1,t2,sh),notes,resp:resp||'choral',cap});
  /* v111 (Laurie): you do as a list, one line below the next, the ten frames on the left */
- const LIST=(lines,cur,notes,cap,full)=>{const R=(ln,i)=>ln.map(([t,num],k)=>run(t,num?40:28,!!num,i===cur&&k===ln.length-1&&t!=='___'?GR:NV)); /* v115: spacing rule */
-  act('structure',d,{force:true,extra:frameList((f=>{const k=Math.min(1,(4.15-1.45)/f.h);return pic(mv(f.p,0,0,k),f.w*k,f.h*k)})(cf(n,10)),lines.map(R),(full||lines).map(R)),notes,resp:'whiteboard',cap})};
+ const LIST=(lines,cur,notes,cap,full,X=0)=>{const R=(ln,i)=>ln.map(([t,num],k)=>run(t,num?40:28,!!num,i===cur&&k===ln.length-1&&t!=='___'?GR:NV)); /* v115: spacing rule */
+  act('structure',d,{force:true,extra:frameList((f=>{const k=Math.min(1,(4.15-1.45)/f.h);return pic(mv(f.p,0,0,k),f.w*k,f.h*k)})(cfr(2,j=>j<n?{fill:j<10?RD:YL,id:'ct'+j,cross:j>=n-X}:null,.58)),lines.map(R),(full||lines).map(R)),notes,resp:'whiteboard',cap})};
  const tk=(t,ans)=>[[String(n),1],[sym?' − ':' take away ',0],[String(t),1],[sym?' = ':' is ',0],[ans==null?'___':String(ans),1]],bl=(a,ans)=>[[String(n),1],[sym?' = ':' is ',0],[String(a),1],[sym?' + ':' and ',0],[ans==null?'___':String(ans),1]];
  const intro=()=>{ /* v111 (Laurie): one representation and one size: counters in two ten frames, frames at the top, text below */
   const C=.58,FW=2*(2*C)+.5,FH=5*C,T=(a,b)=>[Tx(.7,4.35,11.93,.7,[[run(a,34,true,NV)]]),...(b?[Tx(.7,5.1,11.93,.7,[[run(b,34,true,NV)]])]:[])];
@@ -816,14 +816,12 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
     S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,I?`I do. ${m} ${IS} ${a} ${PLUS} ${m-a}.`:`We do. Say it together: ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`${R}: ${m} is ${a} and ${m-a}`);
     S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,'___'],I?`One more counter. Ask: so ${n} ${IS} ${a} ${PLUS} what?`:`One more counter. Ask: so ${n} ${IS} ${a} ${PLUS} what? Students say it together.`,`${R}: so ${n} is ${a} and ?`);S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,n-a],I?`So ${n} ${IS} ${a} ${PLUS} ${n-a}.`:`Yes. ${n} ${IS} ${a} ${PLUS} ${n-a}.`,`${R}: so ${n} is ${a} and ${n-a}`)})}
    {const as=[9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([bl(10,k),...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students write ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`,[bl(10,k),...as.map(x=>bl(x,n-x))]))}
-   [n-3,n-2,Math.ceil(n/2)].filter((a,i,arr)=>a>0&&a<n&&arr.indexOf(a)===i).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',n],null,`Students build it with counters and write ${a} ${PLUS} ${n-a}. Check the boards.`,`Use ${a} to build ${n}`,'whiteboard'))
+   /* v116 (Laurie): encode moved to Transforming */
  }else{
    {const ts0=[1,2,3,4,5].filter(t=>t<n-t),h=Math.floor(ts0.length/2)||1;ts0.forEach((t,i)=>{const I=i<h,R=I?'I do':'We do'; /* v114: I do, then we do */
     S2(null,cf(n,10),[n,TAKE,t,IS,n-t],null,I?`I do. ${n} take away ${t} is?`:`We do. Ask: ${n} take away ${t} is?`,`${R}: ${n} take away ${t} is ?`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`${R}. Watch: ${t} ${t===1?'comes':'come'} off.`,`${R}: ${n} take away ${t}: counters off`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,I?`I do. ${n} take away ${t} is ${n-t}.`:`Students say it together. Yes. ${n} take away ${t} is ${n-t}.`,`${R}: ${n} take away ${t} is ${n-t}`)})}
-   {const ts=[2,3,4,5].filter(t=>t<n-t);ts.forEach((t,i)=>LIST([tk(1,n-1),...ts.slice(0,i+1).map((x,jj)=>tk(x,jj<i?n-x:null))],-1,`You do. Students write ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,[tk(1,n-1),...ts.map(x=>tk(x,n-x))]))}
-   /* v113 (Laurie): encode uses the decode language and undoes the build encode (use 8 to build 11 / 11 take away 3) */
-   mix([0,1,2,3,4,5].filter(t=>t<n),n*13+5).forEach(t=>{S2(null,cf(n,10),[n,TAKE,t],null,`Say: ${n} take away ${t}. Students take ${t} off and write ${n} take away ${t} is ${n-t}.`,`${n} take away ${t}`,'whiteboard');
-    S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`${t} ${t===1?'comes':'come'} off. ${n} take away ${t} is ${n-t}. Students check their boards.`,`${n} take away ${t} is ${n-t}`,'whiteboard')}) /* v115 (Laurie): the counters come off and the answer confirms */
+   {const ts=[1,2,3,4,5].filter(t=>t<n-t);ts.forEach((t,i)=>LIST([...ts.slice(0,i+1).map((x,jj)=>tk(x,jj<i?n-x:null))],-1,`You do. Students write ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,ts.map(x=>tk(x,n-x)),t))}
+   /* v116 (Laurie): encode moved to Transforming */
  }}
  /* v100: no base ten questions (taken out) */
 }
@@ -2116,15 +2114,19 @@ function wbQuick(d,sec){const W=['Write it large.','Hover.','Show.','Wipe.'],bw=
  act(sec,d,{q:['Whiteboards'],force:true,pc:pic(p,4*bw+3*gap,1.5),notes:'Write the missing part large. Hover: hold the board upside down. Show: everyone turns their board over on the signal. Look at every board. Wipe.',resp:'whiteboard',cap:'Whiteboards: write it large, hover, show, wipe'})}
 function wbLines(d,sec){const W=['Write it on the next line.','Hold up your board.','Teacher checks.'],bw=3.9,gap=.35,p=[];W.forEach((w,i)=>{const x=i*(bw+gap);p.push(Rc(x,0,bw,1.5,{fill:WH,line:NV,lw:2,r:.18}),Tx(x,.08,bw,.55,[[run(i+1,26,true,GR)]]),Tx(x,.6,bw,.8,[[run(w,24,true,NV)]]))});
  act(sec,d,{q:['Whiteboards'],force:true,pc:pic(p,3*bw+2*gap,1.5),notes:'Turn your board over to the side with lines. Write one answer on each line. Hold up your board. Put a check next to each correct answer. Wipe only when every line is full.',resp:'whiteboard',cap:'Whiteboards: lines'})}
-function rTransform(d){const n=state.n,k=n-10,sym=n>=15,C=.62,X2=2*C+.55;
- /* counters keep their ids so a move or a take-away animates */
- const ctr=(a,b)=>cfr(2,j=>j<a+b?{fill:j<a?RD:YL,id:'ctr'+j}:null,C); /* v111: counters fill in order, so 9 and 2 fills the ten frame */
- act('transform',d,{q:[`The number is ${n}.`],force:true,pc:ctr(10,k),notes:`The number is ${n}. Students build it with their counters.`,resp:'choral',cap:`The number is ${n}`});
- [1,2,3].filter(b=>b<n-b).forEach(b=>{const a=n-b,S=sym?plusS(a,b,n):addS(a,b,n),T=sym?minusS(n,b,a):subS(n,b,a);
-  act('transform',d,{q:[`${a} and ${b} make ${n}.`],force:true,pc:ctr(a,b),notes:b===1?`10 and ${b} make ${n}.`:`Move 1 counter. ${a} and ${b} make ${n}. Students move theirs.`,resp:'choral',cap:S.join(' ')});
-  act('transform',d,{q:[`${a} and ${b} make ${n}.`,`If ${b} ${b===1?'is':'are'} taken, what is left?`],force:true,pc:ctr(a,b),notes:`Ask: If ${b} ${b===1?'is':'are'} taken, what is left?`,resp:'choral',cap:`If ${b} taken?`});
-  act('transform',d,{q:[`${a} and ${b} make ${n}.`,`If ${b} ${b===1?'is':'are'} taken, what is left?`],force:true,pc:ctr(a,0),notes:`Watch: ${b} ${b===1?'comes':'come'} off. Students take theirs off.`,resp:'choral',cap:`${b} off`}); /* v108: the counters come off on their own slide */
-  act('transform',d,{q:[`${a} and ${b} make ${n}.`,`If ${b} ${b===1?'is':'are'} taken, what is left?`],force:true,pc:ctr(a,0),s:T,notes:`Take ${b} away. Students take theirs away. ${T.join(' ')}. Put them back for the next one.`,resp:'choral',cap:T.join(' ')})})}
+function rTransform(d){const n=state.n,k=n-10,C=.62,mode=state.mode;
+ /* v116 (Laurie): Transforming is the encoding (UFLI spelling). The teacher says it in words, students move their counters and write the expression,
+    then the next slide shows the counters moved and the expression. Structure says or prints the missing part; Transforming writes the expression. */
+ const fr=(red,yel)=>cfr(2,j=>j<red+yel?{fill:j<red?RD:YL,id:'ctr'+j}:null,C); /* counters keep their ids so a move or a take-away animates */
+ const left=v=>cfr(2,j=>j<v?{fill:j<10?RD:YL,id:'ctr'+j}:null,C);
+ act('transform',d,{q:[`The number is ${n}.`],force:true,pc:fr(10,k),notes:`The number is ${n}. Students build it with their counters.`,resp:'choral',cap:`The number is ${n}`});
+ const both=mode==='both',B=mix([1,2,3,4,5].filter(b=>b<n),n*17+3),T=mix([0,1,2,3,4,5].filter(t=>t<n),n*13+5);
+ if(mode!=='break')(both?B.slice(0,3):B).forEach(b=>{const a=n-b,Q=[[run('Use ',32,true,NV),run(a,38,true,NV),run(' to build ',32,true,NV),run(n,38,true,NV),run('.',32,true,NV)]];
+  act('transform',d,{q:Q,force:true,pc:fr(a,0),notes:`Say: use ${a} to build ${n}. Students start with ${a} counters, add what builds ${n}, and write the expression ${a} + ${b}.`,resp:'whiteboard',cap:`Use ${a} to build ${n}`});
+  act('transform',d,{q:Q,force:true,pc:fr(a,b),s:[a,'+',b],sOpt:{green:false},notes:`${b} more ${b===1?'counter':'counters'}. ${a} + ${b}. Students check their boards.`,resp:'whiteboard',cap:`${a} + ${b}`})});
+ if(mode!=='build')(both?T.slice(0,3):T).forEach(t=>{const Q=[[run(n,38,true,NV),run(' take away ',32,true,NV),run(t,38,true,NV),run('.',32,true,NV)]];
+  act('transform',d,{q:Q,force:true,pc:left(n),notes:`Say: ${n} take away ${t}. Students take ${t} off and write the expression ${n} − ${t}.`,resp:'whiteboard',cap:`${n} take away ${t}`});
+  act('transform',d,{q:Q,force:true,pc:left(n-t),s:[n,'−',t],sOpt:{green:false},notes:t?`${t} ${t===1?'comes':'come'} off. ${n} − ${t}. Students check their boards and put the counters back.`:`Nothing comes off. ${n} − 0. Students check their boards.`,resp:'whiteboard',cap:`${n} − ${t}`})})}
 function rNeighbours(d){const n=state.n,G2=T2();
  const chain=G2?[[20,4],[20,5],[21,5],[21,4],[22,4]].map(([a,b])=>[a+(n-20),b]):[[10,1],[9,1],[9,2],[8,2],[8,3]];
  const lo=G2?Math.floor(n/10)*10:1,hi=G2?lo+10:20,cell=G2?1.0:.58;
