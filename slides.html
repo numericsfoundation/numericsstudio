@@ -759,12 +759,6 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
   return}
  const k=n-10;
  /* v99 (Laurie, UFLI New Concept): connect to what we know, I do (bundle), we do (one picture with its symbols), you do (whiteboards), then one or two base ten words */
- act('structure',d,{q:['We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`],force:true,pc:cubeFr(10,i=>i<10?{fill:RD}:null),notes:`Connect: We know 10: one full ten frame. Today we learn ${n}: 10 and ${k} more.`,resp:'echo',cap:'We know 10'});
- pvBundle(d,n);
- if(ops.includes('build')&&n>=15){ // v59: parts of the ones only from 15
-  for(let a=k;a>=0;a-=Math.max(1,Math.ceil(k/3))){const b=k-a,pc=frameH(k<=5?5:10,.95,j=>j<a?{fill:RD}:j<k?{fill:YL}:null);
-   act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,notes:`Ask: What are the parts of ${k}?`,resp:'echo',cap:`Parts of ${k}`});
-   act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,s:[a,'and',b],sOpt:{green:false},notes:`Click: ${a} and ${b}. Students say it together: ${a} and ${b} make ${k}.`,resp:'echo',cap:`${a} and ${b}`})}}
  const sym=n>=15;
  /* v100 (Laurie): one representation, two ten frames with counters. Watch the counter move on the screen, then students move theirs. */
  const C=.62,ctr=(a,cross)=>{const p=[],X2=2*C+.55;for(const fx of [0,X2])for(let c=0;c<10;c++)p.push(Rc(fx+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
@@ -772,27 +766,42 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
    return pic(p,X2+2*C,5*C)};
  /* v103 (Laurie, UFLI New Concept): form it, then decoding (read it, from the fact before) and encoding (build it) */
  const fr=fn=>cfr(2,fn,.6),X=(a,b)=>sym?`${a} + ${b}`:`${a} and ${b}`;
- act('structure',d,{q:[`Fill ${n} on your ten frame board.`,sym?`Write 10 + ${k} = ${n} under it.`:`Write 10 and ${k} under it.`],force:true,pc:fr(j=>j<10?{fill:RD}:j<n?{fill:YL}:null),notes:`Form it. Students fill ${n} on their ten frame board and write ${X(10,k)} under it. Check each board: confirm or correct.`,resp:'whiteboard',cap:`Form it: ${n} is ${X(10,k)}`});
  /* v104 (Laurie): morph through the facts once (I do), then students write them (you do); big number text on two lines */
  const m=n-1,PLUS=sym?'+':'and',IS=sym?'=':'is',TAKE=sym?'−':'take away';
  const L=(t1,t2)=>[...slotS(t1,{size:60,wordSize:36,green:false},4.35,.9),...(t2?slotS(t2,{size:60,wordSize:36,green:false},5.5,.9):[])];
  const cf=(cnt,red)=>cfr(2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58);
  const ways=[9,8,7,6,5].filter(a=>m-a>=1&&a>=m-a);
  const S2=(text,pc,t1,t2,notes,cap,resp)=>act('structure',d,{...(text?{q:[text]}:{}),force:true,pc,pcBottom:4.15,extra:L(t1,t2),notes,resp:resp||'choral',cap});
+ const intro=()=>{
+ act('structure',d,{q:['We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`],force:true,pc:cubeFr(10,i=>i<10?{fill:RD}:null),notes:`Connect: We know 10: one full ten frame. Today we learn ${n}: 10 and ${k} more.`,resp:'echo',cap:'We know 10'});
+ pvBundle(d,n);
+ if(ops.includes('build')&&n>=15){ // v59: parts of the ones only from 15
+  for(let a=k;a>=0;a-=Math.max(1,Math.ceil(k/3))){const b=k-a,pc=frameH(k<=5?5:10,.95,j=>j<a?{fill:RD}:j<k?{fill:YL}:null);
+   act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,notes:`Ask: What are the parts of ${k}?`,resp:'echo',cap:`Parts of ${k}`});
+   act('structure',d,{q:[`What are the parts of ${k}?`],force:true,pc,s:[a,'and',b],sOpt:{green:false},notes:`Click: ${a} and ${b}. Students say it together: ${a} and ${b} make ${k}.`,resp:'echo',cap:`${a} and ${b}`})}}
+ act('structure',d,{q:[`Fill ${n} on your ten frame board.`,sym?`Write 10 + ${k} = ${n} under it.`:`Write 10 and ${k} under it.`],force:true,pc:fr(j=>j<10?{fill:RD}:j<n?{fill:YL}:null),notes:`Form it. Students fill ${n} on their ten frame board and write ${X(10,k)} under it. Check each board: confirm or correct.`,resp:'whiteboard',cap:`Form it: ${n} is ${X(10,k)}`});
+ };
+ /* v105 (Laurie): the work with 10 first, then 11 is introduced, then the work with 11 */
  for(const op of ops){
-  if(op==='build'){
+ if(op==='build'){
    ways.forEach(a=>S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`Watch the counters. Say it together: ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`${m} is ${a} and ${m-a}`));
    [9,8,7].filter(a=>a<m).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',m],null,`Students build it with counters and write ${a} ${PLUS} ${m-a}. Check the boards.`,`Use ${a} to build ${m}`,'whiteboard'));
+ }else{
+   [1,2,3,4,5].filter(t=>t<=m-t).forEach(t=>S2(null,cf(m-t,10),[m,TAKE,t,IS,m-t],null,`Watch the counters come off. Say it together: ${m} ${TAKE} ${t} ${IS} ${m-t}.`,`${m} take away ${t} is ${m-t}`));
+   [1,2,3].forEach(t=>S2(null,cf(m,10),['Take',t,'from',m],null,`Students take ${t} off and write what is left: ${m-t}. Check the boards.`,`Take ${t} from ${m}`,'whiteboard'));
+ }}
+ intro();
+ for(const op of ops){
+ if(op==='build'){
    ways.slice(0,4).forEach(a=>{S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`I do. ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`I do: ${m} is ${a} and ${m-a}`);
     S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,n-a],`One more counter. So ${n} ${IS} ${a} ${PLUS} ${n-a}.`,`I do: so ${n} is ${a} and ${n-a}`)});
    ways.slice(1,4).forEach(a=>S2(null,cf(m,a),[m,IS,a,PLUS,m-a],['So',n,IS,'___'],`You do. Students write ${a} ${PLUS} ${n-a}. You confirm or correct.`,`You do: so ${n} is ${a} and ${n-a}`,'whiteboard'));
-   [n-3,n-2,Math.ceil(n/2)].filter((a,i,arr)=>a>0&&a<n&&arr.indexOf(a)===i).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',n],null,`Students build it with counters and write ${a} ${PLUS} ${n-a}. Check the boards.`,`Use ${a} to build ${n}`,'whiteboard'))}
-  else{
-   [1,2,3,4,5].filter(t=>t<=m-t).forEach(t=>S2(null,cf(m-t,10),[m,TAKE,t,IS,m-t],null,`Watch the counters come off. Say it together: ${m} ${TAKE} ${t} ${IS} ${m-t}.`,`${m} take away ${t} is ${m-t}`));
-   [1,2,3].forEach(t=>S2(null,cf(m,10),['Take',t,'from',m],null,`Students take ${t} off and write what is left: ${m-t}. Check the boards.`,`Take ${t} from ${m}`,'whiteboard'));
+   [n-3,n-2,Math.ceil(n/2)].filter((a,i,arr)=>a>0&&a<n&&arr.indexOf(a)===i).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',n],null,`Students build it with counters and write ${a} ${PLUS} ${n-a}. Check the boards.`,`Use ${a} to build ${n}`,'whiteboard'))
+ }else{
    [1,2,3,4,5].filter(t=>t<n-t).forEach(t=>S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`I do. ${n} ${TAKE} ${t} ${IS} ${n-t}.`,`I do: ${n} take away ${t} is ${n-t}`));
    [3,4,5].filter(t=>t<n-t).forEach(t=>S2(null,cf(n-t+1,10),[n,TAKE,t-1,IS,n-t+1],['So',n,TAKE,t,IS,'___'],`You do. Students write ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,'whiteboard'));
-   [3,1,2].filter(t=>t<n-t).forEach(t=>S2(null,cf(n,10),['Take',t,'from',n],null,`Students take ${t} off and write what is left: ${n-t}. Check the boards.`,`Take ${t} from ${n}`,'whiteboard'))}}
+   [3,1,2].filter(t=>t<n-t).forEach(t=>S2(null,cf(n,10),['Take',t,'from',n],null,`Students take ${t} off and write what is left: ${n-t}. Check the boards.`,`Take ${t} from ${n}`,'whiteboard'))
+ }}
  /* v100: no base ten questions (taken out) */
 }
 /* v45: Transforming never uses a part of 0 (nothing to work out). Numbers 1 and 2 use wholes of 2 and 3. Items are [whole, part]. */
