@@ -788,7 +788,11 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
   A(lc('fill'),'Fill the ten frame.',null,'The counters move into the ten frames: a full ten frame and 1 more.','Fill the ten frame');
   A(lc('frames'),sym?`${n} = 10 + ${k}`:`${n} is 10 and ${k}.`,`${n} is ${pvName(n)}.`,`${n} is 10 and ${k}. ${n} is ${pvName(n)}. Students say it with you.`,`${n} is 10 and ${k}`)};
 
- /* v105 (Laurie): the work with 10 first, then 11 is introduced, then the work with 11 */
+ /* v112 (Laurie): for 11 the intro is one review slide that builds: the ten frame on the left changes, the list of the ways to build (or break) 10 on the right fills in, the newest line green */
+ const REVIEW10=op=>{const items=op==='build'?[9,8,7,6,5]:[1,2,3,4,5];items.forEach((v,k)=>{const ex=[...mv(cfr(1,j=>{const shown=op==='build'?10:10-v;return j<shown?{fill:op==='build'&&j>=v?YL:RD,id:'rv'+j}:null},.62).p,2.4,2.25,1)];
+  items.forEach((w,i)=>{const toks=op==='build'?[['10',1],[' is ',0],[String(w),1],[' and ',0],[String(10-w),1]]:[['10',1],[' take away ',0],[String(w),1],[' is ',0],[String(10-w),1]];if(i<=k)ex.push(Tx(5.4,2.15+i*.82,7.4,.8,[toks.map(([t,num])=>run(t,num?40:28,!!num,i===k?GR:NV))],{align:'l'}))});
+  act('structure',d,{q:[op==='build'?'We know the ways to build 10.':'We know the ways to break 10.'],force:true,extra:ex,notes:`Say it together: ${op==='build'?`10 is ${v} and ${10-v}`:`10 take away ${v} is ${10-v}`}.`,resp:'choral',cap:op==='build'?`Ways to build 10: ${v} and ${10-v}`:`Ways to break 10: take away ${v}`})})};
+ if(n===11){for(const op of ops)REVIEW10(op)} else
  for(const op of ops){
  if(op==='build'){
    ways.forEach(a=>{S2(null,cf1(m,a),[m,IS,a,PLUS,m-a],null,`Ask: ${m} ${IS} ${a} ${PLUS} what?`,`${m} is ${a} and ?`,'choral',4);S2(null,cf1(m,a),[m,IS,a,PLUS,m-a],null,`Say it together: ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`${m} is ${a} and ${m-a}`)}); /* v106: the answer comes on the next slide */
