@@ -774,7 +774,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  const S2=(text,pc,t1,t2,notes,cap,resp,sh)=>act('structure',d,{...(text?{q:[text]}:{}),force:true,pc,pcBottom:4.15,extra:L(t1,t2,sh),notes,resp:resp||'choral',cap});
  /* v111 (Laurie): you do as a list, one line below the next, the ten frames on the left */
  const LIST=(lines,cur,notes,cap,full,X=0)=>{const R=(ln,i)=>ln.map(([t,num],k)=>run(t,num?40:28,!!num,i===cur&&k===ln.length-1&&t!=='___'?GR:NV)); /* v115: spacing rule */
-  act('structure',d,{force:true,extra:frameList((f=>{const k=Math.min(1,(4.15-1.45)/f.h);return pic(mv(f.p,0,0,k),f.w*k,f.h*k)})(cfr(2,j=>j<n?{fill:j<10?RD:YL,id:'ct'+j,cross:j>=n-X,xw:1}:null,.58)),lines.map(R),(full||lines).map(R)),notes,resp:'choral',cap})}; /* v119 (Laurie): you do is said, like UFLI reading */
+  act('structure',d,{force:true,extra:frameList((f=>{const k=Math.min(1,(4.15-1.45)/f.h);return pic(mv(f.p,0,0,k),f.w*k,f.h*k)})(cfr(2,j=>j<n?{fill:j<10?RD:YL,id:'ct'+j,cross:j>=n-X,xw:1}:null,.58)),lines.map(R),(full||lines).map(R)),notes,resp:'whiteboard',cap})}; /* v123 (Laurie): structure has writing too: students move their counters and print the missing part */
  const tk=(t,ans)=>[[String(n),1],[sym?' − ':' take away ',0],[String(t),1],[sym?' = ':' is ',0],[ans==null?'___':String(ans),1]],bl=(a,ans)=>[[String(n),1],[sym?' = ':' is ',0],[String(a),1],[sym?' + ':' and ',0],[ans==null?'___':String(ans),1]];
  const intro=()=>{ /* v111 (Laurie): one representation and one size: counters in two ten frames, frames at the top, text below */
   const C=.58,FW=2*(2*C)+.5,FH=5*C,T=(a,b)=>[Tx(.7,4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,5.1,11.93,.7,[NUMR(b,34)])]:[])]; /* v121: numerals bold, words regular */
@@ -812,17 +812,17 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  for(const op of ops){
  if(op==='build'){
    /* v114 (Laurie): I do, then we do, then you do. The morph-through is split: the first half I do, the rest we do */
-   /* v117 (Laurie): the combinations appear on one slide that builds: 10 is ... on the left of the frames, so 11 is ... on the right.
-      Each row: the 10 fact, then one more counter with the 11 fact blank, then the answer. First half I do, the rest we do. */
+   /* v123 (Laurie): build on the split slide too: 10 on the left, 11 on the right, a line between, parts in red and yellow.
+      Each row: the 10 fact, then one more yellow counter on the 11 side with the 11 fact blank, then the answer. First half I do, the rest we do. */
    {const ws=ways.slice(0,4),h=Math.ceil(ws.length/2),tok=(w,a,b)=>[[String(w),1],[' is ',0],[String(a),1],[' and ',0],[b==null?'___':String(b),1]];
-    const R_=(t,cur)=>t.map(([x,num])=>run(x,num?40:28,!!num,cur?GR:NV)),fL=ws.map(a=>R_(tok(m,a,m-a))),fR=ws.map(a=>R_(tok(n,a,n-a)));
-    ws.forEach((a,i)=>{const I=i<h,Rl=I?'I do':'We do',L=()=>ws.slice(0,i+1).map((x,jj)=>R_(tok(m,x,m-x),jj===i)); /* fresh runs on every slide */
-     const Rdone=()=>ws.slice(0,i).map(x=>R_(tok(n,x,n-x)));
-     const sl=(fp,R,notes,cap)=>act('structure',d,{force:true,extra:sidesList(fp,L(),R,fL,fR),notes,resp:'choral',cap});
-     sl(cf(m,a),Rdone(),I?`I do. ${m} is ${a} and ${m-a}.`:`We do. Say it together: ${m} is ${a} and ${m-a}.`,`${Rl}: ${m} is ${a} and ${m-a}`);
-     sl(cf(n,a),[...Rdone(),R_(tok(n,a,null),1)],I?`One more counter. Ask: so ${n} is ${a} and what?`:`One more counter. Ask: so ${n} is ${a} and what? Students say it together.`,`${Rl}: so ${n} is ${a} and ?`);
-     sl(cf(n,a),[...Rdone(),R_(tok(n,a,n-a),1)],I?`So ${n} is ${a} and ${n-a}.`:`Yes. ${n} is ${a} and ${n-a}.`,`${Rl}: so ${n} is ${a} and ${n-a}`)})}
-   {const as=[10,9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students say it: ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`,as.map(x=>bl(x,n-x))))} /* v119: the first line is blank too */
+    const R_=(t,cur)=>t.map(([x,num])=>run(x,num?34:26,!!num,cur?GR:NV)),fL=ws.map(a=>R_(tok(m,a,m-a))),fR=ws.map(a=>R_(tok(n,a,n-a)));
+    const F=(tot,a,pre)=>cfr(2,j=>j<tot?{fill:j<a?RD:YL,id:pre+j}:null,.46);
+    ws.forEach((a,i)=>{const I=i<h,Rl=I?'I do':'We do',L=()=>ws.slice(0,i+1).map((x,jj)=>R_(tok(m,x,m-x),jj===i)),Rd=()=>ws.slice(0,i).map(x=>R_(tok(n,x,n-x)));
+     const sl=(totR,R,notes,cap)=>act('structure',d,{force:true,extra:splitSets(F(m,a,'ba'),F(totR,a,'bb'),L(),R,fL,fR),notes,resp:'choral',cap});
+     sl(m,Rd(),I?`I do. ${m} is ${a} and ${m-a}.`:`We do. Say it together: ${m} is ${a} and ${m-a}.`,`${Rl}: ${m} is ${a} and ${m-a}`);
+     sl(n,[...Rd(),R_(tok(n,a,null),1)],I?`One more counter. Ask: so ${n} is ${a} and what?`:`One more counter. Ask: so ${n} is ${a} and what? Students say it together.`,`${Rl}: so ${n} is ${a} and ?`);
+     sl(n,[...Rd(),R_(tok(n,a,n-a),1)],I?`So ${n} is ${a} and ${n-a}.`:`Yes. ${n} is ${a} and ${n-a}.`,`${Rl}: so ${n} is ${a} and ${n-a}`)})}
+   {const as=[10,9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students move their counters and print the missing part: ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`,as.map(x=>bl(x,n-x))))} /* v119: the first line is blank too */
    /* v116 (Laurie): encode moved to Transforming */
  }else{
    /* v122 (Laurie): break on one split slide: 10 (blue, known) on the left, 11 (red, developing) on the right, a line between.
@@ -835,7 +835,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
      sl(0,Rd(),I?`I do. ${m} take away ${t} is ${m-t}.`:`We do. Say it together: ${m} take away ${t} is ${m-t}.`,`${Rl}: ${m} take away ${t} is ${m-t}`);
      sl(t,[...Rd(),R_(tok(n,t,null),1)],I?`Now ${n}. ${t} ${t===1?'comes':'come'} off. Ask: so ${n} take away ${t} is what?`:`Now ${n}. ${t} ${t===1?'comes':'come'} off. Ask: so ${n} take away ${t} is what? Students say it together.`,`${Rl}: so ${n} take away ${t} is ?`);
      sl(t,[...Rd(),R_(tok(n,t,n-t),1)],I?`So ${n} take away ${t} is ${n-t}.`:`Yes. ${n} take away ${t} is ${n-t}.`,`${Rl}: so ${n} take away ${t} is ${n-t}`)})}
-   {const ts=[1,2,3,4,5].filter(t=>t<n-t);ts.forEach((t,i)=>LIST([...ts.slice(0,i+1).map((x,jj)=>tk(x,jj<i?n-x:null))],-1,`You do. Students say it: ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,ts.map(x=>tk(x,n-x)),t))}
+   {const ts=[1,2,3,4,5].filter(t=>t<n-t);ts.forEach((t,i)=>LIST([...ts.slice(0,i+1).map((x,jj)=>tk(x,jj<i?n-x:null))],-1,`You do. Students take ${t} off their counters and print the missing part: ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,ts.map(x=>tk(x,n-x)),t))}
    /* v116 (Laurie): encode moved to Transforming */
  }}
  /* v100: no base ten questions (taken out) */
