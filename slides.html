@@ -1069,37 +1069,44 @@ const storyAnswer=(type,w,a)=>type==='join'||type==='sizes'||type==='start'?(typ
 const CTX={ /* v149 (Laurie, Tang Math model): learning problem first, story second; result unknown; joining for build, taking apart for break; answer sentence shown from the start */
  11:{read:{break:['You have 11 grapes.','You eat 3.','How many grapes do you have now?',[11,'−',3]],build:['You have 9 cupcakes.','You make 2 more.','How many cupcakes do you have now?',[9,'+',2]]},
   learn:{build:[[8,'+',3],[6,'+',5]],break:[[11,'−',2],[11,'−',4]]},
-  build:[['There are 9 ducks on the pond.','2 more ducks land on the pond.','How many ducks are on the pond now?',[9,'+',2],'There are _ ducks on the pond now.'],['7 bunnies are in the yard.','4 more hop in.','How many bunnies are in the yard now?',[7,'+',4],'There are _ bunnies in the yard now.'],['You have 5 stickers.','You get 6 more.','How many stickers do you have now?',[5,'+',6],'You have _ stickers now.']],
-  break:[['There are 11 crayons in the box.','3 crayons fall out.','How many crayons are in the box now?',[11,'−',3],'There are _ crayons in the box now.'],['There are 11 birds in a tree.','5 fly away.','How many birds are in the tree now?',[11,'−',5],'There are _ birds in the tree now.'],['You have 11 books.','You give away 6.','How many books do you have now?',[11,'−',6],'You have _ books now.']]},
+  build:[['There are 9 ducks on the pond.','2 more ducks land on the pond.','How many ducks are on the pond now?',[9,'+',2],'There are _ ducks on the pond now.','🦆'],['7 bunnies are in the yard.','4 more hop in.','How many bunnies are in the yard now?',[7,'+',4],'There are _ bunnies in the yard now.','🐰'],['You have 5 stickers.','You get 6 more.','How many stickers do you have now?',[5,'+',6],'You have _ stickers now.','⭐']],
+  break:[['There are 11 crayons in the box.','3 crayons fall out.','How many crayons are in the box now?',[11,'−',3],'There are _ crayons in the box now.','🖍️'],['There are 11 birds in a tree.','5 fly away.','How many birds are in the tree now?',[11,'−',5],'There are _ birds in the tree now.','🐦'],['You have 11 books.','You give away 6.','How many books do you have now?',[11,'−',6],'You have _ books now.','📚']]},
  20:{read:{break:['You have 20 stickers.','You give 3 to a friend.','How many stickers do you have now?',[20,'−',3]],build:['You have 18 blocks.','You get 2 more.','How many blocks do you have now?',[18,'+',2]]},
   learn:{build:[[17,'+',3],[14,'+',6]],break:[[20,'−',3],[20,'−',6]]},
-  build:[['You have 15 shells.','You find 5 more.','How many shells do you have now?',[15,'+',5],'You have _ shells now.'],['16 kites are in the sky.','4 more go up.','How many kites are in the sky now?',[16,'+',4],'There are _ kites in the sky now.'],['You have 18 balloons.','You get 2 more.','How many balloons do you have now?',[18,'+',2],'You have _ balloons now.']],
-  break:[['You have 20 crayons.','You lose 2.','How many crayons do you have now?',[20,'−',2],'You have _ crayons now.'],['There are 20 ducks on the pond.','5 fly away.','How many ducks are on the pond now?',[20,'−',5],'There are _ ducks on the pond now.'],['You have 20 marbles.','You give 4 away.','How many marbles do you have now?',[20,'−',4],'You have _ marbles now.']]}};
+  build:[['You have 15 shells.','You find 5 more.','How many shells do you have now?',[15,'+',5],'You have _ shells now.','🐚'],['16 kites are in the sky.','4 more go up.','How many kites are in the sky now?',[16,'+',4],'There are _ kites in the sky now.','🪁'],['You have 18 balloons.','You get 2 more.','How many balloons do you have now?',[18,'+',2],'You have _ balloons now.','🎈']],
+  break:[['You have 20 crayons.','You lose 2.','How many crayons do you have now?',[20,'−',2],'You have _ crayons now.','🖍️'],['There are 20 ducks on the pond.','5 fly away.','How many ducks are on the pond now?',[20,'−',5],'There are _ ducks on the pond now.','🦆'],['You have 20 marbles.','You give 4 away.','How many marbles do you have now?',[20,'−',4],'You have _ marbles now.','🔵']]}};
 function rContext2(d){const n=state.n,D=CTX[n],EQ=T2()?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='CDEFC2',HY='FFF2C2';
  const lineW=t=>.25+t.length*.165;
  const storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.75,1.75+k*.62+.03,lineW(t),.46,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.85,1.75+k*.62,6.2,.5,[NUMR(t,22)],{align:'l'})]); /* v149: the sentence being read is highlighted light green */
  const answerX=(tpl,v)=>{const [p0,p1]=tpl.split('_');return [Tx(.7,6.4,11.93,.6,[[run(p0,24,false,NV),run(v==null?'____':String(v),v==null?24:27,v!=null,v==null?NV:GR),run(p1,24,false,NV)]])]}; /* v149: answer sentence frame from the start, blank until the check */
  const boxes=v=>v?[Tx(0,4.45,13.33,.9,[NUMR(`${v[0]} ${v[1]} ${v[2]} ${EQ} ${v[4]}`,40)])]:[Tx(0,4.45,13.33,.9,[[run('Write the equation.',26,false,'8A93A0')]])]; /* v152 (Laurie): no boxes around the parts of the equation */
- const eq2=e=>e[1]==='−'?[Tx(0,5.4,13.33,.6,[NUMR(`${val(e)} + ${e[2]} ${EQ} ${e[0]}`,26)])]:[]; /* v149: take-away problems also show the parts building back to the number */
+ const eq2=e=>[]; /* v154 (Laurie): no second equation */
  /* bond: [top, left, right]; build = parts are the two numbers, ? on top; break = top is the start, left is taken, right is what is left */
  const bondV=(e,k,show)=>e[1]==='+'?[k>=3?(show?val(e):'?'):'',k>=1?e[0]:'',k>=2?e[2]:'']:[k>=1?e[0]:'',k>=2?e[2]:'',k>=3?(show?val(e):'?'):''];
  const bondAt=(v,hl,x)=>{const f=bondPic(v[0],v[1],v[2],.85);const p=f.p.map(o=>o.id==='bondc'+hl?{...o,fill:HY}:o);return mv(p,x==null?8.2:x,1.45)};
  const hlOf=(e,k)=>e[1]==='+'?[null,1,2,0][k]:[null,0,1,2][k];
- const frames=(e,k)=>{if(k<1)return [];const B=e[1]==='+',f=cfr(2,j=>B?(j<e[0]?{fill:RD,id:'cx'+j}:(k>=2&&j<e[0]+e[2])?{fill:YL,id:'cx'+j}:null):(j<e[0]?{fill:RD,id:'cx'+j,cross:k>=2&&j>=e[0]-e[2],xw:1}:null),.42);return mv(f.p,10.4,1.6)};
+ const frames=(e,k)=>{if(k<1)return [];const B=e[1]==='+',f=cfr(2,j=>B?(j<e[0]?{fill:RD,id:'cx'+j}:(k>=2&&j<e[0]+e[2])?{fill:YL,id:'cx'+j}:null):(j<e[0]?{fill:RD,id:'cx'+j,cross:k>=2&&j>=e[0]-e[2],xw:1}:null),.42);return mv(f.p,10.65,1.6)};
  const learnS=e=>e[1]==='+'?[`One part is ${e[0]}.`,`The other part is ${e[2]}.`,'What is the number?']:[`Start with ${e[0]}.`,`Take away ${e[2]}.`,'How much is left?'];
  const learnA=e=>e[1]==='+'?'The number is _.':'There are _ left.';
  const ops=mode==='both'?['build','break']:[mode];
  const r=D.read[ops[ops.length-1]];
  /* v150 (Laurie): no separate read-together story; the learning problem opens */
  const L=k=>[learnS(D.learn[k[0]][k[1]]),D.learn[k[0]][k[1]],learnA(D.learn[k[0]][k[1]]),true];
- const S=st=>[st.slice(0,3),st[3],st[4],false];
+ const S=st=>[st.slice(0,3),st[3],st[4],false,st[5]];
  const list=mode==='both'?[[L(['build',0]),'I do'],[S(D.break[0]),'We do'],[S(D.build[1]),'You do']] /* v150 (Laurie): 3 problems: learning I do, story We do, story You do */
   :[[L([mode,0]),'I do'],[S(D[mode][0]),'We do'],[S(D[mode][1]),'You do']];
- list.forEach(([[sent,e,tpl,learn],R_])=>{const kind=learn?'learning problem':'story',say=sent.join(' '),bx=learn?6.95:null,
+ list.forEach(([[sent,e,tpl,learn,em],R_])=>{const kind=learn?'learning problem':'story',say=sent.join(' '),bx=learn?6.95:null,
    sp=learn?(Rx=>[...Rx]):(Rx=>Rx);
-  const pic=(k,show)=>[...bondAt(bondV(e,k,show),show?hlOf(e,3):hlOf(e,k),bx),...(learn?frames(e,show?3:k):[])];
+  const pic=(k,show)=>[...bondAt(bondV(e,k,show),show?hlOf(e,3):hlOf(e,k),7.25),...frames(e,show?3:k)]; /* v154: ten frames on every problem */
+  /* v154 (Laurie): stories show pictures first, then the ten frame and number bond: objects in blocks of 10 (5 across, 2 down) */
+  const objs=k=>{if(k<1)return [];const B=e[1]==='+',N=B?(k>=2?e[0]+e[2]:e[0]):e[0],c=.66,p=[];
+   for(let j=0;j<N;j++){const blk=Math.floor(j/10),q=j%10,x=7.9+(q%5)*c,y=1.55+blk*(2*c*1.12+.35)+Math.floor(q/5)*c*1.12; /* blocks of 10 stacked */p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]]));
+    if(!B&&k>=2&&j>=e[0]-e[2])p.push(Ln(x+.06,y+.06,x+c-.06,y+c-.06,'000000',2),Ln(x+c-.06,y+.06,x+.06,y+c-.06,'000000',2))}
+   return p};
   act('context',d,{force:true,extra:[...storyX(sent),...pic(0),...answerX(tpl)],notes:`${R_}, ${kind}. Read it aloud: ${say}`,resp:R_==='I do'?'say':'say',cap:`${R_} ${kind}: hear it`});
-  [1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...pic(k),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k<3?'Where does the number go in the bond?':'What do we need to find? Put ? in the bond.'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} ${kind}: sentence ${k}`}));
+  if(!learn){[1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...objs(Math.min(k,2)),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k<3?'Show it with the pictures.':'What do we need to find?'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: sentence ${k}`}));
+   act('context',d,{force:true,extra:[...storyX(sent),...pic(3),...answerX(tpl)],notes:`${R_}. Show the story in the ten frames and the number bond. Where is the ? ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: ten frame and bond`})}
+  else [1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...pic(k),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k<3?'Where does the number go in the bond?':'What do we need to find? Put ? in the bond.'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} ${kind}: sentence ${k}`}));
   act('context',d,{force:true,extra:[...storyX(sent),...pic(3),...boxes(null),...answerX(tpl)],notes:R_==='I do'?`Write the equation in the boxes: ${e.join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_} ${kind}: write it`});
   act('context',d,{force:true,extra:[...storyX(sent),...pic(3,true),...boxes([e[0],e[1],e[2],null,val(e)]),...eq2(e),...answerX(tpl,val(e))],notes:`${e.join(' ')} ${EQ} ${val(e)}.${e[1]==='−'?` ${val(e)} + ${e[2]} ${EQ} ${e[0]}.`:''} Students check and fix. Read the answer sentence together.`,resp:'whiteboard',cap:`${R_}: ${e.join(' ')} ${EQ} ${val(e)}`})})}
 function cContext(d){if(!R9())return cContext_97.apply(this,arguments);if(state.n===11&&!T2())return rContext2(d);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
