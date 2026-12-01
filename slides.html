@@ -1091,11 +1091,11 @@ function rContext2(d){const n=state.n,D=CTX[n],EQ=T2()?'=':'is',mode=state.mode,
  const learnA=e=>e[1]==='+'?'The number is _.':'There are _ left.';
  const ops=mode==='both'?['build','break']:[mode];
  const r=D.read[ops[ops.length-1]];
- act('context',d,{force:true,extra:storyX(r),notes:`Read it together. Tell someone near you the numbers in the story. What do we do with them? You confirm. (${r[3].join(' ')} ${EQ} ${val(r[3])})`,resp:'talk',cap:'Read it together'});
+ /* v150 (Laurie): no separate read-together story; the learning problem opens */
  const L=k=>[learnS(D.learn[k[0]][k[1]]),D.learn[k[0]][k[1]],learnA(D.learn[k[0]][k[1]]),true];
  const S=st=>[st.slice(0,3),st[3],st[4],false];
- const list=mode==='both'?[[L(['build',0]),'I do'],[S(D.build[0]),'I do'],[L(['break',0]),'We do'],[S(D.break[1]),'We do'],[S(D.build[2]),'You do'],[S(D.break[2]),'You do']]
-  :[[L([mode,0]),'I do'],[S(D[mode][0]),'I do'],[L([mode,1]),'We do'],[S(D[mode][1]),'We do'],[S(D[mode][2]),'You do']];
+ const list=mode==='both'?[[L(['build',0]),'I do'],[S(D.break[0]),'We do'],[S(D.build[1]),'You do']] /* v150 (Laurie): 3 problems: learning I do, story We do, story You do */
+  :[[L([mode,0]),'I do'],[S(D[mode][0]),'We do'],[S(D[mode][1]),'You do']];
  list.forEach(([[sent,e,tpl,learn],R_])=>{const kind=learn?'learning problem':'story',say=sent.join(' '),bx=learn?3.6:null,
    sp=learn?(Rx=>[...Rx]):(Rx=>Rx);
   const pic=(k,show)=>[...bondAt(bondV(e,k,show),show?hlOf(e,3):hlOf(e,k),bx),...(learn?frames(e,show?3:k):[])];
