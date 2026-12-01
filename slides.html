@@ -773,7 +773,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  const m=G20?10:n-1,PLUS=sym?'+':'and',IS=sym?'=':'is',TAKE=sym?'−':'take away';
  const L=(t1,t2,sh)=>[...slotS(t1,{size:60,wordSize:36,green:false,show:sh||99},4.35,.9),...(t2?slotS(t2,{size:60,wordSize:36,green:false},5.5,.9):[])];
  const cf=(cnt,red)=>cfr(2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58),cf1=(cnt,red)=>cfr(m<=10?1:2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58); /* v110: the work with 10 uses one ten frame */
- const ways=[9,8,7,6,5].filter(a=>m-a>=1&&a>=m-a);
+ const ways=(m>=16?[10,9,8,7,6,5]:[9,8,7,6,5]).filter(a=>m-a>=1&&a>=m-a); /* v160: from 17 the 10 fact is one of the ways */
  const S2=(text,pc,t1,t2,notes,cap,resp,sh)=>act('structure',d,{...(text?{q:[text]}:{}),force:true,pc,pcBottom:4.15,extra:L(t1,t2,sh),notes,resp:resp||'choral',cap});
  /* v111 (Laurie): you do as a list, one line below the next, the ten frames on the left */
  const LIST=(lines,cur,notes,cap,full,X=0,PA=null)=>{ /* v133: PA = the red part of the line just answered */const R=(ln,i)=>ln.map(([t,num],k)=>run(t,num?40:28,!!num,i===cur&&k===ln.length-1&&t!=='___'?GR:NV)); /* v115: spacing rule */
@@ -901,8 +901,8 @@ function thumbs(yes,note){const sz=.72,p=[Im(W/2-sz/2,4.72,sz,sz,yes?'thumb_up':
    11: build and break 1 to 5. 12: 6 to 8. 13: 7 to 9. 14: 5 to 10. 15: 1 to 10. Grade 2's 20: 1 to 10.
    Build asks for the whole (a + b), break asks for the part left (w − t). One slide per fact; students say it, the teacher confirms. */
 /* v157 (Laurie): the revised pattern runs for Grade 1 11 to 15 */
-function G1R(){return R9()&&!T2()&&state.n>=11&&state.n<=15}
-const RP_SET={11:[1,5],12:[6,8],13:[7,9],14:[5,10],15:[1,10]};
+function G1R(){return R9()&&!T2()&&state.n>=11&&state.n<=20} /* v160: 11 to 20 */
+const RP_SET={11:[1,5],12:[6,8],13:[7,9],14:[5,10],15:[1,10],16:[1,10],17:[1,10],18:[1,10],19:[1,10],20:[1,10]}; /* v160 (Laurie): 16 to 20 continue 1 to 10 */
 function rpSet(){const n=state.n;if(T2())return n===20?[1,10]:null;return RP_SET[n]||null}
 function rRetrieval(d){const [lo,hi]=rpSet(),ops=state.mode==='both'?['build','break']:[state.mode],both=ops.length>1;
  const facts=op=>{const out=[];for(let w=Math.max(2,lo);w<=hi;w++)for(let k=1;k<=Math.floor(w/2);k++)out.push(op==='build'?[w-k,k]:[w,k]);return out};
@@ -946,7 +946,7 @@ function rStructReview(d){const n=state.n,G20=T2()&&n===20,m=G20?10:n-1,ops=stat
  const T=(a,b)=>[Tx(.7,4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,5.1,11.93,.7,[NUMR(b,34)])]:[])];
  for(const op of ops){const vb=op==='build'?'build':'break';
   act('review',d,{force:true,pc:cfr(2,j=>j<n?{fill:RD,id:'ro'+j}:null,.58),pcBottom:4.15,extra:T(`We learned to ${vb} ${n}.`,`Tell someone near you a way to ${vb} ${n}.`),notes:`Turn and talk: students tell a partner a way to ${vb} ${n}. Ask two or three to share.`,resp:'talk',cap:`Tell someone near you a way to ${vb} ${n}`});
-  if(op==='build'){const ws=[9,8,7,6,5],rnd=ws,fL=ws.map(a=>R_(BF(m,a,m-a))),fR=ws.map(a=>R_(BF(n,AR(a),n-AR(a))));
+  if(op==='build'){const ws=(m>=16?[10,9,8,7,6,5]:[9,8,7,6,5]).filter(a=>G20||m<15||a>=m-a),rnd=ws,fL=ws.map(a=>R_(BF(m,a,m-a))),fR=ws.map(a=>R_(BF(n,AR(a),n-AR(a))));
    const FL=a=>cfr(2,j=>j<m?{fill:j<a?RD:YL,id:'ra'+j}:null,.42);
    const FR=a=>G20?cfr(2,j=>j<10?{fill:RD,id:'rt'+j}:{fill:j-10<a?RD:YL,id:'rb'+(j-10)},.42):cfr(2,j=>j<n?{fill:j<a?RD:YL,id:'rb'+j}:null,.42);
    /* v136 (Laurie): asked in random order, but every row has its own place in the ordered list, so the pattern stays */
@@ -1100,19 +1100,47 @@ Object.assign(CTX,{
   build:[['There are 8 pigs in the mud.','7 more pigs run in.','How many pigs are in the mud now?',[8,'+',7],'There are _ pigs in the mud now.','🐖'],['You have 9 cards.','You get 6 more.','How many cards do you have now?',[9,'+',6],'You have _ cards now.','🃏']],
   break:[['There are 15 eggs in the box.','You use 6.','How many eggs are in the box now?',[15,'−',6],'There are _ eggs in the box now.','🥚'],['There are 15 ants on the hill.','7 walk away.','How many ants are on the hill now?',[15,'−',7],'There are _ ants on the hill now.','🐜']],
   both:{learn:[7,'+',8],stories:[['There are 15 donuts on the plate.','You eat 8.','How many donuts are on the plate now?',[15,'−',8],'There are _ donuts on the plate now.','🍩'],['There are 6 penguins on the ice.','9 more slide over.','How many penguins are on the ice now?',[6,'+',9],'There are _ penguins on the ice now.','🐧']]}}});
-function rContext2(d){const n=state.n,D=CTX[n],EQ=(T2()||state.n>=15)?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='CDEFC2',HY='FFF2C2';
+/* v160 (Laurie): Numbers in Context 16 to 20 (Grade 1). Missing parts start here: the learning problem and the We do story ask for a missing part, the You do story asks for the result. */
+Object.assign(CTX,{
+ 16:{read:{build:["You have 8 acorns.", "You find 8 more.", "How many acorns do you have now?", [8, "+", 8]],break:["There are 16 rolls in the basket.", "You eat 7.", "How many rolls are in the basket now?", [16, "−", 7]]},
+  learn:{build:[[9, "+", 7, "cu"]],break:[[16, "−", 7, "cu"]]},
+  build:[["There are 9 ladybugs on a leaf.", "Some more land. Now there are 16.", "How many more ladybugs landed?", [9, "+", 7, "cu"], "_ more ladybugs landed.", "🐞"],["You have 8 acorns.", "You find 8 more.", "How many acorns do you have now?", [8, "+", 8], "You have _ acorns now.", "🌰"]],
+  break:[["There are 16 chicks in the pen.", "Some walk out. Now there are 9.", "How many chicks walked out?", [16, "−", 7, "cu"], "_ chicks walked out.", "🐥"],["There are 16 rolls in the basket.", "You eat 7.", "How many rolls are in the basket now?", [16, "−", 7], "There are _ rolls in the basket now.", "🥐"]],
+  both:{learn:[9, "+", 7, "cu"],stories:[["There are 16 mice in the barn.", "Some run away. Now there are 8.", "How many mice ran away?", [16, "−", 8, "cu"], "_ mice ran away.", "🐭"],["There are 9 sheep on the hill.", "7 more come.", "How many sheep are on the hill now?", [9, "+", 7], "There are _ sheep on the hill now.", "🐑"]]}},
+ 17:{read:{build:["You have 8 peaches.", "You pick 9 more.", "How many peaches do you have now?", [8, "+", 9]],break:["There are 17 tomatoes in the garden.", "You pick 8.", "How many tomatoes are in the garden now?", [17, "−", 8]]},
+  learn:{build:[[9, "+", 8, "cu"]],break:[[17, "−", 8, "cu"]]},
+  build:[["There are 9 squirrels in the tree.", "Some more climb up. Now there are 17.", "How many more squirrels climbed up?", [9, "+", 8, "cu"], "_ more squirrels climbed up.", "🐿️"],["You have 8 peaches.", "You pick 9 more.", "How many peaches do you have now?", [8, "+", 9], "You have _ peaches now.", "🍑"]],
+  break:[["There are 17 bells on the tree.", "You take some. Now there are 9.", "How many bells did you take?", [17, "−", 8, "cu"], "You took _ bells.", "🔔"],["There are 17 tomatoes in the garden.", "You pick 8.", "How many tomatoes are in the garden now?", [17, "−", 8], "There are _ tomatoes in the garden now.", "🍅"]],
+  both:{learn:[8, "+", 9, "cu"],stories:[["There are 17 crabs on the sand.", "Some walk into the sea. Now there are 9.", "How many crabs walked into the sea?", [17, "−", 8, "cu"], "_ crabs walked into the sea.", "🦀"],["There are 9 goats in the yard.", "8 more come in.", "How many goats are in the yard now?", [9, "+", 8], "There are _ goats in the yard now.", "🐐"]]}},
+ 18:{read:{build:["You have 10 coins.", "You find 8 more.", "How many coins do you have now?", [10, "+", 8]],break:["There are 18 onions in the bag.", "You use 8.", "How many onions are in the bag now?", [18, "−", 8]]},
+  learn:{build:[[9, "+", 9, "cu"]],break:[[18, "−", 9, "cu"]]},
+  build:[["There are 9 horses in the field.", "Some more run in. Now there are 18.", "How many more horses ran in?", [9, "+", 9, "cu"], "_ more horses ran in.", "🐴"],["You have 10 coins.", "You find 8 more.", "How many coins do you have now?", [10, "+", 8], "You have _ coins now.", "🪙"]],
+  break:[["There are 18 seals on the rocks.", "Some swim away. Now there are 9.", "How many seals swam away?", [18, "−", 9, "cu"], "_ seals swam away.", "🦭"],["There are 18 onions in the bag.", "You use 8.", "How many onions are in the bag now?", [18, "−", 8], "There are _ onions in the bag now.", "🧅"]],
+  both:{learn:[9, "+", 9, "cu"],stories:[["There are 18 bats in the cave.", "Some fly out. Now there are 9.", "How many bats flew out?", [18, "−", 9, "cu"], "_ bats flew out.", "🦇"],["There are 10 cats on the porch.", "8 more come.", "How many cats are on the porch now?", [10, "+", 8], "There are _ cats on the porch now.", "🐱"]]}},
+ 19:{read:{build:["You have 10 pretzels.", "You get 9 more.", "How many pretzels do you have now?", [10, "+", 9]],break:["There are 19 potatoes in the sack.", "You use 9.", "How many potatoes are in the sack now?", [19, "−", 9]]},
+  learn:{build:[[10, "+", 9, "cu"]],break:[[19, "−", 9, "cu"]]},
+  build:[["There are 10 dogs at the park.", "Some more come. Now there are 19.", "How many more dogs came?", [10, "+", 9, "cu"], "_ more dogs came.", "🐶"],["You have 10 pretzels.", "You get 9 more.", "How many pretzels do you have now?", [10, "+", 9], "You have _ pretzels now.", "🥨"]],
+  break:[["There are 19 beetles on the log.", "Some crawl away. Now there are 10.", "How many beetles crawled away?", [19, "−", 9, "cu"], "_ beetles crawled away.", "🪲"],["There are 19 potatoes in the sack.", "You use 9.", "How many potatoes are in the sack now?", [19, "−", 9], "There are _ potatoes in the sack now.", "🥔"]],
+  both:{learn:[10, "+", 9, "cu"],stories:[["There are 19 parrots in the tree.", "Some fly away. Now there are 10.", "How many parrots flew away?", [19, "−", 9, "cu"], "_ parrots flew away.", "🦜"],["There are 10 flowers in the pot.", "9 more grow.", "How many flowers are in the pot now?", [10, "+", 9], "There are _ flowers in the pot now.", "🌼"]]}},
+ g20:{read:{build:["You have 10 blueberries.", "You pick 10 more.", "How many blueberries do you have now?", [10, "+", 10]],break:["There are 20 nuts in the bowl.", "You eat 10.", "How many nuts are in the bowl now?", [20, "−", 10]]},
+  learn:{build:[[10, "+", 10, "cu"]],break:[[20, "−", 10, "cu"]]},
+  build:[["There are 10 trucks in the lot.", "Some more drive in. Now there are 20.", "How many more trucks drove in?", [10, "+", 10, "cu"], "_ more trucks drove in.", "🚚"],["You have 10 blueberries.", "You pick 10 more.", "How many blueberries do you have now?", [10, "+", 10], "You have _ blueberries now.", "🫐"]],
+  break:[["There are 20 whales in the sea.", "Some swim away. Now there are 10.", "How many whales swam away?", [20, "−", 10, "cu"], "_ whales swam away.", "🐳"],["There are 20 nuts in the bowl.", "You eat 10.", "How many nuts are in the bowl now?", [20, "−", 10], "There are _ nuts in the bowl now.", "🥜"]],
+  both:{learn:[10, "+", 10, "cu"],stories:[["There are 20 buses at the school.", "Some drive away. Now there are 10.", "How many buses drove away?", [20, "−", 10, "cu"], "_ buses drove away.", "🚌"],["There are 10 dolphins in the bay.", "10 more swim over.", "How many dolphins are in the bay now?", [10, "+", 10], "There are _ dolphins in the bay now.", "🐬"]]}}});
+function rContext2(d){const n=state.n,D=(!T2()&&n===20)?CTX.g20:CTX[n],EQ=(T2()||state.n>=15)?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='CDEFC2',HY='FFF2C2';
  const lineW=t=>.25+t.length*.165;
  const storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.75,1.75+k*.62+.03,lineW(t),.46,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.85,1.75+k*.62,6.2,.5,[NUMR(t,22)],{align:'l'})]); /* v149: the sentence being read is highlighted light green */
  const answerX=(tpl,v)=>{const [p0,p1]=tpl.split('_');if(v==null)return [Tx(.7,6.4,11.93,.6,[[run(p0,24,false,NV),run('____',24,false,NV),run(p1,24,false,NV)]])];const L=(p0+v+p1).length*.205+.5;return [Rc(.7+11.93/2-L/2,6.3,L,.75,{fill:HG,line:HG,lw:0,r:.06}),Tx(.7,6.3,11.93,.75,[[run(p0,30,false,NV),run(String(v),34,true,GR),run(p1,30,false,NV)]])]}; /* check: answer sentence larger and highlighted */ /* v149: answer sentence frame from the start, blank until the check */
  const boxes=v=>v?[Tx(0,5.2,13.33,.9,[NUMR(`${v[0]} ${v[1]} ${v[2]} ${EQ} ${v[4]}`,28)])]:[Tx(0,5.2,13.33,.9,[[run('Write the equation.',26,false,'8A93A0')]])]; /* v152 (Laurie): no boxes around the parts of the equation */
  const eq2=e=>[]; /* v154 (Laurie): no second equation */
  /* bond: [top, left, right]; build = parts are the two numbers, ? on top; break = top is the start, left is taken, right is what is left */
- const bondV=(e,k,show)=>e[1]==='+'?[k>=3?(show?val(e):'?'):'',k>=1?e[0]:'',k>=2?e[2]:'']:[k>=1?e[0]:'',k>=2?e[2]:'',k>=3?(show?val(e):'?'):''];
+ const CU=e=>e[3]==='cu',ans=e=>CU(e)?e[2]:val(e); /* v160 (Laurie): from 16, missing parts (change unknown): 9 + ? = 16, 16 − ? = 9 */
+ const bondV=(e,k,show)=>CU(e)?(e[1]==='+'?[k>=2?val(e):'',k>=1?e[0]:'',k>=3?(show?e[2]:'?'):'']:[k>=1?e[0]:'',k>=3?(show?e[2]:'?'):'',k>=2?val(e):'']):e[1]==='+'?[k>=3?(show?val(e):'?'):'',k>=1?e[0]:'',k>=2?e[2]:'']:[k>=1?e[0]:'',k>=2?e[2]:'',k>=3?(show?val(e):'?'):''];
  const bondAt=(v,hl,x)=>{const f=bondPic(v[0],v[1],v[2],.72);const p=f.p.map(o=>o.id==='bondc'+hl?{...o,fill:HY}:o);return mv(p,10.0,1.4)};
- const hlOf=(e,k)=>e[1]==='+'?[null,1,2,0][k]:[null,0,1,2][k];
+ const hlOf=(e,k)=>CU(e)?(e[1]==='+'?[null,1,0,2][k]:[null,0,2,1][k]):e[1]==='+'?[null,1,2,0][k]:[null,0,1,2][k];
  const frames=(e,k)=>{if(k<1)return [];const B=e[1]==='+',f=cfr(2,j=>B?(j<e[0]?{fill:RD,id:'cx'+j}:(k>=2&&j<e[0]+e[2])?{fill:YL,id:'cx'+j}:null):(j<e[0]?{fill:RD,id:'cx'+j,cross:k>=2&&j>=e[0]-e[2],xw:1}:null),.36);return mv(f.p,10.3,3.65)};
- const learnS=e=>e[1]==='+'?[`One part is ${e[0]}.`,`The other part is ${e[2]}.`,'What is the number?']:[`Start with ${e[0]}.`,`Take away ${e[2]}.`,'How much is left?'];
- const learnA=e=>e[1]==='+'?'The number is _.':'There are _ left.';
+ const learnS=e=>CU(e)?(e[1]==='+'?[`One part is ${e[0]}.`,`The number is ${val(e)}.`,'What is the other part?']:[`Start with ${e[0]}.`,`Take some away. ${val(e)} are left.`,'How many were taken away?']):e[1]==='+'?[`One part is ${e[0]}.`,`The other part is ${e[2]}.`,'What is the number?']:[`Start with ${e[0]}.`,`Take away ${e[2]}.`,'How much is left?'];
+ const learnA=e=>CU(e)?(e[1]==='+'?'The other part is _.':'_ were taken away.'):e[1]==='+'?'The number is _.':'There are _ left.';
  const ops=mode==='both'?['build','break']:[mode];
  const r=D.read[ops[ops.length-1]];
  /* v150 (Laurie): no separate read-together story; the learning problem opens */
@@ -1138,8 +1166,8 @@ function rContext2(d){const n=state.n,D=CTX[n],EQ=(T2()||state.n>=15)?'=':'is',m
   if(!learn){[1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...objs(Math.min(k,2)),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k<3?'Show it with the pictures.':'What do we need to find?'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: sentence ${k}`}));
    act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3),...answerX(tpl)],notes:`${R_}. Show the story in the ten frames and the number bond. Where is the ? ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: ten frame and bond`})}
   else [1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...pic(k),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k<3?'Where does the number go in the bond?':'What do we need to find? Put ? in the bond.'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} ${kind}: sentence ${k}`}));
-  act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3),...boxes(null),...answerX(tpl)],notes:R_==='I do'?`Write the equation in the boxes: ${e.join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_} ${kind}: write it`});
-  act('context',d,{force:true,extra:[...storyX(sent,2),...keep(),...pic(3,true),...boxes([e[0],e[1],e[2],null,val(e)]),...eq2(e),...answerX(tpl,val(e))],notes:`${e.join(' ')} ${EQ} ${val(e)}.${e[1]==='−'?` ${val(e)} + ${e[2]} ${EQ} ${e[0]}.`:''} Students check and fix. Read the answer sentence together.`,resp:'whiteboard',cap:`${R_}: ${e.join(' ')} ${EQ} ${val(e)}`})})}
+  act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3),...boxes(null),...answerX(tpl)],notes:R_==='I do'?`Write the equation in the boxes: ${e.slice(0,3).join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_} ${kind}: write it`});
+  act('context',d,{force:true,extra:[...storyX(sent,2),...keep(),...pic(3,true),...boxes([e[0],e[1],e[2],null,val(e)]),...eq2(e),...answerX(tpl,ans(e))],notes:`${e.slice(0,3).join(' ')} ${EQ} ${val(e)}.${e[1]==='−'?` ${val(e)} + ${e[2]} ${EQ} ${e[0]}.`:''} Students check and fix. Read the answer sentence together.`,resp:'whiteboard',cap:`${R_}: ${e.slice(0,3).join(' ')} ${EQ} ${val(e)}`})})}
 function cContext(d){if(!R9())return cContext_97.apply(this,arguments);if(G1R())return rContext2(d);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
  const small5=P&&n<=5,top=P&&n<=3?3:small5?5:Math.max(2,n),brk=mode==='break',both=mode==='both';
  const objs=pickObjects(14,n*7+(mode==='break'?29:both?53:3)+state.seed*31,(d-1)*14);let oi=0;const nextObj=()=>objs[(oi++)%objs.length];
@@ -1392,12 +1420,12 @@ const LOS={11:{
 function losGen(n,op,k){const r=rng(n*97+(op==='break'?31:7)+k*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
  const pool=[...Array(9).keys()].map(i=>n-5+i).filter(v=>v!==n&&v>=4);const vals=mix(pool,n*13+k*7+(op==='break'?3:0)).slice(0,5);
  const expr=v=>{if(op==='break'){const t=ri(1,5);return ['e',`${v+t} − ${t}`,v]}const lo=Math.ceil(v/2),hi=Math.max(lo,Math.min(9,v-1));let a=ri(lo,hi);if(a<=0||a>=v)a=v-1;return ['e',`${a} + ${v-a}`,v] /* parts up to 9: the facts students are learning, never 10 and some more */};
- const bond=v=>{const a=Math.ceil(v/2)+ri(0,2),b=v-a;return b>0?['b',v,a,b]:['b',v,v-1,1]};
+ const bond=v=>{let a=Math.min(10,Math.ceil(v/2)+ri(0,2));if(v-a>10)a=v-10;const b=v-a;return b>0?['b',v,a,b]:['b',v,v-1,1]}; /* parts up to 10 */
  const frm=v=>['f',v,v>10?10:v];
  const kinds=mix(['e','e','f','b','e','f'],n*5+k+(op==='break'?11:0));
  const ans=expr(n),cards=vals.map((v,i)=>kinds[i]==='e'?expr(v):kinds[i]==='f'?frm(v):bond(v));
  const at=ri(0,5);cards.splice(at,0,ans);return {cards,nums:mix(vals,n*3+k+1)}}
-function rPlayLOS(d){const n=state.n,D=LOS[n],EQ=(T2()||state.n>=15)?'=':'is',HG='CDEFC2',mode=state.mode;
+function rPlayLOS(d){const n=state.n,D=(T2()||n===11)?LOS[n]:null,EQ=(T2()||state.n>=15)?'=':'is',HG='CDEFC2',mode=state.mode;
  const sets=D?(mode==='both'?[D.build[0],D.break[0]]:D[mode]):(mode==='both'?[losGen(n,'build',0),losGen(n,'break',0)]:[losGen(n,mode,0),losGen(n,mode,1)]);
  const valOf=c=>c[0]==='e'?c[2]:c[1];
  const X0=5.48,Y0=1.55,CW=2.4,CH=2.05,GX=.16,GY=.92;
