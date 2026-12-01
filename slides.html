@@ -1079,8 +1079,7 @@ function rContext2(d){const n=state.n,D=CTX[n],EQ=T2()?'=':'is',mode=state.mode,
  const lineW=t=>.25+t.length*.18;
  const storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.7+11.93/2-lineW(t)/2,1.25+k*.48+.02,lineW(t),.44,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.7,1.25+k*.48,11.93,.46,[NUMR(t,24)])]); /* v149: the sentence being read is highlighted light green */
  const answerX=(tpl,v)=>{const [p0,p1]=tpl.split('_');return [Tx(.7,6.85,11.93,.5,[[run(p0,24,false,NV),run(v==null?'____':String(v),v==null?24:27,v!=null,v==null?NV:GR),run(p1,24,false,NV)]])]}; /* v149: answer sentence frame from the start, blank until the check */
- const boxes=v=>{const ws=[1.25,.75,1.25,.75,1.25],gap=.22,tot=ws.reduce((a,b)=>a+b)+4*gap;let x=(13.33-tot)/2;const y=5.45,h=.72,p=[];
-  ws.forEach((w,i)=>{if(i===3)p.push(Tx(x,y,w,h,[[run(EQ,34,false,NV)]]));else{p.push(Rc(x,y,w,h,{fill:WH,line:NV,lw:2,r:.08}));if(v&&v[i]!=null)p.push(Tx(x,y,w,h,[[run(v[i],38,true,i===4?GR:NV)]]))}x+=w+gap});return p};
+ const boxes=v=>v?[Tx(0,5.35,13.33,.85,[NUMR(`${v[0]} ${v[1]} ${v[2]} ${EQ} ${v[4]}`,40)])]:[Tx(0,5.35,13.33,.85,[[run('Write the equation.',26,false,'8A93A0')]])]; /* v152 (Laurie): no boxes around the parts of the equation */
  const eq2=e=>e[1]==='−'?[Tx(0,6.3,13.33,.45,[NUMR(`${val(e)} + ${e[2]} ${EQ} ${e[0]}`,26)])]:[]; /* v149: take-away problems also show the parts building back to the number */
  /* bond: [top, left, right]; build = parts are the two numbers, ? on top; break = top is the start, left is taken, right is what is left */
  const bondV=(e,k,show)=>e[1]==='+'?[k>=3?(show?val(e):'?'):'',k>=1?e[0]:'',k>=2?e[2]:'']:[k>=1?e[0]:'',k>=2?e[2]:'',k>=3?(show?val(e):'?'):''];
