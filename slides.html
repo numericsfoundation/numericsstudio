@@ -2220,7 +2220,7 @@ const BLU='3A7CC1';
 function splitSets(fL,fR,L,R,fullL,fullR){const p=[],mid=13.33/2,top=1.4,bottom=6.45;p.push(Ln(mid,top,mid,bottom-.1,'C9CED4',1.5));
  const n=Math.max(fullL.length,fullR.length),fh=Math.max(fL.h,fR.h),gap=.3,lh=Math.min(.6,(bottom-top-fh-gap)/n),listH=n*lh,y0=top+Math.max(0,(bottom-top-fh-gap-listH)/2);
  [[fL,L,fullL,mid/2],[fR,R,fullR,mid+mid/2]].forEach(([f,ls,full,cx])=>{p.push(...mv(f.p,cx-f.w/2,y0));const w=Math.max(...full.map(ln=>ln.reduce((a,r)=>a+runW(r),0)))+.2;
-  ls.forEach((ln,i)=>{if(ln)p.push(Tx(cx-w/2,y0+fh+gap+i*lh,w,lh,[ln],{align:'l'}))})});return p}
+  ls.forEach((ln,i)=>{if(ln)p.push(Tx(cx-3,y0+fh+gap+i*lh,6,lh,[ln],{align:'c'}))})});return p} /* v139 (Laurie): each line centred under its frames */
 const SP={W:13.33,margin:.8,gap:.7,underTitle:.45,titleBottom:2.05,topNoTitle:1.3,bottom:6.45,lh:.82};
 const runW=r=>[...r.s].reduce((w,ch)=>w+(ch===' '?.28:/[0-9]/.test(ch)?(r.b?.6:.55):/[A-Z]/.test(ch)?.68:.5),0)*r.pt/72;
 function frameList(fp,lines,full,o={}){ /* fp = pic (p,w,h); lines/full = arrays of run arrays */
