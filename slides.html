@@ -687,7 +687,7 @@ function tagFor(sec){const n=typeof T2==='function'&&T2()&&state.n<100?`${state.
  const verb=both?'Build and break':brk?'Break':'Build';
  const PT=P||T2();
  return {numerosity:PT?'See it. Say the number.':'See 10 and more.',group:'See the parts. Tell the whole.',visual:'Picture the other part.',
-  structure:state.rev?(brk?`Break ${RANGE()} apart.`:`The parts of ${RANGE()}.`):PT?(brk?`Break ${n} apart.`:`The parts of ${n}.`):`10 and ${n-10} more is ${n}.`,transform:T2()?(both?'Bundle and unbundle tens.':brk?'Unbundle tens.':'Bundle tens.'):`${verb} ${state.rev?RANGE():n} in different ways.`,
+  structure:state.rev?(brk?`Break ${RANGE()} apart.`:`The parts of ${RANGE()}.`):PT?(brk?`Break ${n} apart.`:`The parts of ${n}.`):`10 and ${n-10} more is ${n}.`,transform:R9()&&(state.n===20||!T2())?'Write the expression.':T2()?(both?'Bundle and unbundle tens.':brk?'Unbundle tens.':'Bundle tens.'):`${verb} ${state.rev?RANGE():n} in different ways.`,
   retrieval:'Remember it. Say it.',review:brk?`Remember how ${state.rev?RANGE():n} breaks apart.`:`Remember the parts of ${state.rev?RANGE():n}.`,
   neighbours:'Where numbers live: on the path and in the frame.',context:'Stories, missing numbers and comparing.',
   play:PT?`Riddles with ${n}.`:'Riddles and games with 10 and more.'}[sec]}
@@ -775,15 +775,15 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  const ways=[9,8,7,6,5].filter(a=>m-a>=1&&a>=m-a);
  const S2=(text,pc,t1,t2,notes,cap,resp,sh)=>act('structure',d,{...(text?{q:[text]}:{}),force:true,pc,pcBottom:4.15,extra:L(t1,t2,sh),notes,resp:resp||'choral',cap});
  /* v111 (Laurie): you do as a list, one line below the next, the ten frames on the left */
- const LIST=(lines,cur,notes,cap,full,X=0)=>{const R=(ln,i)=>ln.map(([t,num],k)=>run(t,num?40:28,!!num,i===cur&&k===ln.length-1&&t!=='___'?GR:NV)); /* v115: spacing rule */
-  act('structure',d,{force:true,extra:frameList((f=>{const k=Math.min(1,(4.15-1.45)/f.h);return pic(mv(f.p,0,0,k),f.w*k,f.h*k)})(cfr(2,j=>j<n?{fill:j<10?RD:YL,id:'ct'+j,cross:j>=n-X,xw:1}:null,.58)),lines.map(R),(full||lines).map(R)),notes,resp:'whiteboard',cap})}; /* v123 (Laurie): structure has writing too: students move their counters and print the missing part */
+ const LIST=(lines,cur,notes,cap,full,X=0,PA=null)=>{ /* v133: PA = the red part of the line just answered */const R=(ln,i)=>ln.map(([t,num],k)=>run(t,num?40:28,!!num,i===cur&&k===ln.length-1&&t!=='___'?GR:NV)); /* v115: spacing rule */
+  act('structure',d,{force:true,extra:frameList((f=>{const k=Math.min(1,(4.15-1.45)/f.h);return pic(mv(f.p,0,0,k),f.w*k,f.h*k)})(cfr(2,j=>j<n?{fill:PA!=null&&j>=PA?YL:RD,id:'ct'+j,cross:j>=n-X,xw:1}:null,.58)),lines.map(R),(full||lines).map(R)),notes,resp:'whiteboard',cap})}; /* v123 (Laurie): structure has writing too: students move their counters and print the missing part */
  const tk=(t,ans)=>G20?KF(n,t,ans):[[String(n),1],[sym?' − ':' take away ',0],[String(t),1],[sym?' = ':' is ',0],[ans==null?'___':String(ans),1]],bl=(a,ans)=>G20?BF(n,a,ans):[[String(n),1],[sym?' = ':' is ',0],[String(a),1],[sym?' + ':' and ',0],[ans==null?'___':String(ans),1]];
  const intro=()=>{ /* v111 (Laurie): one representation and one size: counters in two ten frames, frames at the top, text below */
   const C=.58,FW=2*(2*C)+.5,FH=5*C,T=(a,b)=>[Tx(.7,4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,5.1,11.93,.7,[NUMR(b,34)])]:[])]; /* v121: numerals bold, words regular */
   const loose=(()=>{const r=rng(n*31+7),spots=mix([...Array(24).keys()],n*31+7).slice(0,n);return spots.map(sp=>[(sp%6)*(FW/6)+(r()-.5)*.1,Math.floor(sp/6)*(FH/4)+(r()-.5)*.1])})();
   const lc=(mode)=>{const p=[];if(mode!=='loose')for(let f=0;f<2;f++)for(let c=0;c<10;c++)p.push(Rc(f*(2*C+.5)+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
    for(let j=0;j<n;j++){let x,y;const inF=mode!=='loose';if(inF){const f=Math.floor(j/10),c=j%10;x=f*(2*C+.5)+(c%2)*C;y=Math.floor(c/2)*C}else{[x,y]=loose[j];}
-    p.push(...token(x,y,C,{fill:mode==='frames'?(j<10?RD:YL):RD,id:'lc'+j,cube:1}))}return pic(p,FW,FH)}; /* v124: cubes */
+    p.push(...token(x,y,C,{fill:mode==='frames'?(j<10?RD:YL):RD,id:'lc'+j}))}return pic(p,FW,FH)}; /* v133: counters again */
   const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:4.15,extra:T(t1,t2),notes,resp:resp||'echo',cap});
   A(cfr(2,j=>j<10?{fill:RD,id:'lc'+j}:null,C),'We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`,`Connect: we know 10. Today we learn ${n}.`,'We know 10');
   A(lc('loose'),'How many?',null,'Show the loose counters. Ask: How many? We can fill a ten frame to find out.','How many?');
@@ -791,7 +791,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
   A(lc('frames'),sym?`10 + ${k} = ${n}`:`10 and ${k} more is ${n}.`,null,`10 and ${k} more is ${n}. Students say it with you.`,`10 and ${k} more is ${n}`); /* v113 (Laurie): parts first after filling the frame, then the formation line */
   A(lc('frames'),G20?`${n} is ${pvName(n)}.`:sym?`${n} = 10 + ${k}`:`${n} is 10 and ${k}.`,G20?null:`${n} is ${pvName(n)}.`,`${n} is 10 and ${k}. ${n} is ${pvName(n)}. Students say it with you.`,`${n} is 10 and ${k}`)
   /* v114 (Laurie): formation is an action: students move counters to show the number on their ten frame boards, then write it */
-  A(cfr(2,()=>null,C),`Show ${n} with your cubes.`,G20?`Write 10 + ${k} = ${n} under it.`:`Write 10 and ${k} under it.`,`Students fill one ten frame with red counters and put ${k} more in the next frame${k>1?' with yellow counters':' with a yellow counter'}. They write 10 and ${k} under it. You check the boards.`,`Formation: show ${n}`,'whiteboard')};
+  A(cfr(2,()=>null,C),`Show ${n} with your counters.`,G20?`Write 10 + ${k} = ${n} under it.`:`Write 10 and ${k} under it.`,`Students fill one ten frame with red counters and put ${k} more in the next frame${k>1?' with yellow counters':' with a yellow counter'}. They write 10 and ${k} under it. You check the boards.`,`Formation: show ${n}`,'whiteboard')};
 
  /* v112 (Laurie): for 11 the intro is one review slide that builds: the ten frame on the left changes, the list of the ways to build (or break) 10 on the right fills in, the newest line green */
  const REVIEW10=op=>{const items=op==='build'?[9,8,7,6,5]:[1,2,3,4,5];items.forEach((v,k)=>{ /* v115: spacing rule */
@@ -820,11 +820,12 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
     const R_=(t,cur)=>t.map(([x,num])=>run(x,num?34:26,!!num,cur?GR:NV)),fL=ws.map(a=>R_(tok(m,a,m-a))),AR=a=>G20?a+10:a,fR=ws.map(a=>R_(tok(n,AR(a),n-AR(a))));
     const F=(tot,a,pre)=>cfr(2,j=>j<tot?{fill:j<a?RD:YL,id:pre+j}:null,.42);
     ws.forEach((a,i)=>{const I=i<h,Rl=I?'I do':'We do',L=()=>ws.slice(0,i+1).map((x,jj)=>R_(tok(m,x,m-x),jj===i)),Rd=()=>ws.slice(0,i).map(x=>R_(tok(n,AR(x),n-AR(x))));
-     const sl=(totR,R,notes,cap)=>act('structure',d,{force:true,extra:splitSets(F(m,a,'ba'),F(totR,totR===n?AR(a):a,'bb'),L(),R,fL,fR),notes,resp:'choral',cap});
+     const F20=(full,a)=>cfr(2,j=>j<10?(full?{fill:RD,id:'bt'+j}:null):{fill:j-10<a?RD:YL,id:'bb'+(j-10)},.42); /* v133 (Laurie): 20 side: the 10 fact sits in the second frame, then ten more fill the first */
+     const sl=(totR,R,notes,cap)=>act('structure',d,{force:true,extra:splitSets(F(m,a,'ba'),G20?F20(totR===n,a):F(totR,totR===n?AR(a):a,'bb'),L(),R,fL,fR),notes,resp:'choral',cap});
      sl(m,Rd(),I?`I do. ${m} is ${a} and ${m-a}.`:`We do. Say it together: ${m} is ${a} and ${m-a}.`,`${Rl}: ${m} is ${a} and ${m-a}`);
-     {const A2=AR(a),more=G20?'Ten more cubes':'One more cube';sl(n,[...Rd(),R_(tok(n,A2,null),1)],I?`${more}. Ask: so ${n} is ${A2} and what?`:`${more}. Ask: so ${n} is ${A2} and what? Students say it together.`,`${Rl}: so ${n} is ${A2} and ?`);
+     {const A2=AR(a),more=G20?'Ten more counters':'One more counter';sl(n,[...Rd(),R_(tok(n,A2,null),1)],I?`${more}. Ask: so ${n} is ${A2} and what?`:`${more}. Ask: so ${n} is ${A2} and what? Students say it together.`,`${Rl}: so ${n} is ${A2} and ?`);
      sl(n,[...Rd(),R_(tok(n,A2,n-A2),1)],I?`So ${n} is ${A2} and ${n-A2}.`:`Yes. ${n} is ${A2} and ${n-A2}.`,`${Rl}: so ${n} is ${A2} and ${n-A2}`)}})}
-   {const as=G20?[19,18,17,16,15]:[10,9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students move their counters and print the missing part: ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`,as.map(x=>bl(x,n-x))))} /* v119: the first line is blank too */
+   {const as=G20?[19,18,17,16,15]:[10,9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students move their counters and print the missing part: ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`,as.map(x=>bl(x,n-x)),0,i>0?as[i-1]:null))} /* v119: the first line is blank too */
    /* v116 (Laurie): encode moved to Transforming */
  }else{
    /* v122 (Laurie): break on one split slide: 10 (blue, known) on the left, 11 (red, developing) on the right, a line between.
@@ -2119,7 +2120,7 @@ function tPlayT_97(d){const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1
   Q(hcat([fr(N),area(true,hid)],.7),steps,{ans:`${rest?`${toTen} and ${rest} make ${hid}. `:''}${hid} ${hid===1?'is':'are'} ${where}.`,notes:`${LA}. ${hid} ${hid===1?'is':'are'} ${where}.`,cap:`${hid} hiding`})})}
 /* ===== end of the v97 copies ===== */
 /* ===== v102 (Laurie, UFLI): revised-lesson components. Drills are fast and cumulative, one slide per item; the teacher confirms or corrects (no answer slides). ===== */
-function cfr(F,fn,C=.56){const p=[],gap=.5;for(let f=0;f<F;f++)for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C,y=Math.floor(c/2)*C;p.push(Rc(x,y,C,C,{fill:WH,line:NV,lw:1.4}));let t=fn(f*10+c);if(t&&R9()&&t.fill&&!t.emoji)t={...t,cube:1}; /* v124 (Laurie): revised lessons fill the frames with cubes */if(t)p.push(...token(x,y,C,t))}return pic(p,F*2*C+(F-1)*gap,5*C)}
+function cfr(F,fn,C=.56){const p=[],gap=.5;for(let f=0;f<F;f++)for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C,y=Math.floor(c/2)*C;p.push(Rc(x,y,C,C,{fill:WH,line:NV,lw:1.4}));let t=fn(f*10+c);/* v133 (Laurie): back to counters (cubes can't show the parts inside the number) */if(t)p.push(...token(x,y,C,t))}return pic(p,F*2*C+(F-1)*gap,5*C)}
 function revTaught(){const G2=T2(),n=state.n;return G2?upto(11,20):[...upto(1,10),...upto(11,n)]}
 function rNumerosity(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,8,n*17+3);
  vals.forEach((v,i)=>act('numerosity',d,{q:["What's the number?"],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null),notes:i===0?`Quick look: show for a moment, students say how many together. You confirm or correct. (${v})`:`How many? (${v})`,resp:'choral',cap:`How many? ${v}`}))}
@@ -2135,8 +2136,8 @@ function rTransform(d){const n=state.n,k=n-10,C=.62,mode=state.mode;
  /* v116 (Laurie): Transforming is the encoding (UFLI spelling). The teacher says it in words, students move their counters and write the expression,
     then the next slide shows the counters moved and the expression. Structure says or prints the missing part; Transforming writes the expression. */
  const fr=(red,yel)=>cfr(2,j=>j<red+yel?{fill:j<red?RD:YL,id:'ctr'+j}:null,C); /* counters keep their ids so a move or a take-away animates */
- const left=(v,t=0)=>cfr(2,j=>j<v?{fill:j<10?RD:YL,id:'ctr'+j,cross:j>=v-t,xw:1}:null,C); /* v126 (Laurie): the frame stays full, the taken cubes are X'd */
- act('transform',d,{q:[NUMR(`The number is ${n}.`,32)],force:true,pc:fr(10,k),notes:`The number is ${n}. Students build it with their counters.`,resp:'choral',cap:`The number is ${n}`});
+ const left=(v,t=0)=>cfr(2,j=>j<v?{fill:RD,id:'ctr'+j,cross:j>=v-t,xw:1}:null,C); /* v133 (Laurie): a number on its own is one colour; parts are two */ /* v126 (Laurie): the frame stays full, the taken cubes are X'd */
+ act('transform',d,{q:[NUMR(`The number is ${n}.`,32)],force:true,pc:fr(n,0),notes:`The number is ${n}. Students build it with their counters.`,resp:'choral',cap:`The number is ${n}`});
  /* v119 (Laurie): I do, we do, you do, like UFLI spelling. I do: you say it, move the counters and write the expression. We do: students write it with you, step by step.
     You do: they write it on their own. Between them every fact is covered once. */
  /* v129 (Laurie): in order first (take away 0, 1, 2, 3, 4, 5; use 10, 9, 8, 7, 6), then a random set. The first is I do, the second we do, the rest you do. */
@@ -2149,8 +2150,8 @@ function rTransform(d){const n=state.n,k=n-10,C=.62,mode=state.mode;
     Then random: the expression, students write the numeral, the next slide confirms. */
  const IC=r=>r==='I do'?'echo':'whiteboard';
  const doB=(b,r)=>{const [Q,a]=BU(b),e=`${a} + ${b}`;
-  act('transform',d,{q:Q,force:true,pc:fr(a,0),notes:`${say[r](e)} Start with ${a} cubes.`,resp:IC(r),cap:`${r}: use ${a} to build ${n}`});
-  act('transform',d,{q:Q,force:true,pc:fr(a,b),s:[a,'+',b],sOpt:{green:false},notes:`${b?`${b} more ${b===1?'cube':'cubes'}`:'No more cubes'}. ${e}.${r==='I do'?'':' Students check their expression.'}`,resp:IC(r),cap:`${r}: ${e}`})};
+  act('transform',d,{q:Q,force:true,pc:fr(a,0),notes:`${say[r](e)} Start with ${a} counters.`,resp:IC(r),cap:`${r}: use ${a} to build ${n}`});
+  act('transform',d,{q:Q,force:true,pc:fr(a,b),s:[a,'+',b],sOpt:{green:false},notes:`${b?`${b} more ${b===1?'counter':'counters'}`:'No more counters'}. ${e}.${r==='I do'?'':' Students check their expression.'}`,resp:IC(r),cap:`${r}: ${e}`})};
  const doT=(t,r)=>{const Q=[[run(n,38,true,NV),run(' take away ',32,false,NV),run(t,38,true,NV),run('.',32,false,NV)]],e=`${n} − ${t}`;
   act('transform',d,{q:Q,force:true,pc:left(n),notes:say[r](e),resp:IC(r),cap:`${r}: ${n} take away ${t}`});
   act('transform',d,{q:Q,force:true,pc:left(n,t),s:[n,'−',t],sOpt:{green:false},notes:`${t?`${t} ${t===1?'is':'are'} X'd`:'Nothing is taken'}. ${e}.${r==='I do'?'':' Students check their expression.'}`,resp:IC(r),cap:`${r}: ${e}`})};
