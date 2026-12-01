@@ -921,19 +921,28 @@ function cRetrieval(d){const n=state.n,P=lvl()==='P',both=state.mode==='both';
 /* v134 (Laurie, UFLI Day 2 concept review): Structure Review re-shows Day 1, nothing new. The split slide builds row by row
    (10 on the left, the number on the right), students read each pair together, the teacher confirms. Same frames and colours as Day 1. */
 function rStructReview(d){const n=state.n,G20=T2()&&n===20,m=G20?10:n-1,ops=state.mode==='both'?['build','break']:[state.mode];
- const BF=(w,a,b)=>G20?[[String(a),1],[' + ',0],[String(b),1],[' = ',0],[String(w),1]]:[[String(w),1],[' is ',0],[String(a),1],[' and ',0],[String(b),1]];
- const KF=(w,t,v)=>G20?[[String(w),1],[' − ',0],[String(t),1],[' = ',0],[String(v),1]]:[[String(w),1],[' take away ',0],[String(t),1],[' is ',0],[String(v),1]];
+ /* v135 (Laurie, UFLI Day 2): students do the work. Tell someone near you; each row the number's fact is blank, students say it or show it with counters, then it confirms (random order);
+    then the class reads the whole list together. */
+ const B=v=>v==null?'___':String(v);
+ const BF=(w,a,b)=>G20?[[String(a),1],[' + ',0],[B(b),1],[' = ',0],[String(w),1]]:[[String(w),1],[' is ',0],[String(a),1],[' and ',0],[B(b),1]];
+ const KF=(w,t,v)=>G20?[[String(w),1],[' − ',0],[String(t),1],[' = ',0],[B(v),1]]:[[String(w),1],[' take away ',0],[String(t),1],[' is ',0],[B(v),1]];
  const R_=(t,cur)=>t.map(([x,num])=>run(x,num?34:26,!!num,cur?GR:NV)),AR=a=>G20?a+10:a;
- for(const op of ops){
-  if(op==='build'){const ws=[9,8,7,6,5],fL=ws.map(a=>R_(BF(m,a,m-a))),fR=ws.map(a=>R_(BF(n,AR(a),n-AR(a))));
+ const T=(a,b)=>[Tx(.7,4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,5.1,11.93,.7,[NUMR(b,34)])]:[])];
+ for(const op of ops){const vb=op==='build'?'build':'break';
+  act('review',d,{force:true,pc:cfr(2,j=>j<n?{fill:RD,id:'ro'+j}:null,.58),pcBottom:4.15,extra:T(`We learned to ${vb} ${n}.`,`Tell someone near you a way to ${vb} ${n}.`),notes:`Turn and talk: students tell a partner a way to ${vb} ${n}. Ask two or three to share.`,resp:'talk',cap:`Tell someone near you a way to ${vb} ${n}`});
+  if(op==='build'){const ws=[9,8,7,6,5],rnd=mix(ws,n*7+1),fL=ws.map(a=>R_(BF(m,a,m-a))),fR=ws.map(a=>R_(BF(n,AR(a),n-AR(a))));
    const FL=a=>cfr(2,j=>j<m?{fill:j<a?RD:YL,id:'ra'+j}:null,.42);
    const FR=a=>G20?cfr(2,j=>j<10?{fill:RD,id:'rt'+j}:{fill:j-10<a?RD:YL,id:'rb'+(j-10)},.42):cfr(2,j=>j<n?{fill:j<a?RD:YL,id:'rb'+j}:null,.42);
-   ws.forEach((a,i)=>act('review',d,{force:true,extra:splitSets(FL(a),FR(a),ws.slice(0,i+1).map((x,jj)=>R_(BF(m,x,m-x),jj===i)),ws.slice(0,i+1).map((x,jj)=>R_(BF(n,AR(x),n-AR(x)),jj===i)),fL,fR),
-    notes:`Read it together: ${m} is ${a} and ${m-a}, so ${n} is ${AR(a)} and ${n-AR(a)}.`,resp:'choral',cap:`We know: ${n} is ${AR(a)} and ${n-AR(a)}`}))}
-  else{const ts=[1,2,3,4,5].filter(t=>t<n-t),fL=ts.map(t=>R_(KF(m,t,m-t))),fR=ts.map(t=>R_(KF(n,t,n-t)));
+   rnd.forEach((a,i)=>{const L=rnd.slice(0,i+1).map((x,jj)=>R_(BF(m,x,m-x),jj===i)),Rd=rnd.slice(0,i).map(x=>R_(BF(n,AR(x),n-AR(x))));
+    act('review',d,{force:true,extra:splitSets(FL(a),FR(a),L,[...Rd,R_(BF(n,AR(a),null),1)],fL,fR),notes:`${m} is ${a} and ${m-a}. Ask: so ${n} is ${AR(a)} and what? Students say it or show it with their counters.`,resp:'choral',cap:`Review: ${n} is ${AR(a)} and ?`});
+    act('review',d,{force:true,extra:splitSets(FL(a),FR(a),rnd.slice(0,i+1).map((x,jj)=>R_(BF(m,x,m-x),jj===i)),[...rnd.slice(0,i).map(x=>R_(BF(n,AR(x),n-AR(x)))),R_(BF(n,AR(a),n-AR(a)),1)],fL,fR),notes:`Yes. ${n} is ${AR(a)} and ${n-AR(a)}.`,resp:'choral',cap:`Review: ${n} is ${AR(a)} and ${n-AR(a)}`})});
+   act('review',d,{force:true,extra:splitSets(FL(5),FR(5),ws.map(x=>R_(BF(m,x,m-x))),ws.map(x=>R_(BF(n,AR(x),n-AR(x)))),fL,fR),notes:`Read the list together, both sides.`,resp:'choral',cap:`Read it together`})}
+  else{const ts=[1,2,3,4,5].filter(t=>t<n-t),rnd=mix(ts,n*7+2),fL=ts.map(t=>R_(KF(m,t,m-t))),fR=ts.map(t=>R_(KF(n,t,n-t)));
    const F=(tot,t,col,pre)=>cfr(2,j=>j<tot?{fill:col,id:pre+j,cross:j>=tot-t,xw:1}:null,.42);
-   ts.forEach((t,i)=>act('review',d,{force:true,extra:splitSets(F(m,t,BLU,'ka'),F(n,t,RD,'kb'),ts.slice(0,i+1).map((x,jj)=>R_(KF(m,x,m-x),jj===i)),ts.slice(0,i+1).map((x,jj)=>R_(KF(n,x,n-x),jj===i)),fL,fR),
-    notes:`Read it together: ${m} take away ${t} is ${m-t}, so ${n} take away ${t} is ${n-t}.`,resp:'choral',cap:`We know: ${n} take away ${t} is ${n-t}`}))}}}
+   rnd.forEach((t,i)=>{const L=()=>rnd.slice(0,i+1).map((x,jj)=>R_(KF(m,x,m-x),jj===i)),Rd=()=>rnd.slice(0,i).map(x=>R_(KF(n,x,n-x)));
+    act('review',d,{force:true,extra:splitSets(F(m,t,BLU,'ka'),F(n,t,RD,'kb'),L(),[...Rd(),R_(KF(n,t,null),1)],fL,fR),notes:`${m} take away ${t} is ${m-t}. Ask: so ${n} take away ${t} is what? Students say it or show it with their counters.`,resp:'choral',cap:`Review: ${n} take away ${t} is ?`});
+    act('review',d,{force:true,extra:splitSets(F(m,t,BLU,'ka'),F(n,t,RD,'kb'),L(),[...Rd(),R_(KF(n,t,n-t),1)],fL,fR),notes:`Yes. ${n} take away ${t} is ${n-t}.`,resp:'choral',cap:`Review: ${n} take away ${t} is ${n-t}`})});
+   act('review',d,{force:true,extra:splitSets(F(m,0,BLU,'ka'),F(n,0,RD,'kb'),ts.map(x=>R_(KF(m,x,m-x))),ts.map(x=>R_(KF(n,x,n-x))),fL,fR),notes:`Read the list together, both sides.`,resp:'choral',cap:`Read it together`})}}}
 function cReview(d){if(!R9())return cReview_97.apply(this,arguments);if(state.n===11)return rStructReview(d);const n=state.n,P=lvl()==='P',U=rodUnit(n),both=state.mode==='both';
  if(!P&&!state.rev)thumbsAsk(d,n); /* v100 */
  const ops=!P?(both?[['build',3],['break',3]]:[[state.mode,4]]):both?[['build',5],['break',5]]:[[state.mode,10]]; /* v98 (Laurie, small-group trial): Grade 1 review is shorter */
