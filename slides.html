@@ -786,6 +786,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
   A(cfr(2,j=>j<10?{fill:RD}:null,C),'We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`,`Connect: we know 10. Today we learn ${n}.`,'We know 10');
   A(lc('loose'),'How many?',null,'Show the loose counters. Ask: How many? We can fill a ten frame to find out.','How many?');
   A(lc('fill'),'Fill the ten frame.',null,'The counters move into the ten frames: a full ten frame and 1 more.','Fill the ten frame');
+  A(lc('frames'),sym?`10 + ${k} = ${n}`:`10 and ${k} more is ${n}.`,null,`10 and ${k} more is ${n}. Students say it with you.`,`10 and ${k} more is ${n}`); /* v113 (Laurie): parts first after filling the frame, then the formation line */
   A(lc('frames'),sym?`${n} = 10 + ${k}`:`${n} is 10 and ${k}.`,`${n} is ${pvName(n)}.`,`${n} is 10 and ${k}. ${n} is ${pvName(n)}. Students say it with you.`,`${n} is 10 and ${k}`)};
 
  /* v112 (Laurie): for 11 the intro is one review slide that builds: the ten frame on the left changes, the list of the ways to build (or break) 10 on the right fills in, the newest line green */
@@ -811,7 +812,8 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  }else{
    [1,2,3,4,5].filter(t=>t<n-t).forEach(t=>{S2(null,cf(n,10),[n,TAKE,t,IS,n-t],null,`I do. ${n} take away ${t} is?`,`I do: ${n} take away ${t} is ?`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`I do. Watch: ${t} ${t===1?'comes':'come'} off.`,`I do: ${n} take away ${t}: counters off`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`I do. ${n} take away ${t} is ${n-t}.`,`I do: ${n} take away ${t} is ${n-t}`)});
    {const ts=[2,3,4,5].filter(t=>t<n-t);ts.forEach((t,i)=>LIST([tk(1,n-1),...ts.slice(0,i+1).map((x,jj)=>tk(x,jj<i?n-x:null))],-1,`You do. Students write ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`))}
-   [3,1,2].filter(t=>t<n-t).forEach(t=>S2(null,cf(n,10),['Take',t,'from',n],null,`Students take ${t} off and write what is left: ${n-t}. Check the boards.`,`Take ${t} from ${n}`,'whiteboard'))
+   /* v113 (Laurie): encode uses the decode language and undoes the build encode (use 8 to build 11 / 11 take away 3) */
+   [3,2,Math.floor(n/2)].filter((t,i,arr)=>t>0&&t<n&&arr.indexOf(t)===i).forEach(t=>S2(null,cf(n,10),[n,TAKE,t],null,`Say: ${n} take away ${t}. Students take ${t} off and write ${n} take away ${t} is ${n-t}. Check the boards.`,`${n} take away ${t}`,'whiteboard'))
  }}
  /* v100: no base ten questions (taken out) */
 }
