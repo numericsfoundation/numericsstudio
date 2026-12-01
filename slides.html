@@ -783,7 +783,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
    for(let j=0;j<n;j++){let x,y;const inF=mode!=='loose';if(inF){const f=Math.floor(j/10),c=j%10;x=f*(2*C+.5)+(c%2)*C;y=Math.floor(c/2)*C}else{[x,y]=loose[j];}
     p.push(...token(x,y,C,{fill:mode==='frames'?(j<10?RD:YL):RD,id:'lc'+j}))}return pic(p,FW,FH)};
   const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:4.15,extra:T(t1,t2),notes,resp:resp||'echo',cap});
-  A(cfr(2,j=>j<10?{fill:RD}:null,C),'We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`,`Connect: we know 10. Today we learn ${n}.`,'We know 10');
+  A(cfr(2,j=>j<10?{fill:RD,id:'lc'+j}:null,C),'We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`,`Connect: we know 10. Today we learn ${n}.`,'We know 10');
   A(lc('loose'),'How many?',null,'Show the loose counters. Ask: How many? We can fill a ten frame to find out.','How many?');
   A(lc('fill'),'Fill the ten frame.',null,'The counters move into the ten frames: a full ten frame and 1 more.','Fill the ten frame');
   A(lc('frames'),sym?`10 + ${k} = ${n}`:`10 and ${k} more is ${n}.`,null,`10 and ${k} more is ${n}. Students say it with you.`,`10 and ${k} more is ${n}`); /* v113 (Laurie): parts first after filling the frame, then the formation line */
@@ -825,8 +825,16 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
    {const as=[9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([bl(10,k),...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students write ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`,[bl(10,k),...as.map(x=>bl(x,n-x))]))}
    /* v116 (Laurie): encode moved to Transforming */
  }else{
-   {const ts0=[1,2,3,4,5].filter(t=>t<n-t),h=Math.floor(ts0.length/2)||1;ts0.forEach((t,i)=>{const I=i<h,R=I?'I do':'We do'; /* v114: I do, then we do */
-    S2(null,cf(n,10),[n,TAKE,t,IS,n-t],null,I?`I do. ${n} take away ${t} is?`:`We do. Ask: ${n} take away ${t} is?`,`${R}: ${n} take away ${t} is ?`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`${R}. Watch: ${t} ${t===1?'comes':'come'} off.`,`${R}: ${n} take away ${t}: counters off`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,I?`I do. ${n} take away ${t} is ${n-t}.`:`Students say it together. Yes. ${n} take away ${t} is ${n-t}.`,`${R}: ${n} take away ${t} is ${n-t}`)})}
+   /* v118 (Laurie): break on one slide that builds: 10 take away ... left of the frames, so 11 take away ... on the right.
+      Each row: the 10 fact with the counters X'd out, then one more counter with the 11 fact blank, then the answer. First half I do, the rest we do. */
+   {const ts0=[1,2,3,4].filter(t=>t<n-t),h=Math.ceil(ts0.length/2),tok=(w,t,v)=>[[String(w),1],[' take away ',0],[String(t),1],[' is ',0],[v==null?'___':String(v),1]];
+    const R_=(tk_,cur)=>tk_.map(([x,num])=>run(x,num?40:28,!!num,cur?GR:NV)),fL=ts0.map(t=>R_(tok(m,t,m-t))),fR=ts0.map(t=>R_(tok(n,t,n-t)));
+    const fr=(t,more)=>cfr(2,j=>j<10?{fill:RD,id:'ct'+j,cross:j>=10-t}:j<n&&more?{fill:YL,id:'ct'+j}:null,.58);
+    ts0.forEach((t,i)=>{const I=i<h,Rl=I?'I do':'We do',L=()=>ts0.slice(0,i+1).map((x,jj)=>R_(tok(m,x,m-x),jj===i)),Rd=()=>ts0.slice(0,i).map(x=>R_(tok(n,x,n-x)));
+     const sl=(fp,R,notes,cap)=>act('structure',d,{force:true,extra:sidesList(fp,L(),R,fL,fR),notes,resp:'choral',cap});
+     sl(fr(t,0),Rd(),I?`I do. ${m} take away ${t} is ${m-t}.`:`We do. Say it together: ${m} take away ${t} is ${m-t}.`,`${Rl}: ${m} take away ${t} is ${m-t}`);
+     sl(fr(t,1),[...Rd(),R_(tok(n,t,null),1)],I?`One more counter. Ask: so ${n} take away ${t} is what?`:`One more counter. Ask: so ${n} take away ${t} is what? Students say it together.`,`${Rl}: so ${n} take away ${t} is ?`);
+     sl(fr(t,1),[...Rd(),R_(tok(n,t,n-t),1)],I?`So ${n} take away ${t} is ${n-t}.`:`Yes. ${n} take away ${t} is ${n-t}.`,`${Rl}: so ${n} take away ${t} is ${n-t}`)})}
    {const ts=[1,2,3,4,5].filter(t=>t<n-t);ts.forEach((t,i)=>LIST([...ts.slice(0,i+1).map((x,jj)=>tk(x,jj<i?n-x:null))],-1,`You do. Students write ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,ts.map(x=>tk(x,n-x)),t))}
    /* v116 (Laurie): encode moved to Transforming */
  }}
@@ -2157,7 +2165,7 @@ const REV_G1={transform:rTransform};
 /* v115 (Laurie): SPACING RULE for a picture beside a list. Applied automatically: the picture and the list are one group centred left to right,
    a fixed gap between them, the top of the picture lines up with the first line, a fixed space under the title (more than between lines),
    the group centred up and down in the space left. The group is sized for the finished list so nothing moves as lines are added. */
-const SP={W:13.33,gap:.7,underTitle:.45,titleBottom:2.05,topNoTitle:1.3,bottom:6.45,lh:.82};
+const SP={W:13.33,margin:.8,gap:.7,underTitle:.45,titleBottom:2.05,topNoTitle:1.3,bottom:6.45,lh:.82};
 const runW=r=>[...r.s].reduce((w,ch)=>w+(ch===' '?.28:/[0-9]/.test(ch)?(r.b?.6:.55):/[A-Z]/.test(ch)?.68:.5),0)*r.pt/72;
 function frameList(fp,lines,full,o={}){ /* fp = pic (p,w,h); lines/full = arrays of run arrays */
  const lw=Math.max(...full.map(ln=>ln.reduce((w,r)=>w+runW(r),0)))+.2,top=o.title?SP.titleBottom+SP.underTitle:SP.topNoTitle;
@@ -2166,7 +2174,9 @@ function frameList(fp,lines,full,o={}){ /* fp = pic (p,w,h); lines/full = arrays
  return [...mv(fp.p,x0,y0+capOff),...lines.map((ln,i)=>Tx(lx,y0+i*lh,lw,lh,[ln],{align:'l'}))]}
 /* v117 (Laurie): SPACING RULE, two lists either side of the picture (10 is ... | frames | 11 is ...). Same rule: one group centred, fixed gaps,
    tops lined up, sized for the finished lists. */
-function sidesList(fp,L,R,fullL,fullR,o={}){const wOf=f=>Math.max(...f.map(ln=>ln.reduce((w,r)=>w+runW(r),0)))+.2,lw=wOf(fullL),rw=wOf(fullR);
+function sidesList(fp,L,R,fullL,fullR,o={}){const wOf=f=>Math.max(...f.map(ln=>ln.reduce((w,r)=>w+runW(r),0)))+.2;
+ {const k=Math.min(1,(SP.W-2*SP.margin-fp.w-2*SP.gap)/(wOf(fullL)+wOf(fullR)));if(k<1){const sc=ln=>ln&&ln.map(r=>({...r,pt:Math.round(r.pt*k)}));[L,R,fullL,fullR]=[L,R,fullL,fullR].map(a=>a.map(sc))}} /* keep the side margins: text gets smaller, never off the edge */
+ const lw=wOf(fullL),rw=wOf(fullR);
  const top=o.title?SP.titleBottom+SP.underTitle:SP.topNoTitle,n=Math.max(fullL.length,fullR.length),lh=Math.min(SP.lh,(SP.bottom-top)/n),gh=Math.max(fp.h,n*lh),tw=lw+SP.gap+fp.w+SP.gap+rw;
  const x0=(SP.W-tw)/2,y0=top+Math.max(0,(SP.bottom-top-gh)/2),fx=x0+lw+SP.gap,rx=fx+fp.w+SP.gap,capOff=(lh-Math.max(...fullL[0].map(r=>r.pt))/72*.72)/2;
  return [...mv(fp.p,fx,y0+capOff),...L.map((ln,i)=>ln&&Tx(x0,y0+i*lh,lw,lh,[ln],{align:'r'})).filter(Boolean),...R.map((ln,i)=>ln&&Tx(rx,y0+i*lh,rw,lh,[ln],{align:'l'})).filter(Boolean)]}
