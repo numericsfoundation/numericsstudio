@@ -773,8 +773,8 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  const ways=[9,8,7,6,5].filter(a=>m-a>=1&&a>=m-a);
  const S2=(text,pc,t1,t2,notes,cap,resp,sh)=>act('structure',d,{...(text?{q:[text]}:{}),force:true,pc,pcBottom:4.15,extra:L(t1,t2,sh),notes,resp:resp||'choral',cap});
  /* v111 (Laurie): you do as a list, one line below the next, the ten frames on the left */
- const LIST=(lines,cur,notes,cap)=>{const ex=[...mv(cf(n,10).p,.9,1.75,1)];lines.forEach((ln,i)=>ex.push(Tx(4.5,1.45+i*.85,8.3,.8,[ln.map(([t,num],k)=>run(t,num?40:28,!!num,i===cur&&k===ln.length-1&&t!=='___'?GR:NV))],{align:'l'})));
-  act('structure',d,{force:true,extra:ex,notes,resp:'whiteboard',cap})};
+ const LIST=(lines,cur,notes,cap,full)=>{const R=(ln,i)=>ln.map(([t,num],k)=>run(t,num?40:28,!!num,i===cur&&k===ln.length-1&&t!=='___'?GR:NV)); /* v115: spacing rule */
+  act('structure',d,{force:true,extra:frameList((f=>{const k=Math.min(1,(4.15-1.45)/f.h);return pic(mv(f.p,0,0,k),f.w*k,f.h*k)})(cf(n,10)),lines.map(R),(full||lines).map(R)),notes,resp:'whiteboard',cap})};
  const tk=(t,ans)=>[[String(n),1],[sym?' − ':' take away ',0],[String(t),1],[sym?' = ':' is ',0],[ans==null?'___':String(ans),1]],bl=(a,ans)=>[[String(n),1],[sym?' = ':' is ',0],[String(a),1],[sym?' + ':' and ',0],[ans==null?'___':String(ans),1]];
  const intro=()=>{ /* v111 (Laurie): one representation and one size: counters in two ten frames, frames at the top, text below */
   const C=.58,FW=2*(2*C)+.5,FH=5*C,T=(a,b)=>[Tx(.7,4.35,11.93,.7,[[run(a,34,true,NV)]]),...(b?[Tx(.7,5.1,11.93,.7,[[run(b,34,true,NV)]])]:[])];
@@ -792,9 +792,13 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
   A(cfr(2,()=>null,C),`Show ${n} with your counters.`,`Write 10 and ${k} under it.`,`Students fill one ten frame with red counters and put ${k} more in the next frame${k>1?' with yellow counters':' with a yellow counter'}. They write 10 and ${k} under it. You check the boards.`,`Formation: show ${n}`,'whiteboard')};
 
  /* v112 (Laurie): for 11 the intro is one review slide that builds: the ten frame on the left changes, the list of the ways to build (or break) 10 on the right fills in, the newest line green */
- const REVIEW10=op=>{const items=op==='build'?[9,8,7,6,5]:[1,2,3,4,5];items.forEach((v,k)=>{const ex=[...mv(cfr(1,j=>{const shown=op==='build'?10:10-v;return j<shown?{fill:op==='build'&&j>=v?YL:RD,id:'rv'+j}:null},.62).p,2.4,2.25,1)];
-  items.forEach((w,i)=>{const toks=op==='build'?[['10',1],[' is ',0],[String(w),1],[' and ',0],[String(10-w),1]]:[['10',1],[' take away ',0],[String(w),1],[' is ',0],[String(10-w),1]];if(i<=k)ex.push(Tx(5.4,2.15+i*.82,7.4,.8,[toks.map(([t,num])=>run(t,num?40:28,!!num,i===k?GR:NV))],{align:'l'}))});
-  act('structure',d,{q:[op==='build'?'We know the ways to build 10.':'We know the ways to break 10.'],force:true,extra:ex,notes:`Say it together: ${op==='build'?`10 is ${v} and ${10-v}`:`10 take away ${v} is ${10-v}`}.`,resp:'choral',cap:op==='build'?`Ways to build 10: ${v} and ${10-v}`:`Ways to break 10: take away ${v}`})})};
+ const REVIEW10=op=>{const items=op==='build'?[9,8,7,6,5]:[1,2,3,4,5];items.forEach((v,k)=>{ /* v115: spacing rule */
+  const ln=(w,i,blank)=>(op==='build'?[['10',1],[' is ',0],[String(w),1],[' and ',0],[String(10-w),1]]:[['10',1],[' take away ',0],[String(w),1],[' is ',0],[blank?'___':String(10-w),1]]).map(([t,num])=>run(t,num?40:28,!!num,i===k?GR:NV));
+  const fr=cfr(1,j=>{const shown=op==='build'?10:10-v;return j<shown?{fill:op==='build'&&j>=v?YL:RD,id:'rv'+j}:null},.62),Q=[op==='build'?'We know the ways to build 10.':'We know the ways to break 10.'];
+  /* v115 (Laurie): break 10 take away v: the counters come off with the answer blank, students say it, then the answer confirms */
+  if(op==='break')act('structure',d,{q:Q,force:true,extra:frameList(fr,items.slice(0,k+1).map((w,i)=>ln(w,i,i===k)),items.map(w=>ln(w,-1)),{title:1}),notes:`${v} ${v===1?'comes':'come'} off. Ask: 10 take away ${v} is? Students say it.`,resp:'choral',cap:`Ways to break 10: take away ${v} is ?`});
+  const ex=frameList(fr,items.slice(0,k+1).map((w,i)=>ln(w,i)),items.map(w=>ln(w,-1)),{title:1});
+  act('structure',d,{q:Q,force:true,extra:ex,notes:op==='build'?`Say it together: 10 is ${v} and ${10-v}.`:`Yes. 10 take away ${v} is ${10-v}.`,resp:'choral',cap:op==='build'?`Ways to build 10: ${v} and ${10-v}`:`Ways to break 10: take away ${v} is ${10-v}`})})};
  if(n===11){for(const op of ops)REVIEW10(op)} else
  for(const op of ops){
  if(op==='build'){
@@ -811,14 +815,15 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
    {const ws=ways.slice(0,4),h=Math.ceil(ws.length/2);ws.forEach((a,i)=>{const I=i<h,R=I?'I do':'We do';
     S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,I?`I do. ${m} ${IS} ${a} ${PLUS} ${m-a}.`:`We do. Say it together: ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`${R}: ${m} is ${a} and ${m-a}`);
     S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,'___'],I?`One more counter. Ask: so ${n} ${IS} ${a} ${PLUS} what?`:`One more counter. Ask: so ${n} ${IS} ${a} ${PLUS} what? Students say it together.`,`${R}: so ${n} is ${a} and ?`);S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,n-a],I?`So ${n} ${IS} ${a} ${PLUS} ${n-a}.`:`Yes. ${n} ${IS} ${a} ${PLUS} ${n-a}.`,`${R}: so ${n} is ${a} and ${n-a}`)})}
-   {const as=[9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([bl(10,k),...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students write ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`))}
+   {const as=[9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([bl(10,k),...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students write ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`,[bl(10,k),...as.map(x=>bl(x,n-x))]))}
    [n-3,n-2,Math.ceil(n/2)].filter((a,i,arr)=>a>0&&a<n&&arr.indexOf(a)===i).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',n],null,`Students build it with counters and write ${a} ${PLUS} ${n-a}. Check the boards.`,`Use ${a} to build ${n}`,'whiteboard'))
  }else{
    {const ts0=[1,2,3,4,5].filter(t=>t<n-t),h=Math.floor(ts0.length/2)||1;ts0.forEach((t,i)=>{const I=i<h,R=I?'I do':'We do'; /* v114: I do, then we do */
     S2(null,cf(n,10),[n,TAKE,t,IS,n-t],null,I?`I do. ${n} take away ${t} is?`:`We do. Ask: ${n} take away ${t} is?`,`${R}: ${n} take away ${t} is ?`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`${R}. Watch: ${t} ${t===1?'comes':'come'} off.`,`${R}: ${n} take away ${t}: counters off`,'choral',4);S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,I?`I do. ${n} take away ${t} is ${n-t}.`:`Students say it together. Yes. ${n} take away ${t} is ${n-t}.`,`${R}: ${n} take away ${t} is ${n-t}`)})}
-   {const ts=[2,3,4,5].filter(t=>t<n-t);ts.forEach((t,i)=>LIST([tk(1,n-1),...ts.slice(0,i+1).map((x,jj)=>tk(x,jj<i?n-x:null))],-1,`You do. Students write ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`))}
+   {const ts=[2,3,4,5].filter(t=>t<n-t);ts.forEach((t,i)=>LIST([tk(1,n-1),...ts.slice(0,i+1).map((x,jj)=>tk(x,jj<i?n-x:null))],-1,`You do. Students write ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,[tk(1,n-1),...ts.map(x=>tk(x,n-x))]))}
    /* v113 (Laurie): encode uses the decode language and undoes the build encode (use 8 to build 11 / 11 take away 3) */
-   [3,2,Math.floor(n/2)].filter((t,i,arr)=>t>0&&t<n&&arr.indexOf(t)===i).forEach(t=>S2(null,cf(n,10),[n,TAKE,t],null,`Say: ${n} take away ${t}. Students take ${t} off and write ${n} take away ${t} is ${n-t}. Check the boards.`,`${n} take away ${t}`,'whiteboard'))
+   mix([0,1,2,3,4,5].filter(t=>t<n),n*13+5).forEach(t=>{S2(null,cf(n,10),[n,TAKE,t],null,`Say: ${n} take away ${t}. Students take ${t} off and write ${n} take away ${t} is ${n-t}.`,`${n} take away ${t}`,'whiteboard');
+    S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`${t} ${t===1?'comes':'come'} off. ${n} take away ${t} is ${n-t}. Students check their boards.`,`${n} take away ${t} is ${n-t}`,'whiteboard')}) /* v115 (Laurie): the counters come off and the answer confirms */
  }}
  /* v100: no base ten questions (taken out) */
 }
@@ -2139,6 +2144,17 @@ function rCompare(d,n,nextObj,ri){const G2=T2(),ops=state.mode==='both'?[true,fa
   act('context',d,{q:[Q],force:true,pc:bars,notes:`The same amounts as bars. Ask: ${Q} (${Math.abs(a-b)}) You confirm or correct.`,resp:'talk',cap:`Compare: ${Q}`})})}
 const REV={numerosity:rNumerosity,group:rGroup,visual:rVisual}; /* v103: Number Neighbours back to the path */
 const REV_G1={transform:rTransform};
+
+/* v115 (Laurie): SPACING RULE for a picture beside a list. Applied automatically: the picture and the list are one group centred left to right,
+   a fixed gap between them, the top of the picture lines up with the first line, a fixed space under the title (more than between lines),
+   the group centred up and down in the space left. The group is sized for the finished list so nothing moves as lines are added. */
+const SP={W:13.33,gap:.7,underTitle:.45,titleBottom:2.05,topNoTitle:1.3,bottom:6.45,lh:.82};
+const runW=r=>[...r.s].reduce((w,ch)=>w+(ch===' '?.28:/[0-9]/.test(ch)?(r.b?.6:.55):/[A-Z]/.test(ch)?.68:.5),0)*r.pt/72;
+function frameList(fp,lines,full,o={}){ /* fp = pic (p,w,h); lines/full = arrays of run arrays */
+ const lw=Math.max(...full.map(ln=>ln.reduce((w,r)=>w+runW(r),0)))+.2,top=o.title?SP.titleBottom+SP.underTitle:SP.topNoTitle;
+ const lh=Math.min(SP.lh,(SP.bottom-top)/full.length),gh=Math.max(fp.h,full.length*lh),tw=fp.w+SP.gap+lw;
+ const x0=(SP.W-tw)/2,y0=top+Math.max(0,(SP.bottom-top-gh)/2),lx=x0+fp.w+SP.gap,capOff=(lh-Math.max(...full[0].map(r=>r.pt))/72*.72)/2;
+ return [...mv(fp.p,x0,y0+capOff),...lines.map((ln,i)=>Tx(lx,y0+i*lh,lw,lh,[ln],{align:'l'}))]}
 const CONTENT_T={numerosity:tNumerosityT,group:tGroupT,visual:tVisualT,structure:tStructureT,transform:tTransformT,retrieval:tRetrievalT,review:tReviewT,neighbours:tNeighboursT,context:tContextT,play:tPlayT};
 
 
