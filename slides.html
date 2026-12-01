@@ -930,7 +930,7 @@ function rStructReview(d){const n=state.n,G20=T2()&&n===20,m=G20?10:n-1,ops=stat
  const T=(a,b)=>[Tx(.7,4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,5.1,11.93,.7,[NUMR(b,34)])]:[])];
  for(const op of ops){const vb=op==='build'?'build':'break';
   act('review',d,{force:true,pc:cfr(2,j=>j<n?{fill:RD,id:'ro'+j}:null,.58),pcBottom:4.15,extra:T(`We learned to ${vb} ${n}.`,`Tell someone near you a way to ${vb} ${n}.`),notes:`Turn and talk: students tell a partner a way to ${vb} ${n}. Ask two or three to share.`,resp:'talk',cap:`Tell someone near you a way to ${vb} ${n}`});
-  if(op==='build'){const ws=[9,8,7,6,5],rnd=mix(ws,n*7+1),fL=ws.map(a=>R_(BF(m,a,m-a))),fR=ws.map(a=>R_(BF(n,AR(a),n-AR(a))));
+  if(op==='build'){const ws=[9,8,7,6,5],rnd=ws,fL=ws.map(a=>R_(BF(m,a,m-a))),fR=ws.map(a=>R_(BF(n,AR(a),n-AR(a))));
    const FL=a=>cfr(2,j=>j<m?{fill:j<a?RD:YL,id:'ra'+j}:null,.42);
    const FR=a=>G20?cfr(2,j=>j<10?{fill:RD,id:'rt'+j}:{fill:j-10<a?RD:YL,id:'rb'+(j-10)},.42):cfr(2,j=>j<n?{fill:j<a?RD:YL,id:'rb'+j}:null,.42);
    /* v136 (Laurie): asked in random order, but every row has its own place in the ordered list, so the pattern stays */
@@ -938,7 +938,7 @@ function rStructReview(d){const n=state.n,G20=T2()&&n===20,m=G20?10:n-1,ops=stat
     act('review',d,{force:true,extra:splitSets(FL(a),FR(a),L,Rr(0),fL,fR),notes:`${m} is ${a} and ${m-a}. Ask: so ${n} is ${AR(a)} and what? Students say it.`,resp:'choral',cap:`Review: ${n} is ${AR(a)} and ?`});
     act('review',d,{force:true,extra:splitSets(FL(a),FR(a),L,Rr(1),fL,fR),notes:`Yes. ${n} is ${AR(a)} and ${n-AR(a)}.`,resp:'choral',cap:`Review: ${n} is ${AR(a)} and ${n-AR(a)}`})});
    act('review',d,{force:true,extra:splitSets(FL(5),FR(5),ws.map(x=>R_(BF(m,x,m-x))),ws.map(x=>R_(BF(n,AR(x),n-AR(x)))),fL,fR),notes:`Read the list together, both sides.`,resp:'choral',cap:`Read it together`})}
-  else{const ts=[1,2,3,4,5].filter(t=>t<n-t),rnd=mix(ts,n*7+2),fL=ts.map(t=>R_(KF(m,t,m-t))),fR=ts.map(t=>R_(KF(n,t,n-t)));
+  else{const ts=[1,2,3,4,5].filter(t=>t<n-t),rnd=ts,fL=ts.map(t=>R_(KF(m,t,m-t))),fR=ts.map(t=>R_(KF(n,t,n-t)));
    const F=(tot,t,col,pre)=>cfr(2,j=>j<tot?{fill:col,id:pre+j,cross:j>=tot-t,xw:1}:null,.42);
    rnd.forEach((t,i)=>{const done=rnd.slice(0,i),L=()=>ts.map(x=>R_(KF(m,x,m-x),x===t)),Rr=sh=>ts.map(x=>R_(KF(n,x,done.includes(x)||(sh&&x===t)?n-x:null),x===t)); /* v136: ordered list */
     act('review',d,{force:true,extra:splitSets(F(m,t,BLU,'ka'),F(n,t,RD,'kb'),L(),Rr(0),fL,fR),notes:`${m} take away ${t} is ${m-t}. Ask: so ${n} take away ${t} is what? Students say it.`,resp:'choral',cap:`Review: ${n} take away ${t} is ?`});
