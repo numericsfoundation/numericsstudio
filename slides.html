@@ -812,9 +812,16 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  for(const op of ops){
  if(op==='build'){
    /* v114 (Laurie): I do, then we do, then you do. The morph-through is split: the first half I do, the rest we do */
-   {const ws=ways.slice(0,4),h=Math.ceil(ws.length/2);ws.forEach((a,i)=>{const I=i<h,R=I?'I do':'We do';
-    S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,I?`I do. ${m} ${IS} ${a} ${PLUS} ${m-a}.`:`We do. Say it together: ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`${R}: ${m} is ${a} and ${m-a}`);
-    S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,'___'],I?`One more counter. Ask: so ${n} ${IS} ${a} ${PLUS} what?`:`One more counter. Ask: so ${n} ${IS} ${a} ${PLUS} what? Students say it together.`,`${R}: so ${n} is ${a} and ?`);S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,n-a],I?`So ${n} ${IS} ${a} ${PLUS} ${n-a}.`:`Yes. ${n} ${IS} ${a} ${PLUS} ${n-a}.`,`${R}: so ${n} is ${a} and ${n-a}`)})}
+   /* v117 (Laurie): the combinations appear on one slide that builds: 10 is ... on the left of the frames, so 11 is ... on the right.
+      Each row: the 10 fact, then one more counter with the 11 fact blank, then the answer. First half I do, the rest we do. */
+   {const ws=ways.slice(0,4),h=Math.ceil(ws.length/2),tok=(w,a,b)=>[[String(w),1],[' is ',0],[String(a),1],[' and ',0],[b==null?'___':String(b),1]];
+    const R_=(t,cur)=>t.map(([x,num])=>run(x,num?40:28,!!num,cur?GR:NV)),fL=ws.map(a=>R_(tok(m,a,m-a))),fR=ws.map(a=>R_(tok(n,a,n-a)));
+    ws.forEach((a,i)=>{const I=i<h,Rl=I?'I do':'We do',L=()=>ws.slice(0,i+1).map((x,jj)=>R_(tok(m,x,m-x),jj===i)); /* fresh runs on every slide */
+     const Rdone=()=>ws.slice(0,i).map(x=>R_(tok(n,x,n-x)));
+     const sl=(fp,R,notes,cap)=>act('structure',d,{force:true,extra:sidesList(fp,L(),R,fL,fR),notes,resp:'choral',cap});
+     sl(cf(m,a),Rdone(),I?`I do. ${m} is ${a} and ${m-a}.`:`We do. Say it together: ${m} is ${a} and ${m-a}.`,`${Rl}: ${m} is ${a} and ${m-a}`);
+     sl(cf(n,a),[...Rdone(),R_(tok(n,a,null),1)],I?`One more counter. Ask: so ${n} is ${a} and what?`:`One more counter. Ask: so ${n} is ${a} and what? Students say it together.`,`${Rl}: so ${n} is ${a} and ?`);
+     sl(cf(n,a),[...Rdone(),R_(tok(n,a,n-a),1)],I?`So ${n} is ${a} and ${n-a}.`:`Yes. ${n} is ${a} and ${n-a}.`,`${Rl}: so ${n} is ${a} and ${n-a}`)})}
    {const as=[9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([bl(10,k),...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students write ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`,[bl(10,k),...as.map(x=>bl(x,n-x))]))}
    /* v116 (Laurie): encode moved to Transforming */
  }else{
@@ -2157,6 +2164,12 @@ function frameList(fp,lines,full,o={}){ /* fp = pic (p,w,h); lines/full = arrays
  const lh=Math.min(SP.lh,(SP.bottom-top)/full.length),gh=Math.max(fp.h,full.length*lh),tw=fp.w+SP.gap+lw;
  const x0=(SP.W-tw)/2,y0=top+Math.max(0,(SP.bottom-top-gh)/2),lx=x0+fp.w+SP.gap,capOff=(lh-Math.max(...full[0].map(r=>r.pt))/72*.72)/2;
  return [...mv(fp.p,x0,y0+capOff),...lines.map((ln,i)=>Tx(lx,y0+i*lh,lw,lh,[ln],{align:'l'}))]}
+/* v117 (Laurie): SPACING RULE, two lists either side of the picture (10 is ... | frames | 11 is ...). Same rule: one group centred, fixed gaps,
+   tops lined up, sized for the finished lists. */
+function sidesList(fp,L,R,fullL,fullR,o={}){const wOf=f=>Math.max(...f.map(ln=>ln.reduce((w,r)=>w+runW(r),0)))+.2,lw=wOf(fullL),rw=wOf(fullR);
+ const top=o.title?SP.titleBottom+SP.underTitle:SP.topNoTitle,n=Math.max(fullL.length,fullR.length),lh=Math.min(SP.lh,(SP.bottom-top)/n),gh=Math.max(fp.h,n*lh),tw=lw+SP.gap+fp.w+SP.gap+rw;
+ const x0=(SP.W-tw)/2,y0=top+Math.max(0,(SP.bottom-top-gh)/2),fx=x0+lw+SP.gap,rx=fx+fp.w+SP.gap,capOff=(lh-Math.max(...fullL[0].map(r=>r.pt))/72*.72)/2;
+ return [...mv(fp.p,fx,y0+capOff),...L.map((ln,i)=>ln&&Tx(x0,y0+i*lh,lw,lh,[ln],{align:'r'})).filter(Boolean),...R.map((ln,i)=>ln&&Tx(rx,y0+i*lh,rw,lh,[ln],{align:'l'})).filter(Boolean)]}
 const CONTENT_T={numerosity:tNumerosityT,group:tGroupT,visual:tVisualT,structure:tStructureT,transform:tTransformT,retrieval:tRetrievalT,review:tReviewT,neighbours:tNeighboursT,context:tContextT,play:tPlayT};
 
 
