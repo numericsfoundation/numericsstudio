@@ -2137,18 +2137,18 @@ function rTransform(d){const n=state.n,k=n-10,C=.62,mode=state.mode;
  act('transform',d,{q:[NUMR(`The number is ${n}.`,32)],force:true,pc:fr(10,k),notes:`The number is ${n}. Students build it with their counters.`,resp:'choral',cap:`The number is ${n}`});
  /* v119 (Laurie): I do, we do, you do, like UFLI spelling. I do: you say it, move the counters and write the expression. We do: students write it with you, step by step.
     You do: they write it on their own. Between them every fact is covered once. */
- const both=mode==='both',bI=3,bW=2,tI=3,tW=2;
+ const both=mode==='both',bI=1,bW=2,tI=1,tW=2; /* v127 (Laurie): start with take away 1 (use 10), then 2 */
  const Bu=mix([1,2,3,4,5].filter(b=>b<n&&b!==bI&&b!==bW),n*17+3),Tu=mix([0,1,2,3,4,5].filter(t=>t<n&&t!==tI&&t!==tW),n*13+5);
  const RL=['I do','We do','You do'],say={'I do':(e)=>`I do. Say it, move the counters, write ${e}. Students watch.`,'We do':(e)=>`We do. Say it together. Students move their counters with you, then write ${e} with you.`,'You do':(e)=>`You do. Students move their counters and write ${e} on their own.`};
  const BU=b=>{const a=n-b,Q=[[run('Use ',32,false,NV),run(a,38,true,NV),run(' to build ',32,false,NV),run(n,38,true,NV),run('.',32,false,NV)]];return [Q,a]};
  const doB=(b,r)=>{const [Q,a]=BU(b),e=`${a} + ${b}`,QE=[NUMR(`${a} + ${b}`,36)]; /* v126: once they write the whole, the label is the expression */
   act('transform',d,{q:Q,force:true,pc:fr(a,0),notes:`${say[r](e)} Start with ${a} counters.`,resp:r==='I do'?'echo':'whiteboard',cap:`${r}: use ${a} to build ${n}`});
   act('transform',d,{q:QE,force:true,pc:fr(a,b),notes:`${b} more ${b===1?'counter':'counters'}. ${e}.${r==='I do'?' Now write what it makes.':' Students check their expression, then write what it makes.'}`,resp:r==='I do'?'echo':'whiteboard',cap:`${r}: ${e}`});
-  act('transform',d,{q:QE,force:true,pc:fr(a,b),s:[a,'+',b,'=',n],notes:`${e} = ${n}.${r==='I do'?'':' Students check their boards.'}`,resp:r==='I do'?'echo':'whiteboard',cap:`${r}: ${e} = ${n}`})}; /* v125 (Laurie): words, then they write the expression; the expression, then they write the numeral; the equation confirms */
+  act('transform',d,{q:QE,force:true,pc:fr(a,b),s:[a,'+',b,'make',n],notes:`${e} make ${n}. (No = until the equal symbol is taught.)${r==='I do'?'':' Students check their boards.'}`,resp:r==='I do'?'echo':'whiteboard',cap:`${r}: ${e} make ${n}`})}; /* v125 (Laurie): words, then they write the expression; the expression, then they write the numeral; the equation confirms */
  const doT=(t,r)=>{const Q=[[run(n,38,true,NV),run(' take away ',32,false,NV),run(t,38,true,NV),run('.',32,false,NV)]],e=`${n} − ${t}`,QE=[NUMR(`${n} − ${t}`,36)]; /* v126: once they write the difference, the label is the expression */
   act('transform',d,{q:Q,force:true,pc:left(n),notes:say[r](e),resp:r==='I do'?'echo':'whiteboard',cap:`${r}: ${n} take away ${t}`});
   act('transform',d,{q:QE,force:true,pc:left(n,t),notes:(t?`${t} ${t===1?'is':'are'} X'd. ${e}.`:`Nothing is taken. ${e}.`)+(r==='I do'?' Now write what is left.':' Students check their expression, then write what is left.'),resp:r==='I do'?'echo':'whiteboard',cap:`${r}: ${e}`});
-  act('transform',d,{q:QE,force:true,pc:left(n,t),s:[n,'−',t,'=',n-t],notes:`${e} = ${n-t}.${r==='I do'?'':' Students check their boards.'}`,resp:r==='I do'?'echo':'whiteboard',cap:`${r}: ${e} = ${n-t}`})}; /* v125 */
+  act('transform',d,{q:QE,force:true,pc:left(n,t),s:[n,'−',t,'leaves',n-t],notes:`${e} leaves ${n-t}. (No = until the equal symbol is taught.)${r==='I do'?'':' Students check their boards.'}`,resp:r==='I do'?'echo':'whiteboard',cap:`${r}: ${e} leaves ${n-t}`})}; /* v125 */
  if(mode!=='break'){doB(bI,'I do');doB(bW,'We do');(both?Bu.slice(0,2):Bu).forEach(b=>doB(b,'You do'))}
  if(mode!=='build'){doT(tI,'I do');doT(tW,'We do');(both?Tu.slice(0,2):Tu).forEach(t=>doT(t,'You do'))}}
 function rNeighbours(d){const n=state.n,G2=T2();
