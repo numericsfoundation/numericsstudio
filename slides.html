@@ -2541,7 +2541,7 @@ function build(){slides=[];const days=state.day==='both'?[1,2]:[+state.day];
  for(const d of days){coverSlide(d);const chosen=DAYS[d].filter(k=>state.selected.has(k));
   if(!chosen.length)continue;
   pathSlide(d,DAYS[d].indexOf(chosen[0]));
-  chosen.forEach((sec,ci)=>{sectionSlide(sec,d,tagFor(sec));if(R9()&&REV[sec])REV[sec](d);else if(R9()&&!T2()&&REV_G1[sec])REV_G1[sec](d);else if(T2())CONTENT_T[sec](d);else if(state.unit)CONTENT_X[sec](d);else if(state.rev&&sec==='retrieval')cRetrievalRev(d);else if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
+  chosen.forEach((sec,ci)=>{sectionSlide(sec,d,tagFor(sec));if(R9()&&!PR()&&REV[sec])REV[sec](d);else if(R9()&&!PR()&&!T2()&&REV_G1[sec])REV_G1[sec](d); /* v163: Primary revised keeps its own Primary drills and Transforming (within 5, five path, no symbols) */else if(T2())CONTENT_T[sec](d);else if(state.unit)CONTENT_X[sec](d);else if(state.rev&&sec==='retrieval')cRetrievalRev(d);else if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
  return slides}
