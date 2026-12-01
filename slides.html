@@ -773,13 +773,26 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);const
  /* v103 (Laurie, UFLI New Concept): form it, then decoding (read it, from the fact before) and encoding (build it) */
  const fr=fn=>cfr(2,fn,.6),X=(a,b)=>sym?`${a} + ${b}`:`${a} and ${b}`;
  act('structure',d,{q:[`Fill ${n} on your ten frame board.`,sym?`Write 10 + ${k} = ${n} under it.`:`Write 10 and ${k} under it.`],force:true,pc:fr(j=>j<10?{fill:RD}:j<n?{fill:YL}:null),notes:`Form it. Students fill ${n} on their ten frame board and write ${X(10,k)} under it. Check each board: confirm or correct.`,resp:'whiteboard',cap:`Form it: ${n} is ${X(10,k)}`});
+ /* v104 (Laurie): morph through the facts once (I do), then students write them (you do); big number text on two lines */
+ const m=n-1,PLUS=sym?'+':'and',IS=sym?'=':'is',TAKE=sym?'−':'take away';
+ const L=(t1,t2)=>[...slotS(t1,{size:60,wordSize:36,green:false},4.35,.9),...(t2?slotS(t2,{size:60,wordSize:36,green:false},5.5,.9):[])];
+ const cf=(cnt,red)=>cfr(2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58);
+ const ways=[9,8,7,6,5].filter(a=>m-a>=1&&a>=m-a);
+ const S2=(text,pc,t1,t2,notes,cap,resp)=>act('structure',d,{...(text?{q:[text]}:{}),force:true,pc,pcBottom:4.15,extra:L(t1,t2),notes,resp:resp||'choral',cap});
  for(const op of ops){
-  if(op==='build'){const m=n-1;
-   [9,8,7,6].filter(a=>m-a>=1&&a>=m-a).forEach(a=>act('structure',d,{q:[sym?`${m} = ${a} + ${m-a}, so ${n} = ${a} + ___`:`${m} is ${a} and ${m-a}, so ${n} is ___`],force:true,pc:fr(j=>j<a?{fill:RD}:j<m?{fill:YL}:null),notes:`Decoding. Students write ${X(a,m-a+1)}. You confirm or correct.`,resp:'whiteboard',cap:`${m} is ${X(a,m-a)}, so ${n} is ${X(a,m-a+1)}`}));
-   [n-3,n-2,Math.ceil(n/2)].filter((a,i,arr)=>a>0&&a<n&&arr.indexOf(a)===i).forEach((a,i)=>act('structure',d,{q:[`Use ${a} to build ${n}.`],force:true,pc:fr(()=>null),notes:`Encoding${i===0?' (I do: model this one)':i===1?' (we do)':' (you do)'}. Students build it with counters and write ${a} + ${n-a}. Check the boards.`,resp:'whiteboard',cap:`Use ${a} to build ${n} (${a} + ${n-a})`}))}
+  if(op==='build'){
+   ways.forEach(a=>S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`Watch the counters. Say it together: ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`${m} is ${a} and ${m-a}`));
+   [9,8,7].filter(a=>a<m).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',m],null,`Students build it with counters and write ${a} ${PLUS} ${m-a}. Check the boards.`,`Use ${a} to build ${m}`,'whiteboard'));
+   ways.slice(0,4).forEach(a=>{S2(null,cf(m,a),[m,IS,a,PLUS,m-a],null,`I do. ${m} ${IS} ${a} ${PLUS} ${m-a}.`,`I do: ${m} is ${a} and ${m-a}`);
+    S2(null,cf(n,a),[m,IS,a,PLUS,m-a],[n,IS,a,PLUS,n-a],`One more counter. So ${n} ${IS} ${a} ${PLUS} ${n-a}.`,`I do: so ${n} is ${a} and ${n-a}`)});
+   ways.slice(1,4).forEach(a=>S2(null,cf(m,a),[m,IS,a,PLUS,m-a],['So',n,IS,'___'],`You do. Students write ${a} ${PLUS} ${n-a}. You confirm or correct.`,`You do: so ${n} is ${a} and ${n-a}`,'whiteboard'));
+   [n-3,n-2,Math.ceil(n/2)].filter((a,i,arr)=>a>0&&a<n&&arr.indexOf(a)===i).forEach(a=>S2(null,cf(0,0),['Use',a,'to build',n],null,`Students build it with counters and write ${a} ${PLUS} ${n-a}. Check the boards.`,`Use ${a} to build ${n}`,'whiteboard'))}
   else{
-   [2,3,4,5].filter(t=>t<n-t).forEach(t=>act('structure',d,{q:[sym?`${n} − ${t-1} = ${n-t+1}, so ${n} − ${t} = ___`:`${n} take away ${t-1} is ${n-t+1}, so ${n} take away ${t} is ___`],force:true,pc:fr(j=>j<n-t+1?{fill:j<10?RD:YL}:null),notes:`Decoding. Taking one more leaves one less. Students write ${n-t}. You confirm or correct.`,resp:'whiteboard',cap:`${n} take away ${t} is ${n-t}`}));
-   [3,1,2].filter(t=>t<n-t).forEach((t,i)=>act('structure',d,{q:[`Take ${t} from ${n}.`,'What is left?'],force:true,pc:fr(j=>j<n?{fill:j<10?RD:YL}:null),notes:`Encoding${i===0?' (I do: model this one)':i===1?' (we do)':' (you do)'}. Students take ${t} counters off and write ${sym?`${n} − ${t} = ${n-t}`:`${n} take away ${t} is ${n-t}`}. Check the boards.`,resp:'whiteboard',cap:`Take ${t} from ${n} (${n-t} left)`}))}}
+   [1,2,3,4,5].filter(t=>t<=m-t).forEach(t=>S2(null,cf(m-t,10),[m,TAKE,t,IS,m-t],null,`Watch the counters come off. Say it together: ${m} ${TAKE} ${t} ${IS} ${m-t}.`,`${m} take away ${t} is ${m-t}`));
+   [1,2,3].forEach(t=>S2(null,cf(m,10),['Take',t,'from',m],null,`Students take ${t} off and write what is left: ${m-t}. Check the boards.`,`Take ${t} from ${m}`,'whiteboard'));
+   [1,2,3,4,5].filter(t=>t<n-t).forEach(t=>S2(null,cf(n-t,10),[n,TAKE,t,IS,n-t],null,`I do. ${n} ${TAKE} ${t} ${IS} ${n-t}.`,`I do: ${n} take away ${t} is ${n-t}`));
+   [3,4,5].filter(t=>t<n-t).forEach(t=>S2(null,cf(n-t+1,10),[n,TAKE,t-1,IS,n-t+1],['So',n,TAKE,t,IS,'___'],`You do. Students write ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,'whiteboard'));
+   [3,1,2].filter(t=>t<n-t).forEach(t=>S2(null,cf(n,10),['Take',t,'from',n],null,`Students take ${t} off and write what is left: ${n-t}. Check the boards.`,`Take ${t} from ${n}`,'whiteboard'))}}
  /* v100: no base ten questions (taken out) */
 }
 /* v45: Transforming never uses a part of 0 (nothing to work out). Numbers 1 and 2 use wholes of 2 and 3. Items are [whole, part]. */
