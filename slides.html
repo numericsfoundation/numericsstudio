@@ -1073,20 +1073,20 @@ const CTX={11:{read:{break:['You have 11 grapes.','You eat 3.','How many grapes 
   break:[['You have 20 crayons.','You lose 2.','How many crayons do you have now?',[20,'−',2]],['There are 20 ducks on the pond.','5 fly away.','How many ducks are on the pond now?',[20,'−',5]],['You have 20 marbles.','You give 4 away.','How many marbles do you have now?',[20,'−',4]]],
   build:[['You have 15 shells.','You find 5 more.','How many shells do you have now?',[15,'+',5]],['16 kites are in the sky.','4 more go up.','How many kites are in the sky now?',[16,'+',4]],['You have 17 balloons.','You get 3 more.','How many balloons do you have now?',[17,'+',3]]]}};
 function rContext2(d){const n=state.n,D=CTX[n],EQ=T2()?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b;
- const story=L=>L.slice(0,3).map(t=>NUMR(t,26));
- const boxes=v=>{const ws=[1.25,.75,1.25,.75,1.25],gap=.22,tot=ws.reduce((a,b)=>a+b)+4*gap;let x=(13.33-tot)/2;const y=5.5,h=.8,p=[];
+ const storyX=L=>L.slice(0,3).map((t,k)=>Tx(.7,1.3+k*.46,11.93,.46,[NUMR(t,24)])); /* v147 (Laurie): story clear of the header, even spacing */
+ const boxes=v=>{const ws=[1.25,.75,1.25,.75,1.25],gap=.22,tot=ws.reduce((a,b)=>a+b)+4*gap;let x=(13.33-tot)/2;const y=5.45,h=.78,p=[];
   ws.forEach((w,i)=>{if(i===3)p.push(Tx(x,y,w,h,[[run(EQ,34,false,NV)]]));else{p.push(Rc(x,y,w,h,{fill:WH,line:NV,lw:2,r:.08}));if(v&&v[i]!=null)p.push(Tx(x,y,w,h,[[run(v[i],38,true,i===4?GR:NV)]]))}x+=w+gap});return p};
- const bondAt=(w,a,b)=>{const f=bondPic(w,a,b,.85);return mv(f.p,(13.33-f.w)/2,3.0)};
+ const bondAt=(w,a,b)=>{const f=bondPic(w,a,b,.8);return mv(f.p,(13.33-f.w)/2,2.95)};
  const bondOf=(e,show)=>e[1]==='+'?bondAt(show?val(e):'?',e[0],e[2]):bondAt(e[0],e[2],show?val(e):'?'); /* story order: break = taken, then left; build = start, then added */
  const ops=mode==='both'?['build','break']:[mode];
  const r=D.read[ops[ops.length-1]];
- act('context',d,{q:story(r),force:true,notes:`Read it together. Tell someone near you the numbers in the story. What do we do with them? You confirm. (${r[3].join(' ')} ${EQ} ${val(r[3])})`,resp:'talk',cap:'Read it together'});
+ act('context',d,{force:true,extra:storyX(r),notes:`Read it together. Tell someone near you the numbers in the story. What do we do with them? You confirm. (${r[3].join(' ')} ${EQ} ${val(r[3])})`,resp:'talk',cap:'Read it together'});
  const list=mode==='both'?[[D.build[0],'I do'],[D.break[1],'We do'],[D.build[2],'You do'],[D.break[2],'You do']]:D[mode].map((st,i)=>[st,['I do','We do','You do'][i]]);
  list.forEach(([st,R_])=>{const e=st[3],say=st.slice(0,3).join(' ');
   act('context',d,{q:[NUMR('Listen.',30)],force:true,extra:boxes(null),notes:`${R_}. Read the story three times: ${say}`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_}: listen`});
-  act('context',d,{q:story(st),force:true,extra:[...bondOf(e,false),...boxes(null)],notes:`${R_}. Ask: How many at the start? Did we get more or take some away? How many? ${R_==='I do'?'Think aloud as the bond fills in.':'Students answer.'}`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_}: model it`});
-  act('context',d,{q:story(st),force:true,extra:[...bondOf(e,false),...boxes(null)],notes:R_==='I do'?`Write the equation in the boxes: ${e.join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_}: write it`});
-  act('context',d,{q:story(st),force:true,extra:[...bondOf(e,true),...boxes([e[0],e[1],e[2],null,val(e)])],notes:`${e.join(' ')} ${EQ} ${val(e)}. Students check the numbers, the symbol and the value, and fix.`,resp:'whiteboard',cap:`${R_}: ${e.join(' ')} ${EQ} ${val(e)}`})})}
+  act('context',d,{force:true,extra:[...storyX(st),...bondOf(e,false),...boxes(null)],notes:`${R_}. Ask: How many at the start? Did we get more or take some away? How many? ${R_==='I do'?'Think aloud as the bond fills in.':'Students answer.'}`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_}: model it`});
+  act('context',d,{force:true,extra:[...storyX(st),...bondOf(e,false),...boxes(null)],notes:R_==='I do'?`Write the equation in the boxes: ${e.join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_}: write it`});
+  act('context',d,{force:true,extra:[...storyX(st),...bondOf(e,true),...boxes([e[0],e[1],e[2],null,val(e)])],notes:`${e.join(' ')} ${EQ} ${val(e)}. Students check the numbers, the symbol and the value, and fix.`,resp:'whiteboard',cap:`${R_}: ${e.join(' ')} ${EQ} ${val(e)}`})})}
 function cContext(d){if(!R9())return cContext_97.apply(this,arguments);if(state.n===11&&!T2())return rContext2(d);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
  const small5=P&&n<=5,top=P&&n<=3?3:small5?5:Math.max(2,n),brk=mode==='break',both=mode==='both';
  const objs=pickObjects(14,n*7+(mode==='break'?29:both?53:3)+state.seed*31,(d-1)*14);let oi=0;const nextObj=()=>objs[(oi++)%objs.length];
