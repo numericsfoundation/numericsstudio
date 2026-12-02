@@ -1756,7 +1756,7 @@ function rPlayLOS(d){const n=state.n,D=T2()?LOS[n]:null,EQ=(T2()||state.n>=15)?'
   if(c[0]==='b'){const f=bondPic(String(c[1]),String(c[2]),String(c[3]),.55);return mv(f.p,cx-f.w/2,cy-f.h/2)}
   const tot=c[1],red=c[2],F=tot>20?3:2,C=F===3?.21:.29,f=cfr(F,j=>j<tot?{fill:j<red?RD:YL,id:'lc'+j}:null,C);return mv(f.p,cx-f.w/2,cy-f.h/2)};
  const board=(set,gone,win)=>{const p=[];NC=set.cards.length;set.cards.forEach((c,i)=>{const [x,y]=cardAt(i),out=gone.includes(i),w=win===i;
-   p.push(Im(x+CW/2-.17,y-.42,.34,.34,losShape(LOS_SH[i])));
+   /* v192 (Laurie): no shape labels above the cards; students describe the matching card */
    p.push(Rc(x,y,CW,CH,{fill:w?HG:WH,line:out?'C9CED4':w?GR:NV,lw:w?3:2,r:.14}));
    p.push(...content(c,x,y));
    if(out)p.push(Rc(x+.03,y+.03,CW-.06,CH-.06,{fill:WH,tp:35,r:.12}),Ln(x+.3,y+.2,x+CW-.3,y+CH-.2,'000000',5),Ln(x+CW-.3,y+.2,x+.3,y+CH-.2,'000000',5))});return p};
