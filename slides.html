@@ -696,7 +696,7 @@ function tagFor(sec){const n=typeof T2==='function'&&T2()&&state.n<100?`${state.
 /* v45: amounts. Numbers 1 to 3 (and reviews up to 1 to 3) use 1 to 3; Numbers 4 and 5 use 1 to 5; Numbers 6 to 10 use 1 to 10. */
 const AMT=n=>n<=3?3:n<=5?5:10, upto=(lo,hi)=>Array.from({length:hi-lo+1},(_,i)=>lo+i);
 function cNumerosity(d){const n=state.n,P=lvl()==='P';
- if(P){const pool=upto(1,AMT(n)),vals=take(pool,10,n*13+1);
+ if(P){const pool=upto(1,R9()&&n>=3?n:AMT(n)),vals=take(pool,10,n*13+1);
   vals.forEach((v,i)=>{const rep=i%3;let pc,what;
    if(v<=5){pc=rep===0?die(v,2.6):rep===1?frameH(5,1.6,j=>j<v?{fill:NV}:null):cubes([[{n:v}]],1.2);what=['dice dots','a five path','cubes'][rep]}
    else{pc=rep===0?frameH(10,1.12,j=>j<v?{fill:NV}:null):rep===1?hcat([die(5,2.3),die(v-5>5?5:v-5,2.3)].concat(v>10?[]:[]),.5):cubes([[{n:v}]],1.0);what=['a ten frame','dice (5 and more)','cubes'][rep]}
@@ -710,7 +710,7 @@ function cNumerosity(d){const n=state.n,P=lvl()==='P';
 }
 const T1=()=>upto(11,Math.max(15,Math.min(20,state.n))); /* v98: Grade 1 teen lessons use 11 to 15 until the lesson passes 15 */
 function cGroup(d){if(!R9())return cGroup_97.apply(this,arguments);const n=state.n,P=lvl()==='P',q=['What are the parts?','What is the whole?'];
- if(P){const pool=upto(2,AMT(n)),vals=take(pool,10,n*7+5),r=rng(n*31+2);
+ if(P){const pool=upto(2,n>=2?n:AMT(n)),vals=take(pool,10,n*7+5),r=rng(n*31+2);
   vals.forEach((v,i)=>{let a=1+Math.floor(r()*(v-1));const b=v-a;
    const useDice=i%2===1&&a<=5&&b<=5;
    const pc=useDice?hcat([die(a,2.3),die(b,2.3)],.6):pAmount(v,j=>j<a?{fill:RD}:j<v?{fill:YL}:null);
@@ -724,7 +724,7 @@ function cGroup(d){if(!R9())return cGroup_97.apply(this,arguments);const n=state
   act('group',d,{q,force:true,pc,s:addS(10,k,v),notes:`Reveal and say together: 10 and ${k} make ${v}. Point to the 10, then the ${k} more.`,resp:'choral',cap:`10 and ${k} make ${v}`})});
 }
 function cVisual(d){if(!R9())return cVisual_97.apply(this,arguments);const n=state.n,P=lvl()==='P';
- if(P){const pool=upto(2,AMT(n)),vals=take(pool,10,n*5+11),r=rng(n*19+4);
+ if(P){const pool=upto(2,n>=2?n:AMT(n)),vals=take(pool,10,n*5+11),r=rng(n*19+4);
   vals.forEach((v,i)=>{const a=1+Math.floor(r()*(v-1)),b=v-a;
    if(i<5){const pc=on=>pAmount(v,j=>j<a?{fill:RD}:on&&j<v?{fill:YL}:null,{trim:v}); /* v91 (Laurie): just a frame for the whole, no darker section */
     act('visual',d,{pc:pc(false),notes:`The frame shows the whole (${v}). Students picture the other part, then show it on their hands.`,resp:'individual',cap:`Whole ${v}, one part ${a}`});
@@ -1271,7 +1271,7 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
  const bondV=(e,k,show)=>CU(e)?(e[1]==='+'?[k>=2?val(e):'',k>=1?e[0]:'',k>=3?(show?e[2]:'?'):'']:[k>=1?e[0]:'',k>=3?(show?e[2]:'?'):'',k>=2?val(e):'']):e[1]==='+'?[k>=3?(show?val(e):'?'):'',k>=1?e[0]:'',k>=2?e[2]:'']:[k>=1?e[0]:'',k>=2?e[2]:'',k>=3?(show?val(e):'?'):''];
  const bondAt=(v,hl,x)=>{const f=bondPic(v[0],v[1],v[2],.72);const p=f.p.map(o=>o.id==='bondc'+hl?{...o,fill:HY}:o);return mv(p,10.0,1.4)};
  const hlOf=(e,k)=>CU(e)?(e[1]==='+'?[null,1,0,2][k]:[null,0,2,1][k]):e[1]==='+'?[null,1,2,0][k]:[null,0,1,2][k];
- const frames=(e,k)=>{if(k<1)return [];if(W){const top=PDOM(n),f=e[1]==='+'?pParts(top,e[0],k>=2?e[2]:0,null,.55):pParts(top,e[0]-(k>=2?e[2]:0),k>=2?e[2]:0,k>=2?e[2]:null,.55);return mv(f.p,10.4-f.w/2,2.2)} /* v164: Primary uses the five path or ten frame */const B=e[1]==='+',f=cfr(2,j=>B?(j<e[0]?{fill:RD,id:'cx'+j}:(k>=2&&j<e[0]+e[2])?{fill:YL,id:'cx'+j}:null):(j<e[0]?{fill:RD,id:'cx'+j,cross:k>=2&&j>=e[0]-e[2],xw:1}:null),.36);return mv(f.p,10.3,3.65)};
+ const frames=(e,k,show)=>{if(k<1)return [];if(CU(e)&&!show)k=1; /* v168 (Laurie): a missing part stays hidden in the frames until the answer is found */if(W){const top=PDOM(n),f=e[1]==='+'?pParts(top,e[0],k>=2?e[2]:0,null,.55):pParts(top,e[0]-(k>=2?e[2]:0),k>=2?e[2]:0,k>=2?e[2]:null,.55);return mv(f.p,10.4-f.w/2,2.2)} /* v164: Primary uses the five path or ten frame */const B=e[1]==='+',f=cfr(2,j=>B?(j<e[0]?{fill:RD,id:'cx'+j}:(k>=2&&j<e[0]+e[2])?{fill:YL,id:'cx'+j}:null):(j<e[0]?{fill:RD,id:'cx'+j,cross:k>=2&&j>=e[0]-e[2],xw:1}:null),.36);return mv(f.p,10.3,3.65)};
  const learnS=e=>CU(e)?(e[1]==='+'?[`One part is ${e[0]}.`,`The number is ${val(e)}.`,'What is the other part?']:[`Start with ${e[0]}.`,`Take some away. ${val(e)} are left.`,'How many were taken away?']):e[1]==='+'?[`One part is ${e[0]}.`,`The other part is ${e[2]}.`,'What is the number?']:[`Start with ${e[0]}.`,`Take away ${e[2]}.`,'How much is left?'];
  const learnA=e=>W&&e[1]==='−'?'_ is left.':CU(e)?(e[1]==='+'?'The other part is _.':'_ were taken away.'):e[1]==='+'?'The number is _.':'There are _ left.';
  const ops=mode==='both'?['build','break']:[mode];
@@ -1284,23 +1284,23 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
   :[[L([mode,0]),'I do'],[S(D[mode][0]),'We do'],[S(D[mode][1]),'You do']];
  (W?list.slice(0,n===1?1:n===2?2:3):list).forEach(([[sent,e,tpl,learn,em],R_])=>{const kind=learn?'learning problem':'story',say=sent.join(' '),bx=learn?6.95:null,
    sp=learn?(Rx=>[...Rx]):(Rx=>Rx);
-  const pic=(k,show)=>[...(W?[]:bondAt(bondV(e,k,show),show?hlOf(e,3):hlOf(e,k),7.25)),...frames(e,show?3:k)]; /* v167 (Laurie): no number bond in Primary */ /* v154: ten frames on every problem */
+  const pic=(k,show)=>[...(W?[]:bondAt(bondV(e,k,show),show?hlOf(e,3):hlOf(e,k),7.25)),...frames(e,show?3:k,show)]; /* v167 (Laurie): no number bond in Primary */ /* v154: ten frames on every problem */
   /* v154 (Laurie): stories show pictures first, then the ten frame and number bond: objects in blocks of 10 (5 across, 2 down) */
   const objs=k=>{if(k<1)return [];const B=e[1]==='+',N=B?(k>=2?e[0]+e[2]:e[0]):e[0],c=.66,p=[];
    for(let j=0;j<N;j++){const blk=Math.floor(j/10),q=j%10,x=7.9+(q%5)*c,y=1.55+blk*(2*c*1.12+.35)+Math.floor(q/5)*c*1.12; /* blocks of 10 stacked */p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]]));
     if(!B&&k>=2&&j>=e[0]-e[2])p.push(Ln(x+.06,y+.06,x+c-.06,y+c-.06,'000000',2),Ln(x+c-.06,y+.06,x+.06,y+c-.06,'000000',2))}
    return p};
-  const objsS=()=>{const B=e[1]==='+',N=B?e[0]+e[2]:e[0],c=.54,p=[];
+  const objsS=(full)=>{const B=e[1]==='+',N=B&&full?e[0]+e[2]:e[0],c=.54,p=[]; /* v168 (Laurie): the picture shows only the start until the answer is found */
    for(let j=0;j<N;j++){const blk=Math.floor(j/10),q=j%10,x=.85+blk*(5*c+.3)+(q%5)*c,y=3.75+Math.floor(q/5)*c*1.1;p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]]));
-    if(!B&&j>=e[0]-e[2])p.push(Ln(x+.05,y+.05,x+c-.05,y+c-.05,'000000',1.6),Ln(x+c-.05,y+.05,x+.05,y+c-.05,'000000',1.6))}
+    if(!B&&full&&j>=e[0]-e[2])p.push(Ln(x+.05,y+.05,x+c-.05,y+c-.05,'000000',1.6),Ln(x+c-.05,y+.05,x+.05,y+c-.05,'000000',1.6))}
    return p};
-  const keep=()=>learn?[]:objsS();
+  const keep=full=>learn?[]:objsS(full);
   act('context',d,{force:true,extra:[...storyX(sent),...(learn?pic(0):[]),...answerX(tpl)],notes:`${R_}, ${kind}. Read it aloud: ${say}`,resp:R_==='I do'?'say':'say',cap:`${R_} ${kind}: hear it`});
-  if(!learn){[1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...objs(Math.min(k,2)),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k<3?'Show it with the pictures.':'What do we need to find?'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: sentence ${k}`}));
+  if(!learn){[1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...objs(1),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k===1?'Show it with the pictures.':k===2?'What happens in the story?':'What do we need to find?'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: sentence ${k}`}));
    act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3),...answerX(tpl)],notes:`${R_}. Show the story in the ten frames and the number bond. Where is the ? ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: ten frame and bond`})}
   else [1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...pic(k),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k<3?'Where does the number go in the bond?':'What do we need to find? Put ? in the bond.'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} ${kind}: sentence ${k}`}));
   if(!W)act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3),...boxes(null),...answerX(tpl)],notes:R_==='I do'?`Write the equation in the boxes: ${e.slice(0,3).join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_} ${kind}: write it`});
-  act('context',d,{force:true,extra:[...storyX(sent,2),...keep(),...pic(3,true),...boxes([e[0],e[1],e[2],null,val(e)]),...eq2(e),...answerX(tpl,ans(e))],notes:`${e.slice(0,3).join(' ')} ${EQ} ${val(e)}.${e[1]==='−'?` ${val(e)} + ${e[2]} ${EQ} ${e[0]}.`:''} Students check and fix. Read the answer sentence together.`,resp:'whiteboard',cap:`${R_}: ${e.slice(0,3).join(' ')} ${EQ} ${val(e)}`})})}
+  act('context',d,{force:true,extra:[...storyX(sent,2),...keep(true),...pic(3,true),...boxes([e[0],e[1],e[2],null,val(e)]),...eq2(e),...answerX(tpl,ans(e))],notes:`${e.slice(0,3).join(' ')} ${EQ} ${val(e)}.${e[1]==='−'?` ${val(e)} + ${e[2]} ${EQ} ${e[0]}.`:''} Students check and fix. Read the answer sentence together.`,resp:'whiteboard',cap:`${R_}: ${e.slice(0,3).join(' ')} ${EQ} ${val(e)}`})})}
 function cContext(d){if(!R9())return cContext_97.apply(this,arguments);if(G1R())return rContext2(d);if(PR())return rContext2(d);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
  const small5=P&&n<=5,top=P&&n<=3?3:small5?5:Math.max(2,n),brk=mode==='break',both=mode==='both';
  const objs=pickObjects(14,n*7+(mode==='break'?29:both?53:3)+state.seed*31,(d-1)*14);let oi=0;const nextObj=()=>objs[(oi++)%objs.length];
@@ -2085,7 +2085,7 @@ function tPlayT(d){if(!R9())return tPlayT_97.apply(this,arguments);if(state.n===
 /* ===== REVISED SECTION (trial, 2026-11-30): the lessons as they were in v97, used unless a Revised lesson is chosen. To keep the revisions for everyone, delete these _97 copies and the R9 checks. ===== */
 const R9=()=>!!state.r9;
 function cGroup_97(d){const n=state.n,P=lvl()==='P',q=['What are the parts?','What is the whole?'];
- if(P){const pool=upto(2,AMT(n)),vals=take(pool,10,n*7+5),r=rng(n*31+2);
+ if(P){const pool=upto(2,n>=2?n:AMT(n)),vals=take(pool,10,n*7+5),r=rng(n*31+2);
   vals.forEach((v,i)=>{let a=1+Math.floor(r()*(v-1));const b=v-a;
    const useDice=i%2===1&&a<=5&&b<=5;
    const pc=useDice?hcat([die(a,2.3),die(b,2.3)],.6):pAmount(v,j=>j<a?{fill:RD}:j<v?{fill:YL}:null);
@@ -2099,7 +2099,7 @@ function cGroup_97(d){const n=state.n,P=lvl()==='P',q=['What are the parts?','Wh
   act('group',d,{q,force:true,pc,s:addS(10,k,v),notes:`Reveal and say together: 10 and ${k} make ${v}. Point to the 10, then the ${k} more.`,resp:'choral',cap:`10 and ${k} make ${v}`})});
 }
 function cVisual_97(d){const n=state.n,P=lvl()==='P';
- if(P){const pool=upto(2,AMT(n)),vals=take(pool,10,n*5+11),r=rng(n*19+4);
+ if(P){const pool=upto(2,n>=2?n:AMT(n)),vals=take(pool,10,n*5+11),r=rng(n*19+4);
   vals.forEach((v,i)=>{const a=1+Math.floor(r()*(v-1)),b=v-a;
    if(i<5){const pc=on=>pAmount(v,j=>j<a?{fill:RD}:on&&j<v?{fill:YL}:null,{trim:v}); /* v91 (Laurie): just a frame for the whole, no darker section */
     act('visual',d,{pc:pc(false),notes:`The frame shows the whole (${v}). Students picture the other part, then show it on their hands.`,resp:'individual',cap:`Whole ${v}, one part ${a}`});
