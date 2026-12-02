@@ -107,6 +107,7 @@ select{width:100%;border:1px solid #cbd5db;padding:10px 12px;border-radius:9px;b
 @media print{header.app,.panel,.viewerhead,.pager,.thumbs,.chips,.details{display:none}.layout,.viewer{display:block;border:0;margin:0;padding:0;box-shadow:none}.slide{border:0;box-shadow:none;page-break-after:always}}
 
 #present,#present:focus,#present *:focus{outline:none!important} /* v91: no blue focus box flashing on the slide */
+#slide,#slide:focus,#slide *:focus,#slide svg:focus,svg:focus,svg *:focus,[tabindex]:focus:not(button):not(input):not(select){outline:none!important;-webkit-tap-highlight-color:transparent} /* v179: no blue focus box on the slide anywhere */
 </style><!-- Numerics copy guard: blocks right-click, image dragging, text selection outside fields, and save/view-source/dev-tools shortcuts -->
 <style id="nx-guard-css">
   body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -827,7 +828,7 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
     A(pPath(top,j=>j<n?{fill:RD,id:'pc'+j}:null,C),`${n} take away ${t} is ___.`,null,`${R_}. Students take ${t} off their counters and say what is left.`,`${R_}: ${n} take away ${t} is ?`,'build');
     A(fr,pSub(n,t,n-t)+'.',null,`${pSub(n,t,n-t)}.`,`${R_}: ${pSub(n,t,n-t)}`)}})}}
 /* Numbers in Context, Primary: learning problem first, then stories; pictures, then the five path or ten frame, then the sentence */
-const POBJ=[['cat','cats','🐱'],['duck','ducks','🦆'],['apple','apples','🍎'],['fish','fish','🐟'],['frog','frogs','🐸'],['star','stars','⭐'],['bee','bees','🐝'],['ball','balls','⚽'],['car','cars','🚗'],['bird','birds','🐦'],['pig','pigs','🐷'],['cookie','cookies','🍪'],['bunny','bunnies','🐰'],['boat','boats','⛵'],['flower','flowers','🌼'],['bear','bears','🐻'],['lemon','lemons','🍋'],['snail','snails','🐌'],['turtle','turtles','🐢'],['cupcake','cupcakes','🧁'],['owl','owls','🦉'],['carrot','carrots','🥕'],['penguin','penguins','🐧'],['balloon','balloons','🎈'],['shell','shells','🐚'],['kite','kites','🪁'],['bus','buses','🚌'],['crab','crabs','🦀'],['mouse','mice','🐭'],['pear','pears','🍐'],['ant','ants','🐜'],['cow','cows','🐮'],['dog','dogs','🐶'],['egg','eggs','🥚'],['fox','foxes','🦊'],['goat','goats','🐐'],['hat','hats','🎩'],['lamb','lambs','🐑'],['leaf','leaves','🍃'],['crayon','crayons','🖍️'],['nut','nuts','🌰'],['orange','oranges','🍊'],['peach','peaches','🍑'],['grape','grapes','🍇'],['rock','rocks','🪨'],['box','boxes','📦'],['spoon','spoons','🥄'],['tree','trees','🌳'],['truck','trucks','🚚'],['whale','whales','🐳'],['bell','bells','🔔'],['bone','bones','🦴'],['cake','cakes','🍰'],['drum','drums','🥁'],['key','keys','🔑'],['lion','lions','🦁'],['chick','chicks','🐣'],['seal','seals','🦭'],['tiger','tigers','🐯'],['zebra','zebras','🦓']]; /* v164: 60 objects so the Primary numbers never share one */
+const POBJ=[['cat','cats','🐱'],['duck','ducks','🦆'],['apple','apples','🍎'],['fish','fish','🐟'],['frog','frogs','🐸'],['star','stars','⭐'],['bee','bees','🐝'],['ball','balls','⚽'],['car','cars','🚗'],['bird','birds','🐦'],['pig','pigs','🐷'],['cookie','cookies','🍪'],['bunny','bunnies','🐰'],['boat','boats','⛵'],['flower','flowers','🌼'],['bear','bears','🐻'],['lemon','lemons','🍋'],['snail','snails','🐌'],['turtle','turtles','🐢'],['cupcake','cupcakes','🧁'],['owl','owls','🦉'],['carrot','carrots','🥕'],['penguin','penguins','🐧'],['balloon','balloons','🎈'],['shell','shells','🐚'],['kite','kites','🪁'],['bus','buses','🚌'],['crab','crabs','🦀'],['mouse','mice','🐭'],['pear','pears','🍐'],['ant','ants','🐜'],['cow','cows','🐮'],['dog','dogs','🐶'],['egg','eggs','🥚'],['fox','foxes','🦊'],['goat','goats','🐐'],['teddy bear','teddy bears','🧸'],['lamb','lambs','🐑'],['leaf','leaves','🍃'],['crayon','crayons','🖍️'],['nut','nuts','🌰'],['orange','oranges','🍊'],['peach','peaches','🍑'],['grape','grapes','🍇'],['rock','rocks','🪨'],['book','books','📘'],['spoon','spoons','🥄'],['mushroom','mushrooms','🍄'],['truck','trucks','🚚'],['plane','planes','✈️'],['butterfly','butterflies','🦋'],['ladybug','ladybugs','🐞'],['banana','bananas','🍌'],['strawberry','strawberries','🍓'],['pencil','pencils','✏️'],['hen','hens','🐔'],['chick','chicks','🐣'],['bike','bikes','🚲'],['horse','horses','🐴'],['monkey','monkeys','🐵']]; /* v179 (Laurie): only objects that make sense in a story (no bones, keys, bells, drums, boxes, top hats; no zoo animals in a field) */ /* v164: 60 objects so the Primary numbers never share one */
 function rContextP(d){const n=state.n,top=PDOM(n),mode=state.mode,HG='CDEFC2';
  const lineW=t=>.25+t.length*.165,storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.75,1.75+k*.62+.03,lineW(t),.46,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.85,1.75+k*.62,6.2,.5,[NUMR(t,22)],{align:'l'})]);
  const answerX=(tpl,v)=>{const [p0,p1]=tpl.split('_');if(v==null)return [Tx(.7,6.4,11.93,.6,[[run(p0,24,false,NV),run('____',24,false,NV),run(p1,24,false,NV)]])];const L=(p0+v+p1).length*.205+.5;return [Rc(.7+11.93/2-L/2,6.3,L,.75,{fill:HG,line:HG,lw:0,r:.06}),Tx(.7,6.3,11.93,.75,[[run(p0,30,false,NV),run(String(v),34,true,GR),run(p1,30,false,NV)]])]};
@@ -1295,32 +1296,58 @@ Object.assign(CTX,{
   both:{learn:[10, "+", 10, "cu"],stories:[["There are 20 buses at the school.", "Some drive away. Now there are 10.", "How many buses drove away?", [20, "−", 10, "cu"], "_ buses drove away.", "🚌"],["There are 10 dolphins in the bay.", "10 more swim over.", "How many dolphins are in the bay now?", [10, "+", 10], "There are _ dolphins in the bay now.", "🐬"]]}}});
 
 /* v164: Primary Numbers in Context data, made for each number the same way as the Grade 1 stories (learning problem, then stories; result unknown only; build joins, break takes away) */
+
+/* v179: story verbs by object. there-objects: [ 'there', join (many), join (one), take (many), take (one), where ]; have-objects: [ 'have', 'You get N more', '', 'You eat N', '' ] */
+function STORYV(pl){
+ if(/^(ducks|fish|turtles|penguins)$/.test(pl))return ['there','swim over','swims over','swim away','swims away',' in the pond'];
+ if(/^frogs$/.test(pl))return ['there','hop over','hops over','hop away','hops away',' in the pond'];
+ if(/^(bees|birds|owls|butterflies|ladybugs)$/.test(pl))return ['there','fly over','flies over','fly away','flies away',''];
+ if(/^(boats)$/.test(pl))return ['there','sail in','sails in','sail away','sails away',' on the water'];
+ if(/^(cars|buses|trucks)$/.test(pl))return ['there','drive up','drives up','drive away','drives away',' on the road'];
+ if(/^(bikes)$/.test(pl))return ['there','ride up','rides up','ride away','rides away',''];
+ if(/^(planes)$/.test(pl))return ['there','fly in','flies in','fly away','flies away',' in the sky'];
+ if(/^(kites)$/.test(pl))return ['there','fly up','flies up','come down','comes down',' in the sky'];
+ if(/^(stars)$/.test(pl))return ['there','come out','comes out','go behind a cloud','goes behind a cloud',' in the sky'];
+ if(/^(leaves)$/.test(pl))return ['there','fall','falls','blow away','blows away',' on the ground'];
+ if(/^(crabs)$/.test(pl))return ['there','walk over','walks over','walk away','walks away',' on the sand'];
+ if(/^(cats|pigs|bunnies|bears|snails|ants|cows|dogs|foxes|goats|lambs|hens|chicks|horses|monkeys|mice)$/.test(pl))return ['there','come','comes','go away','goes away',''];
+ if(/^(balloons)$/.test(pl))return ['have','You get N more','','N float away',''];
+ if(/^(eggs|lemons)$/.test(pl))return ['have','You get N more','','You use N',''];
+ if(/^(apples|cookies|cupcakes|carrots|pears|nuts|oranges|peaches|grapes|bananas|strawberries)$/.test(pl))return ['have','You get N more','','You eat N',''];
+ if(/^(flowers|mushrooms)$/.test(pl))return ['have','You pick N more','','You give N away',''];
+ if(/^(spoons)$/.test(pl))return ['have','You get N more','','You put N away',''];
+ return ['have','You find N more','','You give N away',''];}
 function pCtx(n){const bI=pBuildItems(n,1).filter(x=>x[1]>0),kI=pBreakItems(n,n<=4);const B=i=>{const it=bI.length?bI[i%bI.length]:[n,0];return [it[0],'+',it[1]]},K=i=>[n,'−',kI[i%kI.length]];
  const obj=slot=>POBJ[((n-1)*6+slot)%POBJ.length];
  const story=(e,slot)=>{const [sg,pl,em]=obj(slot),v=e[1]==='+'?e[0]+e[2]:e[0]-e[2];
-  const FOOD=/apple|cookie|lemon|cupcake|carrot|pear|egg|nut|orange|peach|grape|cake/,ANIMAL=/cat|duck|fish|frog|bee|bird|pig|bunn|bear|snail|turtle|owl|penguin|crab|mouse|mice|ant|cow|dog|fox|goat|lamb|whale|lion|chick|seal|tiger|zebra/,kind=FOOD.test(pl)?'f':ANIMAL.test(pl)?'a':'t';
-  const S=(k,x)=>k===1?sg:pl;
-  if(e[1]==='+'){if(kind==='a')return [`There ${e[0]===1?'is':'are'} ${e[0]} ${S(e[0])}.`,`${e[2]} more ${e[2]===1?'comes':'come'}.`,`How many ${pl} are there now?`,e,`There are _ ${pl} now.`,em];
-   return [`You have ${e[0]} ${S(e[0])}.`,kind==='f'?`You get ${e[2]} more.`:`You find ${e[2]} more.`,`How many ${pl} do you have now?`,e,`You have _ ${pl} now.`,em]}
-  if(kind==='a')return [`There are ${e[0]} ${pl}.`,`${e[2]} ${e[2]===1?'goes':'go'} away.`,`How many ${pl} are left?`,e,`_ ${pl} left.`.replace(/^_ (\S+) left\.$/,'_ left.'),em]; /* the blank never hints at the answer */
-  return [`You have ${e[0]} ${pl}.`,kind==='f'?`You eat ${e[2]}.`:`You give ${e[2]} away.`,`How many ${pl} do you have now?`,e,`You have _ left.`,em]}; /* v164: stories make sense: animals come and go, you eat food, you find or give away things */
+  const V=STORYV(pl),n1=e[2]===1,S=k=>k===1?sg:pl,there=V[0]==='there';
+  /* v179 (Laurie): every story makes sense for its object: animals come and go, birds fly, boats sail, buses drive, you eat food, you use eggs, you find or give away things */
+  const pick=(w,one)=>n1?one:w;
+  if(e[1]==='+'){const verb=pick(V[1],V[2]);
+   if(there)return [`There ${e[0]===1?'is':'are'} ${e[0]} ${S(e[0])}${V[5]||''}.`,`${e[2]} more ${verb}.`,`How many ${pl} are there now?`,e,`There are _ ${pl} now.`,em];
+   return [`You have ${e[0]} ${S(e[0])}.`,`${V[1].replace('N',e[2])}.`,`How many ${pl} do you have now?`,e,`You have _ ${pl} now.`,em]}
+  if(there)return [`There ${e[0]===1?'is':'are'} ${e[0]} ${S(e[0])}${V[5]||''}.`,`${e[2]} ${pick(V[3],V[4])}.`,`How many ${pl} are left?`,e,`_ left.`,em];
+  return [`You have ${e[0]} ${S(e[0])}.`,`${V[3].replace('N',e[2])}.`,`How many ${pl} do you have now?`,e,`You have _ left.`,em]}; /* v164: stories make sense: animals come and go, you eat food, you find or give away things */
  return {read:{build:story(B(1),0).slice(0,4),break:story(K(1),2).slice(0,4)},learn:{build:[B(0)],break:[K(0)]},
   build:[story(B(1),0),story(B(2),1)],break:[story(K(1),2),story(K(2),3)],both:{learn:B(3),stories:[story(K(3),4),story(B(4),5)]}}}
 
 /* v177 (Laurie): story scenes. Each story starts on a picture of its place and ends on First, Next, Last. The scenes are painted once on a canvas and kept as images (they go into the PowerPoint too); they stay plain and soft so the objects stand out. */
-const SCENE_OF=pl=>/shell|crab|starfish|sandcastle/.test(pl)?'beach':/duck|fish|frog|turtle|swan|whale|seal|penguin|boat/.test(pl)?'pond':/bus|car|truck|bike|train/.test(pl)?'road':/kite|bird|bee|butterfl|balloon|cloud|star/.test(pl)?'park':/apple|cookie|lemon|cupcake|carrot|pear|egg|nut|orange|peach|grape|cake|banana|muffin|pie|strawberr|cherr|pumpkin/.test(pl)?'table':/cat|dog|pig|cow|goat|lamb|sheep|horse|chick|hen|bunn|bear|fox|mouse|mice|snail|ant|owl|lion|tiger|zebra/.test(pl)?'field':'room';
-function sceneImg(kind,asp=16/9){const key='scn2_'+kind+'_'+asp.toFixed(2);if(ASSETS[key])return key;const W=1600,H=900,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(W/asp);const g=cv.getContext('2d');g.scale(1,cv.height/H); /* drawn at 16:9, fitted to the box it fills */
+const SCENE_OF=pl=>{const P=(POBJ.find(o=>o[2]===pl)||[])[1]||pl; /* v179: matched on the exact object (no 'car' inside 'carrots', no 'bear' inside 'teddy bears') */
+ const M={beach:'shells crabs',pond:'ducks fish frogs turtles penguins boats',road:'cars buses trucks bikes',park:'kites birds bees butterflies ladybugs owls balloons stars planes',
+  table:'apples cookies lemons cupcakes carrots pears eggs nuts oranges peaches grapes bananas strawberries spoons',field:'cats pigs bunnies bears snails ants cows dogs foxes goats lambs hens chicks horses monkeys mice flowers mushrooms leaves rocks'};
+ for(const k in M)if(M[k].split(' ').includes(P))return k;return 'room'};
+function sceneImg(kind,asp=16/9){const key='scn3_'+kind+'_'+asp.toFixed(2);if(ASSETS[key])return key;const W=1600,H=900,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(W/asp);const g=cv.getContext('2d');g.scale(1,cv.height/H); /* drawn at 16:9, fitted to the box it fills */
  const grad=(y0,y1,a,b)=>{const L=g.createLinearGradient(0,y0,0,y1);L.addColorStop(0,a);L.addColorStop(1,b);return L};
- const sky=(a='#5DB8F0',b='#BFE6FF',h=H)=>{g.fillStyle=grad(0,h,a,b);g.fillRect(0,0,W,h)};
+ const sky=(a='#D6ECF7',b='#F2F9FC',h=H)=>{g.fillStyle=grad(0,h,a,b);g.fillRect(0,0,W,h)};
  const hill=(y,c,amp=40)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,y);for(let x=0;x<=W;x+=40)g.lineTo(x,y-amp*Math.sin(x/260));g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill()};
  const cloud=(x,y)=>{g.fillStyle='rgba(255,255,255,.85)';[[0,0,80,30],[60,-18,60,34],[110,0,70,28]].forEach(([dx,dy,rx,ry])=>{g.beginPath();g.ellipse(x+dx,y+dy,rx,ry,0,0,7);g.fill()})};
- if(kind==='field'){sky();cloud(260,120);cloud(1100,150);hill(440,'#7DCB4A',30);hill(520,'#4CAF3A',20);g.strokeStyle='#8B5A2B';g.lineWidth=9;for(let x=40;x<W;x+=110){g.beginPath();g.moveTo(x,470);g.lineTo(x,560);g.stroke()}[495,535].forEach(y=>{g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()})}
- else if(kind==='pond'){sky();cloud(300,120);hill(430,'#5FBF45',25);g.fillStyle='#2E9BDA';g.beginPath();g.ellipse(W/2,690,760,230,0,0,7);g.fill();g.fillStyle='#4FB3EA';g.beginPath();g.ellipse(W/2,700,640,170,0,0,7);g.fill()}
- else if(kind==='beach'){sky('#5DB8F0','#BFE6FF',420);g.fillStyle='#1E90D6';g.fillRect(0,330,W,140);g.fillStyle='#7FCBF2';g.fillRect(0,330,W,20);g.fillStyle='#FFD97A';g.beginPath();g.moveTo(0,450);for(let x=0;x<=W;x+=40)g.lineTo(x,450-12*Math.sin(x/120));g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill()}
- else if(kind==='road'){sky();cloud(300,110);cloud(1200,140);hill(420,'#6CC443',25);g.fillStyle='#6E7780';g.fillRect(0,560,W,250);g.fillStyle='#FFE14D';for(let x=40;x<W;x+=200)g.fillRect(x,680,110,14);g.fillStyle='#4CAF3A';g.fillRect(0,810,W,90)}
- else if(kind==='park'){sky('#4FAEEF','#BFE6FF',700);cloud(250,140);cloud(800,100);cloud(1300,170);hill(720,'#5FBF45',20)}
- else if(kind==='table'){g.fillStyle='#FFF3D6';g.fillRect(0,0,W,H);g.fillStyle='#FFE3A3';g.fillRect(0,0,W,380);g.fillStyle='#E0A15A';g.fillRect(0,380,W,520);g.fillStyle='#C27F35';g.fillRect(0,380,W,26);g.strokeStyle='rgba(160,120,70,.25)';g.lineWidth=3;for(let y=460;y<H;y+=60){g.beginPath();g.moveTo(0,y);g.lineTo(W,y+8);g.stroke()}}
- else{g.fillStyle='#FFF3D6';g.fillRect(0,0,W,H);g.fillStyle='#FFD98C';g.fillRect(0,0,W,420);g.fillStyle='#E8B97A';g.fillRect(0,420,W,480);g.fillStyle='#C98F45';g.fillRect(0,420,W,14);g.fillStyle='#7EC8F2';g.beginPath();g.ellipse(W/2,690,620,160,0,0,7);g.fill()}
+ if(kind==='field'){sky();cloud(260,120);cloud(1100,150);hill(440,'#DCEBC9',30);hill(520,'#CFE4B5',20);g.strokeStyle='#C9B49C';g.lineWidth=9;for(let x=40;x<W;x+=110){g.beginPath();g.moveTo(x,470);g.lineTo(x,560);g.stroke()}[495,535].forEach(y=>{g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()})}
+ else if(kind==='pond'){sky();cloud(300,120);hill(430,'#DCEBC9',25);g.fillStyle='#CFE6F2';g.beginPath();g.ellipse(W/2,690,760,230,0,0,7);g.fill();g.fillStyle='#DCEEF7';g.beginPath();g.ellipse(W/2,700,640,170,0,0,7);g.fill()}
+ else if(kind==='beach'){sky('#D6ECF7','#F2F9FC',420);g.fillStyle='#C6E3F0';g.fillRect(0,330,W,140);g.fillStyle='#DCEEF7';g.fillRect(0,330,W,20);g.fillStyle='#F7EBCF';g.beginPath();g.moveTo(0,450);for(let x=0;x<=W;x+=40)g.lineTo(x,450-12*Math.sin(x/120));g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill()}
+ else if(kind==='road'){sky();cloud(300,110);cloud(1200,140);hill(420,'#DCEBC9',25);g.fillStyle='#D7DADD';g.fillRect(0,560,W,250);g.fillStyle='#FFFFFF';for(let x=40;x<W;x+=200)g.fillRect(x,680,110,14);g.fillStyle='#CFE4B5';g.fillRect(0,810,W,90)}
+ else if(kind==='park'){sky('#D6ECF7','#F2F9FC',700);cloud(250,140);cloud(800,100);cloud(1300,170);hill(720,'#DCEBC9',20)}
+ else if(kind==='table'){g.fillStyle='#F7F2EA';g.fillRect(0,0,W,H);g.fillStyle='#F3EDE3';g.fillRect(0,0,W,380);g.fillStyle='#EBDCC5';g.fillRect(0,380,W,520);g.fillStyle='#DCC8A8';g.fillRect(0,380,W,26);g.strokeStyle='rgba(160,120,70,.12)';g.lineWidth=3;for(let y=460;y<H;y+=60){g.beginPath();g.moveTo(0,y);g.lineTo(W,y+8);g.stroke()}}
+ else{g.fillStyle='#F4F1EC';g.fillRect(0,0,W,H);g.fillStyle='#EFEAE2';g.fillRect(0,0,W,400);g.fillStyle='#EDE0CC';g.fillRect(0,400,W,500);g.fillStyle='#E0CFB4';g.fillRect(0,400,W,18)} /* v179 (Laurie): a plain desk; the background stays soft so the items stand out */
  ASSETS[key]={src:cv.toDataURL('image/png'),w:W,h:H};return key}
 function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20:CTX[n],EQ=(T2()||state.n>=15)?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='CDEFC2',HY='FFF2C2';
  const lineW=t=>.25+t.length*.165;
@@ -1363,11 +1390,11 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
     p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]],{id:'ob'+j}))}
    return p};
   const keep=full=>learn?[]:objsS(full);
-  const SCN=W&&n===5&&!learn&&!!em; /* v177: Number 5 first */
-  const SX=.45,SY=1.15,SW=12.43,SH=5.0,SKIND=SCN?SCENE_OF(say.toLowerCase()):null,SK=SCN?sceneImg(SKIND,SW/SH):null;
+  const SCN=W&&!learn&&!!em; /* v179: every revised Primary story */
+  const SX=.45,SY=1.15,SW=12.43,SH=5.0,SKIND=SCN?SCENE_OF(em):null,SK=SCN?sceneImg(SKIND,SW/SH):null;
   /* objects in the scene: the start as one block (5 across), an added group apart on its right; a group of ten or more is ten and the rest */
-  const inScene=(ph,x0,y0,w,h,sz,tag)=>{const p=[],JNs=e[1]==='+',N=JNs?e[0]+e[2]:e[0],start=e[0],cols=Math.min(start,5)+(JNs?Math.min(e[2],5):tag==='next'?1:0),cS=Math.min(h*.36,(w*(tag?.92:.84))/(cols*1.15+(tag?.5:1.2))); /* v177 (Laurie): pictures as big as they can be */
-   const yF=SKIND==='park'?.22:SKIND==='pond'?.5:.55,sw=Math.min(start,5)*cS*1.15,blockXY=(k,bx)=>[bx+(k%5)*cS*1.15,y0+h*yF+Math.floor(k/5)*cS*1.1];
+  const inScene=(ph,x0,y0,w,h,sz,tag)=>{const p=[],JNs=e[1]==='+',N=JNs?e[0]+e[2]:e[0],start=e[0],cols=Math.min(start,5)+(JNs?Math.min(e[2],5):tag==='next'?1:0),rows=Math.max(Math.ceil(Math.min(start,10)/5),JNs?Math.ceil(Math.min(e[2],10)/5):0),yF0=SKIND==='park'?.16:SKIND==='pond'?.46:SKIND==='field'?.6:.5,cS=Math.min(h*.42,(w*.82)/(cols*1.12),h*(.97-yF0)/(rows*1.06)); /* fits across and down */ /* v177 (Laurie): pictures as big as they can be */
+   const yF=yF0,sw=Math.min(start,5)*cS*1.12,blockXY=(k,bx)=>[bx+(k%5)*cS*1.12,y0+h*yF+Math.floor(k/5)*cS*1.06];
    for(let j=0;j<N;j++){let x,y,vis=true;
     if(JNs){if(j<start){[x,y]=blockXY(j,x0+w*.08)}else{if(ph<2&&tag!=='last')vis=false;const q=j-start;if(tag==='last'){[x,y]=blockXY(j,x0+w*.08)}else{[x,y]=blockXY(q,x0+w*.08+sw+w*.1)}}}
     else{[x,y]=blockXY(j,x0+w*.08);if(j>=start-e[2]){if(tag==='last')vis=false;else if(tag==='next'){x+=w*.1} /* the ones taken step away from the rest */}}
