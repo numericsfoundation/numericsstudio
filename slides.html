@@ -717,7 +717,7 @@ function cGroup(d){if(!R9())return cGroup_97.apply(this,arguments);const n=state
    const pc=useDice?hcat([die(a,2.3),die(b,2.3)],.6):pAmount(v,j=>j<a?{fill:RD}:j<v?{fill:YL}:null);
    const note=useDice?'One numeral cube for each part.':'Red is one part, yellow is the other.';
    act('group',d,{q,pc,notes:`Ask: What's the first part? (${a}) What's the second part? (${b}) What's the whole? (${v}) ${note}`,resp:'choral',cap:`Parts of ${v}`});
-   act('group',d,{q,pc,s:addS(a,b,v),notes:`Say: ${a} and ${b} make ${v}. Say it with me.`,resp:'choral',cap:`${a} and ${b} make ${v}`})});
+   act('group',d,{q,pc,s:addS(a,b,v),notes:`Say: ${a} and ${b} make ${v}. Ask: What do ${a} and ${b} make? Students answer.`,resp:'choral',cap:`${a} and ${b} make ${v}`})});
   return}
  const vals=take(T1(),6,n*11+7); /* v98: 6 quick looks, only numbers taught so far */
  vals.forEach((v,i)=>{const k=v-10,pc=teenFrames(.53,j=>j<10?{fill:RD}:j<v?{fill:YL}:null,i%2?'two':'five'); /* v97 (Laurie): the ten red, the more yellow */
@@ -761,7 +761,7 @@ function rStructReviewP(d){const n=state.n,top=PDOM(n),m=n-1,ops=state.mode==='b
  for(const op of ops){const vb=op==='build'?'build':'break';
   act('review',d,{force:true,pc:pPath(top,j=>j<n?{fill:RD,id:'ro'+j}:null,.72),pcBottom:3.9,extra:T(`We learned to ${vb} ${n}.`,`Tell someone near you a way to ${vb} ${n}.`),notes:`Turn and talk: students tell a partner a way to ${vb} ${n}. Ask two or three to share.`,resp:'talk',cap:`Tell someone near you a way to ${vb} ${n}`});
   if(m<2){const items=op==='build'?pBuildItems(n,1):pBreakItems(n,1);items.forEach(it=>{const t=op==='build'?pAdd(it[0],it[1],n):pSub(n,it,n-it),f=op==='build'?pParts(top,it[0],it[1],null,.72):pParts(top,n-it,it,it,.72);
-    act('review',d,{force:true,pc:f,pcBottom:3.9,extra:T(t+'.'),notes:`${t}. Students say it with you.`,resp:'say',cap:`Review: ${t}`})});continue}
+    act('review',d,{force:true,pc:f,pcBottom:3.9,extra:T(t+'.'),notes:`${t}. Ask the question. Students answer with the fact.`,resp:'say',cap:`Review: ${t}`})});continue}
   if(op==='build'){const ws=[];for(let a=m-1;a>=Math.ceil(m/2)&&a>=1;a--)ws.push(a);
    const fL=ws.map(a=>R_(pAdd(a,m-a,m))),fR=ws.map(a=>R_(pAdd(a,n-a,n)));
    ws.forEach(a=>{const L=ws.map(x=>R_(pAdd(x,m-x,m),x===a)),Rr=sh=>ws.map(x=>x===a?R_(sh?pAdd(x,n-x,n):`${x} and ___ make ${n}`,1):null);
@@ -800,10 +800,10 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
    act('structure',d,{q:[NUMR(op==='build'?`We know the ways to build ${m}.`:`We know the ways to break ${m}.`,32)],force:true,extra:frameList(fr,lines,items.map(x=>NUMR(op==='build'?pAdd(x[0],x[1],m):pSub(m,x,m-x),30)),{title:1}),notes:'Students say each one with you.',resp:'say',cap:`We know ${m}`})})}
  /* Introduce and formation */
  if(m>=1){A(pPath(top,j=>j<m?{fill:RD,id:'pc'+j}:null,C),`We know ${m}.`,`Today we will learn ${m} and 1 more.`,`Connect: we know ${m}. Today we learn ${n}.`,`We know ${m}`);
-  A(pPath(top,j=>j<n?{fill:j<m?RD:YL,id:'pc'+j}:null,C),pAdd(m,1,n)+'.',null,`${m} and 1 more. Students say it with you.`,`${m} and 1 make ${n}`);
+  A(pPath(top,j=>j<n?{fill:j<m?RD:YL,id:'pc'+j}:null,C),pAdd(m,1,n)+'.',null,`${m} and 1 make ${n}. Ask: What do ${m} and 1 make? Students answer.`,`${m} and 1 make ${n}`);
   /* v189 (Laurie): Number 2 teaches the words parts and whole, so later "What is the number? I need to find the whole" makes sense */
-  if(n===2){A(pPath(top,j=>j<n?{fill:j<m?RD:YL,id:'pc'+j}:null,C),'1 and 1 are the parts.',null,'Point to the red counter, then the yellow one. Say: 1 and 1 are the parts. Students say it with you.','The parts');
-   A(pPath(top,j=>j<n?{fill:RD,id:'pc'+j}:null,C),'2 is the whole.','The whole is the number.','The parts go together. Say: 2 is the whole. The whole is the number. Students say it with you.','The whole')}}
+  if(n===2){A(pPath(top,j=>j<n?{fill:j<m?RD:YL,id:'pc'+j}:null,C),'1 and 1 are the parts.',null,'Point to the red counter, then the yellow one. Say: 1 and 1 are the parts. Ask: What are the parts? Students answer.','The parts');
+   A(pPath(top,j=>j<n?{fill:RD,id:'pc'+j}:null,C),'2 is the whole.','The whole is the number.','The parts go together. Say: 2 is the whole. The whole is the number. Ask: What is the whole? Students answer.','The whole')}}
  A(pPath(top,j=>j<n?{fill:RD,id:'pc'+j}:null,C),`This is ${n}.`,null,`Ask: How many? Students say it. Then say: This is ${n}.`,`This is ${n}`); /* v189 (Laurie): ask, don't just repeat */
  A(pPath(top,()=>null,C),`Show ${n} with your counters.`,null,`Students put ${n} counters on their ${top>5?'ten frame':'five path'}. You check.`,`Show ${n}`,'build');
  /* I do, we do: the number before beside the new number, split down the middle (4 is 3 and 1 | 5 is 3 and 2) */
@@ -812,13 +812,13 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
   if(m>=2){if(op==='build'){const ws=[];for(let a=m-1;a>=Math.ceil(m/2)&&a>=1;a--)ws.push(a);const h=Math.ceil(ws.length/2),fL=ws.map(a=>R_(pAdd(a,m-a,m))),fR=ws.map(a=>R_(pAdd(a,n-a,n)));
     ws.forEach((a,i)=>{const Rl=i<h?'I do':'We do',L=ws.slice(0,i+1).map((x,j)=>R_(pAdd(x,m-x,m),j===i)),Rd=ws.slice(0,i).map(x=>R_(pAdd(x,n-x,n)));
      const sl=(right,fr,notes,cap)=>act('structure',d,{force:true,extra:splitSets(pParts(top,a,m-a,null,.6),fr,L,right,fL,fR),notes,resp:'say',cap});
-     sl(Rd,pParts(top,a,m-a,null,.6),Rl==='I do'?`I do. ${pAdd(a,m-a,m)}.`:`We do. Say it together: ${pAdd(a,m-a,m)}.`,`${Rl}: ${pAdd(a,m-a,m)}`);
+     sl(Rd,pParts(top,a,m-a,null,.6),Rl==='I do'?`I do. ${pAdd(a,m-a,m)}.`:`We do. Say: ${pAdd(a,m-a,m)}. Ask: What do ${a} and ${m-a} make? Students answer.`,`${Rl}: ${pAdd(a,m-a,m)}`);
      sl([...Rd,R_(`${a} and ___ make ${n}`,1)],pParts(top,a,n-a,null,.6),`One more counter. Ask: so ${a} and what make ${n}?${Rl==='We do'?' Students say it together.':''}`,`${Rl}: so ${a} and ? make ${n}`);
      sl([...Rd,R_(pAdd(a,n-a,n),1)],pParts(top,a,n-a,null,.6),`So ${pAdd(a,n-a,n)}.`,`${Rl}: so ${pAdd(a,n-a,n)}`)})}
    else{const ts=[];for(let t=1;t<m;t++)ts.push(t);const h=Math.ceil(ts.length/2),fL=ts.map(t=>R_(pSub(m,t,m-t))),fR=ts.map(t=>R_(pSub(n,t,n-t)));
     ts.forEach((t,i)=>{const Rl=i<h?'I do':'We do',L=ts.slice(0,i+1).map((x,j)=>R_(pSub(m,x,m-x),j===i)),Rd=ts.slice(0,i).map(x=>R_(pSub(n,x,n-x)));
      const sl=(right,notes,cap)=>act('structure',d,{force:true,extra:splitSets(pParts(top,m-t,t,t,.6,BLU),pParts(top,n-t,t,t,.6),L,right,fL,fR),notes,resp:'say',cap});
-     sl(Rd,Rl==='I do'?`I do. ${pSub(m,t,m-t)}.`:`We do. Say it together: ${pSub(m,t,m-t)}.`,`${Rl}: ${pSub(m,t,m-t)}`);
+     sl(Rd,Rl==='I do'?`I do. ${pSub(m,t,m-t)}.`:`We do. Say: ${pSub(m,t,m-t)}. Ask: What is ${m} take away ${t}? Students answer.`,`${Rl}: ${pSub(m,t,m-t)}`);
      sl([...Rd,R_(`${n} take away ${t} is ___`,1)],`Ask: so ${n} take away ${t} is what?`,`${Rl}: so ${n} take away ${t} is ?`);
      sl([...Rd,R_(pSub(n,t,n-t),1)],`So ${pSub(n,t,n-t)}.`,`${Rl}: so ${pSub(n,t,n-t)}`)})}}
   /* you do: every way to build (greater part first, then the turnarounds) or break the number; students show it with their counters */
@@ -1158,9 +1158,9 @@ function pBA(d){const n=state.n,F=n<=5,top=F?6:n>=10?11:10,base=0,C=F?1.2:.95,x0
  others.forEach((m,i)=>{const R_=['I do','We do','You do'][i],L0=Math.min(base,m-1),H1=Math.max(top,m+1),PB=r=>path(r,L0,top),PA=r=>path(r,L0,H1);
   act('neighbours',d,{q:Q(`This is ${m}.`),force:true,extra:path([m]),notes:`${R_}. Point to ${m} on the path. Say: This is ${m}.`,resp:'say',cap:`${R_}: this is ${m}`});
   act('neighbours',d,{q:Q(`What number comes before ${m}?`),force:true,extra:PB([m]),notes:`Ask: What number comes before ${m}? Students point on their paths.`,resp:'say',cap:`${R_}: before ${m}?`});
-  act('neighbours',d,{q:Q(`What number comes before ${m}?`),force:true,extra:[...PB([[m-1,RD],m]),...say(`${m-1} comes before ${m}.`,4.3)],notes:`${m-1} comes before ${m}. Say it together.`,resp:'choral',cap:`${R_}: ${m-1} comes before ${m}`});
+  act('neighbours',d,{q:Q(`What number comes before ${m}?`),force:true,extra:[...PB([[m-1,RD],m]),...say(`${m-1} comes before ${m}.`,4.3)],notes:`${m-1} comes before ${m}. Ask: What comes before ${m}? Students answer.`,resp:'choral',cap:`${R_}: ${m-1} comes before ${m}`});
   act('neighbours',d,{q:Q(`What number comes after ${m}?`),force:true,extra:[...PA([m]),...say(`${m-1} comes before ${m}.`,4.3)],notes:`Ask: What number comes after ${m}? Students point on their paths.`,resp:'say',cap:`${R_}: after ${m}?`});
-  act('neighbours',d,{q:Q(`What number comes after ${m}?`),force:true,extra:[...PA([[m-1,RD],m,[m+1,GR]]),...say(`${m-1} comes before ${m}.`,4.3),...say(`${m+1} comes after ${m}.`,5.1)],notes:`${m+1} comes after ${m}. Say it together.`,resp:'choral',cap:`${R_}: ${m+1} comes after ${m}`});
+  act('neighbours',d,{q:Q(`What number comes after ${m}?`),force:true,extra:[...PA([[m-1,RD],m,[m+1,GR]]),...say(`${m-1} comes before ${m}.`,4.3),...say(`${m+1} comes after ${m}.`,5.1)],notes:`${m+1} comes after ${m}. Ask: What comes after ${m}? Students answer.`,resp:'choral',cap:`${R_}: ${m+1} comes after ${m}`});
 
  });
  /* missing neighbours: one number is missing, students say it */
@@ -2257,7 +2257,7 @@ function cGroup_97(d){const n=state.n,P=lvl()==='P',q=['What are the parts?','Wh
    const pc=useDice?hcat([die(a,2.3),die(b,2.3)],.6):pAmount(v,j=>j<a?{fill:RD}:j<v?{fill:YL}:null);
    const note=useDice?'One numeral cube for each part.':'Red is one part, yellow is the other.';
    act('group',d,{q,pc,notes:`Ask: What's the first part? (${a}) What's the second part? (${b}) What's the whole? (${v}) ${note}`,resp:'choral',cap:`Parts of ${v}`});
-   act('group',d,{q,pc,s:addS(a,b,v),notes:`Say: ${a} and ${b} make ${v}. Say it with me.`,resp:'choral',cap:`${a} and ${b} make ${v}`})});
+   act('group',d,{q,pc,s:addS(a,b,v),notes:`Say: ${a} and ${b} make ${v}. Ask: What do ${a} and ${b} make? Students answer.`,resp:'choral',cap:`${a} and ${b} make ${v}`})});
   return}
  const vals=take([11,12,13,14,15,16,17,18,19,20],10,n*11+7);
  vals.forEach((v,i)=>{const k=v-10,pc=teenFrames(.53,j=>j<10?{fill:RD}:j<v?{fill:YL}:null,i%2?'two':'five'); /* v97 (Laurie): the ten red, the more yellow */
