@@ -1309,18 +1309,18 @@ function pCtx(n){const bI=pBuildItems(n,1).filter(x=>x[1]>0),kI=pBreakItems(n,n<
 
 /* v177 (Laurie): story scenes. Each story starts on a picture of its place and ends on First, Next, Last. The scenes are painted once on a canvas and kept as images (they go into the PowerPoint too); they stay plain and soft so the objects stand out. */
 const SCENE_OF=pl=>/shell|crab|starfish|sandcastle/.test(pl)?'beach':/duck|fish|frog|turtle|swan|whale|seal|penguin|boat/.test(pl)?'pond':/bus|car|truck|bike|train/.test(pl)?'road':/kite|bird|bee|butterfl|balloon|cloud|star/.test(pl)?'park':/apple|cookie|lemon|cupcake|carrot|pear|egg|nut|orange|peach|grape|cake|banana|muffin|pie|strawberr|cherr|pumpkin/.test(pl)?'table':/cat|dog|pig|cow|goat|lamb|sheep|horse|chick|hen|bunn|bear|fox|mouse|mice|snail|ant|owl|lion|tiger|zebra/.test(pl)?'field':'room';
-function sceneImg(kind,asp=16/9){const key='scn_'+kind+'_'+asp.toFixed(2);if(ASSETS[key])return key;const W=1600,H=900,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(W/asp);const g=cv.getContext('2d');g.scale(1,cv.height/H); /* drawn at 16:9, fitted to the box it fills */
+function sceneImg(kind,asp=16/9){const key='scn2_'+kind+'_'+asp.toFixed(2);if(ASSETS[key])return key;const W=1600,H=900,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(W/asp);const g=cv.getContext('2d');g.scale(1,cv.height/H); /* drawn at 16:9, fitted to the box it fills */
  const grad=(y0,y1,a,b)=>{const L=g.createLinearGradient(0,y0,0,y1);L.addColorStop(0,a);L.addColorStop(1,b);return L};
- const sky=(a='#CFE8F4',b='#EEF7FB',h=H)=>{g.fillStyle=grad(0,h,a,b);g.fillRect(0,0,W,h)};
+ const sky=(a='#5DB8F0',b='#BFE6FF',h=H)=>{g.fillStyle=grad(0,h,a,b);g.fillRect(0,0,W,h)};
  const hill=(y,c,amp=40)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,y);for(let x=0;x<=W;x+=40)g.lineTo(x,y-amp*Math.sin(x/260));g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill()};
  const cloud=(x,y)=>{g.fillStyle='rgba(255,255,255,.85)';[[0,0,80,30],[60,-18,60,34],[110,0,70,28]].forEach(([dx,dy,rx,ry])=>{g.beginPath();g.ellipse(x+dx,y+dy,rx,ry,0,0,7);g.fill()})};
- if(kind==='field'){sky();cloud(260,120);cloud(1100,150);hill(440,'#C8E2A6',30);hill(520,'#A9D07E',20);g.strokeStyle='#A88B6B';g.lineWidth=9;for(let x=40;x<W;x+=110){g.beginPath();g.moveTo(x,470);g.lineTo(x,560);g.stroke()}[495,535].forEach(y=>{g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()})}
- else if(kind==='pond'){sky();cloud(300,120);hill(430,'#B9DB93',25);g.fillStyle='#A9D6E8';g.beginPath();g.ellipse(W/2,690,760,230,0,0,7);g.fill();g.fillStyle='#BFE1EE';g.beginPath();g.ellipse(W/2,700,640,170,0,0,7);g.fill()}
- else if(kind==='beach'){sky('#CDE9F6','#F1F9FC',420);g.fillStyle='#9FD3E6';g.fillRect(0,330,W,140);g.fillStyle='#BFE3EF';g.fillRect(0,330,W,20);g.fillStyle='#F1DFB8';g.beginPath();g.moveTo(0,450);for(let x=0;x<=W;x+=40)g.lineTo(x,450-12*Math.sin(x/120));g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill()}
- else if(kind==='road'){sky();cloud(300,110);cloud(1200,140);hill(420,'#C8E2A6',25);g.fillStyle='#B9BEC4';g.fillRect(0,560,W,250);g.fillStyle='#fff';for(let x=40;x<W;x+=200)g.fillRect(x,680,110,14);g.fillStyle='#A9D07E';g.fillRect(0,810,W,90)}
- else if(kind==='park'){sky('#BFE2F4','#EAF6FB',700);cloud(250,140);cloud(800,100);cloud(1300,170);hill(720,'#B9DB93',20)}
- else if(kind==='table'){g.fillStyle='#F3ECE0';g.fillRect(0,0,W,H);g.fillStyle='#EADFCC';g.fillRect(0,0,W,380);g.fillStyle='#D9B98E';g.fillRect(0,380,W,520);g.fillStyle='#C9A677';g.fillRect(0,380,W,26);g.strokeStyle='rgba(160,120,70,.25)';g.lineWidth=3;for(let y=460;y<H;y+=60){g.beginPath();g.moveTo(0,y);g.lineTo(W,y+8);g.stroke()}}
- else{g.fillStyle='#F3ECE0';g.fillRect(0,0,W,H);g.fillStyle='#EADFCC';g.fillRect(0,0,W,420);g.fillStyle='#E3D5BE';g.fillRect(0,420,W,480);g.fillStyle='#CDBB9E';g.fillRect(0,420,W,14);g.fillStyle='#D8E6EE';g.beginPath();g.ellipse(W/2,690,620,160,0,0,7);g.fill()}
+ if(kind==='field'){sky();cloud(260,120);cloud(1100,150);hill(440,'#7DCB4A',30);hill(520,'#4CAF3A',20);g.strokeStyle='#8B5A2B';g.lineWidth=9;for(let x=40;x<W;x+=110){g.beginPath();g.moveTo(x,470);g.lineTo(x,560);g.stroke()}[495,535].forEach(y=>{g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()})}
+ else if(kind==='pond'){sky();cloud(300,120);hill(430,'#5FBF45',25);g.fillStyle='#2E9BDA';g.beginPath();g.ellipse(W/2,690,760,230,0,0,7);g.fill();g.fillStyle='#4FB3EA';g.beginPath();g.ellipse(W/2,700,640,170,0,0,7);g.fill()}
+ else if(kind==='beach'){sky('#5DB8F0','#BFE6FF',420);g.fillStyle='#1E90D6';g.fillRect(0,330,W,140);g.fillStyle='#7FCBF2';g.fillRect(0,330,W,20);g.fillStyle='#FFD97A';g.beginPath();g.moveTo(0,450);for(let x=0;x<=W;x+=40)g.lineTo(x,450-12*Math.sin(x/120));g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill()}
+ else if(kind==='road'){sky();cloud(300,110);cloud(1200,140);hill(420,'#6CC443',25);g.fillStyle='#6E7780';g.fillRect(0,560,W,250);g.fillStyle='#FFE14D';for(let x=40;x<W;x+=200)g.fillRect(x,680,110,14);g.fillStyle='#4CAF3A';g.fillRect(0,810,W,90)}
+ else if(kind==='park'){sky('#4FAEEF','#BFE6FF',700);cloud(250,140);cloud(800,100);cloud(1300,170);hill(720,'#5FBF45',20)}
+ else if(kind==='table'){g.fillStyle='#FFF3D6';g.fillRect(0,0,W,H);g.fillStyle='#FFE3A3';g.fillRect(0,0,W,380);g.fillStyle='#E0A15A';g.fillRect(0,380,W,520);g.fillStyle='#C27F35';g.fillRect(0,380,W,26);g.strokeStyle='rgba(160,120,70,.25)';g.lineWidth=3;for(let y=460;y<H;y+=60){g.beginPath();g.moveTo(0,y);g.lineTo(W,y+8);g.stroke()}}
+ else{g.fillStyle='#FFF3D6';g.fillRect(0,0,W,H);g.fillStyle='#FFD98C';g.fillRect(0,0,W,420);g.fillStyle='#E8B97A';g.fillRect(0,420,W,480);g.fillStyle='#C98F45';g.fillRect(0,420,W,14);g.fillStyle='#7EC8F2';g.beginPath();g.ellipse(W/2,690,620,160,0,0,7);g.fill()}
  ASSETS[key]={src:cv.toDataURL('image/png'),w:W,h:H};return key}
 function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20:CTX[n],EQ=(T2()||state.n>=15)?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='CDEFC2',HY='FFF2C2';
  const lineW=t=>.25+t.length*.165;
@@ -1366,14 +1366,14 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
   const SCN=W&&n===5&&!learn&&!!em; /* v177: Number 5 first */
   const SX=.45,SY=1.15,SW=12.43,SH=5.0,SKIND=SCN?SCENE_OF(say.toLowerCase()):null,SK=SCN?sceneImg(SKIND,SW/SH):null;
   /* objects in the scene: the start as one block (5 across), an added group apart on its right; a group of ten or more is ten and the rest */
-  const inScene=(ph,x0,y0,w,h,sz,tag)=>{const p=[],JNs=e[1]==='+',N=JNs?e[0]+e[2]:e[0],cS=sz,start=e[0];
-   const yF=SKIND==='park'?.28:SKIND==='pond'?.6:.62,sw=Math.min(start,5)*cS*1.15,blockXY=(k,bx)=>[bx+(k%5)*cS*1.15,y0+h*yF+Math.floor(k/5)*cS*1.1];
+  const inScene=(ph,x0,y0,w,h,sz,tag)=>{const p=[],JNs=e[1]==='+',N=JNs?e[0]+e[2]:e[0],start=e[0],cols=Math.min(start,5)+(JNs?Math.min(e[2],5):tag==='next'?1:0),cS=Math.min(h*.36,(w*(tag?.92:.84))/(cols*1.15+(tag?.5:1.2))); /* v177 (Laurie): pictures as big as they can be */
+   const yF=SKIND==='park'?.22:SKIND==='pond'?.5:.55,sw=Math.min(start,5)*cS*1.15,blockXY=(k,bx)=>[bx+(k%5)*cS*1.15,y0+h*yF+Math.floor(k/5)*cS*1.1];
    for(let j=0;j<N;j++){let x,y,vis=true;
     if(JNs){if(j<start){[x,y]=blockXY(j,x0+w*.08)}else{if(ph<2&&tag!=='last')vis=false;const q=j-start;if(tag==='last'){[x,y]=blockXY(j,x0+w*.08)}else{[x,y]=blockXY(q,x0+w*.08+sw+w*.1)}}}
     else{[x,y]=blockXY(j,x0+w*.08);if(j>=start-e[2]){if(tag==='last')vis=false;else if(tag==='next'){x+=w*.1} /* the ones taken step away from the rest */}}
     if(vis)p.push(Tx(x,y,cS,cS,[[run(em,cS*72*.62,false,NV,{emoji:1})]],{id:tag?undefined:'ob'+j}))}
    return p};
-  const sceneTxt=(k)=>sent.slice(0,3).flatMap((t,i)=>i<=k?[Rc(.75,1.4+i*.62,lineW(t)+.1,.5,{fill:i===k?HG:'FFFFFF',line:i===k?HG:'FFFFFF',lw:0,r:.06}),Tx(.85,1.4+i*.62,8,.5,[NUMR(t,22)],{align:'l'})]:[]);
+  const sceneTxt=(k)=>sent.slice(0,3).flatMap((t,i)=>i<=k?[Rc(.75,1.4+i*.62,lineW(t)+.35,.5,{fill:i===k?HG:'FFFFFF',line:i===k?HG:'FFFFFF',lw:0,r:.06}),Tx(.85,1.4+i*.62,8,.5,[NUMR(t,22)],{align:'l'})]:[]);
   const sceneSlide=(k,ph)=>[Im(SX,SY,SW,SH,SK),...inScene(ph,SX,SY,SW,SH,.85),...(k>=0?sceneTxt(k):[])];
   act('context',d,{force:true,extra:SCN?[...sceneSlide(-1,1),...answerX(tpl)]:[...storyX(sent),...(learn?pic(0):[]),...answerX(tpl)],notes:SCN?`${R_}, story. Look at the picture. Read it aloud: ${say}`:`${R_}, ${kind}. Read it aloud: ${say}`,resp:R_==='I do'?'say':'say',cap:`${R_} ${kind}: hear it`});
   if(!learn){[1,2,3].forEach(k=>act('context',d,{force:true,extra:SCN?[...sceneSlide(k-1,Math.min(k,2)),...answerX(tpl)]:[...storyX(sent,k-1),...objs(Math.min(k,2)),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k===1?'Show it with the pictures.':k===2?'What happens in the story?':'What do we need to find?'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: sentence ${k}`}));
@@ -1381,7 +1381,7 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
   else [1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...pic(k),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${W?(k<3?'Show it in the ten frame.':'What do we need to find?'):(k<3?'Where does the number go in the bond?':'What do we need to find? Put ? in the bond.')} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} ${kind}: sentence ${k}`}));
   if(!W)act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3),...boxes(null),...answerX(tpl)],notes:R_==='I do'?`Write the equation in the boxes: ${e.slice(0,3).join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_} ${kind}: write it`});
   act('context',d,{force:true,extra:[...storyX(sent,2),...keep(true),...pic(3,true),...boxes([e[0],e[1],e[2],null,val(e)]),...eq2(e),...answerX(tpl,ans(e))],notes:W?`${SN(e)}. Read the answer sentence together.`:`${SN(e)}.${e[1]==='−'?` ${val(e)} + ${e[2]} ${EQ} ${e[0]}.`:''} Students check and fix. Read the answer sentence together.`,resp:W?'choral':'whiteboard',cap:`${R_}: ${SN(e)}`});
-  if(SCN){const PW=3.95,PH=PW*9/16*1.25,gap=.25,x0=(13.33-3*PW-2*gap)/2,y0=1.2,lab=['First','Next','Last'],last=tpl.replace('_',String(ans(e)));
+  if(SCN){const PW=4.15,PH=3.3,gap=.15,x0=(13.33-3*PW-2*gap)/2,y0=1.2,lab=['First','Next','Last'],last=tpl.replace('_',String(ans(e)));
    const caps=[sent[0],sent[1],last],p=[];
    ['first','next','last'].forEach((tag,i)=>{const x=x0+i*(PW+gap);p.push(Im(x,y0,PW,PH,sceneImg(SKIND,PW/PH)),Rc(x,y0,PW,PH,{fill:null,line:NV,lw:2.2,r:.08}),
      Rc(x+.12,y0+.12,.95,.36,{fill:'FFFFFF',line:NV,lw:1.4,r:.18}),Tx(x+.12,y0+.12,.95,.36,[[run(lab[i],13,true,NV)]]),
