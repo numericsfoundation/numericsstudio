@@ -690,7 +690,7 @@ function tagFor(sec){const n=typeof T2==='function'&&T2()&&state.n<100?`${state.
  return {numerosity:PT?'See it. Say the number.':'See 10 and more.',group:'See the parts. Tell the whole.',visual:'Picture the other part.',
   structure:state.rev?(brk?`Break ${RANGE()} apart.`:`The parts of ${RANGE()}.`):PT?(brk?`Break ${n} apart.`:`The parts of ${n}.`):`10 and ${n-10} more is ${n}.`,transform:PR()?'Hear it. Build it. Say it.':R9()&&(state.n===20||!T2())?'Write the expression.':T2()?(both?'Bundle and unbundle tens.':brk?'Unbundle tens.':'Bundle tens.'):`${verb} ${state.rev?RANGE():n} in different ways.`,
   retrieval:'Remember it. Say it.',review:brk?`Remember how ${state.rev?RANGE():n} breaks apart.`:`Remember the parts of ${state.rev?RANGE():n}.`,
-  neighbours:PR()&&state.n>=3?'Change one part.':(G1R()||R9()&&state.n===20&&T2())?'Change one symbol.':'Where numbers live: on the path and in the frame.',context:PR()?'Hear it. Show it. Say it.':(G1R()||R9()&&state.n===20&&T2())?'Hear it. Model it. Write it.':'Stories, missing numbers and comparing.',
+  neighbours:PR()?'Before and after.':(G1R()||R9()&&state.n===20&&T2())?'Change one symbol.':'Where numbers live: on the path and in the frame.',context:PR()?'Hear it. Show it. Say it.':(G1R()||R9()&&state.n===20&&T2())?'Hear it. Model it. Write it.':'Stories, missing numbers and comparing.',
   play:PR()||R9()&&(G1R()||T2()&&state.n===20)?'What number am I?':PT?`Riddles with ${n}.`:'Riddles and games with 10 and more.'}[sec]}
 
 /* v45: amounts. Numbers 1 to 3 (and reviews up to 1 to 3) use 1 to 3; Numbers 4 and 5 use 1 to 5; Numbers 6 to 10 use 1 to 10. */
@@ -1124,7 +1124,31 @@ function rNeighbours2(d){const n=state.n,W=PR(),ch=W?pChain(n,state.mode):((NN_C
  /* v144 (Laurie): the whole chain on one slide, in the rows of the mat, to check and read together */
  const lh=Math.min(.56,3.9/ch.length),y0=2.4;
  act('neighbours',d,{q:Q(W?'Read the chain together.':'Check your chain with a partner.'),force:true,extra:ch.map((f,i)=>Tx(3.2,y0+i*lh,6.93,lh,[[f[0],' '+OW(f[1])+' ',f[2],' '+EQf(f[1])+' ',val(f)].map((t,k)=>run(String(t).trim()===String(t)?t:t,k%2?26:32,!(k%2),NV))])),notes:'Turn and talk: partners check every row of their mats against the chain and fix together. Then ask: what do you notice about the answers?',resp:'talk',cap:'Check your chain with a partner'})}
-function cNeighbours(d){if(G1R()||PR()&&state.n>=3)return rNeighbours2(d);const n=state.n,P=lvl()==='P',brk=state.mode==='break';
+/* v173 (Laurie): Primary Number Neighbours: before (red) and after (green) on a white number path, missing neighbours, then print three numbers in order (in a row, then skipping) */
+function pBA(d){const n=state.n,top=n>=10?11:10,C=.95,x0=(13.33-(top+1)*C)/2,y0=2.6,Q=t=>{const mm=t.match(/^What number comes (before|after) (\d+)\?$/);return mm?[[run('What number comes ',32,false,NV),run(mm[1],32,true,NV),run(' ',32,false,NV),run(mm[2],32,true,NV),run('?',32,false,NV)]]:[NUMR(t,32)]};
+ const path=rings=>{const p=[];for(let v=0;v<=top;v++){const x=x0+v*C;p.push(Rc(x,y0,C,C,{fill:WH,line:NV,lw:1.6}),Tx(x,y0,C,C,[[run(String(v),30,true,NV)]]));const rg=rings.find(r=>(Array.isArray(r)?r[0]:r)===v);if(rg!=null)p.push(El(x+.06,y0+.06,C-.12,C-.12,{fill:null,line:Array.isArray(rg)?rg[1]:YL,lw:5}))}return p};
+ const say=(t,y)=>{const mm=t.match(/^(\d+) comes (before|after) (\d+)\.$/);return [Tx(0,y,13.33,.8,[mm?[run(mm[1],34,true,mm[2]==='before'?RD:GR),run(' comes ',34,false,NV),run(mm[2],34,true,NV),run(' ',34,false,NV),run(mm[3],34,true,NV),run('.',34,false,NV)]:NUMR(t,34)])]};
+ const others=[n,...[2,7,4,8,3,6,9,5,1].filter(v=>v!==n&&v>=1&&v<=9).slice(0,2)];
+ others.forEach((m,i)=>{const R_=['I do','We do','You do'][i];
+  act('neighbours',d,{q:Q(`This is ${m}.`),force:true,extra:path([m]),notes:`${R_}. Point to ${m} on the path. Say: This is ${m}.`,resp:'say',cap:`${R_}: this is ${m}`});
+  act('neighbours',d,{q:Q(`What number comes before ${m}?`),force:true,extra:path([m]),notes:`Ask: What number comes before ${m}? Students point on their paths.`,resp:'say',cap:`${R_}: before ${m}?`});
+  act('neighbours',d,{q:Q(`What number comes before ${m}?`),force:true,extra:[...path([[m-1,RD],m]),...say(`${m-1} comes before ${m}.`,4.3)],notes:`${m-1} comes before ${m}. Say it together.`,resp:'choral',cap:`${R_}: ${m-1} comes before ${m}`});
+  act('neighbours',d,{q:Q(`What number comes after ${m}?`),force:true,extra:[...path([m]),...say(`${m-1} comes before ${m}.`,4.3)],notes:`Ask: What number comes after ${m}? Students point on their paths.`,resp:'say',cap:`${R_}: after ${m}?`});
+  act('neighbours',d,{q:Q(`What number comes after ${m}?`),force:true,extra:[...path([[m-1,RD],m,[m+1,GR]]),...say(`${m-1} comes before ${m}.`,4.3),...say(`${m+1} comes after ${m}.`,5.1)],notes:`${m+1} comes after ${m}. Say it together.`,resp:'choral',cap:`${R_}: ${m+1} comes after ${m}`});
+
+ });
+ /* missing neighbours: one number is missing, students say it */
+ const C2=1.6,box=(vals,y,hl,gap=0,fills)=>{const st=C2+gap,x1=(13.33-vals.length*st+gap)/2;return vals.flatMap((v,k)=>[Rc(x1+k*st,y,C2,C2,{fill:fills&&fills[k]?fills[k]:WH,line:NV,lw:2}),Tx(x1+k*st,y,C2,C2,[[run(v==null?'':String(v),60,true,hl&&hl[k]?hl[k]:NV)]])])};
+ const lo=Math.max(1,Math.min(n,9)),miss=[[lo-1,null,lo+1,1],[null,lo,lo+1,0],[lo-1,lo,null,2]];
+ miss.forEach(([a,b,c,k],i)=>{const full=[lo-1,lo,lo+1],sh=[a,b,c],cols=[null,null,null];cols[k]=k===0?RD:k===2?GR:NV;const fl=[null,null,null];fl[k]='FFF2C2';
+  act('neighbours',d,{q:Q('What number is missing?'),force:true,extra:box(sh,2.6),notes:`Ask: What number is missing? Students tell a partner, then say it together. (${full[k]})`,resp:'talk',cap:`Missing neighbour ${i+1}`});
+  act('neighbours',d,{q:Q('What number is missing?'),force:true,extra:box(full,2.6,cols,0,fl),notes:`${full.join(', ')}. ${full[k]} is missing. Read them together.`,resp:'choral',cap:`Missing neighbour ${i+1}: ${full[k]}`})});
+ /* put them in order: first three numbers in a row (7 6 8), then three that skip (6 4 8) */
+ const c0=Math.max(1,Math.min(n+1,9)),seqA=[c0,c0-1,c0+1],g=Math.max(2,Math.min(n,8)),seqB=[g,g-2,g+2].map(v=>Math.max(0,Math.min(10,v)));
+ [[seqA,'in a row'],[seqB,'skip']].forEach(([sq,kind],i)=>{const ord=sq.slice().sort((x,y)=>x-y);
+  act('neighbours',d,{q:Q('Print the numbers in order.'),force:true,extra:box(sq,2.6,null,.5),notes:`Students print ${sq.join(', ')} in order from least to greatest on their whiteboards. ${i?'These numbers are not next to each other. Use the path to help.':''}`,resp:'whiteboard',cap:`In order ${i+1}: ${sq.join(' ')}`});
+  act('neighbours',d,{q:Q('Print the numbers in order.'),force:true,extra:[...box(sq,2.6,null,.5),...box(ord,4.6)],notes:`${ord.join(', ')}. Students check and fix. Read them together.`,resp:'whiteboard',cap:`In order ${i+1}: ${ord.join(' ')}`})})}
+function cNeighbours(d){if(PR())return pBA(d);if(G1R())return rNeighbours2(d);const n=state.n,P=lvl()==='P',brk=state.mode==='break';
  const max=P?(n<=5?5:10):20,cell=P?(max===5?1.4:1.05):.58;
  const framePic=(fn,small)=>P?(max===5?frameH(5,small?1.0:1.3,fn):frameH(10,small?.8:1.0,fn)):teenFrames(small?.32:.5,fn);
  act('neighbours',d,{q:[`Welcome to ${n}.`],pc:npath(max,cell,n,n,[],true),notes:`Show the number path. Point to ${n}.`,resp:'choral',cap:`Welcome to ${n}`});
