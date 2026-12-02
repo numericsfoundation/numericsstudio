@@ -851,12 +851,12 @@ function rContextP(d){const n=state.n,top=PDOM(n),mode=state.mode,HG='CDEFC2';
   act('context',d,{force:true,extra:[...storyX(sent,2),...path(e,2),Tx(0,4.6,13.33,.9,[NUMR(say(e)+'.',32)]),...answerX(tpl,v)],notes:`${say(e)}. Read it together.`,resp:'say',cap:`${R_}: ${say(e)}`})})}
 /* Last One Standing, Primary: words on the cards, five path or ten frame pictures, numbers only up to the lesson's range */
 function losGenP(n,op,k){const top=PDOM(n),r=rng(n*131+(op==='break'?17:3)+k*977),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
- const dom=[...Array(top).keys()].map(i=>i+1),near=dom.filter(v=>v!==n).sort((p,q)=>Math.abs(p-n)-Math.abs(q-n)||p-q),others=mix(near.slice(0,Math.min(5,top-1)),n*7+k*3+(op==='break'?1:0)); /* the numbers closest to the lesson's number */
+ const dom=[...Array(top).keys()].map(i=>i+1),near=dom.filter(v=>v!==n).sort((p,q)=>Math.abs(p-n)-Math.abs(q-n)||p-q),j0=n%Math.min(3,near.length),A=near[k===0?j0:(j0+1)%Math.min(3,near.length)],others=[n,...near.filter(v=>v!==A)].slice(0,Math.min(5,top-1)); /* v166 (Laurie): the answer is never the focus number; the focus number and its neighbours are cards to cross off */
  const word=v=>{if(op==='break'){const ts=[...Array(top-v).keys()].map(i=>i+1);if(!ts.length)return ['f',v,v];const t=ts[ri(0,ts.length-1)];return ['w',`${v+t} take away ${t}`,v,`${v+t} take away ${t} is ${v}`]}
-  if(v===1)return ['w','1 and 0',1,'1 and 0 make 1'];const a=v===n?(k===0?Math.ceil(v/2):v-1):ri(Math.ceil(v/2),v-1);return ['w',`${a} and ${v-a}`,v,`${a} and ${v-a} make ${v}`]}; /* the two puzzles show the answer two different ways */
+  if(v===1)return ['w','1 and 0',1,'1 and 0 make 1'];const a=v===A?(k===0?Math.ceil(v/2):v-1):ri(Math.ceil(v/2),v-1);return ['w',`${a} and ${v-a}`,v,`${a} and ${v-a} make ${v}`]}; /* the two puzzles show the answer two different ways */
  const kinds=mix(['w','f','w','f','w','f'],n*5+k);
  const cards=others.map((v,i)=>kinds[i]==='w'?word(v):['f',v,v>5?(v>=6?5:v):v]);
- const ans=word(n);cards.splice(k===0?Math.min(4,cards.length):1,0,ans[0]==='w'?ans:['f',n,n]); /* the answer card sits in a different place in each puzzle */
+ const ans=word(A);cards.splice(k===0?Math.min(4,cards.length):1,0,ans); /* the answer card sits in a different place in each puzzle */
  return {cards,nums:others.slice().sort((a,b)=>a-b),P:1}} /* v164: numbers in order, so the board is tidy */
 function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR())return rStructP(d);const n=state.n,P=lvl()==='P',brk=state.mode==='break',both=state.mode==='both',U=rodUnit(n);
  const ops=both?['build','break']:[state.mode];
@@ -1551,14 +1551,15 @@ const LOS={11:{
         {cards:[['b',25,20,5],['e','26 − 2',24],['e','29 − 1',28],['f',23,20],['e','27 − 6',21],['e','28 − 2',26]],nums:[25,24,23,21,26]}]}};
 /* v157: Last One Standing for any number without hand-made puzzles: the answer card plus five neighbours, each shown as an expression, ten frames or a bond */
 function losGen(n,op,k){const r=rng(n*97+(op==='break'?31:7)+k*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
- const pool=[...Array(9).keys()].map(i=>n-5+i).filter(v=>v!==n&&v>=4);const vals=mix(pool,n*13+k*7+(op==='break'?3:0)).slice(0,5);
- const expr=v=>{if(op==='break'){const t=ri(1,5);return ['e',`${v+t} − ${t}`,v]}const lo=Math.ceil(v/2),hi=Math.max(lo,Math.min(9,v-1));let a=ri(lo,hi);if(a<=0||a>=v)a=v-1;return ['e',`${a} + ${v-a}`,v] /* parts up to 9: the facts students are learning, never 10 and some more */};
+ const lo9=Math.min(Math.max(11,n-5),12),pool=[...Array(9).keys()].map(i=>lo9+i).filter(v=>v!==n), /* Grade 1 riddles stay within 11 to 20 */near=pool.slice().sort((p,q)=>Math.abs(p-n)-Math.abs(q-n)||p-q),i0=(n%3)+1,A=near[k===0?i0:(i0===3?1:i0+1)]; /* the answer changes from lesson to lesson, so there is no pattern to guess; v166 (Laurie): the answer is never the focus number; the focus number is a card to cross off */
+ const vals=[n,...mix(pool.filter(v=>v!==A),n*13+k*7+(op==='break'?3:0)).slice(0,4)];
+ const expr=v=>{if(op==='break'){const mx=Math.min(5,20-v);if(mx>=1){const t=ri(1,mx);return ['e',`${v+t} − ${t}`,v]}} /* numbers on the cards stay within 20 */const lo=Math.ceil(v/2),hi=Math.max(lo,Math.min(9,v-1));let a=ri(lo,hi);if(a<=0||a>=v)a=v-1;return ['e',`${a} + ${v-a}`,v] /* parts up to 9: the facts students are learning, never 10 and some more */};
  const bond=v=>{let a=Math.min(10,Math.ceil(v/2)+ri(0,2));if(v-a>10)a=v-10;const b=v-a;return b>0?['b',v,a,b]:['b',v,v-1,1]}; /* parts up to 10 */
  const frm=v=>['f',v,v>10?10:v];
  const kinds=mix(['e','e','f','b','e','f'],n*5+k+(op==='break'?11:0));
- const ans=expr(n),cards=vals.map((v,i)=>kinds[i]==='e'?expr(v):kinds[i]==='f'?frm(v):bond(v));
- const at=ri(0,5);cards.splice(at,0,ans);return {cards,nums:mix(vals,n*3+k+1)}}
-function rPlayLOS(d){const n=state.n,D=(T2()||n===11)?LOS[n]:null,EQ=(T2()||state.n>=15)?'=':'is',HG='CDEFC2',mode=state.mode;
+ const ans=expr(A),cards=vals.map((v,i)=>kinds[i]==='e'?expr(v):kinds[i]==='f'?frm(v):bond(v));
+ const at=k===0?4:1;cards.splice(at,0,ans);return {cards,nums:vals.slice().sort((a,b)=>a-b)}}
+function rPlayLOS(d){const n=state.n,D=T2()?LOS[n]:null,EQ=(T2()||state.n>=15)?'=':'is',HG='CDEFC2',mode=state.mode;
  const sets=PR()?(mode==='both'?[losGenP(n,'build',0),losGenP(n,'break',0)]:[losGenP(n,mode,0),losGenP(n,mode,1)]):D?(mode==='both'?[D.build[0],D.break[0]]:D[mode]):(mode==='both'?[losGen(n,'build',0),losGen(n,'break',0)]:[losGen(n,mode,0),losGen(n,mode,1)]);
  const valOf=c=>c[0]==='e'||c[0]==='w'?c[2]:c[1];
  const X0=5.48,Y0=1.55,CW=2.4,CH=2.05,GX=.16,GY=.92;
