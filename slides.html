@@ -2729,11 +2729,11 @@ function splitSets(fL,fR,L,R,fullL,fullR){const p=[],mid=13.33/2,top=1.4,bottom=
   ls.forEach((ln,i)=>{if(ln)p.push(Tx(cx-3,y0+fh+gap+i*lh,6,lh,[ln],{align:'c'}))})});return p} /* v139 (Laurie): each line centred under its frames */
 const SP={W:13.33,margin:.8,gap:.7,underTitle:.45,titleBottom:2.05,topNoTitle:1.3,bottom:6.45,lh:.82};
 const runW=r=>[...r.s].reduce((w,ch)=>w+(ch===' '?.28:/[0-9]/.test(ch)?(r.b?.6:.55):/[A-Z]/.test(ch)?.68:.5),0)*r.pt/72;
-function frameList(fp,lines,full,o={}){ /* fp = pic (p,w,h); lines/full = arrays of run arrays */
+function frameList(fp,lines,full,o={}){ /* v186 (Laurie): list lines never wrap in PowerPoint (the ___ dropped to its own line) */ /* fp = pic (p,w,h); lines/full = arrays of run arrays */
  const lw=Math.max(...full.map(ln=>ln.reduce((w,r)=>w+runW(r),0)))+.2,top=o.title?SP.titleBottom+SP.underTitle:SP.topNoTitle;
  const lh=Math.min(SP.lh,(SP.bottom-top)/full.length),gh=Math.max(fp.h,full.length*lh),tw=fp.w+SP.gap+lw;
  const x0=(SP.W-tw)/2,y0=top+Math.max(0,(SP.bottom-top-gh)/2),lx=x0+fp.w+SP.gap,capOff=(lh-Math.max(...full[0].map(r=>r.pt))/72*.72)/2;
- return [...mv(fp.p,x0,y0+capOff),...lines.map((ln,i)=>Tx(lx,y0+i*lh,lw,lh,[ln],{align:'l'}))]}
+ return [...mv(fp.p,x0,y0+capOff),...lines.map((ln,i)=>Tx(lx,y0+i*lh,lw,lh,[ln],{align:'l',nowrap:1}))]}
 /* v117 (Laurie): SPACING RULE, two lists either side of the picture (10 is ... | frames | 11 is ...). Same rule: one group centred, fixed gaps,
    tops lined up, sized for the finished lists. */
 function sidesList(fp,L,R,fullL,fullR,o={}){const wOf=f=>Math.max(...f.map(ln=>ln.reduce((w,r)=>w+runW(r),0)))+.2;
@@ -2741,7 +2741,7 @@ function sidesList(fp,L,R,fullL,fullR,o={}){const wOf=f=>Math.max(...f.map(ln=>l
  const lw=wOf(fullL),rw=wOf(fullR);
  const top=o.title?SP.titleBottom+SP.underTitle:SP.topNoTitle,n=Math.max(fullL.length,fullR.length),lh=Math.min(SP.lh,(SP.bottom-top)/n),gh=Math.max(fp.h,n*lh),tw=lw+SP.gap+fp.w+SP.gap+rw;
  const x0=(SP.W-tw)/2,y0=top+Math.max(0,(SP.bottom-top-gh)/2),fx=x0+lw+SP.gap,rx=fx+fp.w+SP.gap,capOff=(lh-Math.max(...fullL[0].map(r=>r.pt))/72*.72)/2;
- return [...mv(fp.p,fx,y0+capOff),...L.map((ln,i)=>ln&&Tx(x0,y0+i*lh,lw,lh,[ln],{align:'r'})).filter(Boolean),...R.map((ln,i)=>ln&&Tx(rx,y0+i*lh,rw,lh,[ln],{align:'l'})).filter(Boolean)]}
+ return [...mv(fp.p,fx,y0+capOff),...L.map((ln,i)=>ln&&Tx(x0,y0+i*lh,lw,lh,[ln],{align:'r',nowrap:1})).filter(Boolean),...R.map((ln,i)=>ln&&Tx(rx,y0+i*lh,rw,lh,[ln],{align:'l',nowrap:1})).filter(Boolean)]}
 const CONTENT_T={numerosity:tNumerosityT,group:tGroupT,visual:tVisualT,structure:tStructureT,transform:tTransformT,retrieval:tRetrievalT,review:tReviewT,neighbours:tNeighboursT,context:tContextT,play:tPlayT};
 
 
