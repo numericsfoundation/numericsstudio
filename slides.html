@@ -715,7 +715,7 @@ function cGroup(d){if(!R9())return cGroup_97.apply(this,arguments);const n=state
   vals.forEach((v,i)=>{let a=1+Math.floor(r()*(v-1));const b=v-a;
    const useDice=i%2===1&&a<=5&&b<=5;
    const pc=useDice?hcat([die(a,2.3),die(b,2.3)],.6):pAmount(v,j=>j<a?{fill:RD}:j<v?{fill:YL}:null);
-   const note=useDice?'One die for each part.':'Red is one part, yellow is the other.';
+   const note=useDice?'One numeral cube for each part.':'Red is one part, yellow is the other.';
    act('group',d,{q,pc,notes:`Ask: What's the first part? (${a}) What's the second part? (${b}) What's the whole? (${v}) ${note}`,resp:'choral',cap:`Parts of ${v}`});
    act('group',d,{q,pc,s:addS(a,b,v),notes:`Say: ${a} and ${b} make ${v}. Say it with me.`,resp:'choral',cap:`${a} and ${b} make ${v}`})});
   return}
@@ -800,8 +800,11 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
    act('structure',d,{q:[NUMR(op==='build'?`We know the ways to build ${m}.`:`We know the ways to break ${m}.`,32)],force:true,extra:frameList(fr,lines,items.map(x=>NUMR(op==='build'?pAdd(x[0],x[1],m):pSub(m,x,m-x),30)),{title:1}),notes:'Students say each one with you.',resp:'say',cap:`We know ${m}`})})}
  /* Introduce and formation */
  if(m>=1){A(pPath(top,j=>j<m?{fill:RD,id:'pc'+j}:null,C),`We know ${m}.`,`Today we will learn ${m} and 1 more.`,`Connect: we know ${m}. Today we learn ${n}.`,`We know ${m}`);
-  A(pPath(top,j=>j<n?{fill:j<m?RD:YL,id:'pc'+j}:null,C),pAdd(m,1,n)+'.',null,`${m} and 1 more. Students say it with you.`,`${m} and 1 make ${n}`)}
- A(pPath(top,j=>j<n?{fill:RD,id:'pc'+j}:null,C),`This is ${n}.`,null,`This is ${n}. Students say it with you.`,`This is ${n}`);
+  A(pPath(top,j=>j<n?{fill:j<m?RD:YL,id:'pc'+j}:null,C),pAdd(m,1,n)+'.',null,`${m} and 1 more. Students say it with you.`,`${m} and 1 make ${n}`);
+  /* v189 (Laurie): Number 2 teaches the words parts and whole, so later "What is the number? I need to find the whole" makes sense */
+  if(n===2){A(pPath(top,j=>j<n?{fill:j<m?RD:YL,id:'pc'+j}:null,C),'1 and 1 are the parts.',null,'Point to the red counter, then the yellow one. Say: 1 and 1 are the parts. Students say it with you.','The parts');
+   A(pPath(top,j=>j<n?{fill:RD,id:'pc'+j}:null,C),'2 is the whole.','The whole is the number.','The parts go together. Say: 2 is the whole. The whole is the number. Students say it with you.','The whole')}}
+ A(pPath(top,j=>j<n?{fill:RD,id:'pc'+j}:null,C),`This is ${n}.`,null,`Ask: How many? Students say it. Then say: This is ${n}.`,`This is ${n}`); /* v189 (Laurie): ask, don't just repeat */
  A(pPath(top,()=>null,C),`Show ${n} with your counters.`,null,`Students put ${n} counters on their ${top>5?'ten frame':'five path'}. You check.`,`Show ${n}`,'build');
  /* I do, we do: the number before beside the new number, split down the middle (4 is 3 and 1 | 5 is 3 and 2) */
  const R_=(txt,cur)=>NUMR(txt,28).map(r=>cur?{...r,color:GR}:r);
@@ -2252,7 +2255,7 @@ function cGroup_97(d){const n=state.n,P=lvl()==='P',q=['What are the parts?','Wh
   vals.forEach((v,i)=>{let a=1+Math.floor(r()*(v-1));const b=v-a;
    const useDice=i%2===1&&a<=5&&b<=5;
    const pc=useDice?hcat([die(a,2.3),die(b,2.3)],.6):pAmount(v,j=>j<a?{fill:RD}:j<v?{fill:YL}:null);
-   const note=useDice?'One die for each part.':'Red is one part, yellow is the other.';
+   const note=useDice?'One numeral cube for each part.':'Red is one part, yellow is the other.';
    act('group',d,{q,pc,notes:`Ask: What's the first part? (${a}) What's the second part? (${b}) What's the whole? (${v}) ${note}`,resp:'choral',cap:`Parts of ${v}`});
    act('group',d,{q,pc,s:addS(a,b,v),notes:`Say: ${a} and ${b} make ${v}. Say it with me.`,resp:'choral',cap:`${a} and ${b} make ${v}`})});
   return}
