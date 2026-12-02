@@ -1271,7 +1271,7 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
  const bondV=(e,k,show)=>CU(e)?(e[1]==='+'?[k>=2?val(e):'',k>=1?e[0]:'',k>=3?(show?e[2]:'?'):'']:[k>=1?e[0]:'',k>=3?(show?e[2]:'?'):'',k>=2?val(e):'']):e[1]==='+'?[k>=3?(show?val(e):'?'):'',k>=1?e[0]:'',k>=2?e[2]:'']:[k>=1?e[0]:'',k>=2?e[2]:'',k>=3?(show?val(e):'?'):''];
  const bondAt=(v,hl,x)=>{const f=bondPic(v[0],v[1],v[2],.72);const p=f.p.map(o=>o.id==='bondc'+hl?{...o,fill:HY}:o);return mv(p,10.0,1.4)};
  const hlOf=(e,k)=>CU(e)?(e[1]==='+'?[null,1,0,2][k]:[null,0,2,1][k]):e[1]==='+'?[null,1,2,0][k]:[null,0,1,2][k];
- const frames=(e,k)=>{if(k<1)return [];if(W){const top=PDOM(n),f=e[1]==='+'?pParts(top,e[0],k>=2?e[2]:0,null,.36):pParts(top,e[0]-(k>=2?e[2]:0),k>=2?e[2]:0,k>=2?e[2]:null,.36);return mv(f.p,11.33-f.w/2,3.75)} /* v164: Primary uses the five path or ten frame */const B=e[1]==='+',f=cfr(2,j=>B?(j<e[0]?{fill:RD,id:'cx'+j}:(k>=2&&j<e[0]+e[2])?{fill:YL,id:'cx'+j}:null):(j<e[0]?{fill:RD,id:'cx'+j,cross:k>=2&&j>=e[0]-e[2],xw:1}:null),.36);return mv(f.p,10.3,3.65)};
+ const frames=(e,k)=>{if(k<1)return [];if(W){const top=PDOM(n),f=e[1]==='+'?pParts(top,e[0],k>=2?e[2]:0,null,.55):pParts(top,e[0]-(k>=2?e[2]:0),k>=2?e[2]:0,k>=2?e[2]:null,.55);return mv(f.p,10.4-f.w/2,2.2)} /* v164: Primary uses the five path or ten frame */const B=e[1]==='+',f=cfr(2,j=>B?(j<e[0]?{fill:RD,id:'cx'+j}:(k>=2&&j<e[0]+e[2])?{fill:YL,id:'cx'+j}:null):(j<e[0]?{fill:RD,id:'cx'+j,cross:k>=2&&j>=e[0]-e[2],xw:1}:null),.36);return mv(f.p,10.3,3.65)};
  const learnS=e=>CU(e)?(e[1]==='+'?[`One part is ${e[0]}.`,`The number is ${val(e)}.`,'What is the other part?']:[`Start with ${e[0]}.`,`Take some away. ${val(e)} are left.`,'How many were taken away?']):e[1]==='+'?[`One part is ${e[0]}.`,`The other part is ${e[2]}.`,'What is the number?']:[`Start with ${e[0]}.`,`Take away ${e[2]}.`,'How much is left?'];
  const learnA=e=>W&&e[1]==='−'?'_ is left.':CU(e)?(e[1]==='+'?'The other part is _.':'_ were taken away.'):e[1]==='+'?'The number is _.':'There are _ left.';
  const ops=mode==='both'?['build','break']:[mode];
@@ -1284,7 +1284,7 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
   :[[L([mode,0]),'I do'],[S(D[mode][0]),'We do'],[S(D[mode][1]),'You do']];
  (W?list.slice(0,n===1?1:n===2?2:3):list).forEach(([[sent,e,tpl,learn,em],R_])=>{const kind=learn?'learning problem':'story',say=sent.join(' '),bx=learn?6.95:null,
    sp=learn?(Rx=>[...Rx]):(Rx=>Rx);
-  const pic=(k,show)=>[...bondAt(bondV(e,k,show),show?hlOf(e,3):hlOf(e,k),7.25),...frames(e,show?3:k)]; /* v154: ten frames on every problem */
+  const pic=(k,show)=>[...(W?[]:bondAt(bondV(e,k,show),show?hlOf(e,3):hlOf(e,k),7.25)),...frames(e,show?3:k)]; /* v167 (Laurie): no number bond in Primary */ /* v154: ten frames on every problem */
   /* v154 (Laurie): stories show pictures first, then the ten frame and number bond: objects in blocks of 10 (5 across, 2 down) */
   const objs=k=>{if(k<1)return [];const B=e[1]==='+',N=B?(k>=2?e[0]+e[2]:e[0]):e[0],c=.66,p=[];
    for(let j=0;j<N;j++){const blk=Math.floor(j/10),q=j%10,x=7.9+(q%5)*c,y=1.55+blk*(2*c*1.12+.35)+Math.floor(q/5)*c*1.12; /* blocks of 10 stacked */p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]]));
@@ -1559,6 +1559,28 @@ function losGen(n,op,k){const r=rng(n*97+(op==='break'?31:7)+k*1009),ri=(lo,hi)=
  const kinds=mix(['e','e','f','b','e','f'],n*5+k+(op==='break'?11:0));
  const ans=expr(A),cards=vals.map((v,i)=>kinds[i]==='e'?expr(v):kinds[i]==='f'?frm(v):bond(v));
  const at=k===0?4:1;cards.splice(at,0,ans);return {cards,nums:vals.slice().sort((a,b)=>a-b)}}
+
+/* v167 (Laurie): Number Play picture riddles, taking turns with Last One Standing (Break lessons). Each picture stands for a number;
+   line 1 is a double (⭐ + ⭐ is 10), line 2 uses it to build the focus number (⭐ + 🌙 is 13), line 3 asks a new fact (🌙 + 🌙 is ?).
+   Two pictures per line, + and − only, "is" until = is taught (15), then =. I do, then we do. */
+function rPicRiddle(d){const n=state.n,G2=T2(),EQ=(G2||n>=15)?'=':'is',HG='CDEFC2',F=G2?n+4:n,hi=G2?29:20;
+ const PICS=[['⭐','🌙'],['🔺','🟢'],['🔷','🟣'],['🌸','🍀']];
+ const mk=k=>{const xs=[];for(let x=Math.max(2,Math.ceil(F/2)-3);x<=Math.min(G2?14:9,F-1);x++)if(2*x<=hi&&F-x>=1&&F-x!==x)xs.push(x);const add=xs.filter(x=>2*(F-x)<=hi),use=add.length?add:xs,x0=use[n%use.length],x=k===0?x0:(use.find(v=>v!==x0)??xs.find(v=>v!==x0)??x0),y=F-x; /* the two riddles never repeat */ /* the last line adds when it can (Build) */ /* parts up to 9 in Grade 1: never 10 and some more */
+  const [P,Q]=PICS[(n+k*2)%PICS.length];const fin=2*y<=hi?[Q,'+',Q,2*y]:(x>y?[P,'−',Q,x-y]:[Q,'−',P,y-x]);
+  return {lines:[[P,'+',P,2*x],[P,'+',Q,F],[fin[0],fin[1],fin[2],null]],solve:[[P,x,`${x} + ${x} ${EQ} ${2*x}`],[Q,y,`${x} + ${y} ${EQ} ${F}`]],ans:fin,val:fin[3],vals:{[P]:x,[Q]:y}}};
+ const draw=(p,shown,hl,solved,ans)=>{const e=[Tx(0,1.1,13.33,.6,[[run('What is each picture worth?',34,true,NV)]])];
+  p.lines.slice(0,shown).forEach((ln,i)=>{const y=2.0+i*1.2,on=i===hl;if(on)e.push(Rc(3.0,y-.05,7.33,1.05,{fill:HG,line:HG,lw:0,r:.1}));
+   e.push(Tx(3.7,y,1.2,.95,[[run(ln[0],54,false,NV,{emoji:1})]]),Tx(4.9,y,1.1,.95,[[run(ln[1],56,false,NV)]]),Tx(5.9,y,1.2,.95,[[run(ln[2],54,false,NV,{emoji:1})]]),Tx(7.1,y,1.2,.95,[[run(EQ,EQ==='is'?40:56,false,NV)]]),Tx(8.3,y,1.4,.95,[[run(ln[3]==null?'?':String(ln[3]),60,true,ln[3]==null?TP:NV)]]))});
+  solved.forEach((sv,i)=>{const y=2.0+i*1.2;e.push(Tx(10.3,y,.8,.95,[[run(sv[0],32,false,NV,{emoji:1})]]),Tx(11.05,y,1.6,.95,[[run('is ',28,false,NV),run(String(sv[1]),32,true,NV)]],{align:'l'}))});
+  if(ans){const v=p.vals,t=`${v[ans[0]]} ${ans[1]} ${v[ans[2]]} ${EQ} ${ans[3]}`;e.push(Rc(4.2,5.75,4.93,.95,{fill:HG,line:HG,lw:0,r:.12}),Tx(4.2,5.75,4.93,.95,[NUMR(t,40).map(r=>({...r,color:GR}))]))}
+  return e};
+ [0,1].forEach(k=>{const p=mk(k),R_=k===0?'I do':'We do';
+  act('play',d,{force:true,extra:draw(p,1,0,[],null),notes:`${R_}. The same pictures are the same number. What number is each ${p.lines[0][0]}? ${R_==='I do'?'Think aloud.':'Partners work it out.'}`,resp:R_==='I do'?'say':'talk',cap:`${R_}: picture riddle, line 1`});
+  act('play',d,{force:true,extra:draw(p,1,0,[p.solve[0]],null),notes:`${p.solve[0][2]}, so each ${p.solve[0][0]} is ${p.solve[0][1]}.`,resp:'say',cap:`${R_}: ${p.solve[0][0]} is ${p.solve[0][1]}`});
+  act('play',d,{force:true,extra:draw(p,2,1,[p.solve[0]],null),notes:`Use what we know. ${p.lines[1][0]} is ${p.solve[0][1]}. What is ${p.lines[1][2]}?`,resp:R_==='I do'?'say':'talk',cap:`${R_}: picture riddle, line 2`});
+  act('play',d,{force:true,extra:draw(p,2,1,p.solve,null),notes:`${p.solve[1][2]}, so ${p.solve[1][0]} is ${p.solve[1][1]}.`,resp:'say',cap:`${R_}: ${p.solve[1][0]} is ${p.solve[1][1]}`});
+  act('play',d,{force:true,extra:draw(p,3,2,p.solve,null),notes:'What is the answer? Partners work it out, then share.',resp:'talk',cap:`${R_}: the question`});
+  act('play',d,{force:true,extra:draw(p,3,2,p.solve,p.ans),notes:`The answer is ${p.val}.`,resp:'say',cap:`${R_}: the answer is ${p.val}`})})}
 function rPlayLOS(d){const n=state.n,D=T2()?LOS[n]:null,EQ=(T2()||state.n>=15)?'=':'is',HG='CDEFC2',mode=state.mode;
  const sets=PR()?(mode==='both'?[losGenP(n,'build',0),losGenP(n,'break',0)]:[losGenP(n,mode,0),losGenP(n,mode,1)]):D?(mode==='both'?[D.build[0],D.break[0]]:D[mode]):(mode==='both'?[losGen(n,'build',0),losGen(n,'break',0)]:[losGen(n,mode,0),losGen(n,mode,1)]);
  const valOf=c=>c[0]==='e'||c[0]==='w'?c[2]:c[1];
@@ -1586,7 +1608,7 @@ function rPlayLOS(d){const n=state.n,D=T2()?LOS[n]:null,EQ=(T2()||state.n>=15)?'
    act('play',d,{force:true,extra:[...left(set,i),...board(set,gone)],notes:`Check: ${v}. Which card matches ${v}? How do you know? Cross it off.`,resp:'say',cap:`${R_}: check ${v}`})});
   act('play',d,{force:true,extra:[...left(set),...board(set,gone,wi)],notes:'Last one standing. What number am I?',resp:'say',cap:`${R_}: last one standing`});
   act('play',d,{force:true,extra:[...left(set,null,{i:wi,v:wv}),...board(set,gone,wi)],notes:`I am ${wv}!`,resp:'say',cap:`${R_}: I am ${wv}!`})})}
-function cPlay(d){if(!R9())return cPlay_97.apply(this,arguments);if(G1R())return rPlayLOS(d);if(PR()&&state.n>=3)return rPlayLOS(d);const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(n<=3?3:n<=5?5:10):20,S0=state.seed*7919;
+function cPlay(d){if(!R9())return cPlay_97.apply(this,arguments);if(G1R())return state.mode==='build'?rPicRiddle(d):rPlayLOS(d); /* v167 (Laurie): Build lessons have picture riddles (they work better with building), the others Last One Standing */if(PR()&&state.n>=3)return rPlayLOS(d);const n=state.n,P=lvl()==='P',both=state.mode==='both',dom=P?(n<=3?3:n<=5?5:10):20,S0=state.seed*7919;
  const ops0=!P?(both?['build','break']:[state.mode,state.mode]):both?['build','break','build']:[state.mode,state.mode,state.mode]; /* v98: Grade 1 two riddles, answers only in the numbers taught */
  const xs=riddleAnswers(P?Math.max(n,Math.min(AMT(n),n<=5?5:n)):Math.max(...T1()),n*83+(state.mode==='break'?5:1)+S0);if(P&&n<=5&&!xs.includes(n)){const k=xs.findIndex(v=>v!==5);xs[k>=0?k:0]=n}
  const kinds=xs.map((x,i)=>i===1&&x>=2?'parts':'narrow'),ops=ops0.slice(0,xs.length);
@@ -2024,7 +2046,7 @@ function tContextT(d){if(!R9())return tContextT_97.apply(this,arguments);if(stat
   act('context',d,{text:text(2),pc:pcf(2),pcBottom:5.15,gapAdd:.3,sY:5.5,notes:`The second blank is ${second}. It lights up in the clues and goes in the bar.`,resp:'talk',cap:`Second blank: ${second}`});
   act('context',d,{text:text(2),pc:pcf(2),pcBottom:5.15,gapAdd:.3,sY:5.5,s:sx,notes:'Read the equation together.',resp:'talk',cap:sx.join(' ')})});
  compareG(d,n,nextObj,(x,y)=>x+Math.floor(r()*(y-x+1)))}
-function tPlayT(d){if(!R9())return tPlayT_97.apply(this,arguments);if(state.n===20)return rPlayLOS(d);const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1.0,both=state.mode==='both',ops=both?['build','break','build']:[state.mode,state.mode,state.mode],r=rng(n*83+state.seed*7919),R=tR(),pickR=()=>R[Math.floor(r()*R.length)];
+function tPlayT(d){if(!R9())return tPlayT_97.apply(this,arguments);if(state.n===20)return state.mode==='build'?rPicRiddle(d):rPlayLOS(d);const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1.0,both=state.mode==='both',ops=both?['build','break','build']:[state.mode,state.mode,state.mode],r=rng(n*83+state.seed*7919),R=tR(),pickR=()=>R[Math.floor(r()*R.length)];
  const rng_=(a,b,col)=>{const o={};for(let v=a;v<=b;v++)o[v]=col;return o};
  const Ws=mix(R.filter(v=>v%10||v===100),n*89+state.seed*13); // v82: every riddle a different kind of clue (no clue pattern repeats in a lesson)
  const kinds=n===100?(both?['tens','takeNext','more']:state.mode==='build'?['tens','more']:['takeNext','take']):both?['more','take']:state.mode==='build'?['more','more']:['take','take']; /* v98 (Laurie, small-group trial): one kind of riddle, two riddles, inside the decade */
