@@ -762,7 +762,7 @@ function rStructReviewP(d){const n=state.n,top=PDOM(n),m=n-1,ops=state.mode==='b
   act('review',d,{force:true,pc:pPath(top,j=>j<n?{fill:RD,id:'ro'+j}:null,.72),pcBottom:3.9,extra:T(`We learned to ${vb} ${n}.`,`Tell someone near you a way to ${vb} ${n}.`),notes:`Turn and talk: students tell a partner a way to ${vb} ${n}. Ask two or three to share.`,resp:'talk',cap:`Tell someone near you a way to ${vb} ${n}`});
   if(m<2){const items=op==='build'?pBuildItems(n,1):pBreakItems(n,1);items.forEach(it=>{const t=op==='build'?pAdd(it[0],it[1],n):pSub(n,it,n-it),f=op==='build'?pParts(top,it[0],it[1],null,.72):pParts(top,n-it,it,it,.72);
     act('review',d,{force:true,pc:f,pcBottom:3.9,extra:T(t+'.'),notes:`${t}. Ask the question. Students answer with the fact.`,resp:'say',cap:`Review: ${t}`})});continue}
-  if(op==='build'){const ws=[];for(let a=m-1;a>=Math.ceil(m/2)&&a>=1;a--)ws.push(a);
+  if(op==='build'){const ws=[];for(let a=1;a<=Math.floor(m/2);a++)ws.push(a); /* v191 (Laurie): smaller part first (1 and 3 make 4, so 1 and 4 make 5; 2 and 2, so 2 and 3), so no new fact is another reversed */
    const fL=ws.map(a=>R_(pAdd(a,m-a,m))),fR=ws.map(a=>R_(pAdd(a,n-a,n)));
    ws.forEach(a=>{const L=ws.map(x=>R_(pAdd(x,m-x,m),x===a)),Rr=sh=>ws.map(x=>x===a?R_(sh?pAdd(x,n-x,n):`${x} and ___ make ${n}`,1):null);
     const FL=pParts(top,a,m-a,null,.6),FR=pParts(top,a,n-a,null,.6);
@@ -794,7 +794,7 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
  const T=(a,b)=>[Tx(.7,4.2,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,4.95,11.93,.7,[NUMR(b,34)])]:[])];
  const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:3.9,extra:T(t1,t2),notes,resp:resp||'say',cap});
  /* Review: what we know (the ways to build or break the number before), one slide that builds */
- if(m>=2)for(const op of ops){const items=op==='build'?pBuildItems(m).filter(x=>x[1]>0):pBreakItems(m);
+ if(m>=2)for(const op of ops){const items=op==='build'?Array.from({length:Math.floor(m/2)},(_,k)=>[k+1,m-k-1]):pBreakItems(m); /* v191: the facts the connections use */
   items.forEach((it,k)=>{const lines=items.slice(0,k+1).map((x,i)=>{const txt=op==='build'?pAdd(x[0],x[1],m):pSub(m,x,m-x);return NUMR(txt,30).map(r=>i===k?{...r,color:GR}:r)});
    const fr=op==='build'?pParts(top,it[0],it[1],null,.6):pParts(top,m-it,it,it,.6);
    act('structure',d,{q:[NUMR(op==='build'?`We know the ways to build ${m}.`:`We know the ways to break ${m}.`,32)],force:true,extra:frameList(fr,lines,items.map(x=>NUMR(op==='build'?pAdd(x[0],x[1],m):pSub(m,x,m-x),30)),{title:1}),notes:'Students say each one with you.',resp:'say',cap:`We know ${m}`})})}
@@ -809,7 +809,7 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
  /* I do, we do: the number before beside the new number, split down the middle (4 is 3 and 1 | 5 is 3 and 2) */
  const R_=(txt,cur)=>NUMR(txt,28).map(r=>cur?{...r,color:GR}:r);
  for(const op of ops){
-  if(m>=2){if(op==='build'){const ws=[];for(let a=m-1;a>=Math.ceil(m/2)&&a>=1;a--)ws.push(a);const h=Math.ceil(ws.length/2),fL=ws.map(a=>R_(pAdd(a,m-a,m))),fR=ws.map(a=>R_(pAdd(a,n-a,n)));
+  if(m>=2){if(op==='build'){const ws=[];for(let a=1;a<=Math.floor(m/2);a++)ws.push(a); /* v191 (Laurie): smaller part first (1 and 3 make 4, so 1 and 4 make 5; 2 and 2, so 2 and 3), so no new fact is another reversed */const h=Math.ceil(ws.length/2),fL=ws.map(a=>R_(pAdd(a,m-a,m))),fR=ws.map(a=>R_(pAdd(a,n-a,n)));
     ws.forEach((a,i)=>{const Rl=i<h?'I do':'We do',L=ws.slice(0,i+1).map((x,j)=>R_(pAdd(x,m-x,m),j===i)),Rd=ws.slice(0,i).map(x=>R_(pAdd(x,n-x,n)));
      const sl=(right,fr,notes,cap)=>act('structure',d,{force:true,extra:splitSets(pParts(top,a,m-a,null,.6),fr,L,right,fL,fR),notes,resp:'say',cap});
      sl(Rd,pParts(top,a,m-a,null,.6),Rl==='I do'?`I do. ${pAdd(a,m-a,m)}.`:`We do. Say: ${pAdd(a,m-a,m)}. Ask: What do ${a} and ${m-a} make? Students answer.`,`${Rl}: ${pAdd(a,m-a,m)}`);
