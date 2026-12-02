@@ -1297,7 +1297,7 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
    const nb=Math.ceil(r/10),sx=.85+nb*(5*c+.3)+(nb>1?.5:1.0);
    for(let j=0;j<N;j++){let [x,y]=at(j);
     if(B&&j>=e[0]&&!full){if(JN){const q=j-e[0];x=sx+(q%5)*c;y=3.75+Math.floor(q/5)*c*1.1}else x+=13.6} /* joining: the added group sits apart until the answer; missing part: waits off the slide */
-    if(!B&&full&&j>=r){const q=j-r;x=sx+(q%5)*c;y=3.75+Math.floor(q/5)*c*1.1}
+    if(!B&&full&&j>=r)x+=13.6; /* v171 (Laurie): taken pictures slide off the slide; only what is left stays */
     p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]],{id:'ob'+j}))}
    return p};
   const keep=full=>learn?[]:objsS(full);
