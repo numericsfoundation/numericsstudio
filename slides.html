@@ -953,7 +953,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
    /* v114 (Laurie): I do, then we do, then you do. The morph-through is split: the first half I do, the rest we do */
    /* v123 (Laurie): build on the split slide too: 10 on the left, 11 on the right, a line between, parts in red and yellow.
       Each row: the 10 fact, then one more yellow counter on the 11 side with the 11 fact blank, then the answer. First half I do, the rest we do. */
-   {const ws=ways,h=Math.ceil(ws.length/2),tok=BF;
+   {const ws=ways.filter(a=>{const A=G20?a+10:a;return A>=n-A}) /* v185 (Laurie): no 10 is 5 and 5 / 11 is 5 and 6 (a turnaround) */,h=Math.ceil(ws.length/2),tok=BF;
     const R_=(t,cur)=>t.map(([x,num])=>run(x,num?34:26,!!num,cur?GR:NV)),fL=ws.map(a=>R_(tok(m,a,m-a))),AR=a=>G20?a+10:a,fR=ws.map(a=>R_(tok(n,AR(a),n-AR(a))));
     const F=(tot,a,pre)=>cfr(2,j=>j<tot?{fill:j<a?RD:YL,id:pre+j}:null,.42);
     ws.forEach((a,i)=>{const I=i<h,Rl=I?'I do':'We do',L=()=>ws.slice(0,i+1).map((x,jj)=>R_(tok(m,x,m-x),jj===i)),Rd=()=>ws.slice(0,i).map(x=>R_(tok(n,AR(x),n-AR(x))));
@@ -962,7 +962,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
      sl(m,Rd(),I?`I do. ${m} is ${a} and ${m-a}.`:`We do. Say it together: ${m} is ${a} and ${m-a}.`,`${Rl}: ${m} is ${a} and ${m-a}`);
      {const A2=AR(a),more=G20?'Ten more counters':'One more counter';sl(n,[...Rd(),R_(tok(n,A2,null),1)],I?`${more}. Ask: so ${n} is ${A2} and what?`:`${more}. Ask: so ${n} is ${A2} and what? Students say it together.`,`${Rl}: so ${n} is ${A2} and ?`);
      sl(n,[...Rd(),R_(tok(n,A2,n-A2),1)],I?`So ${n} is ${A2} and ${n-A2}.`:`Yes. ${n} is ${A2} and ${n-A2}.`,`${Rl}: so ${n} is ${A2} and ${n-A2}`)}})}
-   {const as=G20?[19,18,17,16,15]:[10,9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students move their counters and print the missing part: ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`,as.map(x=>bl(x,n-x)),0,i>0?as[i-1]:null))} /* v119: the first line is blank too */
+   {const as=G20?[19,18,17,16,15]:[10,9,8,7,6].filter(a=>a>=n-a);as.forEach((a,i)=>LIST([...as.slice(0,i+1).map((x,jj)=>bl(x,jj<i?n-x:null))],-1,`You do. Students move their counters and print the missing part: ${n-a}. You confirm or correct.`,`You do: ${n} is ${a} and ${n-a}`,as.map(x=>bl(x,n-x)),0,i>0?as[i-1]:null));{const a=as[as.length-1];LIST(as.map(x=>bl(x,n-x)),as.length-1,`Check: ${n} is ${a} and ${n-a}. Students check and fix.`,`You do: ${n} is ${a} and ${n-a} (check)`,as.map(x=>bl(x,n-x)),0,a)}} /* v185 (Laurie): the last line gets its answer too */ /* v119: the first line is blank too */
    /* v116 (Laurie): encode moved to Transforming */
  }else{
    /* v122 (Laurie): break on one split slide: 10 (blue, known) on the left, 11 (red, developing) on the right, a line between.
@@ -975,7 +975,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
      sl(0,Rd(),I?`I do. ${m} take away ${t} is ${m-t}.`:`We do. Say it together: ${m} take away ${t} is ${m-t}.`,`${Rl}: ${m} take away ${t} is ${m-t}`);
      sl(t,[...Rd(),R_(tok(n,t,null),1)],I?`Now ${n}. ${t} ${t===1?'comes':'come'} off. Ask: so ${n} take away ${t} is what?`:`Now ${n}. ${t} ${t===1?'comes':'come'} off. Ask: so ${n} take away ${t} is what? Students say it together.`,`${Rl}: so ${n} take away ${t} is ?`);
      sl(t,[...Rd(),R_(tok(n,t,n-t),1)],I?`So ${n} take away ${t} is ${n-t}.`:`Yes. ${n} take away ${t} is ${n-t}.`,`${Rl}: so ${n} take away ${t} is ${n-t}`)})}
-   {const ts=[1,2,3,4,5].filter(t=>t<n-t);ts.forEach((t,i)=>LIST([...ts.slice(0,i+1).map((x,jj)=>tk(x,jj<i?n-x:null))],-1,`You do. Students take ${t} off their counters and print the missing part: ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,ts.map(x=>tk(x,n-x)),t))}
+   {const ts=[1,2,3,4,5].filter(t=>t<n-t);ts.forEach((t,i)=>LIST([...ts.slice(0,i+1).map((x,jj)=>tk(x,jj<i?n-x:null))],-1,`You do. Students take ${t} off their counters and print the missing part: ${n-t}. You confirm or correct.`,`You do: ${n} take away ${t} is ${n-t}`,ts.map(x=>tk(x,n-x)),t));if(ts.length){const t=ts[ts.length-1];LIST(ts.map(x=>tk(x,n-x)),ts.length-1,`Check: ${n} take away ${t} is ${n-t}. Students check and fix.`,`You do: ${n} take away ${t} is ${n-t} (check)`,ts.map(x=>tk(x,n-x)),t)}}
    /* v116 (Laurie): encode moved to Transforming */
  }}
  /* v100: no base ten questions (taken out) */
@@ -2691,12 +2691,8 @@ function rTransform(d){const n=state.n,k=n-10,C=.62,mode=state.mode;
  const doT=(t,r)=>{const Q=[[run(n,38,true,NV),run(' take away ',32,false,NV),run(t,38,true,NV),run('.',32,false,NV)]],e=`${n} − ${t}`;
   act('transform',d,{q:Q,force:true,pc:left(n),notes:say[r](e),resp:IC(r),cap:`${r}: ${n} take away ${t}`});
   act('transform',d,{q:Q,force:true,pc:left(n,t),s:[n,'−',t],sOpt:{green:false},notes:`${t?`${t} ${t===1?'is':'are'} X'd`:'Nothing is taken'}. ${e}.${r==='I do'?'':' Students check their expression.'}`,resp:IC(r),cap:`${r}: ${e}`})};
- const rndB=b=>{const a=n-b,QE=[NUMR(`${a} + ${b}`,36)];
-  act('transform',d,{q:QE,force:true,pc:fr(a,b),notes:`${a} + ${b}. Students write the numeral.`,resp:'whiteboard',cap:`${a} + ${b}`});
-  act('transform',d,{q:QE,force:true,pc:fr(a,b),s:[a,'+',b,(T2()||state.n>=15)?'=':'is',n],notes:`${a} + ${b} is ${n}. Students check their boards.`,resp:'whiteboard',cap:`${a} + ${b} is ${n}`})};
- const rndT=t=>{const QE=[NUMR(`${n} − ${t}`,36)];
-  act('transform',d,{q:QE,force:true,pc:left(n),notes:`${n} − ${t}. Students write the numeral.`,resp:'whiteboard',cap:`${n} − ${t}`});
-  act('transform',d,{q:QE,force:true,pc:left(n,t),s:[n,'−',t,(T2()||state.n>=15)?'=':'is',n-t],notes:`${n} − ${t} is ${n-t}. Students check their boards.`,resp:'whiteboard',cap:`${n} − ${t} is ${n-t}`})};
+ /* v185 (Laurie): the random round looks like the slides before it (Use 7 to build 11, then the counters and 7 + 4), just in a random order */
+ const rndB=b=>doB(b,'You do'),rndT=t=>doT(t,'You do');
  if(mode!=='break'){BOu.forEach((b,i)=>doB(b,i===0?'I do':i===1?'We do':'You do'));Bu.forEach(b=>rndB(b))}
  if(mode!=='build'){TOu.forEach((t,i)=>doT(t,i===0?'I do':i===1?'We do':'You do'));Tu.forEach(t=>rndT(t))}}
 function rNeighbours(d){const n=state.n,G2=T2();
