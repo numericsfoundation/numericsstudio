@@ -1436,8 +1436,8 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
   const SCN=W&&!learn&&!!em; /* v179: every revised Primary story */
   const SX=.45,SY=1.15,SW=12.43,SH=5.0,SKIND=SCN?SCENE_OF(em):null,SK=SCN?sceneImg(SKIND,SW/SH):null;
   /* objects in the scene: the start as one block (5 across), an added group apart on its right; a group of ten or more is ten and the rest */
-  const inScene=(ph,x0,y0,w,h,sz,tag)=>{const p=[],JNs=e[1]==='+',N=JNs?e[0]+e[2]:e[0],start=e[0],cols=Math.min(start,5)+(JNs?Math.min(e[2],5):tag==='next'?1:0),rows=Math.max(Math.ceil(Math.min(start,10)/5),JNs?Math.ceil(Math.min(e[2],10)/5):0),yF0=SKIND==='park'?.16:SKIND==='pond'?.46:SKIND==='field'?.6:.5,cS=Math.min(h*.42,(w*.82)/(cols*1.12),h*(.97-yF0)/(rows*1.06)); /* fits across and down */ /* v177 (Laurie): pictures as big as they can be */
-   const yF=yF0,sw=Math.min(start,5)*cS*1.12,blockXY=(k,bx)=>[bx+(k%5)*cS*1.12,y0+h*yF+Math.floor(k/5)*cS*1.06];
+  const inScene=(ph,x0,y0,w,h,sz,tag)=>{const p=[],JNs=e[1]==='+',N=JNs?e[0]+e[2]:e[0],start=e[0],cols=Math.min(start,5)+(JNs?Math.min(e[2],5):tag==='next'?1:0),rows=Math.max(Math.ceil(Math.min(start,10)/5),JNs?Math.ceil(Math.min(e[2],10)/5):0),yF0=SKIND==='park'?.16:SKIND==='pond'?.46:SKIND==='field'?.6:.5,TOP=tag?y0+h*yF0:Math.max(y0+h*yF0,3.5) /* v181 (Laurie): items sit below the story sentences, never under them */,cS=Math.min(h*.42,(w*.82)/(cols*1.12),(y0+h*.97-TOP)/(rows*1.06)); /* fits across and down */ /* v177 (Laurie): pictures as big as they can be */
+   const yF=yF0,sw=Math.min(start,5)*cS*1.12,blockXY=(k,bx)=>[bx+(k%5)*cS*1.12,TOP+Math.floor(k/5)*cS*1.06];
    for(let j=0;j<N;j++){let x,y,vis=true;
     if(JNs){if(j<start){[x,y]=blockXY(j,x0+w*.08)}else{if(ph<2&&tag!=='last')vis=false;const q=j-start;if(tag==='last'){[x,y]=blockXY(j,x0+w*.08)}else{[x,y]=blockXY(q,x0+w*.08+sw+w*.1)}}}
     else{[x,y]=blockXY(j,x0+w*.08);if(j>=start-e[2]){if(tag==='last')vis=false;else if(tag==='next'){x+=w*.1} /* the ones taken step away from the rest */}}
