@@ -439,7 +439,7 @@ const OBJ=[
  ['squirrels','🐿️','in the tree','{k} run down the tree.','ran off'],['hedgehogs','🦔','in the garden','{k} crawl under the bush.','crawled away'],['parrots','🦜','on the branch','{k} fly away.','flew away'],
  ['swans','🦢','on the lake','{k} swim away.','swam away'],['flamingos','🦩','in the water','{k} fly away.','flew away'],['beetles','🪲','on the log','{k} crawl away.','crawled away'],
  ['worms','🪱','in the dirt','{k} crawl into the ground.','crawled away'],['seals','🦭','on the rocks','{k} slide into the sea.','slid away'],['koalas','🐨','in the tree','{k} climb down.','climbed down'],
- ['monkeys','🐒','in the tree','{k} climb down.','climbed down'],['foxes','🦊','in the woods','{k} run away.','ran away'],['bats','🦇','in the cave','{k} fly out.','flew out'],
+ ['monkeys','🐵','in the tree','{k} climb down.','climbed down'],['foxes','🦊','in the woods','{k} run away.','ran away'],['bats','🦇','in the cave','{k} fly out.','flew out'],
  ['sharks','🦈','in the sea','{k} swim away.','swam away'],['lizards','🦎','on the wall','{k} run away.','ran away'],['zebras','🦓','at the zoo','{k} run off.','ran off'],
  ['giraffes','🦒','at the zoo','{k} run off.','ran off'],['unicorns','🦄','on the shelf','You give {k} to a friend.','gave away'],['dinosaurs','🦕','on the shelf','You put {k} in the bin.','put away'],
  ['cookies','🍪','on the plate','You eat {k}.','ate'],['donuts','🍩','in the box','You eat {k}.','ate'],['watermelon slices','🍉','on the plate','You eat {k}.','ate'],
@@ -495,7 +495,7 @@ const away=(o,k)=>verbFix(o[3],k).replace('{k}',k).replace(/^([a-z])/,c=>c.toUpp
 /* v91 (Laurie): animals only hide behind or under natural things; things can hide in containers */
 const HIDERS=[['bears','🐻','behind the tree','🌳'],['balls','⚽','in the toy box','📦'],['frogs','🐸','behind the log','🪵'],['fish','🐟','behind the rock','🪨'],
  ['shells','🐚','in the bucket','🪣'],['squirrels','🐿️','behind the tree','🌲'],['owls','🦉','behind the moon','🌙'],['penguins','🐧','behind the snowman','⛄'],
- ['ducks','🦆','behind the bush','🌳'],['bees','🐝','behind the sunflower','🌻'],['monkeys','🐒','behind the palm tree','🌴'],['crayons','🖍️','in the box','📦'],
+ ['ducks','🦆','behind the bush','🌳'],['bees','🐝','behind the sunflower','🌻'],['monkeys','🐵','behind the palm tree','🌴'],['crayons','🖍️','in the box','📦'],
  ['ladybugs','🐞','under the leaf','🍃'],['snails','🐌','under the mushroom','🍄']];
 
 /* ---------- slide builders ---------- */
@@ -827,7 +827,7 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
     A(pPath(top,j=>j<n?{fill:RD,id:'pc'+j}:null,C),`${n} take away ${t} is ___.`,null,`${R_}. Students take ${t} off their counters and say what is left.`,`${R_}: ${n} take away ${t} is ?`,'build');
     A(fr,pSub(n,t,n-t)+'.',null,`${pSub(n,t,n-t)}.`,`${R_}: ${pSub(n,t,n-t)}`)}})}}
 /* Numbers in Context, Primary: learning problem first, then stories; pictures, then the five path or ten frame, then the sentence */
-const POBJ=[['cat','cats','🐱'],['duck','ducks','🦆'],['apple','apples','🍎'],['fish','fish','🐟'],['frog','frogs','🐸'],['star','stars','⭐'],['bee','bees','🐝'],['ball','balls','⚽'],['car','cars','🚗'],['bird','birds','🐦'],['pig','pigs','🐖'],['cookie','cookies','🍪'],['bunny','bunnies','🐰'],['boat','boats','⛵'],['flower','flowers','🌼'],['bear','bears','🐻'],['lemon','lemons','🍋'],['snail','snails','🐌'],['turtle','turtles','🐢'],['cupcake','cupcakes','🧁'],['owl','owls','🦉'],['carrot','carrots','🥕'],['penguin','penguins','🐧'],['balloon','balloons','🎈'],['shell','shells','🐚'],['kite','kites','🪁'],['bus','buses','🚌'],['crab','crabs','🦀'],['mouse','mice','🐭'],['pear','pears','🍐'],['ant','ants','🐜'],['cow','cows','🐄'],['dog','dogs','🐶'],['egg','eggs','🥚'],['fox','foxes','🦊'],['goat','goats','🐐'],['hat','hats','🎩'],['lamb','lambs','🐑'],['leaf','leaves','🍃'],['crayon','crayons','🖍️'],['nut','nuts','🌰'],['orange','oranges','🍊'],['peach','peaches','🍑'],['grape','grapes','🍇'],['rock','rocks','🪨'],['box','boxes','📦'],['spoon','spoons','🥄'],['tree','trees','🌳'],['truck','trucks','🚚'],['whale','whales','🐳'],['bell','bells','🔔'],['bone','bones','🦴'],['cake','cakes','🍰'],['drum','drums','🥁'],['key','keys','🔑'],['lion','lions','🦁'],['chick','chicks','🐣'],['seal','seals','🦭'],['tiger','tigers','🐯'],['zebra','zebras','🦓']]; /* v164: 60 objects so the Primary numbers never share one */
+const POBJ=[['cat','cats','🐱'],['duck','ducks','🦆'],['apple','apples','🍎'],['fish','fish','🐟'],['frog','frogs','🐸'],['star','stars','⭐'],['bee','bees','🐝'],['ball','balls','⚽'],['car','cars','🚗'],['bird','birds','🐦'],['pig','pigs','🐷'],['cookie','cookies','🍪'],['bunny','bunnies','🐰'],['boat','boats','⛵'],['flower','flowers','🌼'],['bear','bears','🐻'],['lemon','lemons','🍋'],['snail','snails','🐌'],['turtle','turtles','🐢'],['cupcake','cupcakes','🧁'],['owl','owls','🦉'],['carrot','carrots','🥕'],['penguin','penguins','🐧'],['balloon','balloons','🎈'],['shell','shells','🐚'],['kite','kites','🪁'],['bus','buses','🚌'],['crab','crabs','🦀'],['mouse','mice','🐭'],['pear','pears','🍐'],['ant','ants','🐜'],['cow','cows','🐮'],['dog','dogs','🐶'],['egg','eggs','🥚'],['fox','foxes','🦊'],['goat','goats','🐐'],['hat','hats','🎩'],['lamb','lambs','🐑'],['leaf','leaves','🍃'],['crayon','crayons','🖍️'],['nut','nuts','🌰'],['orange','oranges','🍊'],['peach','peaches','🍑'],['grape','grapes','🍇'],['rock','rocks','🪨'],['box','boxes','📦'],['spoon','spoons','🥄'],['tree','trees','🌳'],['truck','trucks','🚚'],['whale','whales','🐳'],['bell','bells','🔔'],['bone','bones','🦴'],['cake','cakes','🍰'],['drum','drums','🥁'],['key','keys','🔑'],['lion','lions','🦁'],['chick','chicks','🐣'],['seal','seals','🦭'],['tiger','tigers','🐯'],['zebra','zebras','🦓']]; /* v164: 60 objects so the Primary numbers never share one */
 function rContextP(d){const n=state.n,top=PDOM(n),mode=state.mode,HG='CDEFC2';
  const lineW=t=>.25+t.length*.165,storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.75,1.75+k*.62+.03,lineW(t),.46,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.85,1.75+k*.62,6.2,.5,[NUMR(t,22)],{align:'l'})]);
  const answerX=(tpl,v)=>{const [p0,p1]=tpl.split('_');if(v==null)return [Tx(.7,6.4,11.93,.6,[[run(p0,24,false,NV),run('____',24,false,NV),run(p1,24,false,NV)]])];const L=(p0+v+p1).length*.205+.5;return [Rc(.7+11.93/2-L/2,6.3,L,.75,{fill:HG,line:HG,lw:0,r:.06}),Tx(.7,6.3,11.93,.75,[[run(p0,30,false,NV),run(String(v),34,true,GR),run(p1,30,false,NV)]])]};
@@ -1258,12 +1258,12 @@ Object.assign(CTX,{
   both:{learn:[7,'+',6],stories:[['There are 13 bananas on the table.','You eat 5.','How many bananas are on the table now?',[13,'−',5],'There are _ bananas on the table now.','🍌'],['There are 8 snails on a rock.','5 more crawl on.','How many snails are on the rock now?',[8,'+',5],'There are _ snails on the rock now.','🐌']]}},
  14:{read:{build:['You have 9 turtles.','5 more come.','How many turtles do you have now?',[9,'+',5]],break:['You have 14 rocks.','6 fall out.','How many rocks do you have now?',[14,'−',6]]},
   learn:{build:[[9,'+',5]],break:[[14,'−',6]]},
-  build:[['There are 8 cows in the field.','6 more come in.','How many cows are in the field now?',[8,'+',6],'There are _ cows in the field now.','🐄'],['You have 7 pears.','You get 7 more.','How many pears do you have now?',[7,'+',7],'You have _ pears now.','🍐']],
+  build:[['There are 8 cows in the field.','6 more come in.','How many cows are in the field now?',[8,'+',6],'There are _ cows in the field now.','🐮'],['You have 7 pears.','You get 7 more.','How many pears do you have now?',[7,'+',7],'You have _ pears now.','🍐']],
   break:[['There are 14 lemons in the basket.','You use 5.','How many lemons are in the basket now?',[14,'−',5],'There are _ lemons in the basket now.','🍋'],['There are 14 owls in the tree.','4 fly away.','How many owls are in the tree now?',[14,'−',4],'There are _ owls in the tree now.','🦉']],
   both:{learn:[6,'+',8],stories:[['There are 14 rocks in the pail.','6 fall out.','How many rocks are in the pail now?',[14,'−',6],'There are _ rocks in the pail now.','🪨'],['There are 9 turtles on a log.','5 more climb on.','How many turtles are on the log now?',[9,'+',5],'There are _ turtles on the log now.','🐢']]}},
  15:{read:{build:['You have 6 penguins.','9 more come.','How many penguins do you have now?',[6,'+',9]],break:['You have 15 donuts.','You eat 8.','How many donuts do you have now?',[15,'−',8]]},
   learn:{build:[[9,'+',6]],break:[[15,'−',7]]},
-  build:[['There are 8 pigs in the mud.','7 more pigs run in.','How many pigs are in the mud now?',[8,'+',7],'There are _ pigs in the mud now.','🐖'],['You have 9 cards.','You get 6 more.','How many cards do you have now?',[9,'+',6],'You have _ cards now.','🃏']],
+  build:[['There are 8 pigs in the mud.','7 more pigs run in.','How many pigs are in the mud now?',[8,'+',7],'There are _ pigs in the mud now.','🐷'],['You have 9 cards.','You get 6 more.','How many cards do you have now?',[9,'+',6],'You have _ cards now.','🃏']],
   break:[['There are 15 eggs in the box.','You use 6.','How many eggs are in the box now?',[15,'−',6],'There are _ eggs in the box now.','🥚'],['There are 15 ants on the hill.','7 walk away.','How many ants are on the hill now?',[15,'−',7],'There are _ ants on the hill now.','🐜']],
   both:{learn:[7,'+',8],stories:[['There are 15 donuts on the plate.','You eat 8.','How many donuts are on the plate now?',[15,'−',8],'There are _ donuts on the plate now.','🍩'],['There are 6 penguins on the ice.','9 more slide over.','How many penguins are on the ice now?',[6,'+',9],'There are _ penguins on the ice now.','🐧']]}}});
 /* v160 (Laurie): Numbers in Context 16 to 20 (Grade 1). Missing parts start here: the learning problem and the We do story ask for a missing part, the You do story asks for the result. */
@@ -1306,6 +1306,22 @@ function pCtx(n){const bI=pBuildItems(n,1).filter(x=>x[1]>0),kI=pBreakItems(n,n<
   return [`You have ${e[0]} ${pl}.`,kind==='f'?`You eat ${e[2]}.`:`You give ${e[2]} away.`,`How many ${pl} do you have now?`,e,`You have _ left.`,em]}; /* v164: stories make sense: animals come and go, you eat food, you find or give away things */
  return {read:{build:story(B(1),0).slice(0,4),break:story(K(1),2).slice(0,4)},learn:{build:[B(0)],break:[K(0)]},
   build:[story(B(1),0),story(B(2),1)],break:[story(K(1),2),story(K(2),3)],both:{learn:B(3),stories:[story(K(3),4),story(B(4),5)]}}}
+
+/* v177 (Laurie): story scenes. Each story starts on a picture of its place and ends on First, Next, Last. The scenes are painted once on a canvas and kept as images (they go into the PowerPoint too); they stay plain and soft so the objects stand out. */
+const SCENE_OF=pl=>/shell|crab|starfish|sandcastle/.test(pl)?'beach':/duck|fish|frog|turtle|swan|whale|seal|penguin|boat/.test(pl)?'pond':/bus|car|truck|bike|train/.test(pl)?'road':/kite|bird|bee|butterfl|balloon|cloud|star/.test(pl)?'park':/apple|cookie|lemon|cupcake|carrot|pear|egg|nut|orange|peach|grape|cake|banana|muffin|pie|strawberr|cherr|pumpkin/.test(pl)?'table':/cat|dog|pig|cow|goat|lamb|sheep|horse|chick|hen|bunn|bear|fox|mouse|mice|snail|ant|owl|lion|tiger|zebra/.test(pl)?'field':'room';
+function sceneImg(kind,asp=16/9){const key='scn_'+kind+'_'+asp.toFixed(2);if(ASSETS[key])return key;const W=1600,H=900,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(W/asp);const g=cv.getContext('2d');g.scale(1,cv.height/H); /* drawn at 16:9, fitted to the box it fills */
+ const grad=(y0,y1,a,b)=>{const L=g.createLinearGradient(0,y0,0,y1);L.addColorStop(0,a);L.addColorStop(1,b);return L};
+ const sky=(a='#CFE8F4',b='#EEF7FB',h=H)=>{g.fillStyle=grad(0,h,a,b);g.fillRect(0,0,W,h)};
+ const hill=(y,c,amp=40)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,y);for(let x=0;x<=W;x+=40)g.lineTo(x,y-amp*Math.sin(x/260));g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill()};
+ const cloud=(x,y)=>{g.fillStyle='rgba(255,255,255,.85)';[[0,0,80,30],[60,-18,60,34],[110,0,70,28]].forEach(([dx,dy,rx,ry])=>{g.beginPath();g.ellipse(x+dx,y+dy,rx,ry,0,0,7);g.fill()})};
+ if(kind==='field'){sky();cloud(260,120);cloud(1100,150);hill(440,'#C8E2A6',30);hill(520,'#A9D07E',20);g.strokeStyle='#A88B6B';g.lineWidth=9;for(let x=40;x<W;x+=110){g.beginPath();g.moveTo(x,470);g.lineTo(x,560);g.stroke()}[495,535].forEach(y=>{g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()})}
+ else if(kind==='pond'){sky();cloud(300,120);hill(430,'#B9DB93',25);g.fillStyle='#A9D6E8';g.beginPath();g.ellipse(W/2,690,760,230,0,0,7);g.fill();g.fillStyle='#BFE1EE';g.beginPath();g.ellipse(W/2,700,640,170,0,0,7);g.fill()}
+ else if(kind==='beach'){sky('#CDE9F6','#F1F9FC',420);g.fillStyle='#9FD3E6';g.fillRect(0,330,W,140);g.fillStyle='#BFE3EF';g.fillRect(0,330,W,20);g.fillStyle='#F1DFB8';g.beginPath();g.moveTo(0,450);for(let x=0;x<=W;x+=40)g.lineTo(x,450-12*Math.sin(x/120));g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill()}
+ else if(kind==='road'){sky();cloud(300,110);cloud(1200,140);hill(420,'#C8E2A6',25);g.fillStyle='#B9BEC4';g.fillRect(0,560,W,250);g.fillStyle='#fff';for(let x=40;x<W;x+=200)g.fillRect(x,680,110,14);g.fillStyle='#A9D07E';g.fillRect(0,810,W,90)}
+ else if(kind==='park'){sky('#BFE2F4','#EAF6FB',700);cloud(250,140);cloud(800,100);cloud(1300,170);hill(720,'#B9DB93',20)}
+ else if(kind==='table'){g.fillStyle='#F3ECE0';g.fillRect(0,0,W,H);g.fillStyle='#EADFCC';g.fillRect(0,0,W,380);g.fillStyle='#D9B98E';g.fillRect(0,380,W,520);g.fillStyle='#C9A677';g.fillRect(0,380,W,26);g.strokeStyle='rgba(160,120,70,.25)';g.lineWidth=3;for(let y=460;y<H;y+=60){g.beginPath();g.moveTo(0,y);g.lineTo(W,y+8);g.stroke()}}
+ else{g.fillStyle='#F3ECE0';g.fillRect(0,0,W,H);g.fillStyle='#EADFCC';g.fillRect(0,0,W,420);g.fillStyle='#E3D5BE';g.fillRect(0,420,W,480);g.fillStyle='#CDBB9E';g.fillRect(0,420,W,14);g.fillStyle='#D8E6EE';g.beginPath();g.ellipse(W/2,690,620,160,0,0,7);g.fill()}
+ ASSETS[key]={src:cv.toDataURL('image/png'),w:W,h:H};return key}
 function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20:CTX[n],EQ=(T2()||state.n>=15)?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='CDEFC2',HY='FFF2C2';
  const lineW=t=>.25+t.length*.165;
  const storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.75,1.75+k*.62+.03,lineW(t),.46,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.85,1.75+k*.62,6.2,.5,[NUMR(t,22)],{align:'l'})]); /* v149: the sentence being read is highlighted light green */
@@ -1347,12 +1363,31 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
     p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]],{id:'ob'+j}))}
    return p};
   const keep=full=>learn?[]:objsS(full);
-  act('context',d,{force:true,extra:[...storyX(sent),...(learn?pic(0):[]),...answerX(tpl)],notes:`${R_}, ${kind}. Read it aloud: ${say}`,resp:R_==='I do'?'say':'say',cap:`${R_} ${kind}: hear it`});
-  if(!learn){[1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...objs(Math.min(k,2)),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k===1?'Show it with the pictures.':k===2?'What happens in the story?':'What do we need to find?'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: sentence ${k}`}));
+  const SCN=W&&n===5&&!learn&&!!em; /* v177: Number 5 first */
+  const SX=.45,SY=1.15,SW=12.43,SH=5.0,SKIND=SCN?SCENE_OF(say.toLowerCase()):null,SK=SCN?sceneImg(SKIND,SW/SH):null;
+  /* objects in the scene: the start as one block (5 across), an added group apart on its right; a group of ten or more is ten and the rest */
+  const inScene=(ph,x0,y0,w,h,sz,tag)=>{const p=[],JNs=e[1]==='+',N=JNs?e[0]+e[2]:e[0],cS=sz,start=e[0];
+   const yF=SKIND==='park'?.28:SKIND==='pond'?.6:.62,sw=Math.min(start,5)*cS*1.15,blockXY=(k,bx)=>[bx+(k%5)*cS*1.15,y0+h*yF+Math.floor(k/5)*cS*1.1];
+   for(let j=0;j<N;j++){let x,y,vis=true;
+    if(JNs){if(j<start){[x,y]=blockXY(j,x0+w*.08)}else{if(ph<2&&tag!=='last')vis=false;const q=j-start;if(tag==='last'){[x,y]=blockXY(j,x0+w*.08)}else{[x,y]=blockXY(q,x0+w*.08+sw+w*.1)}}}
+    else{[x,y]=blockXY(j,x0+w*.08);if(j>=start-e[2]){if(tag==='last')vis=false;else if(tag==='next'){x+=w*.1} /* the ones taken step away from the rest */}}
+    if(vis)p.push(Tx(x,y,cS,cS,[[run(em,cS*72*.62,false,NV,{emoji:1})]],{id:tag?undefined:'ob'+j}))}
+   return p};
+  const sceneTxt=(k)=>sent.slice(0,3).flatMap((t,i)=>i<=k?[Rc(.75,1.4+i*.62,lineW(t)+.1,.5,{fill:i===k?HG:'FFFFFF',line:i===k?HG:'FFFFFF',lw:0,r:.06}),Tx(.85,1.4+i*.62,8,.5,[NUMR(t,22)],{align:'l'})]:[]);
+  const sceneSlide=(k,ph)=>[Im(SX,SY,SW,SH,SK),...inScene(ph,SX,SY,SW,SH,.85),...(k>=0?sceneTxt(k):[])];
+  act('context',d,{force:true,extra:SCN?[...sceneSlide(-1,1),...answerX(tpl)]:[...storyX(sent),...(learn?pic(0):[]),...answerX(tpl)],notes:SCN?`${R_}, story. Look at the picture. Read it aloud: ${say}`:`${R_}, ${kind}. Read it aloud: ${say}`,resp:R_==='I do'?'say':'say',cap:`${R_} ${kind}: hear it`});
+  if(!learn){[1,2,3].forEach(k=>act('context',d,{force:true,extra:SCN?[...sceneSlide(k-1,Math.min(k,2)),...answerX(tpl)]:[...storyX(sent,k-1),...objs(Math.min(k,2)),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${k===1?'Show it with the pictures.':k===2?'What happens in the story?':'What do we need to find?'} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} story: sentence ${k}`}));
    act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3),...answerX(tpl)],notes:W?`${R_}. Show the story in the ten frame. ${R_==='I do'?'Think aloud.':'Students show it with their counters.'}`:`${R_}. Show the story in the ten frames and the number bond. Where is the ? ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:W?`${R_} story: ten frame`:`${R_} story: ten frame and bond`})}
   else [1,2,3].forEach(k=>act('context',d,{force:true,extra:[...storyX(sent,k-1),...pic(k),...answerX(tpl)],notes:`${R_}. Read: ${sent[k-1]} ${W?(k<3?'Show it in the ten frame.':'What do we need to find?'):(k<3?'Where does the number go in the bond?':'What do we need to find? Put ? in the bond.')} ${R_==='I do'?'Think aloud.':'Students answer.'}`,resp:'say',cap:`${R_} ${kind}: sentence ${k}`}));
   if(!W)act('context',d,{force:true,extra:[...storyX(sent),...keep(),...pic(3),...boxes(null),...answerX(tpl)],notes:R_==='I do'?`Write the equation in the boxes: ${e.slice(0,3).join(' ')} ${EQ} ${val(e)}.`:R_==='We do'?`Students write the equation in the boxes with you.`:`Students write the equation in the boxes on their own.`,resp:R_==='I do'?'say':'whiteboard',cap:`${R_} ${kind}: write it`});
-  act('context',d,{force:true,extra:[...storyX(sent,2),...keep(true),...pic(3,true),...boxes([e[0],e[1],e[2],null,val(e)]),...eq2(e),...answerX(tpl,ans(e))],notes:W?`${SN(e)}. Read the answer sentence together.`:`${SN(e)}.${e[1]==='−'?` ${val(e)} + ${e[2]} ${EQ} ${e[0]}.`:''} Students check and fix. Read the answer sentence together.`,resp:W?'choral':'whiteboard',cap:`${R_}: ${SN(e)}`})})}
+  act('context',d,{force:true,extra:[...storyX(sent,2),...keep(true),...pic(3,true),...boxes([e[0],e[1],e[2],null,val(e)]),...eq2(e),...answerX(tpl,ans(e))],notes:W?`${SN(e)}. Read the answer sentence together.`:`${SN(e)}.${e[1]==='−'?` ${val(e)} + ${e[2]} ${EQ} ${e[0]}.`:''} Students check and fix. Read the answer sentence together.`,resp:W?'choral':'whiteboard',cap:`${R_}: ${SN(e)}`});
+  if(SCN){const PW=3.95,PH=PW*9/16*1.25,gap=.25,x0=(13.33-3*PW-2*gap)/2,y0=1.2,lab=['First','Next','Last'],last=tpl.replace('_',String(ans(e)));
+   const caps=[sent[0],sent[1],last],p=[];
+   ['first','next','last'].forEach((tag,i)=>{const x=x0+i*(PW+gap);p.push(Im(x,y0,PW,PH,sceneImg(SKIND,PW/PH)),Rc(x,y0,PW,PH,{fill:null,line:NV,lw:2.2,r:.08}),
+     Rc(x+.12,y0+.12,.95,.36,{fill:'FFFFFF',line:NV,lw:1.4,r:.18}),Tx(x+.12,y0+.12,.95,.36,[[run(lab[i],13,true,NV)]]),
+     ...inScene(tag==='first'?1:2,x,y0-PH*.05,PW,PH,.55,tag),Tx(x,y0+PH+.08,PW,.45,[NUMR(caps[i],15)]))});
+   act('context',d,{force:true,extra:[...p,...answerX(tpl,ans(e)).map(o=>({...o,y:o.y-1.2}))],notes:`First, next, last. Point to each picture. Students tell a partner the story: first, next, last. Then read the answer sentence together.`,resp:'talk',cap:`${R_} story: first, next, last`})}
+  })}
 function cContext(d){if(!R9())return cContext_97.apply(this,arguments);if(G1R())return rContext2(d);if(PR())return rContext2(d);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
  const small5=P&&n<=5,top=P&&n<=3?3:small5?5:Math.max(2,n),brk=mode==='break',both=mode==='both';
  const objs=pickObjects(14,n*7+(mode==='break'?29:both?53:3)+state.seed*31,(d-1)*14);let oi=0;const nextObj=()=>objs[(oi++)%objs.length];
@@ -1491,7 +1526,7 @@ function compareG(d,n,nextObj,ri){if(R9())return; /* v103 (Laurie): no more or f
    Real reasoning: every clue rules some numbers out, no single clue gives the answer, and all the clues together
    leave exactly one number. Riddle kinds depend on the number: narrow it down (all numbers), parts (2 and up).
    No clue sentence repeats in a lesson, and no kind of clue is used more than twice. Every riddle is checked. */
-const FACTS=[[1,'trunk on an elephant','🐘'],[1,'nose on your face','👃'],[1,'horn on a unicorn','🦄'],[1,'moon in the sky','🌙'],[1,'tail on a dog','🐕'],
+const FACTS=[[1,'trunk on an elephant','🐘'],[1,'nose on your face','👃'],[1,'horn on a unicorn','🦄'],[1,'moon in the sky','🌙'],[1,'tail on a dog','🐶'],
  [2,'eyes on your face','👀'],[2,'ears on a bunny','🐰'],[2,'feet on a duck','🦆'],[2,'eyes on a cat','🐱'],
  [3,'leaves on a clover','☘️'],[3,'lights on a traffic light','🚦'],
  [4,'legs on a chair','🪑'],[4,'sides on a square','🟥'],[4,'legs on a horse','🐴'],[4,'leaves on a lucky clover','🍀'],
