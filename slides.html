@@ -1350,47 +1350,48 @@ function sceneImg(kind,asp=16/9){const key='scn3_'+kind+'_'+asp.toFixed(2);if(AS
  else{g.fillStyle='#F4F1EC';g.fillRect(0,0,W,H);g.fillStyle='#EFEAE2';g.fillRect(0,0,W,400);g.fillStyle='#EDE0CC';g.fillRect(0,400,W,500);g.fillStyle='#E0CFB4';g.fillRect(0,400,W,18)} /* v179 (Laurie): a plain desk; the background stays soft so the items stand out */
  ASSETS[key]={src:cv.toDataURL('image/png'),w:W,h:H};return key}
 /* v180 (Laurie): place value stories in Grade 1 (11 to 19) as the You do: Build fills a box (pack, bag) of 10, the model is a full ten frame and the ones, and the full ten frame bundles into a ten; Break gives away more than the loose ones, so it goes back to the ten, then takes more from the box */
-function bundleStory(d,op,R_){const n=state.n,o=n%10,c=.6,BK=op==='break',m=Math.max(1,Math.min(2,Math.floor((10-o)/2))),t=o+m,mo=t-o,left=n-t,EQ=n>=15?'=':'is';
- const OB=[['crayon','crayons','🖍️','box'],['pencil','pencils','✏️','box'],['juice box','juice boxes','🧃','pack'],['cookie','cookies','🍪','bag'],['marker','markers','🖊️','box']][n%5],[sg,pl,em,cont]=OB,PL=pl[0].toUpperCase()+pl.slice(1),one=k=>k===1?sg:pl,isAre=k=>k===1?'is':'are';
- const sent=BK?[`There are ${n} ${pl}.`,`10 are in a ${cont}. ${o} ${o===1?'is':'are'} not.`,`You give ${t} ${pl} to a friend.`,`How many ${pl} do you have now?`]:[`There are ${n} ${pl}.`,`${PL} come in ${cont}s of 10.`,`How many ${cont}s can you fill?`,`How many ${pl} are left?`];
+function bundleStory(d,op,R_){const n=state.n,o=n%10,NB=Math.floor(n/10),c=.6,BK=op==='break',m=NB>1?3:Math.max(1,Math.min(2,Math.floor((10-o)/2))),t=NB>1?10+m:o+m,mo=NB>1?m:t-o,left=n-t,EQ=n>=15?'=':'is';
+ /* v188 (Laurie): 20 too: Build fills 2 boxes (2 full ten frames bundle into 2 tens, 0 left); Break gives 1 box, then more from the other box */
+ const OB=[['crayon','crayons','🖍️','box'],['pencil','pencils','✏️','box'],['juice box','juice boxes','🧃','pack'],['cookie','cookies','🍪','bag'],['marker','markers','🖊️','box']][n%5],[sg,pl,em,cont]=OB,PL=pl[0].toUpperCase()+pl.slice(1),one=k=>k===1?sg:pl,isAre=k=>k===1?'is':'are',conts=cont==='box'?'boxes':cont+'s',CS=k=>k===1?cont:conts;
+ const sent=BK?(NB>1?[`There are ${n} ${pl}.`,`They are in ${NB} ${conts} of 10.`,`You give ${t} ${pl} to a friend.`,`How many ${pl} do you have now?`]:[`There are ${n} ${pl}.`,`10 are in a ${cont}. ${o} ${isAre(o)} not.`,`You give ${t} ${pl} to a friend.`,`How many ${pl} do you have now?`]):[`There are ${n} ${pl}.`,`${PL} come in ${conts} of 10.`,`How many ${conts} can you fill?`,`How many ${pl} are left?`];
  const qk=BK?3:2,ST=k=>sent.slice(0,k).map((tx,i)=>Tx(.7,1.3+i*.62,7.4,.55,[NUMR(tx,24)],{align:'l'}));
  const HL=k=>k>qk?[Rc(.6,1.3+qk*.62,(BK?6.6:5.6),(BK?.6:1.2),{fill:'D7F0CF',line:null})]:[];
- const bx={x:8.9,y:1.4},bw=5*c+.3,bh=2*c*1.12+.3;
- /* build ph: 0 loose, 1 box shown, 2 answer (10 slide into the box). break ph: 1 box and loose, 2 the loose ones leave (back to 10), 3 more leave from the box */
- const C2=.42,fx=9.4,fy=3.6,U=5*C2/10,rxx=fx+C2-U/2,f2=fx+2*C2+.4;
- /* v7 (Laurie): the crayons stay story pictures (loose, then into the box on the answer); the model is counters: a full ten frame and the ones in another frame, then the full ten frame bundles into a ten */
- const picsB=ph=>{const p=[];if(ph>=1)p.push(Rc(bx.x,bx.y,bw,bh,{fill:'F5EFE6',line:NV,lw:2}),Tx(bx.x,bx.y+bh+.05,bw,.4,[[run(cont+' of 10',16,false,NV)]]));
-  for(let j=0;j<n;j++){let x,y;if(ph>=4&&j<10){x=bx.x+.15+(j%5)*c;y=bx.y+.15+Math.floor(j/5)*c*1.12}else{const q=ph>=4?j-10:j;x=.85+(q%10)*c*.95;y=3.95+Math.floor(q/10)*c*1.1}
-   p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]],{id:'ob'+j}))}
-  if(ph>=2){for(let k=0;k<10;k++){if(ph===2)p.push(Rc(fx+(k%2)*C2,fy+Math.floor(k/2)*C2,C2,C2,{fill:WH,line:NV,lw:1.2}));p.push(Rc(f2+(k%2)*C2,fy+Math.floor(k/2)*C2,C2,C2,{fill:WH,line:NV,lw:1.2}))}
-   for(let j=0;j<10;j++){if(ph===2)p.push(...token(fx+(j%2)*C2,fy+Math.floor(j/2)*C2,C2,{fill:RD,id:'cx'+j}));else if(ph===3)p.push(...token(rxx,fy+j*U,U,{fill:RD,id:'cx'+j}))}
-   if(ph>=4)p.push(...mv(tenRodV(U).p,rxx,fy));
+ const bc=NB>1?.42:c,bw=5*bc+.3,bh=2*bc*1.12+.3,BX=NB>1?[{x:8.2,y:1.4},{x:10.75,y:1.4}]:[{x:8.9,y:1.4}];
+ const inBox=(j,dx=0)=>{const b=BX[Math.floor(j/10)],q=j%10;return [b.x+.15+(q%5)*bc+dx,b.y+.15+Math.floor(q/5)*bc*1.12]};
+ const boxes=(gone=-1)=>BX.flatMap((b,k)=>{const x=k===gone?13.6:b.x;return [Rc(x,b.y,bw,bh,{fill:'F5EFE6',line:NV,lw:2,id:'obbox'+k}),Tx(x,b.y+bh+.05,bw,.4,[[run(cont+' of 10',16,false,NV)]],{id:'obboxl'+k})]});
+ const item=(j,x,y,sz)=>Tx(x,y,sz,sz,[[run(em,sz*72*.62,false,NV,{emoji:1})]],{id:'ob'+j});
+ const C2=.42,fx=9.4,fy=3.6,U=5*C2/10,f2=fx+2*C2+.4,FX=[fx,f2];
+ /* build ph: 0 loose, 1 boxes shown, 2 ten frames, 3 bundle, 4 tens (items go into the boxes) */
+ const picsB=ph=>{const p=[];if(ph>=1)p.push(...boxes());
+  for(let j=0;j<n;j++){if(ph>=4&&j<10*NB){const [x,y]=inBox(j);p.push(item(j,x,y,bc))}else{const q=ph>=4?j-10*NB:j;p.push(item(j,.85+(q%10)*c*.95,3.95+Math.floor(q/10)*c*1.1,c))}}
+  if(ph>=2){for(let fi=0;fi<2;fi++){if(fi<NB&&ph>2)continue;if(fi>=NB&&!o)continue;for(let k=0;k<10;k++)p.push(Rc(FX[fi]+(k%2)*C2,fy+Math.floor(k/2)*C2,C2,C2,{fill:WH,line:NV,lw:1.2}))}
+   for(let tt=0;tt<NB;tt++){const X=FX[tt],rx=X+C2-U/2;for(let j=0;j<10;j++){if(ph===2)p.push(...token(X+(j%2)*C2,fy+Math.floor(j/2)*C2,C2,{fill:RD,id:'cx'+(tt*10+j)}));else if(ph===3)p.push(...token(rx,fy+j*U,U,{fill:RD,id:'cx'+(tt*10+j)}))}
+    if(ph>=4)p.push(...mv(tenRodV(U).p,rx,fy))}
    for(let j=0;j<o;j++)p.push(...token(f2+(j%2)*C2,fy+Math.floor(j/2)*C2,C2,{fill:YL,id:'cy'+j}))}
   return p};
- const pics=ph=>{const p=[];const showBox=BK||ph>=1;
-  if(showBox)p.push(Rc(bx.x,bx.y,bw,bh,{fill:'F5EFE6',line:NV,lw:2,id:'obbox'}),Tx(bx.x,bx.y+bh+.05,bw,.4,[[run(cont+' of 10',16,false,NV)]],{id:'obboxl'}));
-  for(let j=0;j<n;j++){let x,y;const inBox=BK?j<10:(ph===2&&j<10);
-   if(inBox){x=bx.x+.15+(j%5)*c;y=bx.y+.15+Math.floor(j/5)*c*1.12}else{const q=BK?j-10:(ph===2?j-10:j);x=.85+(q%10)*c*.95;y=(BK?4.0:4.4)+Math.floor(q/10)*c*1.1}
-   if(BK&&ph>=2&&j>=10)x=13.6+(j-10)*c; /* the loose ones slide off the slide */
-   if(BK&&ph>=3&&j<10&&j>=10-mo)x=13.6+(j-(10-mo))*c; /* then more slide out of the box and off */
-   p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]],{id:'ob'+j}))}return p};
- const pv=()=>{const u=.18,p=[...mv(tenRodV(u).p,9.7,3.95)];for(let j=0;j<o;j++)p.push(...token(10.1+(j%2)*.42,3.95+Math.floor(j/2)*.42,.4,{fill:YL}));return p};
+ /* break ph: 1 boxes (and loose), 2 the loose ones leave (or 1 box leaves), 3 more leave from a box */
+ const pics=ph=>{const p=[...boxes(NB>1&&ph>=2?0:-1)];
+  for(let j=0;j<n;j++){let x,y,sz=c;if(j<10*NB){[x,y]=inBox(j);sz=bc}else{const q=j-10;x=.85+(q%10)*c*.95;y=4.0}
+   if(NB>1){if(ph>=2&&j<10)[x,y]=inBox(j,13.6-BX[0].x);if(ph>=3&&j>=10&&j<10+mo)x=13.6+(j-10)*bc}
+   else{if(ph>=2&&j>=10)x=13.6+(j-10)*c;if(ph>=3&&j<10&&j>=10-mo)x=13.6+(j-(10-mo))*c}
+   p.push(item(j,x,y,sz))}return p};
  const A=(k,ph,extra,cap,notes,resp='say')=>act('context',d,{force:true,extra:[...HL(k),...ST(k),...(BK?pics(ph):picsB(ph)),...extra],notes,resp,cap});
  const T=(tx,y,sz)=>Tx(0,y,13.33,.7,[NUMR(tx,sz)]);
  A(1,BK?1:0,[],`${R_} bundling story: sentence 1`,'Read the first sentence.');
- A(2,1,[],`${R_} bundling story: sentence 2`,BK?`10 ${pl} are in the ${cont}. ${o} ${isAre(o)} not.`:`A ${cont} holds 10.`);
- A(3,1,[],`${R_} bundling story: sentence 3`,BK?`You give away ${t}. That is more than the ${o} that ${isAre(o)} not in the ${cont}.`:'What do we need to find?');
- A(sent.length,1,[],`${R_} bundling story: question`,BK?'What do we need to find?':`Two things: full ${cont}s, and ${pl} left.`);
+ A(2,1,[],`${R_} bundling story: sentence 2`,BK?(NB>1?`${n} ${pl} fill ${NB} ${conts}.`:`10 ${pl} are in the ${cont}. ${o} ${isAre(o)} not.`):`A ${cont} holds 10.`);
+ A(3,1,[],`${R_} bundling story: sentence 3`,BK?(NB>1?`You give away ${t}. That is more than 1 ${cont}.`:`You give away ${t}. That is more than the ${o} that ${isAre(o)} not in the ${cont}.`):'What do we need to find?');
+ A(sent.length,1,[],`${R_} bundling story: question`,BK?'What do we need to find?':`Two things: full ${conts}, and ${pl} left.`);
  if(BK){
-  A(sent.length,2,[T(`Give the ${o} that ${isAre(o)} not in the ${cont}. ${n} − ${o} ${EQ} 10`,5.55,30)],`${R_} bundling story: back to 10`,`Go back to the ten first: the ${o} loose ${one(o)} slide away. ${n} − ${o} ${EQ} 10.`,'choral');
-  A(sent.length,3,[T(`Give ${mo} more from the ${cont}. 10 − ${mo} ${EQ} ${left}`,5.55,30)],`${R_} bundling story: then more`,`${o} and ${mo} make ${t}. ${mo} more slide out of the ${cont}. 10 − ${mo} ${EQ} ${left}.`,'choral');
+  if(NB>1){A(sent.length,2,[T(`Give 1 ${cont}. ${n} − 10 ${EQ} 10`,5.55,30)],`${R_} bundling story: give a ten`,`Give a whole ${cont} first: 10 ${pl} slide away. ${n} − 10 ${EQ} 10.`,'choral');
+   A(sent.length,3,[T(`Give ${mo} more from the other ${cont}. 10 − ${mo} ${EQ} ${left}`,5.55,30)],`${R_} bundling story: then more`,`10 and ${mo} make ${t}. ${mo} more slide out of the other ${cont}. 10 − ${mo} ${EQ} ${left}.`,'choral')}
+  else{A(sent.length,2,[T(`Give the ${o} that ${isAre(o)} not in the ${cont}. ${n} − ${o} ${EQ} 10`,5.55,30)],`${R_} bundling story: back to 10`,`Go back to the ten first: the ${o} loose ${one(o)} slide away. ${n} − ${o} ${EQ} 10.`,'choral');
+   A(sent.length,3,[T(`Give ${mo} more from the ${cont}. 10 − ${mo} ${EQ} ${left}`,5.55,30)],`${R_} bundling story: then more`,`${o} and ${mo} make ${t}. ${mo} more slide out of the ${cont}. 10 − ${mo} ${EQ} ${left}.`,'choral')}
   A(sent.length,3,[T(`${n} − ${t} ${EQ} ${left}`,5.55,34),T(`You have ${left} ${one(left)} now.`,6.35,30)],`${R_} bundling story: answer`,'Read the answer sentence together.','choral');
- }else{const AB=(k,ph,extra,cap,notes,resp='say')=>act('context',d,{force:true,extra:[...HL(k),...ST(k),...picsB(ph),...extra],notes,resp,cap});
-  AB(sent.length,2,[T(`Show ${n} in the ten frames.`,5.55,30)],`${R_} bundling story: ten frames`,`A full ten frame and ${o} more.`,'choral');
-  AB(sent.length,3,[T('Bundle the full ten frame.',5.55,30)],`${R_} bundling story: bundle`,'The 10 counters in the full ten frame move together.','choral');
-  AB(sent.length,4,[T(`${n} is 1 ten ${o} ${o===1?'one':'ones'}.`,5.55,34),T(`You can fill 1 ${cont}. ${o} ${one(o)} ${isAre(o)} left.`,6.35,28)],`${R_} bundling story: answer`,`10 ones make 1 ten. 10 ${pl} slide into the ${cont}. Read the answer sentences together.`,'choral');}
+ }else{
+  A(sent.length,2,[T(`Show ${n} in the ten frames.`,5.55,30)],`${R_} bundling story: ten frames`,NB>1?'Two full ten frames.':`A full ten frame and ${o} more.`,'choral');
+  A(sent.length,3,[T(NB>1?'Bundle the full ten frames.':'Bundle the full ten frame.',5.55,30)],`${R_} bundling story: bundle`,NB>1?'The counters in each full ten frame move together.':'The 10 counters in the full ten frame move together.','choral');
+  A(sent.length,4,[T(`${n} is ${NB} ${NB>1?'tens':'ten'} ${o} ${o===1?'one':'ones'}.`,5.55,34),T(`You can fill ${NB} ${CS(NB)}. ${o} ${one(o)} ${isAre(o)} left.`,6.35,28)],`${R_} bundling story: answer`,`${10*NB} ones make ${NB} ${NB>1?'tens':'ten'}. ${10*NB} ${pl} slide into the ${CS(NB)}. Read the answer sentences together.`,'choral');}
 }
-
 function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20:CTX[n],EQ=(T2()||state.n>=15)?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='CDEFC2',HY='FFF2C2';
  const lineW=t=>.25+t.length*.165;
  const storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.75,1.75+k*.62+.03,lineW(t),.46,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.85,1.75+k*.62,6.2,.5,[NUMR(t,22)],{align:'l'})]); /* v149: the sentence being read is highlighted light green */
@@ -1413,7 +1414,7 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
  const LB=e=>[learnS(e),e,learnA(e),true];
  const list=mode==='both'?[[LB(D.both.learn),'I do'],[S(D.both.stories[0]),'We do'],[S(D.both.stories[1]),'You do']] /* v155: Build and Break has its own problems (no repeats from Build or Break) */ /* v150 (Laurie): 3 problems: learning I do, story We do, story You do */
   :[[L([mode,0]),'I do'],[S(D[mode][0]),'We do'],[S(D[mode][1]),'You do']];
- const BUN=!W&&G1R()&&n<20?(mode==='break'?'break':'build'):null;if(BUN)list.pop(); /* v180: the You do becomes the place value story */
+ const BUN=!W&&G1R()&&n<=20?(mode==='break'?['break']:mode==='both'?['build','break']:['build']):null;if(BUN)list.pop(); /* v188 (Laurie): 20 too; Build and Break gets both stories */ /* v180: the You do becomes the place value story */
  (W?list.slice(0,n===1?1:n===2?2:3):list).forEach(([[sent,e,tpl,learn,em],R_])=>{const kind=learn?'learning problem':'story',say=sent.join(' '),bx=learn?6.95:null,
    sp=learn?(Rx=>[...Rx]):(Rx=>Rx);
   const pic=(k,show)=>[...(W?[]:bondAt(bondV(e,k,show),show?hlOf(e,3):hlOf(e,k),7.25)),...frames(e,show?3:k,show)]; /* v167 (Laurie): no number bond in Primary */ /* v154: ten frames on every problem */
@@ -1459,7 +1460,7 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
      ...inScene(tag==='first'?1:2,x,y0-PH*.05,PW,PH,.55,tag),Tx(x,y0+PH+.08,PW,.45,[NUMR(caps[i],15)]))});
    act('context',d,{force:true,extra:[...p,...answerX(tpl,ans(e)).map(o=>({...o,y:o.y-1.2}))],notes:`First, next, last. Point to each picture. Students tell a partner the story: first, next, last. Then read the answer sentence together.`,resp:'talk',cap:`${R_} story: first, next, last`})}
   });
- if(BUN)bundleStory(d,BUN,'You do')}
+ if(BUN)BUN.forEach(op=>bundleStory(d,op,'You do'))}
 function cContext(d){if(!R9())return cContext_97.apply(this,arguments);if(G1R())return rContext2(d);if(PR())return rContext2(d);const n=state.n,P=lvl()==='P',mode=state.mode,SD=state.seed*7919,r=rng(n*71+(mode==='break'?7:mode==='both'?13:1)+SD+d*1009),ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
  const small5=P&&n<=5,top=P&&n<=3?3:small5?5:Math.max(2,n),brk=mode==='break',both=mode==='both';
  const objs=pickObjects(14,n*7+(mode==='break'?29:both?53:3)+state.seed*31,(d-1)*14);let oi=0;const nextObj=()=>objs[(oi++)%objs.length];
