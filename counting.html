@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numerics · Counting v1</title>
+<style>
+/* VOICE calm classroom counting tool, extra to the lesson · IDEA the number grid students count along, one ten per row · PICTURE the grid itself, large · COLOUR sea blue tool colour, navy numerals, clay for counted squares, yellow for the number being said · TYPE Century Gothic · LAYOUT settings strip over a full-width grid */
+:root{--sea:#3D7EA6;--nv:#1F3A5F;--soft:#F3F1EC;--clay:#E9DFD0;--yl:#F2C94C;--gr:#355E3B}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;font-family:'Century Gothic','Trebuchet MS',Arial,sans-serif;background:#fff;color:var(--nv)}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;padding:12px 16px;background:var(--soft);border-bottom:1px solid #E3DED4}
+.top label{display:flex;flex-direction:column;font-size:13px;gap:4px}
+select,input{font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border:1.5px solid #c9c2b5;border-radius:8px;background:#fff;color:var(--nv)}
+input[type=number]{width:90px}
+.btn{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--sea);background:#fff;color:var(--sea);cursor:pointer}
+.btn.main{background:var(--sea);color:#fff}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2f7fd0;outline-offset:2px}
+.chk{flex-direction:row!important;align-items:center;font-size:15px!important;min-height:40px}
+.chk input{width:20px;height:20px;min-height:0}
+main{padding:18px 16px 24px;display:flex;flex-direction:column;align-items:center;gap:16px}
+#prompt{font-size:clamp(24px,3.4vw,40px);text-align:center;min-height:1.3em}
+#prompt b{font-weight:700}
+#grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:0;width:min(100%,1000px);border-left:2px solid var(--nv);border-top:2px solid var(--nv)}
+.c{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-right:2px solid var(--nv);border-bottom:2px solid var(--nv);font-size:clamp(14px,2.6vw,30px);font-weight:700;background:#fff;color:var(--nv);transition:background .15s}
+.c.done{background:var(--clay)}
+.c.now{background:var(--yl)}
+.c.hid span{visibility:hidden}
+.c.end{box-shadow:inset 0 0 0 4px var(--gr)}
+.c.off{background:#f7f6f3;color:#c8c2b8}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#say{font-size:clamp(40px,7vw,96px);font-weight:700;min-height:1.2em;color:var(--nv)}
+.note{font-size:13px;color:#6b7280;text-align:center;max-width:760px}
+</style>
+</head>
+<body>
+<div class="top">
+  <label>Activity
+    <select id="act">
+      <option value="fwd">Count forward</option>
+      <option value="back">Count back</option>
+      <option value="after">The number after</option>
+      <option value="before">The number before</option>
+    </select></label>
+  <label>Numbers
+    <select id="range">
+      <option value="10">1 to 10</option>
+      <option value="20" selected>1 to 20</option>
+      <option value="50">1 to 50</option>
+      <option value="100">1 to 100</option>
+      <option value="120">1 to 120</option>
+    </select></label>
+  <label id="lfrom">Start at <input id="from" type="number" min="0" value="1"></label>
+  <label id="lto">Stop at <input id="to" type="number" min="0" value="20"></label>
+  <label class="chk"><input id="hide" type="checkbox"> Numeral shows after students say it</label>
+  <button class="btn main" id="go">Start</button>
+</div>
+<main>
+  <div id="prompt"></div>
+  <div id="say" aria-live="polite"></div>
+  <div id="grid" aria-label="Number grid"></div>
+  <div class="ctl"><button class="btn" id="back">&larr; Back</button><button class="btn main" id="next">Next &rarr;</button></div>
+  <p class="note">Counting is extra to the lesson: use it when there is time. Students say each number together. Next or the right arrow key moves on; with "Numeral shows after students say it", the first click lights the square and the second shows its numeral.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const act=$('act'),range=$('range'),from=$('from'),to=$('to'),hide=$('hide'),grid=$('grid'),prompt=$('prompt'),say=$('say');
+let seq=[],i=-1,shown=true,top=20,mode='fwd',quiz=[],qi=-1,qstep=0;
+const rnd=n=>Math.floor(Math.random()*n);
+function drawGrid(){top=+range.value;grid.innerHTML='';for(let v=1;v<=top;v++){const d=document.createElement('div');d.className='c';d.id='c'+v;d.innerHTML='<span>'+v+'</span>';grid.appendChild(d)}}
+function setFields(){mode=act.value;const q=mode==='after'||mode==='before';$('lfrom').style.display=q?'none':'';$('lto').style.display=q?'none':'';$('hide').parentElement.style.display=q?'none':'';
+  if(mode==='back'&&+from.value<+to.value){const a=from.value;from.value=to.value;to.value=a}
+  if(mode==='fwd'&&+from.value>+to.value){const a=from.value;from.value=to.value;to.value=a}}
+function clamp(v){return Math.max(1,Math.min(top,v|0))}
+function start(){drawGrid();setFields();say.textContent='';
+  if(mode==='after'||mode==='before'){const lo=mode==='before'?2:1,hi=mode==='after'?top-1:top;const pool=[];for(let v=lo;v<=hi;v++)pool.push(v);
+    quiz=[];for(let k=0;k<10&&pool.length;k++)quiz.push(pool.splice(rnd(pool.length),1)[0]);qi=0;qstep=0;showQuiz();return}
+  let a=clamp(+from.value),b=clamp(+to.value);if(mode==='fwd'&&a>b)[a,b]=[b,a];if(mode==='back'&&a<b)[a,b]=[b,a];from.value=a;to.value=b;
+  seq=[];if(mode==='fwd')for(let v=a;v<=b;v++)seq.push(v);else for(let v=a;v>=b;v--)seq.push(v);
+  i=0;shown=!hide.checked;prompt.innerHTML=mode==='fwd'?`Count forward from <b>${a}</b> to <b>${b}</b>.`:`Count back from <b>${a}</b> to <b>${b}</b>.`;paint()}
+function paint(){for(let v=1;v<=top;v++){const c=$('c'+v);c.className='c'}
+  const end=seq[seq.length-1];$('c'+end).classList.add('end');
+  seq.forEach((v,k)=>{const c=$('c'+v);if(k<i)c.classList.add('done');if(k===i){c.classList.add('now');if(!shown)c.classList.add('hid')}});
+  say.textContent=shown?String(seq[i]):'';
+  if(mode==='back'){for(let v=seq[0]+1;v<=top;v++)$('c'+v).classList.add('off')}}
+function showQuiz(){for(let v=1;v<=top;v++)$('c'+v).className='c';const v=quiz[qi];if(v==null){prompt.textContent='Done.';say.textContent='';return}
+  const t=mode==='after'?v+1:v-1;$('c'+v).classList.add('now');
+  if(qstep===0){prompt.innerHTML=`What number comes <b>${mode}</b> <b>${v}</b>?`;$('c'+t).classList.add('hid');say.textContent=''}
+  else{prompt.innerHTML=`<b>${t}</b> comes <b>${mode}</b> <b>${v}</b>.`;$('c'+t).classList.add(mode==='after'?'end':'done');say.textContent=String(t)}}
+function next(){if(mode==='after'||mode==='before'){if(qi<0)return;if(qstep===0){qstep=1}else{qi=Math.min(quiz.length,qi+1);qstep=0}showQuiz();return}
+  if(i<0)return;if(!shown){shown=true;paint();return}if(i<seq.length-1){i++;shown=!hide.checked;paint()}}
+function back(){if(mode==='after'||mode==='before'){if(qstep===1)qstep=0;else if(qi>0){qi--;qstep=1}showQuiz();return}if(i>0){i--;shown=true;paint()}}
+$('go').onclick=start;$('next').onclick=next;$('back').onclick=back;
+act.onchange=()=>{setFields();start()};range.onchange=()=>{to.value=Math.min(+to.value,+range.value)||range.value;start()};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next()}if(e.key==='ArrowLeft')back()});
+drawGrid();start();
+}
+</script>
+</body>
+</html>
