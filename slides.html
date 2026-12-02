@@ -3014,8 +3014,16 @@ function pvUpdate(){if(!pv||pv.closed)return;try{const d=pv.document,s=slides[in
  d.getElementById('notes').innerHTML='';const nt=d.createElement('div');nt.textContent=s.notes||'';d.getElementById('notes').appendChild(nt);
  if(s.kind==='act'&&RESP[s.resp]){const r=d.createElement('div');r.id='resp';r.textContent='Response: '+RESP[s.resp];d.getElementById('notes').appendChild(r)}}catch(e){}}
 $('pnotesBtn').onclick=pvOpen;
-document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&(t.tagName==='SELECT'||t.tagName==='INPUT'))return;
- const on=$('present').classList.contains('on');
+/* v187 (Laurie): works with a slide clicker. Clickers send Page Down / Page Up (or arrows), F5 or Shift+F5 to start, Esc to stop, and . or B for a black screen.
+   Page Down / Page Up always move the slides, even when a menu was the last thing clicked. */
+addEventListener('message',m=>{const k=m.data&&m.data.numericsKey;if(typeof k==='string')document.dispatchEvent(new KeyboardEvent('keydown',{key:k,shiftKey:!!m.data.shift,bubbles:true,cancelable:true}))}); /* keys passed on from Studio */
+const CLICK_NEXT=['ArrowRight','PageDown','ArrowDown','Enter','N','n'],CLICK_BACK=['ArrowLeft','PageUp','ArrowUp','Backspace','P','p'];
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target,on=$('present').classList.contains('on');
+ if(e.key==='F5'){e.preventDefault();if(!on)openPresent();return} /* starts from the slide you are on */
+ if(t&&(t.tagName==='SELECT'||t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='BUTTON')){if(e.key==='PageDown'||e.key==='PageUp'){try{t.blur()}catch(_){}}else if(!on)return}
+ if(on&&e.key==='.'){e.preventDefault();$('present').classList.toggle('black');return}
+ if(on&&(CLICK_NEXT.includes(e.key)&&!['ArrowRight','PageDown'].includes(e.key))){e.preventDefault();go(index+1);return}
+ if(on&&(CLICK_BACK.includes(e.key)&&!['ArrowLeft','PageUp'].includes(e.key))){e.preventDefault();go(index-1);return}
  if(e.key==='ArrowRight'||e.key==='PageDown'||(on&&e.key===' ')){e.preventDefault();go(index+1)}
  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(index-1)}
  else if(on&&e.key==='Escape')closePresent();

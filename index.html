@@ -45,10 +45,14 @@ const TC={"slides": "#1F3A5F", "pv": "#355E3B", "sym": "#2F6B6E", "centres": "#6
 function open(k){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k?'true':'false'));
  document.getElementById('home').classList.toggle('on',k==='home');const tb=document.getElementById('tb'),mn=document.querySelector('main');if(k!=='home'){tb.style.background=TC[k];mn.style.setProperty('--toolc',TC[k]);const c=document.querySelector('.open[data-k="'+k+'"]').closest('.card');tb.querySelector('.ic').innerHTML=c.querySelector('.art2 .ico').innerHTML;tb.querySelector('b').textContent=c.querySelector('.art2 .lbl').textContent;tb.querySelector('span').textContent=TP[k];tb.classList.add('on');mn.classList.add('tool')}else{tb.classList.remove('on');mn.classList.remove('tool')}
  if(k!=='home'&&!frames[k]){const f=document.createElement('iframe');f.src=FILES[k]+'?t='+Date.now();f.title=k;f.setAttribute('allow','fullscreen; clipboard-write');f.setAttribute('allowfullscreen','');document.querySelector('main').appendChild(f);frames[k]=f}
- Object.entries(frames).forEach(([kk,f])=>f.classList.toggle('on',kk===k));
+ Object.entries(frames).forEach(([kk,f])=>f.classList.toggle('on',kk===k));if(frames[k])setTimeout(()=>{try{frames[k].focus();frames[k].contentWindow.focus()}catch(_){}},300);
  try{history.replaceState(null,'','#'+k)}catch(e){}}
 document.querySelectorAll('.tab,.open').forEach(b=>b.onclick=()=>open(b.dataset.k));document.getElementById('homeLogo').onclick=()=>open('home');
 const h=(location.hash||'').slice(1);open(h==='home'||FILES[h]?h:'home');
+/* v187 (Laurie): a slide clicker works in Studio too. When the lesson slides tab is open, clicker keys pressed outside the slides go to the slides. */
+document.addEventListener('keydown',e=>{const f=frames.slides;if(!f||!f.classList.contains('on')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(!['PageDown','PageUp','F5','Escape','.','b','B','ArrowRight','ArrowLeft'].includes(e.key))return;e.preventDefault();
+ try{f.focus();f.contentWindow.focus();f.contentWindow.postMessage({numericsKey:e.key,shift:e.shiftKey},'*')}catch(_){}});
 </script><script>
 /* Studio saves files for the tools inside it (Lesson Slides) */
 window.addEventListener('message',async e=>{const d=e.data||{};if(d.type!=='numerics-save')return;
