@@ -1287,12 +1287,16 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
   const pic=(k,show)=>[...(W?[]:bondAt(bondV(e,k,show),show?hlOf(e,3):hlOf(e,k),7.25)),...frames(e,show?3:k,show)]; /* v167 (Laurie): no number bond in Primary */ /* v154: ten frames on every problem */
   /* v154 (Laurie): stories show pictures first, then the ten frame and number bond: objects in blocks of 10 (5 across, 2 down) */
   const objs=k=>{if(k<1)return [];const B=e[1]==='+',N=B?(k>=2?e[0]+e[2]:e[0]):e[0],c=.66,p=[];
-   for(let j=0;j<N;j++){const blk=Math.floor(j/10),q=j%10,x=7.9+(q%5)*c,y=1.55+blk*(2*c*1.12+.35)+Math.floor(q/5)*c*1.12; /* blocks of 10 stacked */p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]]));
+   for(let j=0;j<N;j++){const blk=Math.floor(j/10),q=j%10,x=7.9+(q%5)*c,y=1.55+blk*(2*c*1.12+.35)+Math.floor(q/5)*c*1.12; /* blocks of 10 stacked */p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]],{id:'ob'+j}));
     if(!B&&k>=2&&j>=e[0]-e[2])p.push(Ln(x+.06,y+.06,x+c-.06,y+c-.06,'000000',2),Ln(x+c-.06,y+.06,x+.06,y+c-.06,'000000',2))}
    return p};
-  const objsS=(full)=>{const B=e[1]==='+',N=B&&full?e[0]+e[2]:e[0],c=.54,p=[]; /* v168 (Laurie): the picture shows only the start until the answer is found */
-   for(let j=0;j<N;j++){const blk=Math.floor(j/10),q=j%10,x=.85+blk*(5*c+.3)+(q%5)*c,y=3.75+Math.floor(q/5)*c*1.1;p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]]));
-    if(!B&&full&&j>=e[0]-e[2])p.push(Ln(x+.05,y+.05,x+c-.05,y+c-.05,'000000',1.6),Ln(x+c-.05,y+.05,x+.05,y+c-.05,'000000',1.6))}
+  const objsS=(full)=>{const B=e[1]==='+',N=e[1]==='+'?e[0]+e[2]:e[0],r=B?e[0]:e[0]-e[2],c=.54,p=[]; /* v168 (Laurie): the picture shows only the start until the answer is found; then the change MOVES: joining items glide in from the side, taken items slide apart into their own group */
+   const at=j=>{const blk=Math.floor(j/10),q=j%10;return [.85+blk*(5*c+.3)+(q%5)*c,3.75+Math.floor(q/5)*c*1.1]};
+   const nb=Math.ceil(r/10),sx=.85+nb*(5*c+.3)+(nb>1?.5:1.0);
+   for(let j=0;j<N;j++){let [x,y]=at(j);
+    if(B&&j>=e[0]&&!full)x+=13.6; /* waiting off the slide, so it can glide in */
+    if(!B&&full&&j>=r){const q=j-r;x=sx+(q%5)*c;y=3.75+Math.floor(q/5)*c*1.1}
+    p.push(Tx(x,y,c,c,[[run(em,c*72*.62,false,NV,{emoji:1})]],{id:'ob'+j}))}
    return p};
   const keep=full=>learn?[]:objsS(full);
   act('context',d,{force:true,extra:[...storyX(sent),...(learn?pic(0):[]),...answerX(tpl)],notes:`${R_}, ${kind}. Read it aloud: ${say}`,resp:R_==='I do'?'say':'say',cap:`${R_} ${kind}: hear it`});
