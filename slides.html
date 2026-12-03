@@ -926,12 +926,12 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
   act('structure',d,{force:true,extra:frameList((f=>{const k=Math.min(1,(4.15-1.45)/f.h);return pic(mv(f.p,0,0,k),f.w*k,f.h*k)})(cfr(2,j=>j<n?{fill:PA!=null&&j>=PA?YL:RD,id:'ct'+j,cross:j>=n-X,xw:1}:null,.58)),lines.map(R),(full||lines).map(R)),notes,resp:'whiteboard',cap})}; /* v123 (Laurie): structure has writing too: students move their counters and print the missing part */
  const tk=(t,ans)=>G20?KF(n,t,ans):[[String(n),1],[sym?' − ':' take away ',0],[String(t),1],[sym?' = ':' is ',0],[ans==null?'___':String(ans),1]],bl=(a,ans)=>G20?BF(n,a,ans):[[String(n),1],[sym?' = ':' is ',0],[String(a),1],[sym?' + ':' and ',0],[ans==null?'___':String(ans),1]];
  const intro=()=>{ /* v111 (Laurie): one representation and one size: counters in two ten frames, frames at the top, text below */
-  const C=.58,FW=2*(2*C)+.5,FH=5*C,T=(a,b)=>[Tx(.7,4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,5.1,11.93,.7,[NUMR(b,34)])]:[])]; /* v121: numerals bold, words regular */
+  const BIG=n===11 /* v242 (Laurie): larger pictures in 11 */,C=BIG?.74:.58,FW=2*(2*C)+.5,FH=5*C,T=(a,b)=>[Tx(.7,BIG?5.0:4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,BIG?5.7:5.1,11.93,.7,[NUMR(b,34)])]:[])]; /* v121: numerals bold, words regular */
   const loose=(()=>{const r=rng(n*31+7),spots=mix([...Array(24).keys()],n*31+7).slice(0,n);return spots.map(sp=>[(sp%6)*(FW/6)+(r()-.5)*.1,Math.floor(sp/6)*(FH/4)+(r()-.5)*.1])})();
   const lc=(mode)=>{const p=[];if(mode!=='loose')for(let f=0;f<2;f++)for(let c=0;c<10;c++)p.push(Rc(f*(2*C+.5)+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
    for(let j=0;j<n;j++){let x,y;const inF=mode!=='loose';if(inF){const f=Math.floor(j/10),c=j%10;x=f*(2*C+.5)+(c%2)*C;y=Math.floor(c/2)*C}else{[x,y]=loose[j];}
     p.push(...token(x,y,C,{fill:mode==='frames'?(j<10?RD:YL):RD,id:'lc'+j}))}return pic(p,FW,FH)}; /* v133: counters again */
-  const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:4.15,extra:T(t1,t2),notes,resp:resp||'echo',cap});
+  const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:BIG?4.85:4.15,extra:T(t1,t2),notes,resp:resp||'echo',cap});
   const u=FH/10,rx=C-u/2;
    const TN=Math.floor(n/10),stack=(rod)=>{const p=[];for(let t=0;t<TN;t++){const x=t*(2*C+.5)+rx;if(rod)p.push(...mv(tenRodV(u).p,x,0));else for(let j=0;j<10;j++)p.push(...token(x,j*u,u,{fill:t?YL:RD,id:'lc'+(t*10+j)}))}
     if(n%10){const fx=TN*(2*C+.5);for(let c=0;c<10;c++)p.push(Rc(fx+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
@@ -945,8 +945,9 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
    if(n!==11)A(stack(false),n===20?'We bundle 10 ones, and 10 more ones.':'We bundle 10 ones.',null,'The 10 counters from the full ten frame move together. Students push their 10 counters together.','Bundle: 10 ones move together');
    if(n!==11)A(stack(true),n===20?'10 ones make 1 ten. We have 2 tens.':'10 ones make 1 ten.',null,'The 10 ones are bundled into 1 ten.','Bundle: 1 ten');
    /* v233 (Laurie): Base Ten moved to the very beginning of Number Structure */
+   if(n===11)A(stack(false),'We bundle at 10.',null,'The 10 counters from the full ten frame move together. Say: We bundle at 10. Students push their 10 counters together.','We bundle at 10'); /* v242 (Laurie) */
    A(stack(true),`We write ${n}.`,`The numeral ${n} tells us ${pvName(n)}.`,`Numeral. Show ${n}. The numeral ${n} tells us ${pvName(n)}.`,'Numeral');
-   A(stack(true),`${n} is ${pvName(n)}.`,null,`Structure name. Say: ${n} is ${pvName(n)}. Students say it with you.`,'Structure name');
+   if(n!==11) /* v242 (Laurie): 11 does not need this (same as the slide before) */A(stack(true),`${n} is ${pvName(n)}.`,null,`Structure name. Say: ${n} is ${pvName(n)}. Students say it with you.`,'Structure name');
   }
   if(n!==11) /* v237 (Laurie): taken out of 11 */A(G20?lc('frames'):stack(true),sym?`10 + ${k} = ${n}`:`10 and ${k} more is ${n}.`,null,`10 and ${k} more is ${n}. Students say it with you.`,`10 and ${k} more is ${n}`); /* v113 (Laurie): parts first after filling the frame, then the formation line */
   if(n!==11) /* v238 (Laurie): taken out of 11 */A(G20?lc('frames'):stack(true),G20?`${n} is ${pvName(n)}.`:sym?`${n} = 10 + ${k}`:`${n} is 10 and ${k}.`,null,`${n} is 10 and ${k}. ${n} is ${pvName(n)}. Students say it with you.`,`${n} is 10 and ${k}`)
@@ -962,7 +963,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
   const ex=frameList(fr,items.slice(0,k+1).map((w,i)=>ln(w,i)),items.map(w=>ln(w,-1)),{title:1});
   act('structure',d,{q:Q,force:true,extra:ex,notes:op==='build'?`Yes. ${M} is ${v} and ${M-v}.`:`Yes. ${M} take away ${v} is ${M-v}.`,resp:'choral',cap:op==='build'?`Ways to build ${M}: ${v} and ${M-v}`:`Ways to break ${M}: take away ${v} is ${M-v}`})})};
   if(n===11&&!G20){ /* v233 (Laurie): Base Ten at the very beginning of Number Structure */
-  const C=.58,FW=2*(2*C)+.5,FH=5*C,u=FH/10,rx=C-u/2,T=(a,b)=>[Tx(.7,4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,5.1,11.93,.7,[NUMR(b,34)])]:[])],A=(pc,t1,t2,notes,cap)=>act('structure',d,{force:true,pc,pcBottom:4.15,extra:T(t1,t2),notes,resp:'echo',cap});
+  const C=.74 /* v242 (Laurie): larger */,FW=2*(2*C)+.5,FH=5*C,u=FH/10,rx=C-u/2,T=(a,b)=>[Tx(.7,5.0,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,5.7,11.93,.7,[NUMR(b,34)])]:[])],A=(pc,t1,t2,notes,cap)=>act('structure',d,{force:true,pc,pcBottom:4.85,extra:T(t1,t2),notes,resp:'echo',cap});
   /* v233 (Laurie): the bundle is just the ten; the counters morph from the ten frame into a stack, then into the rod */
   const fr10=cfr(1,j=>({fill:RD,id:'lc'+j}),C),col=pic([...Array(10).keys()].flatMap(j=>token(C-u/2,j*u,u,{fill:RD,id:'lc'+j})),2*C,FH),st=pic(mv(tenRodV(u).p,C-u/2,0),2*C,FH);
    /* v236 (Laurie): Base Ten first, on the full ten frame; then the counters bundle into the rod */
