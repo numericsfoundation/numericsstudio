@@ -1801,7 +1801,7 @@ function losGen(n,op,k){const r=rng(n*97+(op==='break'?31:7)+k*1009),ri=(lo,hi)=
 /* v167 (Laurie): Number Play picture riddles, taking turns with Last One Standing (Break lessons). Each picture stands for a number;
    line 1 is a double (⭐ + ⭐ is 10), line 2 uses it to build the focus number (⭐ + 🌙 is 13), line 3 asks a new fact (🌙 + 🌙 is ?).
    Two pictures per line, + and − only, "is" until = is taught (15), then =. I do, then we do. */
-function rPicRiddle(d){const n=state.n,G2=T2(),EQ=(G2||n>=15)?'=':'is',HG='CDEFC2',F=G2?n+4:n,G1P=!G2&&n>=11&&n<=19 /* v256 (Laurie): Grade 1 - every amount up to the focus number; the picture amounts show only after the solution */,hi=G2?29:G1P?n:20;
+function rPicRiddle(d){const n=state.n,G2=T2(),EQ=(G2||n>=15)?'=':'is',HG='CDEFC2',F=G2?n+4:n,G1P=G2||(n>=11&&n<=20) /* v256 (Laurie): Grade 1 - every amount up to the focus number; the picture amounts show only after the solution */,hi=G2?29:G1P?n:20;
  const PICS=[['⭐','🌙'],['🔺','🟢'],['🔷','🟣'],['🌸','🍀']];
  const mk=k=>{const xs=[];for(let x=Math.max(2,Math.ceil(F/2)-3);x<=Math.min(G2?14:9,F-1);x++)if(2*x<=hi&&F-x>=1&&F-x!==x)xs.push(x);const add=xs.filter(x=>2*(F-x)<=hi),use=add.length?add:xs,x0=use[n%use.length],x=k===0?x0:(use.find(v=>v!==x0)??xs.find(v=>v!==x0)??x0),y=F-x; /* the two riddles never repeat */ /* the last line adds when it can (Build) */ /* parts up to 9 in Grade 1: never 10 and some more */
   const [P,Q]=PICS[(n+k*2)%PICS.length],R3=['☀️','🦋','⭐','🔶'][(n+k*2)%4];const fin=2*y<=hi?[Q,'+',Q,2*y]:(x>y?[P,'−',Q,x-y]:[Q,'−',P,y-x]);
