@@ -2738,8 +2738,8 @@ function tPlayT_97(d){const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1
 /* ===== v102 (Laurie, UFLI): revised-lesson components. Drills are fast and cumulative, one slide per item; the teacher confirms or corrects (no answer slides). ===== */
 /* v247 (Laurie): every ten frame fills from the bottom up and counters never move. Added counters go in the next empty square up.
    flip: on slides where counters change colour, they flip from the bottom up (the second part sits at the bottom). */
-function cfr(F,fn,C=.56,flip){const p=[],gap=.5;for(let f=0;f<F;f++){const ts=[];for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C;p.push(Rc(x,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));ts.push(fn(f*10+c))}
-  /* v260 (Laurie): every frame fills from the bottom. The second part sits at the bottom: it starts at the bottom right of the first frame (the tenth) and at the bottom left of the next frame, beside it. */const on=ts.filter(Boolean).reverse();on.forEach((t,q)=>{const col=f===0?(q%2===0?1:0):(q%2===0?0:1);p.push(...token(f*(2*C+gap)+col*C,(4-Math.floor(q/2))*C,C,t))})}
+function cfr(F,fn,C=.56,flip,whole){const p=[],gap=.5;for(let f=0;f<F;f++){const ts=[];for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C;p.push(Rc(x,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));ts.push(fn(f*10+c))}
+  /* v260 (Laurie): every frame fills from the bottom. The second part sits at the bottom: it starts at the bottom right of the first frame (the tenth) and at the bottom left of the next frame, beside it. */const kf=whole?Math.max(0,Math.min(10,whole-f*10)):ts.filter(Boolean).length,on=[];ts.forEach((t,c)=>{if(t)on[kf-1-c]=t});on.forEach((t,q)=>{if(!t)return;const col=f===0?(q%2===0?1:0):(q%2===0?0:1);p.push(...token(f*(2*C+gap)+col*C,(4-Math.floor(q/2))*C,C,t))})}
  return pic(p,F*2*C+(F-1)*gap,5*C)}
 function revTaught(){const G2=T2(),n=state.n;return G2?upto(11,20):[...upto(1,10),...upto(11,n)]}
 function rNumerosity(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,8,n*17+3);
@@ -2755,9 +2755,9 @@ function wbLines(d,sec){const W=['Write it on the next line.','Hold up your boar
 function rTransform(d){const n=state.n,k=n-10,G1F=!T2()&&n>=11&&n<=19 /* v252 (Laurie): bigger frames */,C=G1F?.9:.62,mode=state.mode;
  /* v116 (Laurie): Transforming is the encoding (UFLI spelling). The teacher says it in words, students move their counters and write the expression,
     then the next slide shows the counters moved and the expression. Structure says or prints the missing part; Transforming writes the expression. */
- const fr=(red,yel)=>cfr(2,j=>j<red+yel?{fill:j<red?RD:YL,id:'ctr'+j}:null,C); /* counters keep their ids so a move or a take-away animates */
+ const fr=(red,yel)=>cfr(2,j=>j<red+yel?{fill:j<red?RD:YL,id:'ctr'+j}:null,C,0,G1F?n:0); /* v265 (Laurie): Grade 1 - counters sit where they will be in the whole, so the part added fills the bottom and nothing moves */ /* counters keep their ids so a move or a take-away animates */
  const left=(v,t=0)=>cfr(2,j=>j<v?{fill:RD,id:'ctr'+j,cross:j>=v-t,xw:1}:null,C); /* v133 (Laurie): a number on its own is one colour; parts are two */ /* v126 (Laurie): the frame stays full, the taken cubes are X'd */
- act('transform',d,{q:[NUMR(`The number is ${n}.`,32)],force:true,pc:fr(n,0),notes:`The number is ${n}. Students build it with their counters.`,resp:'choral',cap:`The number is ${n}`});
+ act('transform',d,{q:G1F?[NUMR(`The number is ${n}.`,32),[run('\u00a0',28,false,NV)]]:[NUMR(`The number is ${n}.`,32)],force:true,pc:fr(n,0),pcBottom:G1F?5.55:undefined,sY:G1F?5.7:undefined, /* v265: same frame size and place as the slides after it */notes:`The number is ${n}. Students build it with their counters.`,resp:'choral',cap:`The number is ${n}`});
  /* v119 (Laurie): I do, we do, you do, like UFLI spelling. I do: you say it, move the counters and write the expression. We do: students write it with you, step by step.
     You do: they write it on their own. Between them every fact is covered once. */
  /* v129 (Laurie): in order first (take away 0, 1, 2, 3, 4, 5; use 10, 9, 8, 7, 6), then a random set. The first is I do, the second we do, the rest you do. */
