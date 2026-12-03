@@ -787,7 +787,7 @@ function rTransformP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['bu
  for(const op of ops){const ord=[];if(op==='build')for(let x=n-1;x>=1;x--)ord.push(x);else for(let x=1;x<n;x++)ord.push(x); /* use 4, 3, 2, 1; take away 1, 2, 3, 4 */const both=ops.length>1,inOrd=both?ord.slice(0,2):ord,rnd=mix(ord,n*13+(op==='build'?1:2)).filter(x=>x!==inOrd[inOrd.length-1]).slice(0,both?1:2);
   (ANIM5()?(op==='build'&&n===5?[5,4,3,2,1,4,2,3]:mix(ord,n*13+(op==='build'?1:2))):[...inOrd,...rnd]).forEach((x,i)=>{const R_=ANIM5()?'You do':i===0?'I do':i===1?'We do':'You do'; /* v206 (Laurie): Number 5 Transforming - students on their own, random order */
    if(op==='build'){const a=x,b=n-x;
-    A(pPath(top,()=>null,C),`Use ${a} to build ${n}.`,null,`${R_}. Say: use ${a} to build ${n}. ${R_==='I do'?'Show it with your counters as you think aloud.':'Students build it with their counters.'}`,`${R_}: use ${a} to build ${n}`,'build');
+    A(pPath(top,()=>null,C),`Use ${a} to ${ANIM5()?'make':'build'} ${n}.`,null,`${R_}. Say: use ${a} to ${ANIM5()?'make':'build'} ${n}. ${R_==='I do'?'Show it with your counters as you think aloud.':'Students build it with their counters.'}`,`${R_}: use ${a} to ${ANIM5()?'make':'build'} ${n}`,'build');
     A(pParts(top,a,b,null,C),pAdd(a,b,n)+'.',null,`${pAdd(a,b,n)}. Students check their counters and say it.`,`${R_}: ${pAdd(a,b,n)}`)}
    else{const t=x;
     A(pPath(top,j=>j<n?{fill:RD,id:'tc'+j}:null,C),`${n} take away ${t}.`,null,`${R_}. Say: ${n} take away ${t}. ${R_==='I do'?'Take them off as you think aloud.':'Students take them off their counters.'}`,`${R_}: ${n} take away ${t}`,'build');
