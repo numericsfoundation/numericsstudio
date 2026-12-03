@@ -2967,23 +2967,6 @@ function enterAll(svg,old,sec){if(!ANIM5())return 0;let k=0,last=0;const stagger
   let bb;try{bb=g.getBBox()}catch(e){return}if(CHROME(bb))return;
   if(g.querySelector('text')){if((!o||o.txt!==g.textContent)&&g.querySelector('[fill="#355E3B"]'))popIn(g,500,750);return}
   if(o)return;const d=Math.min(k*stagger,1600);popIn(g,d);last=Math.max(last,d+650);k++});return last}
-function afterShow(box,s,ent){return; /* v198 (Laurie): no Think/Everyone cue and no numerosity flash */ if(!ANIM5())return;const svg=box.querySelector('svg');if(!svg||!s||s.kind!=='act')return;
- const T0=Math.max(ent||0,600);let cueAt=T0+200;
- if(s.sec==='numerosity'){const dots=[...svg.querySelectorAll('g[data-k]')].filter(g=>{try{return !CHROME(g.getBBox())&&g.querySelector('ellipse,circle')}catch(e){return false}});
-  dots.forEach(g=>g.animate([{opacity:1},{opacity:0}],{duration:400,delay:2200,fill:'forwards'}));cueAt=2500}
- if(!(s.sec==='numerosity'||/\bAsk\b|picture/.test(s.notes||'')))return;
- const NS='http://www.w3.org/2000/svg',mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
- const cx=13.333/2,cy=6.95,FF="'Century Gothic','Questrial','Trebuchet MS',Arial,sans-serif",cue=mk('g',{opacity:0});
- const pill=mk('rect',{x:cx-1.05,y:cy-.24,width:2.1,height:.48,rx:.24,fill:'#EEF1F6',stroke:'#1F3A5F','stroke-width':.015});
- const txt=mk('text',{x:cx-.25,y:cy+.1,'font-size':.28,'font-family':FF,fill:'#1F3A5F','text-anchor':'middle'});txt.textContent='Think';
- const dots=[0,1,2].map(i=>mk('circle',{cx:cx+.42+i*.2,cy:cy+.01,r:.06,fill:'none',stroke:'#1F3A5F','stroke-width':.02}));
- cue.append(pill,txt,...dots);svg.appendChild(cue);
- const at=(ms,f)=>setTimeout(()=>{if(cue.isConnected)f()},ms);
- at(cueAt,()=>cue.animate([{opacity:0},{opacity:1}],{duration:300,fill:'forwards'}));
- dots.forEach((d,i)=>at(cueAt+350+i*550,()=>d.setAttribute('fill','#1F3A5F')));
- at(cueAt+350+3*550,()=>{dots.forEach(d=>d.remove());txt.textContent='Everyone!';txt.setAttribute('x',cx);txt.setAttribute('fill','#FFFFFF');txt.setAttribute('font-weight','700');
-  pill.setAttribute('fill','#355E3B');pill.setAttribute('stroke','#355E3B');cue.style.transformBox='fill-box';cue.style.transformOrigin='center';
-  cue.animate([{transform:'scale(.8)'},{transform:'scale(1.12)'},{transform:'none'}],{duration:450})})}
 function morphInto(box,html,doMorph,ms,fwd,sec){const MORPH_MS=ms||(ANIM5()?1500:MORPH_MS0);const oldSvg=box.querySelector('svg');
  if(!doMorph||!oldSvg){box.innerHTML=html;if(fwd){const sv=box.querySelector('svg');if(sv){sv.querySelectorAll('g[data-k]').forEach(nbIn);return enterAll(sv,null,sec)}}return 0} /* v88: morph is part of the teaching, so it plays even when the computer asks for less motion */
  const old={};oldSvg.querySelectorAll('g[data-k]').forEach(g=>{try{old[g.dataset.k]={g,bb:g.getBBox(),txt:g.textContent,fill:g.firstElementChild&&g.firstElementChild.getAttribute('fill')}}catch(e){}});
@@ -3007,7 +2990,7 @@ function morphInto(box,html,doMorph,ms,fwd,sec){const MORPH_MS=ms||(ANIM5()?1500
 let lastShown=-1;
 function show(){const s=slides[index];
  if(!s){$('slide').innerHTML='<div class="empty" style="inset:0">No slides yet.</div>';$('position').textContent='';$('count').textContent='';$('prev').disabled=$('next').disabled=$('export').disabled=true;$('guidance').textContent='';$('resp').innerHTML='';return}
- $('export').disabled=false;const fwd=index===lastShown+1,doMorph=fwd&&morphsInto(index);lastShown=index;{const ent=morphInto($('slide'),slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.sec);if(fwd)afterShow($('slide'),s,ent)}bindLinks($('slide'),show);
+ $('export').disabled=false;const fwd=index===lastShown+1,doMorph=fwd&&morphsInto(index);lastShown=index;{const ent=morphInto($('slide'),slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.sec)}bindLinks($('slide'),show);
  $('position').textContent=`Slide ${index+1} of ${slides.length}`;$('count').textContent=`${slides.length} slides`;
  $('prev').disabled=index===0;$('next').disabled=index===slides.length-1;
  $('guidance').textContent=s.notes||'';
@@ -3054,7 +3037,7 @@ function bindLinks(box,after){box.querySelectorAll('[data-link]').forEach(el=>el
  const j=slides.findIndex(x=>x.kind==='section'&&x.sec===el.dataset.link);if(j>=0){index=j;after()}}))}
 let lastPresented=-1;
 function showPresent(){const s=slides[index];if(!s)return;let box=$('pslide').querySelector('.slide');if(!box){$('pslide').innerHTML='<div class="slide"></div>';box=$('pslide').querySelector('.slide')}
- const fwd=index===lastPresented+1,doMorph=fwd&&morphsInto(index);lastPresented=index;{const ent=morphInto(box,slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.sec);if(fwd)afterShow(box,s,ent)}bindLinks(box,showPresent);$('ppos').textContent=`${index+1} / ${slides.length}`;
+ const fwd=index===lastPresented+1,doMorph=fwd&&morphsInto(index);lastPresented=index;{const ent=morphInto(box,slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.sec)}bindLinks(box,showPresent);$('ppos').textContent=`${index+1} / ${slides.length}`;
  $('pnotes').textContent=(s.notes||'')+(s.kind==='act'?`  ·  ${RESP[s.resp]}`:'');
  const p=$('present');p.style.setProperty('--pbar',(p.querySelector('.pbar').offsetHeight+(p.classList.contains('notes')?p.querySelector('.pnotes').offsetHeight:0))+'px')}
 function openPresent(){if(!slides.length)return;lastPresented=-1;$('pslide').innerHTML='';const p=$('present');p.classList.add('on');p.setAttribute('tabindex','-1');try{document.activeElement&&document.activeElement.blur();p.focus({preventScroll:true})}catch(e){}p.setAttribute('aria-hidden','false');p.classList.remove('black');showPresent();if(p.requestFullscreen)p.requestFullscreen().catch(()=>{})}
