@@ -2967,7 +2967,7 @@ function enterAll(svg,old,sec){if(!ANIM5())return 0;let k=0,last=0;const stagger
   let bb;try{bb=g.getBBox()}catch(e){return}if(CHROME(bb))return;
   if(g.querySelector('text')){if((!o||o.txt!==g.textContent)&&g.querySelector('[fill="#355E3B"]'))popIn(g,500,750);return}
   if(o)return;const d=Math.min(k*stagger,1600);popIn(g,d);last=Math.max(last,d+650);k++});return last}
-function afterShow(box,s,ent){if(!ANIM5())return;const svg=box.querySelector('svg');if(!svg||!s||s.kind!=='act')return;
+function afterShow(box,s,ent){return; /* v198 (Laurie): no Think/Everyone cue and no numerosity flash */ if(!ANIM5())return;const svg=box.querySelector('svg');if(!svg||!s||s.kind!=='act')return;
  const T0=Math.max(ent||0,600);let cueAt=T0+200;
  if(s.sec==='numerosity'){const dots=[...svg.querySelectorAll('g[data-k]')].filter(g=>{try{return !CHROME(g.getBBox())&&g.querySelector('ellipse,circle')}catch(e){return false}});
   dots.forEach(g=>g.animate([{opacity:1},{opacity:0}],{duration:400,delay:2200,fill:'forwards'}));cueAt=2500}
