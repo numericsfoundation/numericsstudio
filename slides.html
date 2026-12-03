@@ -762,6 +762,14 @@ function rStructReviewP(d){const n=state.n,top=PDOM(n),m=n-1,ops=state.mode==='b
  const R_=(txt,cur)=>NUMR(txt,28).map(r=>cur?{...r,color:GR}:r),T=(a,b)=>[Tx(.7,4.2,11.93,.7,[NUMR(a,32)]),...(b?[Tx(.7,4.95,11.93,.7,[NUMR(b,32)])]:[])];
  for(const op of ops){const vb=op==='build'?'build':'break';
   act('review',d,{force:true,pc:pPath(top,j=>j<n?{fill:RD,id:'ro'+j}:null,.72),pcBottom:3.9,extra:T(`We learned to ${vb} ${n}.`,`Tell someone near you a way to ${vb} ${n}.`),notes:`Turn and talk: students tell a partner a way to ${vb} ${n}. Ask two or three to share.`,resp:'talk',cap:`Tell someone near you a way to ${vb} ${n}`});
+  if(ANIM5()&&op==='build'){ /* v225 (Laurie): Number 5 Structure Review stays with 5 - no going back to building 4 */
+   for(let a=n;a>=1;a--){const b=n-a;
+    act('review',d,{force:true,pc:pParts(top,a,0,null,1.2),pcBottom:3.9,extra:T(`${a} and ___ make ${n}.`),notes:`Ask: ${a} and what make ${n}? Students say it.`,resp:'say',cap:`Review: ${a} and ? make ${n}`});
+    act('review',d,{force:true,pc:pParts(top,a,b,null,1.2),pcBottom:3.9,extra:T(pAdd(a,b,n)+'.'),notes:`Yes. ${pAdd(a,b,n)}.`,resp:'say',cap:`Review: ${pAdd(a,b,n)}`})}
+   {const rows=[];for(let a=n;a>=1;a--)rows.push([a,n-a]);const fs=34,lines=rows.map(r=>NUMR(pAdd(r[0],r[1],n),fs)),lw=Math.max(...lines.map(ln=>ln.reduce((w,q)=>w+runW(q),0)))+.2,f0=frameH(5,.6,()=>null),y0=SP.titleBottom+SP.underTitle,rowH=Math.min(1.05,(6.4-y0)/rows.length),x0=(13.33-(f0.w+.6+lw))/2,p=[];
+    rows.forEach((r,i)=>{const f=frameH(5,.6,j=>j<n?{fill:j<r[0]?RD:YL}:null),y=y0+i*rowH;p.push(...mv(f.p,x0,y),Tx(x0+f0.w+.6,y+(f.h-.7)/2,lw,.7,[lines[i]],{align:'l',nowrap:1}))});
+    act('review',d,{q:[NUMR(`We know all the ways to build ${n}.`,32)],force:true,extra:p,notes:'Read them together.',resp:'say',cap:'Read it together'})}
+   continue}
   if(m<2){const items=op==='build'?pBuildItems(n,1):pBreakItems(n,1);items.forEach(it=>{const t=op==='build'?pAdd(it[0],it[1],n):pSub(n,it,n-it),f=op==='build'?pParts(top,it[0],it[1],null,.72):pParts(top,n-it,it,it,.72);
     act('review',d,{force:true,pc:f,pcBottom:3.9,extra:T(t+'.'),notes:`${t}. Ask the question. Students answer with the fact.`,resp:'say',cap:`Review: ${t}`})});continue}
   if(op==='build'){const ws=[];for(let a=1;a<=Math.floor(m/2);a++)ws.push(a); /* v191 (Laurie): smaller part first (1 and 3 make 4, so 1 and 4 make 5; 2 and 2, so 2 and 3), so no new fact is another reversed */
