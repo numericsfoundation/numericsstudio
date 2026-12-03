@@ -808,7 +808,7 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
   if(n===2){A(pPath(top,j=>j<n?{fill:j<m?RD:YL,id:'pc'+j}:null,C),'1 and 1 are the parts.',null,'Point to the red counter, then the yellow one. Say: 1 and 1 are the parts. Ask: What are the parts? Students answer.','The parts');
    A(pPath(top,j=>j<n?{fill:RD,id:'pc'+j}:null,C),'2 is the whole.','The whole is the number.','The parts go together. Say: 2 is the whole. The whole is the number. Ask: What is the whole? Students answer.','The whole')}}
  A(pPath(top,j=>j<n?{fill:RD,id:'pc'+j}:null,C),`This is ${n}.`,null,`Ask: How many? Students say it. Then say: This is ${n}.`,`This is ${n}`); /* v189 (Laurie): ask, don't just repeat */
- A(pPath(top,()=>null,C),`Show ${n} with your counters.`,null,`Students put ${n} counters on their ${top>5?'ten frame':'five path'}. You check.`,`Show ${n}`,'build');
+ if(!ANIM5())A(pPath(top,()=>null,C),`Show ${n} with your counters.`,null,`Students put ${n} counters on their ${top>5?'ten frame':'five path'}. You check.`,`Show ${n}`,'build');
  /* I do, we do: the number before beside the new number, split down the middle (4 is 3 and 1 | 5 is 3 and 2) */
  const R_=(txt,cur)=>NUMR(txt,28).map(r=>cur?{...r,color:GR}:r);
  for(const op of ops){
