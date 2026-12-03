@@ -636,7 +636,7 @@ const mY=qOn?Math.max(2.2,top-.16):2.2;
  if(o.extra)p.push(...(G1&&midS?o.extra.map(e=>e.y>=4.5?{...e,y:e.y+mY-2.38}:e):o.extra)); // v62: lines under a symbol slide keep their space
  if(lvl()==='G'&&!T2()&&['structure','transform','review'].includes(sec)&&!(R9()&&sec==='transform')&&Array.isArray(o.s)&&(o.s.includes('make')||o.s.includes('is')||o.s.includes('='))&&!o.s.includes('?')){const v=+o.s[o.s.length-1];if(v>=10)p.push(...(midS?mv(pvLine(v),0,G1?mY+1.95-6.18:-1.45):pvLine(v)))} // v52: structure name under each reveal
  p.push(Im(.45,6.58,.62,.57,'r_'+(o.resp||'choral')));
- slides.push({kind:'act',sec,day,prims:p,notes:o.notes||'',resp:o.resp||'choral',cap:o.cap||''})}
+ slides.push({kind:'act',sec,day,prims:p,notes:o.notes||'',resp:o.resp||'choral',cap:o.cap||'',...(o.write?{write:o.write}:{})})}
 
 function coverSlide(day){const n=state.n,P=lvl()==='P';
  const p=[Rc(7.9,0,5.433,7.5,{fill:PU}),
@@ -787,8 +787,10 @@ function rTransformP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['bu
  for(const op of ops){const ord=[];if(op==='build')for(let x=n-1;x>=1;x--)ord.push(x);else for(let x=1;x<n;x++)ord.push(x); /* use 4, 3, 2, 1; take away 1, 2, 3, 4 */const both=ops.length>1,inOrd=both?ord.slice(0,2):ord,rnd=mix(ord,n*13+(op==='build'?1:2)).filter(x=>x!==inOrd[inOrd.length-1]).slice(0,both?1:2);
   (ANIM5()?(op==='build'&&n===5?[5,4,3,2,1,4,2,3]:mix(ord,n*13+(op==='build'?1:2))):[...inOrd,...rnd]).forEach((x,i)=>{const R_=ANIM5()?'You do':i===0?'I do':i===1?'We do':'You do'; /* v206 (Laurie): Number 5 Transforming - students on their own, random order */
    if(op==='build'){const a=x,b=n-x,T5=ANIM5()&&n===5,prev=T5?(i===0?n:[5,4,3,2,1,4,2,3][i-1]):0; /* v219 (Laurie): Number 5 - the path stays filled; students flip their own, the answer slide shows the flip */
-    A(T5?pParts(top,prev,n-prev,null,C):pPath(top,()=>null,C),`Use ${a} to ${ANIM5()?'make':'build'} ${n}.`,null,`${R_}. Say: use ${a} to ${ANIM5()?'make':'build'} ${n}. ${R_==='I do'?'Show it with your counters as you think aloud.':'Students build it with their counters.'}`,`${R_}: use ${a} to ${ANIM5()?'make':'build'} ${n}`,'build');
-    A(pParts(top,a,b,null,C),pAdd(a,b,n)+'.',null,`${pAdd(a,b,n)}. Students check their counters and say it.`,`${R_}: ${pAdd(a,b,n)}`)}
+    const P5=(wr)=>act('transform',d,{force:true,pc:pParts(top,a,b,null,C),pcBottom:3.9,extra:[Tx(.7,4.05,11.93,.7,[NUMR(pAdd(a,b,n)+'.',32)]),Tx(.7,5.7,11.93,1.0,[NUMR(`___ and ___ make ${n}.`,46)])],notes:wr?`${pAdd(a,b,n)}. Students check what they printed and say it.`:`${R_}. Students print the numbers on their whiteboards: ${pAdd(a,b,n)}.`,resp:wr?'say':'whiteboard',cap:wr?`${R_}: ${pAdd(a,b,n)}`:`${R_}: print ${pAdd(a,b,n)}`,...(wr?{write:[a,b]}:{})});
+    if(T5){P5(false);P5(true)}
+    else{A(pPath(top,()=>null,C),`Use ${a} to ${ANIM5()?'make':'build'} ${n}.`,null,`${R_}. Say: use ${a} to ${ANIM5()?'make':'build'} ${n}. ${R_==='I do'?'Show it with your counters as you think aloud.':'Students build it with their counters.'}`,`${R_}: use ${a} to ${ANIM5()?'make':'build'} ${n}`,'build');
+    A(pParts(top,a,b,null,C),pAdd(a,b,n)+'.',null,`${pAdd(a,b,n)}. Students check their counters and say it.`,`${R_}: ${pAdd(a,b,n)}`)}}
    else{const t=x;
     A(pPath(top,j=>j<n?{fill:RD,id:'tc'+j}:null,C),`${n} take away ${t}.`,null,`${R_}. Say: ${n} take away ${t}. ${R_==='I do'?'Take them off as you think aloud.':'Students take them off their counters.'}`,`${R_}: ${n} take away ${t}`,'build');
     A(pParts(top,n-t,t,t,C),pSub(n,t,n-t)+'.',null,`${pSub(n,t,n-t)}. Students check their counters and say it.`,`${R_}: ${pSub(n,t,n-t)}`)}})}}
@@ -3001,6 +3003,17 @@ function enterAll(svg,old,sec){if(!ANIM5()||sec==='structure'||sec==='transform'
   else{dur=650;frames=[{opacity:0,transform:'scale(.35)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'none'}]}
   gr.m.forEach(e=>{e.g.style.transformBox='view-box';e.g.style.transformOrigin=`${cx}px ${cy}px`;e.g.animate(frames,{duration:dur,delay:d,easing:ease,fill:'backwards'})});
   last=Math.max(last,d+dur);k++});return last}
+/* v222 (Laurie): printed numerals - single pen strokes, large, written onto the blank lines (Number 5 Transforming) */
+const DIGP={0:'M.3 0C.05 0 0 .3 0 .5C0 .72 .06 1 .3 1C.55 1 .6 .72 .6 .5C.6 .3 .55 0 .3 0',1:'M.12 .22L.32 0L.32 1',2:'M.04 .24C.06 .02 .55-.04 .56 .28C.57 .55 .1 .78 0 1L.6 1',3:'M.04 .12C.28-.08 .6 .04 .52 .3C.46 .46 .26 .48 .2 .48C.52 .48 .66 .66 .55 .86C.44 1.04 .1 1 0 .88',4:'M.44 1L.44 0L0 .66L.6 .66',5:'M.56 0L.1 0L.05 .44C.3 .34 .6 .44 .58 .7C.55 1 .14 1.02 0 .88',6:'M.5 .04C.2 .1 0 .45 .02 .7C.05 .96 .5 1.04 .57 .72C.6 .46 .2 .4 .03 .65',7:'M0 0L.6 0L.2 1',8:'M.3 .48C0 .4 .02 .02 .3 0C.58 .02 .6 .4 .3 .48C-.02 .55 0 1 .3 1C.6 1 .62 .55 .3 .48',9:'M.57 .3C.55 0 .05 0 .05 .28C.05 .55 .5 .55 .57 .3L.5 1'};
+function writeDigits(box,s,anim){if(!s||!s.write)return;const svg=box.querySelector('svg');if(!svg)return;const NS='http://www.w3.org/2000/svg';
+ const blanks=[];svg.querySelectorAll('tspan').forEach(t=>{const tx=t.textContent,re=/_{3,}/g;let m;while((m=re.exec(tx)))blanks.push([t,m.index,m.index+m[0].length-1])});
+ blanks.slice(0,2).forEach(([t,i0,i1],k)=>{let r0,r1;try{r0=t.getExtentOfChar(i0);r1=t.getExtentOfChar(i1)}catch(e){return}
+  const H=.9,cx=(r0.x+r1.x+r1.width)/2,base=r0.y+r0.height*.78,W=.6*H,top=base-H-.04;
+  String(s.write[k]).split('').forEach((ch,ci,arr)=>{const d=DIGP[ch];if(!d)return;const off=(ci-(arr.length-1)/2)*(W+.12);
+   const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${cx-W/2+off},${top}) scale(${H})`);
+   const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke','#'+NV);p.setAttribute('stroke-width','.11');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');
+   g.appendChild(p);svg.appendChild(g);
+   if(anim){const L=p.getTotalLength();p.style.strokeDasharray=L;p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:1000,delay:400+k*1200,easing:'ease-in-out',fill:'both'})}})})}
 function morphInto(box,html,doMorph,ms,fwd,sec){const MORPH_MS=ms||(ANIM5()?1500:MORPH_MS0);const oldSvg=box.querySelector('svg');
  if(!doMorph||!oldSvg){box.innerHTML=html;if(fwd){const sv=box.querySelector('svg');if(sv){sv.querySelectorAll('g[data-k]').forEach(nbIn);return enterAll(sv,null,sec)}}return 0} /* v88: morph is part of the teaching, so it plays even when the computer asks for less motion */
  const old={};oldSvg.querySelectorAll('g[data-k]').forEach(g=>{try{old[g.dataset.k]={g,bb:g.getBBox(),txt:g.textContent,fill:g.firstElementChild&&g.firstElementChild.getAttribute('fill')}}catch(e){}});
@@ -3025,7 +3038,7 @@ function morphInto(box,html,doMorph,ms,fwd,sec){const MORPH_MS=ms||(ANIM5()?1500
 let lastShown=-1;
 function show(){const s=slides[index];
  if(!s){$('slide').innerHTML='<div class="empty" style="inset:0">No slides yet.</div>';$('position').textContent='';$('count').textContent='';$('prev').disabled=$('next').disabled=$('export').disabled=true;$('guidance').textContent='';$('resp').innerHTML='';return}
- $('export').disabled=false;const fwd=index===lastShown+1,doMorph=fwd&&morphsInto(index);lastShown=index;{const ent=morphInto($('slide'),slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.sec)}bindLinks($('slide'),show);
+ $('export').disabled=false;const fwd=index===lastShown+1,doMorph=fwd&&morphsInto(index);lastShown=index;{const ent=morphInto($('slide'),slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.sec);writeDigits($('slide'),s,fwd)}bindLinks($('slide'),show);
  $('position').textContent=`Slide ${index+1} of ${slides.length}`;$('count').textContent=`${slides.length} slides`;
  $('prev').disabled=index===0;$('next').disabled=index===slides.length-1;
  $('guidance').textContent=s.notes||'';
@@ -3072,7 +3085,7 @@ function bindLinks(box,after){box.querySelectorAll('[data-link]').forEach(el=>el
  const j=slides.findIndex(x=>x.kind==='section'&&x.sec===el.dataset.link);if(j>=0){index=j;after()}}))}
 let lastPresented=-1;
 function showPresent(){const s=slides[index];if(!s)return;let box=$('pslide').querySelector('.slide');if(!box){$('pslide').innerHTML='<div class="slide"></div>';box=$('pslide').querySelector('.slide')}
- const fwd=index===lastPresented+1,doMorph=fwd&&morphsInto(index);lastPresented=index;{const ent=morphInto(box,slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.sec)}bindLinks(box,showPresent);$('ppos').textContent=`${index+1} / ${slides.length}`;
+ const fwd=index===lastPresented+1,doMorph=fwd&&morphsInto(index);lastPresented=index;{const ent=morphInto(box,slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.sec);writeDigits(box,s,fwd)}bindLinks(box,showPresent);$('ppos').textContent=`${index+1} / ${slides.length}`;
  $('pnotes').textContent=(s.notes||'')+(s.kind==='act'?`  ·  ${RESP[s.resp]}`:'');
  const p=$('present');p.style.setProperty('--pbar',(p.querySelector('.pbar').offsetHeight+(p.classList.contains('notes')?p.querySelector('.pnotes').offsetHeight:0))+'px')}
 function openPresent(){if(!slides.length)return;lastPresented=-1;$('pslide').innerHTML='';const p=$('present');p.classList.add('on');p.setAttribute('tabindex','-1');try{document.activeElement&&document.activeElement.blur();p.focus({preventScroll:true})}catch(e){}p.setAttribute('aria-hidden','false');p.classList.remove('black');showPresent();if(p.requestFullscreen)p.requestFullscreen().catch(()=>{})}
