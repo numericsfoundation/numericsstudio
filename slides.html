@@ -691,7 +691,7 @@ function tagFor(sec){const n=typeof T2==='function'&&T2()&&state.n<100?`${state.
  return {numerosity:PT?'See it. Say the number.':'See 10 and more.',group:'See the parts. Tell the whole.',visual:'Picture the other part.',
   structure:state.rev?(brk?`Break ${RANGE()} apart.`:`The parts of ${RANGE()}.`):PT?(brk?`Break ${n} apart.`:`The parts of ${n}.`):`10 and ${n-10} more is ${n}.`,transform:PR()?'Hear it. Build it. Say it.':R9()&&(state.n===20||!T2())?'Write the expression.':T2()?(both?'Bundle and unbundle tens.':brk?'Unbundle tens.':'Bundle tens.'):`${verb} ${state.rev?RANGE():n} in different ways.`,
   retrieval:'Remember it. Say it.',review:brk?`Remember how ${state.rev?RANGE():n} breaks apart.`:`Remember the parts of ${state.rev?RANGE():n}.`,
-  neighbours:PR()?'Before and after.':(G1R()||R9()&&state.n===20&&T2())?'Change one symbol.':'Where numbers live: on the path and in the frame.',context:PR()?'Hear it. Show it. Say it.':(G1R()||R9()&&state.n===20&&T2())?'Hear it. Model it. Write it.':'Stories, missing numbers and comparing.',
+  neighbours:PR()?'1 less and 1 more.':(G1R()||R9()&&state.n===20&&T2())?'Change one symbol.':'Where numbers live: on the path and in the frame.',context:PR()?'Hear it. Show it. Say it.':(G1R()||R9()&&state.n===20&&T2())?'Hear it. Model it. Write it.':'Stories, missing numbers and comparing.',
   play:PR()||R9()&&(G1R()||T2()&&state.n===20)?'What number am I?':PT?`Riddles with ${n}.`:'Riddles and games with 10 and more.'}[sec]}
 
 /* v45: amounts. Numbers 1 to 3 (and reviews up to 1 to 3) use 1 to 3; Numbers 4 and 5 use 1 to 5; Numbers 6 to 10 use 1 to 10. */
@@ -1152,17 +1152,24 @@ function rNeighbours2(d){const n=state.n,W=PR(),ch=W?pChain(n,state.mode):((NN_C
  const lh=Math.min(.56,3.9/ch.length),y0=2.4;
  act('neighbours',d,{q:Q(W?'Read the chain together.':'Check your chain with a partner.'),force:true,extra:ch.map((f,i)=>Tx(3.2,y0+i*lh,6.93,lh,[[f[0],' '+OW(f[1])+' ',f[2],' '+EQf(f[1])+' ',val(f)].map((t,k)=>run(String(t).trim()===String(t)?t:t,k%2?26:32,!(k%2),NV))])),notes:'Turn and talk: partners check every row of their mats against the chain and fix together. Then ask: what do you notice about the answers?',resp:'talk',cap:'Check your chain with a partner'})}
 /* v173 (Laurie): Primary Number Neighbours: before (red) and after (green) on a white number path, missing neighbours, then print three numbers in order (in a row, then skipping) */
-function pBA(d){const n=state.n,F=n<=5,top=F?6:n>=10?11:10,base=0,C=F?1.2:.95,x0=(13.33-(top-base+1)*C)/2,y0=2.6, /* v174 (Laurie): Numbers 1 to 5 use a 0 to 6 path */Q=t=>{const mm=t.match(/^What number comes (before|after) (\d+)\?$/);return mm?[[run('What number comes ',32,false,NV),run(mm[1],32,true,NV),run(' ',32,false,NV),run(mm[2],32,true,NV),run('?',32,false,NV)]]:[NUMR(t,32)]};
- const path=(rings,lo=base,hi=top)=>{const p=[];for(let v=lo;v<=hi;v++){const x=x0+(v-base)*C;p.push(Rc(x,y0,C,C,{fill:WH,line:NV,lw:1.6}),Tx(x,y0,C,C,[[run(String(v),30,true,NV)]]));const rg=rings.find(r=>(Array.isArray(r)?r[0]:r)===v);if(rg!=null)p.push(El(x+.06,y0+.06,C-.12,C-.12,{fill:null,line:Array.isArray(rg)?rg[1]:YL,lw:5}))}return p};
- const say=(t,y)=>{const mm=t.match(/^(\d+) comes (before|after) (\d+)\.$/);return [Tx(0,y,13.33,.8,[mm?[run(mm[1],34,true,mm[2]==='before'?RD:GR),run(' comes ',34,false,NV),run(mm[2],34,true,NV),run(' ',34,false,NV),run(mm[3],34,true,NV),run('.',34,false,NV)]:NUMR(t,34)])]};
+function pBA(d){const n=state.n,F=n<=5,S=F?6:10,C=F?1.2:.95,x0=(13.33-S*C)/2,y0=2.75,
+ /* v194 (Laurie): Number Neighbours as amounts, not positions. Navy dots fill the path from 1; only the numerals under the path name how many.
+    Yellow ring = the number, red = 1 less (the last dot lifts off and leaves a red dotted space), green = 1 more (a green dot is put on). */
+ Q=t=>[NUMR(t,32)],sx=v=>x0+(v-1)*C,ny=y0+C+.12,nh=.62;
+ const path=(m,o={})=>{const p=[];for(let v=1;v<=S;v++){const x=sx(v);p.push(Rc(x,y0,C,C,{fill:WH,line:NV,lw:1.6}),Tx(x,ny,C,nh,[[run(String(v),26,false,NV)]]))}
+  const dots=o.less?m-1:m;for(let v=1;v<=dots;v++){const x=sx(v);p.push(El(x+.15,y0+.15,C-.3,C-.3,{fill:NV,line:NV,lw:1,id:`nb${m}d${v}`}))}
+  if(o.less)p.push(El(sx(m)+.15,y0+.15,C-.3,C-.3,{fill:null,line:RD,lw:2.4,dash:true}));
+  if(o.more)p.push(El(sx(m+1)+.15,y0+.15,C-.3,C-.3,{fill:GR,line:GR,lw:1,id:`nb${m}g`}));
+  const ring=(v,col)=>{const cx=v>=1?sx(v)+C/2:x0-.45;p.push(El(cx-.34,ny+nh/2-.34,.68,.68,{fill:null,line:col,lw:4}));if(v<1)p.push(Tx(cx-.4,ny,.8,nh,[[run('0',26,false,NV)]]))};
+  ring(m,YL);if(o.rLess)ring(m-1,RD);if(o.rMore)ring(m+1,GR);return p};
+ const say=(m,k,y)=>{const v=k==='less'?m-1:m+1,col=k==='less'?RD:GR;return [Tx(0,y,13.33,.8,[[run('1',34,true,NV),run(` ${k} than `,34,false,NV),run(String(m),34,true,NV),run(' is ',34,false,NV),run(String(v),34,true,col),run('.',34,false,NV)]])]};
  const others=[n,...(F?[2,4,3,1,5]:[2,7,4,8,3,6,9,5,1]).filter(v=>v!==n).slice(0,2)];
- others.forEach((m,i)=>{const R_=['I do','We do','You do'][i],L0=Math.min(base,m-1),H1=Math.max(top,m+1),PB=r=>path(r,L0,top),PA=r=>path(r,L0,H1);
-  act('neighbours',d,{q:Q(`This is ${m}.`),force:true,extra:path([m]),notes:`${R_}. Point to ${m} on the path. Say: This is ${m}.`,resp:'say',cap:`${R_}: this is ${m}`});
-  act('neighbours',d,{q:Q(`What number comes before ${m}?`),force:true,extra:PB([m]),notes:`Ask: What number comes before ${m}? Students point on their paths.`,resp:'say',cap:`${R_}: before ${m}?`});
-  act('neighbours',d,{q:Q(`What number comes before ${m}?`),force:true,extra:[...PB([[m-1,RD],m]),...say(`${m-1} comes before ${m}.`,4.3)],notes:`${m-1} comes before ${m}. Ask: What comes before ${m}? Students answer.`,resp:'choral',cap:`${R_}: ${m-1} comes before ${m}`});
-  act('neighbours',d,{q:Q(`What number comes after ${m}?`),force:true,extra:[...PA([m]),...say(`${m-1} comes before ${m}.`,4.3)],notes:`Ask: What number comes after ${m}? Students point on their paths.`,resp:'say',cap:`${R_}: after ${m}?`});
-  act('neighbours',d,{q:Q(`What number comes after ${m}?`),force:true,extra:[...PA([[m-1,RD],m,[m+1,GR]]),...say(`${m-1} comes before ${m}.`,4.3),...say(`${m+1} comes after ${m}.`,5.1)],notes:`${m+1} comes after ${m}. Ask: What comes after ${m}? Students answer.`,resp:'choral',cap:`${R_}: ${m+1} comes after ${m}`});
-
+ others.forEach((m,i)=>{const R_=['I do','We do','You do'][i];
+  act('neighbours',d,{q:Q(`This is ${m}.`),force:true,extra:path(m),notes:`${R_}. The dots fill the path from 1. Say: This is ${m}.`,resp:'say',cap:`${R_}: this is ${m}`});
+  act('neighbours',d,{q:Q(`What is 1 less than ${m}?`),force:true,extra:path(m,{less:1}),notes:`Say: Take 1 off. Ask: What is 1 less than ${m}? Students take 1 off their paths.`,resp:'say',cap:`${R_}: 1 less than ${m}?`});
+  act('neighbours',d,{q:Q(`What is 1 less than ${m}?`),force:true,extra:[...path(m,{less:1,rLess:1}),...say(m,'less',4.95)],notes:`Students answer: 1 less than ${m} is ${m-1}.`,resp:'choral',cap:`${R_}: 1 less than ${m} is ${m-1}`});
+  act('neighbours',d,{q:Q(`What is 1 more than ${m}?`),force:true,extra:[...path(m,{more:1,rLess:1}),...say(m,'less',4.95)],notes:`Say: Put 1 on. Ask: What is 1 more than ${m}? Students put 1 on their paths.`,resp:'say',cap:`${R_}: 1 more than ${m}?`});
+  act('neighbours',d,{q:Q(`What is 1 more than ${m}?`),force:true,extra:[...path(m,{more:1,rLess:1,rMore:1}),...say(m,'less',4.95),...say(m,'more',5.7)],notes:`Students answer: 1 more than ${m} is ${m+1}.`,resp:'choral',cap:`${R_}: 1 more than ${m} is ${m+1}`});
  });
  /* missing neighbours: one number is missing, students say it */
  const C2=1.6,box=(vals,y,hl,gap=0,fills)=>{const st=C2+gap,x1=(13.33-vals.length*st+gap)/2;return vals.flatMap((v,k)=>[Rc(x1+k*st,y,C2,C2,{fill:fills&&fills[k]?fills[k]:WH,line:NV,lw:2}),Tx(x1+k*st,y,C2,C2,[[run(v==null?'':String(v),60,true,hl&&hl[k]?hl[k]:NV)]])])};
@@ -2806,7 +2813,7 @@ const EMOJI_FONT="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-s
 function svgOf(prims,keys){const f=v=>+(+v).toFixed(3),out=[];
  for(const [pi,p] of prims.entries()){const n0=out.length;
   if(p.t==='rect'){out.push(`<rect x="${f(p.x)}" y="${f(p.y)}" width="${f(p.w)}" height="${f(p.h)}"${p.r?` rx="${f(p.r)}"`:''} fill="${p.fill?'#'+p.fill:'none'}"${p.tp?` fill-opacity="${(100-p.tp)/100}"`:''}${p.line?` stroke="#${p.line}" stroke-width="${f(p.lw/72)}"${p.dash?` stroke-dasharray="${f(p.lw/72*3)} ${f(p.lw/72*2.2)}"`:''}`:''}/>`)}
-  else if(p.t==='ell')out.push(`<ellipse cx="${f(p.x+p.w/2)}" cy="${f(p.y+p.h/2)}" rx="${f(p.w/2)}" ry="${f(p.h/2)}" fill="${p.fill?'#'+p.fill:'none'}"${p.tp?` fill-opacity="${(100-p.tp)/100}"`:''}${p.line?` stroke="#${p.line}" stroke-width="${f(p.lw/72)}"`:''}/>`);
+  else if(p.t==='ell')out.push(`<ellipse cx="${f(p.x+p.w/2)}" cy="${f(p.y+p.h/2)}" rx="${f(p.w/2)}" ry="${f(p.h/2)}" fill="${p.fill?'#'+p.fill:'none'}"${p.tp?` fill-opacity="${(100-p.tp)/100}"`:''}${p.line?` stroke="#${p.line}" stroke-width="${f(p.lw/72)}"${p.dash?` stroke-dasharray="${f(p.lw/72*3)} ${f(p.lw/72*2.2)}"`:''}`:''}/>`);
   else if(p.t==='line')out.push(`<line x1="${f(p.x1)}" y1="${f(p.y1)}" x2="${f(p.x2)}" y2="${f(p.y2)}" stroke="#${p.c}" stroke-width="${f(p.lw/72)}" stroke-linecap="round"/>`);
   else if(p.t==='img'){const a=ASSETS[p.k];if(a)out.push(`<image href="${a.src}" x="${f(p.x)}" y="${f(p.y)}" width="${f(p.w)}" height="${f(p.h)}" preserveAspectRatio="xMidYMid meet"/>`)}
   else if(p.t==='text'){const lhs=p.paras.map(pa=>Math.max(...pa.map(r=>r.pt))/72*1.18*(p.ls||1)),tot=lhs.reduce((a,b)=>a+b,0);
@@ -2920,16 +2927,21 @@ function drawChips(){const secs=[];slides.forEach((s,i)=>{if(s.kind==='section'|
 /* ---------- Morph on screen ----------
    Same rule as the PowerPoint: moving forward onto an activity slide of the same component, shapes with the same
    name glide and change colour, new shapes fade in, shapes that are gone fade out. */
-const MORPH_MS0=700,SLOW_MS=2200; /* v172 (Laurie): story pictures move slowly so students can watch them join or leave */
+const MORPH_MS0=1500,SLOW_MS=2200; /* v172 (Laurie): story pictures move slowly so students can watch them join or leave */
 const slowAt=i=>i>0&&slides[i].sec==='context'&&[i,i-1].every(k=>slides[k].prims.some(o=>o.id&&/^ob/.test(o.id)));
-function morphInto(box,html,doMorph,ms){const MORPH_MS=ms||MORPH_MS0;const oldSvg=box.querySelector('svg');
- if(!doMorph||!oldSvg){box.innerHTML=html;return} /* v88: morph is part of the teaching, so it plays even when the computer asks for less motion */
+const NBD=/^!!id_nb\d+d(\d+)$/,NBG=/^!!id_nb\d+g$/; /* v194 (Laurie): Number Neighbours dots go on one at a time from 1; the last dot lifts off; the green dot drops on */
+function nbIn(g,back){const m=g.dataset.k.match(NBD);g.style.transformBox='fill-box';g.style.transformOrigin='center';
+ if(m){g.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none'}],{duration:450,delay:back?0:(+m[1]-1)*380,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});return true} /* back: a dot of the same number returns, no one-at-a-time */
+ if(NBG.test(g.dataset.k)){g.animate([{opacity:0,transform:'translateY(-.7px)'},{opacity:1,transform:'none'}],{duration:900,delay:back?500:0,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});return true}
+ return false}
+function morphInto(box,html,doMorph,ms,fwd){const MORPH_MS=ms||MORPH_MS0;const oldSvg=box.querySelector('svg');
+ if(!doMorph||!oldSvg){box.innerHTML=html;if(fwd){const sv=box.querySelector('svg');if(sv)sv.querySelectorAll('g[data-k]').forEach(nbIn)}return} /* v88: morph is part of the teaching, so it plays even when the computer asks for less motion */
  const old={};oldSvg.querySelectorAll('g[data-k]').forEach(g=>{try{old[g.dataset.k]={g,bb:g.getBBox(),txt:g.textContent,fill:g.firstElementChild&&g.firstElementChild.getAttribute('fill')}}catch(e){}});
  box.innerHTML=html;const svg=box.querySelector('svg');if(!svg)return;
  const ease='cubic-bezier(.4,0,.2,1)',seen=new Set();
  const maths=k=>k&&k.startsWith('!!id_')&&!/^!!id_(sym|xp[ct]|dp[ct])|_g(rect|text|ell|line)/.test(k); /* v91: sentences, boxes, path squares and things that stay put never animate */ /* v89 (Laurie): only the maths moves (counters, cubes, rods, parts); titles and text change plainly */
  svg.querySelectorAll('g[data-k]').forEach(g=>{if(!maths(g.dataset.k))return;const o=old[g.dataset.k];
-  if(!o){g.animate([{opacity:0},{opacity:1}],{duration:MORPH_MS,easing:ease});return}
+  if(!o){if(nbIn(g,(g.dataset.k.match(/^!!id_(nb\d+)/)||[])[1]&&Object.keys(old).some(k=>k.startsWith('!!id_'+g.dataset.k.match(/^!!id_(nb\d+)/)[1]+'d'))))return;g.animate([{opacity:0},{opacity:1}],{duration:MORPH_MS,easing:ease});return}
   seen.add(g.dataset.k);
   if(o.txt!==g.textContent){const ghost=o.g.cloneNode(true);svg.appendChild(ghost);ghost.animate([{opacity:1},{opacity:0}],{duration:MORPH_MS*.6,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove();g.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:MORPH_MS,easing:ease});return}
   let nb;try{nb=g.getBBox()}catch(e){return}
@@ -2937,12 +2949,12 @@ function morphInto(box,html,doMorph,ms){const MORPH_MS=ms||MORPH_MS0;const oldSv
   if(Math.abs(o.bb.x-nb.x)>.001||Math.abs(o.bb.y-nb.y)>.001||Math.abs(sx-1)>.001||Math.abs(sy-1)>.001)
    g.animate([{transform:`translate(${o.bb.x}px,${o.bb.y}px) scale(${sx},${sy}) translate(${-nb.x}px,${-nb.y}px)`},{transform:'none'}],{duration:MORPH_MS,easing:ease});
   const el=g.firstElementChild,nf=el&&el.getAttribute('fill');if(el&&o.fill&&nf&&o.fill!==nf&&o.fill!=='none'&&nf!=='none')el.animate([{fill:o.fill},{fill:nf}],{duration:MORPH_MS,easing:ease})});
- for(const k in old){if(seen.has(k)||!maths(k))continue;const ghost=old[k].g.cloneNode(true);svg.appendChild(ghost);ghost.animate([{opacity:1},{opacity:0}],{duration:MORPH_MS*.6,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}
+ for(const k in old){if(seen.has(k)||!maths(k))continue;const ghost=old[k].g.cloneNode(true);svg.appendChild(ghost);const lift=NBD.test(k);if(lift){ghost.style.transformBox='fill-box'}ghost.animate(lift?[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-.7px)'}]:[{opacity:1},{opacity:0}],{duration:lift?900:MORPH_MS*.6,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}
 }
 let lastShown=-1;
 function show(){const s=slides[index];
  if(!s){$('slide').innerHTML='<div class="empty" style="inset:0">No slides yet.</div>';$('position').textContent='';$('count').textContent='';$('prev').disabled=$('next').disabled=$('export').disabled=true;$('guidance').textContent='';$('resp').innerHTML='';return}
- $('export').disabled=false;const doMorph=index===lastShown+1&&morphsInto(index);lastShown=index;morphInto($('slide'),slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0);bindLinks($('slide'),show);
+ $('export').disabled=false;const fwd=index===lastShown+1,doMorph=fwd&&morphsInto(index);lastShown=index;morphInto($('slide'),slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd);bindLinks($('slide'),show);
  $('position').textContent=`Slide ${index+1} of ${slides.length}`;$('count').textContent=`${slides.length} slides`;
  $('prev').disabled=index===0;$('next').disabled=index===slides.length-1;
  $('guidance').textContent=s.notes||'';
@@ -2989,7 +3001,7 @@ function bindLinks(box,after){box.querySelectorAll('[data-link]').forEach(el=>el
  const j=slides.findIndex(x=>x.kind==='section'&&x.sec===el.dataset.link);if(j>=0){index=j;after()}}))}
 let lastPresented=-1;
 function showPresent(){const s=slides[index];if(!s)return;let box=$('pslide').querySelector('.slide');if(!box){$('pslide').innerHTML='<div class="slide"></div>';box=$('pslide').querySelector('.slide')}
- const doMorph=index===lastPresented+1&&morphsInto(index);lastPresented=index;morphInto(box,slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0);bindLinks(box,showPresent);$('ppos').textContent=`${index+1} / ${slides.length}`;
+ const fwd=index===lastPresented+1,doMorph=fwd&&morphsInto(index);lastPresented=index;morphInto(box,slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd);bindLinks(box,showPresent);$('ppos').textContent=`${index+1} / ${slides.length}`;
  $('pnotes').textContent=(s.notes||'')+(s.kind==='act'?`  ·  ${RESP[s.resp]}`:'');
  const p=$('present');p.style.setProperty('--pbar',(p.querySelector('.pbar').offsetHeight+(p.classList.contains('notes')?p.querySelector('.pnotes').offsetHeight:0))+'px')}
 function openPresent(){if(!slides.length)return;lastPresented=-1;$('pslide').innerHTML='';const p=$('present');p.classList.add('on');p.setAttribute('tabindex','-1');try{document.activeElement&&document.activeElement.blur();p.focus({preventScroll:true})}catch(e){}p.setAttribute('aria-hidden','false');p.classList.remove('black');showPresent();if(p.requestFullscreen)p.requestFullscreen().catch(()=>{})}
