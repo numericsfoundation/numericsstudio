@@ -385,7 +385,7 @@ function rods(rows,U,h=1.0){const p=[];let y=0,maxW=0;
    if(s.v<=0)continue;
    p.push(Rc(x,y,w,h,{fill:ROD[s.v],line:RODLINE,lw:1.9}));
    for(let i=1;i<s.v;i++)p.push(Ln(x+i*U,y+.02,x+i*U,y+h-.02,s.v===1?'CCCCCC':tint(ROD[s.v],.45),.75));
-   if(s.cross)p.push(...cross(x+Math.min(.12,w*.15),y+.12,w-2*Math.min(.12,w*.15),h-.24,BK,3.5));
+   if(s.cross)p.push(...cross(x+Math.min(.12,w*.15),y+.12,w-2*Math.min(.12,w*.15),h-.24,PR()?'000000':BK,3.5)); /* v283 (Laurie): Primary rods are crossed with a black X, like the counters */
    p.push(Tx(x,y,w,h,[[run(s.v,Math.min(37,w*72*.62,h*72*.5),true,RODTXT[s.v])]])); /* v282: the numeral stays readable on a crossed rod */
    x+=w}
   maxW=Math.max(maxW,x);y+=h+.4}
