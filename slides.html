@@ -965,10 +965,10 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
   const C=.58,FW=2*(2*C)+.5,FH=5*C,u=FH/10,rx=C-u/2,T=(a,b)=>[Tx(.7,4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,5.1,11.93,.7,[NUMR(b,34)])]:[])],A=(pc,t1,t2,notes,cap)=>act('structure',d,{force:true,pc,pcBottom:4.15,extra:T(t1,t2),notes,resp:'echo',cap});
   /* v233 (Laurie): the bundle is just the ten; the counters morph from the ten frame into a stack, then into the rod */
   const fr10=cfr(1,j=>({fill:RD,id:'lc'+j}),C),col=pic([...Array(10).keys()].flatMap(j=>token(C-u/2,j*u,u,{fill:RD,id:'lc'+j})),2*C,FH),st=pic(mv(tenRodV(u).p,C-u/2,0),2*C,FH);
-   A(fr10,'We bundle 10 ones.',null,'Show the full ten frame: 10 ones.','Bundle: 10 ones');
+   /* v236 (Laurie): Base Ten first, on the full ten frame; then the counters bundle into the rod */
+   A(fr10,'We use a Base Ten system.','We bundle at every 10.','Say: We use a Base Ten system. We bundle at every 10. Students say it with you.','Base Ten: we bundle at every 10');
    A(col,'We bundle 10 ones.',null,'The 10 counters move together. Students push their 10 counters together.','Bundle: 10 ones move together');
    A(st,'10 ones make 1 ten.',null,'The 10 ones are bundled into 1 ten.','Bundle: 1 ten');
-   A(st,'We use a Base Ten system.','We bundle at every ten.','Say: We use a Base Ten system. We bundle at every ten. Students say it with you.','Base Ten: we bundle at every ten');
    const D=.78,dg=pic([...Array(10).keys()].flatMap(v=>[Rc(v*D,0,D,D,{fill:WH,line:NV,lw:1.6}),Tx(v*D,0,D,D,[[run(String(v),30,true,NV)]])]),10*D,D);
    A(dg,'Base Ten has 10 digits.','We use them to write every numeral.','Point to each digit as students say it: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9. Base Ten has 10 digits. We use them to write every numeral.','Base Ten: 10 digits');
    /* v233 (Laurie): 11 is 1 more than 10; what the numerals 10 and 11 say */
