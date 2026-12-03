@@ -970,8 +970,8 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
    A(fr10,'We use a Base Ten system.','We bundle at every 10.','Say: We use a Base Ten system. We bundle at every 10. Students say it with you.','Base Ten: we bundle at every 10');
    A(col,'We bundle 10 ones.',null,'The 10 counters move together. Students push their 10 counters together.','Bundle: 10 ones move together');
    A(st,'10 ones make 1 ten.',null,'The 10 ones are bundled into 1 ten.','Bundle: 1 ten');
-   const D=.78,dg=pic([...Array(10).keys()].flatMap(v=>[Rc(v*D,0,D,D,{fill:WH,line:NV,lw:1.6}),Tx(v*D,0,D,D,[[run(String(v),30,true,NV)]])]),10*D,D);
-   A(dg,'Base Ten has 10 digits.','We use them to write every numeral.','Point to each digit as students say it: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9. Base Ten has 10 digits. We use them to write every numeral.','Base Ten: 10 digits');
+   const D=.95,dg=pic([...Array(10).keys()].flatMap(v=>[Rc(v*D,0,D,D,{fill:WH,line:NV,lw:1.6}),Tx(v*D,0,D,D,[[run(String(v),36,true,NV)]])]),10*D,D);
+   /* v251 (Laurie): the digits and the text together in the middle of the slide (no big gap) */act('structure',d,{force:true,pc:dg,pcBottom:3.85,gapAdd:1.4,extra:[Tx(.7,4.15,11.93,.7,[NUMR('Base Ten has 10 digits.',34)]),Tx(.7,4.85,11.93,.7,[NUMR('We use them to write every numeral.',34)])],resp:'echo',cap:'Base Ten: 10 digits',notes:'Point to each digit as students say it: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9. Base Ten has 10 digits. We use them to write every numeral.'});
    /* v233 (Laurie): 11 is 1 more than 10; what the numerals 10 and 11 say */
    const r1=k1=>{const p=[...mv(tenRodV(u).p,C-u/2,0)],fx=2*C+.5;for(let c=0;c<10;c++)p.push(Rc(fx+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));if(k1)p.push(...token(fx,4*C,C,{fill:YL,id:'lc10'}));return pic(p,FW,FH)};
    A(r1(0),'10 shows 1 ten 0 unbundled ones.',null,'Point to the ten and the empty ten frame. Say: 10 shows 1 ten 0 unbundled ones. Students say it with you.','10: 1 ten 0 unbundled ones');
