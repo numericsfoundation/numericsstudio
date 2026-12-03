@@ -356,13 +356,14 @@ function frameH(cells,cell,fn,o={}){const p=[];if(o.trim){const T=Math.min(o.tri
  if(o.outline){const k=Math.min(o.outline,cells);p.push(Rc(0,0,Math.min(k,5)*cell,Math.ceil(k/5)*cell,{line:NV,lw:6}))}
  return o.trim?pic(p,Math.min(cells,5)*cell,Math.ceil(cells/5)*cell):pic(p,5*cell,cells/5*cell)}
 // Vertical ten frame (5 rows x 2 columns); fill order 'five' = left column bottom-up then right, 'two' = pairs from the bottom.
-function posV(k,order){return order==='two'?{c:k%2,r:4-Math.floor(k/2)}:{c:Math.floor(k/5),r:4-(k%5)}}
+function posV(k,order){return order==='two'?{c:k%2,r:4-Math.floor(k/2)}:{c:k%2===0?1:0,r:4-Math.floor(k/2)}} /* v266 (Laurie): from the bottom; the first ten starts at the bottom right, the next ten at the bottom left */
 function frameV(cell,fn,order='five'){const p=[];
  for(let r=0;r<5;r++)for(let c=0;c<2;c++)p.push(Rc(c*cell,r*cell,cell,cell,{fill:WH,line:NV,lw:Math.max(1.5,cell*2.6)}));
- for(let k=0;k<10;k++){const s=fn(k);if(!s)continue;const {c,r}=posV(k,order);p.push(...token(c*cell,r*cell,cell,s))}
+ const ts=[];for(let k=0;k<10;k++)ts.push(fn(k));const on=ts.filter(Boolean).reverse(); /* the second part sits at the bottom */
+ on.forEach((s,q)=>{const {c,r}=posV(q,order);p.push(...token(c*cell,r*cell,cell,s))});
  return pic(p,2*cell,5*cell)}
 // Two vertical frames for ten and more: fn(k) for k = 0..19 (0-9 first frame, 10-19 second).
-function pairFrames(cell,fn,order='five'){return hcat([frameV(cell,k=>fn(k),'five'),frameV(cell,k=>fn(10+k),order)],cell*1.1)}
+function pairFrames(cell,fn,order='five'){return hcat([frameV(cell,k=>fn(k),'five'),frameV(cell,k=>fn(10+k),'two')],cell*1.1)}
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function die(v,s=2.4){const p=[Rc(0,0,s,s,{fill:WH,line:NV,lw:3.2,r:s*.12})],g=[.24,.5,.76],d=s*.23;
  for(const i of PIPS[v]||[]){const cx=g[i%3]*s,cy=g[Math.floor(i/3)]*s;p.push(El(cx-d/2,cy-d/2,d,d,{fill:NV}))}return pic(p,s,s)}
@@ -646,7 +647,7 @@ function coverSlide(day){const n=state.n,P=lvl()==='P';
   Tx(7.9,.8,5.433,3.4,[[run(state.unit&&!T2()?(XE()?'=':state.mode==='break'?'−':state.mode==='both'?'+ −':'+'):T2()&&n<100?`${n}–${n+9}`:n,state.unit&&!T2()?170:T2()&&n<100?110:n>99?160:n>9?200:230,true,NV)]])];
  if(state.unit&&!T2()){slides.push({kind:'cover',day,prims:p,notes:`Lesson cover. ${LBL()}, ${MODE_LABEL[state.mode]}, Day ${day}.`,cap:`Day ${day} cover`});return}
  const cell=.42,fr=T2()?tensGrid(n/10,()=>({fill:NV})):P?(n<=5?frameH(5,cell*1.4,i=>i<n?{fill:NV}:null):frameH(10,cell,i=>i<n?{fill:NV}:null))
-  :hcat([frameH(10,cell,()=>({fill:NV})),frameH(10,cell,i=>i<n-10?{fill:NV}:null)],.23);
+  :hcat([frameH(10,cell,()=>({fill:NV})),frameH(10,cell,i=>(i>=5?i-5:i+5)<n-10?{fill:NV}:null)],.23); /* v266 (Laurie): from the bottom row */
  p.push(...place(fr,4.9,6.2,10.62,4.8));
  slides.push({kind:'cover',day,prims:p,notes:`Lesson cover. ${LBL()}, ${MODE_LABEL[state.mode]}, Day ${day}.`,cap:`Day ${day} cover`})}
 function titleSlide(){const n=state.n,P=lvl()==='P',days=state.day==='both'?[1,2]:[+state.day];
@@ -1279,7 +1280,7 @@ function pickObjects(count,seed,skip=0){const seen=new Set(),list=mix(state.n>10
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const isAre=k=>k===1?'is':'are';
 // A picture of a story amount: five path (5 or less), ten frame (10 or less), two frames above 10.
-const hPair=(cell,fn)=>hcat([frameH(10,cell,fn),frameH(10,cell,k=>fn(10+k))],cell*.6);
+const hPair=(cell,fn)=>{const B=i=>i>=5?i-5:i+5; /* v266 (Laurie): ten frames fill from the bottom row */return hcat([frameH(10,cell,i=>fn(B(i))),frameH(10,cell,i=>fn(10+B(i)))],cell*.6)};
 function storyFrame(w,fn){if(T2())return tensGrid(Math.ceil(w/10),fn);const P=lvl()==='P';return P&&state.n<=5?frameH(5,1.05,fn):w<=10?frameH(10,.82,fn):hPair(.62,fn)}
 /* Number in Context: three different kinds of problem. Totals can be any number up to the lesson's number. */
 /* ======================================================================
@@ -2755,7 +2756,7 @@ function wbLines(d,sec){const W=['Write it on the next line.','Hold up your boar
 function rTransform(d){const n=state.n,k=n-10,G1F=!T2()&&n>=11&&n<=19 /* v252 (Laurie): bigger frames */,C=G1F?.9:.62,mode=state.mode;
  /* v116 (Laurie): Transforming is the encoding (UFLI spelling). The teacher says it in words, students move their counters and write the expression,
     then the next slide shows the counters moved and the expression. Structure says or prints the missing part; Transforming writes the expression. */
- const fr=(red,yel)=>cfr(2,j=>j<red+yel?{fill:j<red?RD:YL,id:'ctr'+j}:null,C,0,G1F?n:0); /* v265 (Laurie): Grade 1 - counters sit where they will be in the whole, so the part added fills the bottom and nothing moves */ /* counters keep their ids so a move or a take-away animates */
+ const fr=(red,yel)=>cfr(2,j=>j<red+yel?{fill:j<red?RD:YL,id:'ctr'+j}:null,C); /* v266 (Laurie): reds fill from the bottom; when the second part comes, it takes the bottom from the bottom right */ /* counters keep their ids so a move or a take-away animates */
  const left=(v,t=0)=>cfr(2,j=>j<v?{fill:RD,id:'ctr'+j,cross:j>=v-t,xw:1}:null,C); /* v133 (Laurie): a number on its own is one colour; parts are two */ /* v126 (Laurie): the frame stays full, the taken cubes are X'd */
  act('transform',d,{q:G1F?[NUMR(`The number is ${n}.`,32),[run('\u00a0',28,false,NV)]]:[NUMR(`The number is ${n}.`,32)],force:true,pc:fr(n,0),pcBottom:G1F?5.55:undefined,sY:G1F?5.7:undefined, /* v265: same frame size and place as the slides after it */notes:`The number is ${n}. Students build it with their counters.`,resp:'choral',cap:`The number is ${n}`});
  /* v119 (Laurie): I do, we do, you do, like UFLI spelling. I do: you say it, move the counters and write the expression. We do: students write it with you, step by step.
