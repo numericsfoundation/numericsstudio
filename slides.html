@@ -780,19 +780,19 @@ function rStructReviewP(d){const n=state.n,top=PDOM(n),m=n-1,ops=state.mode==='b
    act('review',d,{force:true,extra:splitSets(pParts(top,m,0,null,.6),pParts(top,n,0,null,.6),fL,fR,fL,fR),notes:'Read the list together, both sides.',resp:'say',cap:'Read it together'})}}}
 /* v164 (Laurie): Primary Transforming mirrors revised 11 (encoding): you say it in words, students build it with their counters and say it, then the slide shows it.
    In order first (use 4, 3, 2, 1 to build 5; take away 1, 2, 3, 4), then a few in a random order. First I do, second we do, the rest you do. */
-function rTransformP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build','break']:[state.mode],C=.72;
+function rTransformP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build','break']:[state.mode],C=ANIM5()?1.2:.72; /* v219 (Laurie): Number 5 - larger five paths */
  const T=(a,b)=>[Tx(.7,4.2,11.93,.7,[NUMR(a,32)]),...(b?[Tx(.7,4.95,11.93,.7,[NUMR(b,32)])]:[])];
  const A=(pc,t1,t2,notes,cap,resp)=>act('transform',d,{force:true,pc,pcBottom:3.9,extra:T(t1,t2),notes,resp:resp||'say',cap});
- A(pPath(top,j=>j<n?{fill:RD,id:'tc'+j}:null,C),`The number is ${n}.`,null,`The number is ${n}. Students show ${n} with their counters.`,`The number is ${n}`,'build');
+ A(ANIM5()?pParts(top,n,0,null,C):pPath(top,j=>j<n?{fill:RD,id:'tc'+j}:null,C),`The number is ${n}.`,null,`The number is ${n}. Students show ${n} with their counters.`,`The number is ${n}`,'build');
  for(const op of ops){const ord=[];if(op==='build')for(let x=n-1;x>=1;x--)ord.push(x);else for(let x=1;x<n;x++)ord.push(x); /* use 4, 3, 2, 1; take away 1, 2, 3, 4 */const both=ops.length>1,inOrd=both?ord.slice(0,2):ord,rnd=mix(ord,n*13+(op==='build'?1:2)).filter(x=>x!==inOrd[inOrd.length-1]).slice(0,both?1:2);
   (ANIM5()?(op==='build'&&n===5?[5,4,3,2,1,4,2,3]:mix(ord,n*13+(op==='build'?1:2))):[...inOrd,...rnd]).forEach((x,i)=>{const R_=ANIM5()?'You do':i===0?'I do':i===1?'We do':'You do'; /* v206 (Laurie): Number 5 Transforming - students on their own, random order */
-   if(op==='build'){const a=x,b=n-x;
-    A(pPath(top,()=>null,C),`Use ${a} to ${ANIM5()?'make':'build'} ${n}.`,null,`${R_}. Say: use ${a} to ${ANIM5()?'make':'build'} ${n}. ${R_==='I do'?'Show it with your counters as you think aloud.':'Students build it with their counters.'}`,`${R_}: use ${a} to ${ANIM5()?'make':'build'} ${n}`,'build');
+   if(op==='build'){const a=x,b=n-x,T5=ANIM5()&&n===5,prev=T5?(i===0?n:[5,4,3,2,1,4,2,3][i-1]):0; /* v219 (Laurie): Number 5 - the path stays filled; students flip their own, the answer slide shows the flip */
+    A(T5?pParts(top,prev,n-prev,null,C):pPath(top,()=>null,C),`Use ${a} to ${ANIM5()?'make':'build'} ${n}.`,null,`${R_}. Say: use ${a} to ${ANIM5()?'make':'build'} ${n}. ${R_==='I do'?'Show it with your counters as you think aloud.':'Students build it with their counters.'}`,`${R_}: use ${a} to ${ANIM5()?'make':'build'} ${n}`,'build');
     A(pParts(top,a,b,null,C),pAdd(a,b,n)+'.',null,`${pAdd(a,b,n)}. Students check their counters and say it.`,`${R_}: ${pAdd(a,b,n)}`)}
    else{const t=x;
     A(pPath(top,j=>j<n?{fill:RD,id:'tc'+j}:null,C),`${n} take away ${t}.`,null,`${R_}. Say: ${n} take away ${t}. ${R_==='I do'?'Take them off as you think aloud.':'Students take them off their counters.'}`,`${R_}: ${n} take away ${t}`,'build');
     A(pParts(top,n-t,t,t,C),pSub(n,t,n-t)+'.',null,`${pSub(n,t,n-t)}. Students check their counters and say it.`,`${R_}: ${pSub(n,t,n-t)}`)}})}}
-function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build','break']:[state.mode],m=n-1,C=.72;
+function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build','break']:[state.mode],m=n-1,C=ANIM5()?1.2:.72; /* v219 (Laurie): Number 5 - larger five paths */
  const T=(a,b)=>[Tx(.7,4.2,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,4.95,11.93,.7,[NUMR(b,34)])]:[])];
  const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:3.9,extra:T(t1,t2),notes,resp:resp||'say',cap});
  /* Review: what we know (the ways to build or break the number before), one slide that builds */
@@ -2971,7 +2971,7 @@ function nbIn(g,back){const m=g.dataset.k.match(NBD);g.style.transformBox='fill-
 const CHROME=b=>b.y<1.1||b.y+b.height>6.5;function ANIM5(){return PR()&&state.n===5} /* v196 (Laurie): these extra animations are for Number 5 only, as a trial */
 function popIn(g,delay,dur){g.style.transformBox='fill-box';g.style.transformOrigin='center';
  g.animate([{opacity:0,transform:'scale(.35)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'none'}],{duration:dur||650,delay:delay||0,easing:'cubic-bezier(.3,.7,.4,1)',fill:'backwards'})}
-function enterAll(svg,old,sec){if(!ANIM5()||sec==='structure')return 0; /* v203 (Laurie): no animation in Number Structure except the counter flip */
+function enterAll(svg,old,sec){if(!ANIM5()||sec==='structure'||sec==='transform')return 0; /* v203 (Laurie): no animation in Number Structure except the counter flip */
  /* v200 (Laurie): frames hold still; dots and counters fly in; a die rolls in whole (outline and dots together); a cube rolls in whole */
  const items=[];svg.querySelectorAll('g[data-k]').forEach(g=>{const key=g.dataset.k;if(NBD.test(key)||NBG.test(key))return;const o=old&&old[key];
   let bb;try{bb=g.getBBox()}catch(e){return}if(CHROME(bb))return;const el=g.firstElementChild;if(!el)return;
@@ -3001,7 +3001,7 @@ function morphInto(box,html,doMorph,ms,fwd,sec){const MORPH_MS=ms||(ANIM5()?1500
  if(!doMorph||!oldSvg){box.innerHTML=html;if(fwd){const sv=box.querySelector('svg');if(sv){sv.querySelectorAll('g[data-k]').forEach(nbIn);return enterAll(sv,null,sec)}}return 0} /* v88: morph is part of the teaching, so it plays even when the computer asks for less motion */
  const old={};oldSvg.querySelectorAll('g[data-k]').forEach(g=>{try{old[g.dataset.k]={g,bb:g.getBBox(),txt:g.textContent,fill:g.firstElementChild&&g.firstElementChild.getAttribute('fill')}}catch(e){}});
  box.innerHTML=html;const svg=box.querySelector('svg');if(!svg)return;
- const ease='cubic-bezier(.4,0,.2,1)',seen=new Set(),S5=ANIM5()&&sec==='structure';
+ const ease='cubic-bezier(.4,0,.2,1)',seen=new Set(),S5=ANIM5()&&(sec==='structure'||sec==='transform');
  const maths=k=>k&&k.startsWith('!!id_')&&!/^!!id_(sym|xp[ct]|dp[ct])|_g(rect|text|ell|line)/.test(k); /* v91: sentences, boxes, path squares and things that stay put never animate */ /* v89 (Laurie): only the maths moves (counters, cubes, rods, parts); titles and text change plainly */
  svg.querySelectorAll('g[data-k]').forEach(g=>{if(!maths(g.dataset.k))return;const o=old[g.dataset.k];
   if(!o){if(nbIn(g,(g.dataset.k.match(/^!!id_(nb\d+)/)||[])[1]&&Object.keys(old).some(k=>k.startsWith('!!id_'+g.dataset.k.match(/^!!id_(nb\d+)/)[1]+'d'))))return;if(!ANIM5())g.animate([{opacity:0},{opacity:1}],{duration:MORPH_MS,easing:ease});return}
