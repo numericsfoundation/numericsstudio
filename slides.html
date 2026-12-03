@@ -2994,7 +2994,7 @@ function enterAll(svg,old,sec){if(!ANIM5()||sec==='structure'||sec==='transform'
  const inside=(p,q,pad=0)=>p.bb.x>=q.bb.x-pad&&p.bb.y>=q.bb.y-pad&&p.bb.x+p.bb.width<=q.bb.x+q.bb.width+pad&&p.bb.y+p.bb.height<=q.bb.y+q.bb.height+pad;
  const used=new Set(),groups=[];
  items.forEach(r=>{if(r.tag!=='rect'||used.has(r))return;
-  if(r.rx>0&&r.bb.width>.8){const m=[r,...items.filter(e=>e!==r&&!used.has(e)&&inside(e,r))];m.forEach(e=>used.add(e));groups.push({kind:'die',m});return}
+  if(r.rx>0&&r.bb.width>.8&&Math.abs(r.bb.width-r.bb.height)<.25&&items.some(e=>e!==r&&/ellipse|circle/.test(e.tag)&&inside(e,r))){const m=[r,...items.filter(e=>e!==r&&!used.has(e)&&inside(e,r))]; /* v227: only a real die rolls; sentence highlights just appear */m.forEach(e=>used.add(e));groups.push({kind:'die',m});return}
   const inner=items.find(e=>e!==r&&e.tag==='rect'&&!used.has(e)&&inside(e,r)&&e.bb.width<r.bb.width*.8);
   const knob=items.find(e=>e!==r&&e.tag==='rect'&&!used.has(e)&&Math.abs(e.bb.y+e.bb.height-r.bb.y)<.12&&e.bb.x>=r.bb.x&&e.bb.x+e.bb.width<=r.bb.x+r.bb.width&&e.bb.height<r.bb.height*.4);
   if(inner&&knob){const m=[r,inner,knob,...items.filter(e=>e!==r&&e!==inner&&e!==knob&&!used.has(e)&&e.tag!=='rect'&&inside(e,r))];m.forEach(e=>used.add(e));groups.push({kind:'cube',m})}});
