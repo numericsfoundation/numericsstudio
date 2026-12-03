@@ -3013,6 +3013,11 @@ const CHROME=b=>b.y<1.1||b.y+b.height>6.5;function ANIM5(){return PR()&&state.n=
 function popIn(g,delay,dur){g.style.transformBox='fill-box';g.style.transformOrigin='center';
  g.animate([{opacity:0,transform:'scale(.35)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'none'}],{duration:dur||650,delay:delay||0,easing:'cubic-bezier(.3,.7,.4,1)',fill:'backwards'})}
 function enterAll(svg,old,sec){if(!ANIM5()||sec==='structure'||sec==='transform'||sec==='context')return 0; /* v228 (Laurie): Number in Context - only moves */
+ if(sec==='review'){ /* v269 (Laurie): Number 5 Structure Review - new counters fill in order, row by row, left to right */
+  const it=[];svg.querySelectorAll('g[data-k]').forEach(g=>{if(old&&old[g.dataset.k])return;const el=g.firstElementChild;if(!el||el.tagName!=='ellipse')return;let bb;try{bb=g.getBBox()}catch(e){return}it.push({g,bb})});
+  it.sort((p,q)=>Math.abs(p.bb.y-q.bb.y)>.1?p.bb.y-q.bb.y:p.bb.x-q.bb.x);
+  it.forEach((e,i)=>{e.g.style.transformBox='fill-box';e.g.style.transformOrigin='center';e.g.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none'}],{duration:300,delay:i*110,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'})});
+  return it.length?it.length*110+300:0}
  if(sec==='play'){ /* v229 (Laurie): Number Play - numeral cards roll in (outline and numeral together); the X rolls in to cover a matching card; matching cards stay still */
   const it=[];svg.querySelectorAll('g[data-k]').forEach(g=>{if(old&&old[g.dataset.k])return;let bb;try{bb=g.getBBox()}catch(e){return}if(CHROME(bb))return;const el=g.firstElementChild;if(!el)return;it.push({g,bb,tag:el.tagName,rx:+(el.getAttribute('rx')||0),fo:el.getAttribute('fill-opacity')})});
   const ins=(p,q,pad=.02)=>p.bb.x>=q.bb.x-pad&&p.bb.y>=q.bb.y-pad&&p.bb.x+p.bb.width<=q.bb.x+q.bb.width+pad&&p.bb.y+p.bb.height<=q.bb.y+q.bb.height+pad;
