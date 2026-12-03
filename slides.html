@@ -3004,7 +3004,7 @@ const slowAt=i=>i>0&&slides[i].sec==='context'&&[i,i-1].every(k=>slides[k].prims
 const NBD=/^!!id_nb\d+d(\d+)$/,NBG=/^!!id_nb\d+g$/; /* v194 (Laurie): Number Neighbours dots go on one at a time from 1; the last dot lifts off; the green dot drops on */
 function nbIn(g,back){const m=g.dataset.k.match(NBD);g.style.transformBox='fill-box';g.style.transformOrigin='center';
  if(m){g.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none'}],{duration:450,delay:back?0:(+m[1]-1)*380,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});return true} /* back: a dot of the same number returns, no one-at-a-time */
- if(NBG.test(g.dataset.k)){g.animate([{opacity:0,transform:'translateY(-.7px)'},{opacity:1,transform:'none'}],{duration:900,delay:back?500:0,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});return true}
+ if(NBG.test(g.dataset.k)){g.animate([{opacity:0,transform:'translateY(-.7px)'},{opacity:1,transform:'none'}],{duration:900,delay:back?500:(+((g.dataset.k.match(/nb(\d+)g/)||[])[1]||0))*380+200,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});return true} /* v263 (Laurie): the added dot comes after the others, in order */
  return false}
 /* v195 (Laurie): lots of animation for Primary. New pictures pop in one after another (patterns all at once, so students see them, not count them);
    green answers pop; moving counters jump. (v198: no cue and no numerosity flash.) */
