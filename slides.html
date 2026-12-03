@@ -932,23 +932,19 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
    for(let j=0;j<n;j++){let x,y;const inF=mode!=='loose';if(inF){const f=Math.floor(j/10),c=j%10;x=f*(2*C+.5)+(c%2)*C;y=Math.floor(c/2)*C}else{[x,y]=loose[j];}
     p.push(...token(x,y,C,{fill:mode==='frames'?(j<10?RD:YL):RD,id:'lc'+j}))}return pic(p,FW,FH)}; /* v133: counters again */
   const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:4.15,extra:T(t1,t2),notes,resp:resp||'echo',cap});
-  A(cfr(2,j=>j<10?{fill:RD,id:'lc'+j}:null,C),'We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`,`Connect: we know 10. Today we learn ${n}.`,'We know 10');
-  A(lc('loose'),'How many?',null,'Show the loose counters. Ask: How many? We can fill a ten frame to find out.','How many?');
-  A(lc('fill'),k>=10?'Fill the ten frames.':'Fill the ten frame.',null,G20?'The counters move into the ten frames: two full ten frames, 10 and 10 more.':`The counters move into the ten frames: a full ten frame and ${k} more.`,'Fill the ten frame');
   const u=FH/10,rx=C-u/2;
    const TN=Math.floor(n/10),stack=(rod)=>{const p=[];for(let t=0;t<TN;t++){const x=t*(2*C+.5)+rx;if(rod)p.push(...mv(tenRodV(u).p,x,0));else for(let j=0;j<10;j++)p.push(...token(x,j*u,u,{fill:t?YL:RD,id:'lc'+(t*10+j)}))}
     if(n%10){const fx=TN*(2*C+.5);for(let c=0;c<10;c++)p.push(Rc(fx+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
     for(let j=TN*10;j<n;j++){const c=j%10;p.push(...token(fx+(c%2)*C,Math.floor(c/2)*C,C,{fill:YL,id:'lc'+j}))}}return pic(p,FW,FH)};
+  A(cfr(2,j=>j<10?{fill:RD,id:'lc'+j}:null,C),'We know 10.',`Today we will learn ${n===20?'10 and 10 more':`10 and ${k} more`}.`,`Connect: we know 10. Today we learn ${n}.`,'We know 10');
+  A(lc('loose'),'How many?',null,'Show the loose counters. Ask: How many? We can fill a ten frame to find out.','How many?');
+  A(lc('fill'),k>=10?'Fill the ten frames.':'Fill the ten frame.',null,G20?'The counters move into the ten frames: two full ten frames, 10 and 10 more.':`The counters move into the ten frames: a full ten frame and ${k} more.`,'Fill the ten frame');
   if(!G20){ /* v176 (Laurie): place value in Introduce, as UFLI introduces a letter: counting name, bundle, numeral, structure name */
 
    A(lc('frames'),`This is ${NUMWORD[n]}.`,null,`Counting name. Say: This is ${NUMWORD[n]}. Students say it with you.`,'Counting name');
-   A(stack(false),n===20?'We bundle 10 ones, and 10 more ones.':'We bundle 10 ones.',null,'The 10 counters from the full ten frame move together. Students push their 10 counters together.','Bundle: 10 ones move together');
-   A(stack(true),n===20?'10 ones make 1 ten. We have 2 tens.':'10 ones make 1 ten.',null,'The 10 ones are bundled into 1 ten.','Bundle: 1 ten');
-   if(n===11){ /* v176 (Laurie): name the system: Base Ten, 10 digits, we bundle at every ten (taught explicitly in 11, reviewed after) */
-    A(stack(true),'We use a Base Ten system.','We bundle at every ten.','Say: We use a Base Ten system. We bundle at every ten. Students say it with you.','Base Ten: we bundle at every ten');
-    const D=.78,dg=pic([...Array(10).keys()].flatMap(v=>[Rc(v*D,0,D,D,{fill:WH,line:NV,lw:1.6}),Tx(v*D,0,D,D,[[run(String(v),30,true,NV)]])]),10*D,D);
-    A(dg,'Base Ten has 10 digits.','We use them to write every number.','Point to each digit as students say it: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9. Base Ten has 10 digits. We use them to write every number.','Base Ten: 10 digits');
-   }
+   if(n!==11)A(stack(false),n===20?'We bundle 10 ones, and 10 more ones.':'We bundle 10 ones.',null,'The 10 counters from the full ten frame move together. Students push their 10 counters together.','Bundle: 10 ones move together');
+   if(n!==11)A(stack(true),n===20?'10 ones make 1 ten. We have 2 tens.':'10 ones make 1 ten.',null,'The 10 ones are bundled into 1 ten.','Bundle: 1 ten');
+   /* v233 (Laurie): Base Ten moved to the very beginning of Number Structure */
    A(stack(true),`We write ${n}.`,`The numeral ${n} tells us ${pvName(n)}.`,`Numeral. Show ${n}. The numeral ${n} tells us ${pvName(n)}.`,'Numeral');
    A(stack(true),`${n} is ${pvName(n)}.`,null,`Structure name. Say: ${n} is ${pvName(n)}. Students say it with you.`,'Structure name');
   }
@@ -965,6 +961,22 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
   act('structure',d,{q:Q,force:true,extra:frameList(fr,items.slice(0,k+1).map((w,i)=>ln(w,i,i===k)),items.map(w=>ln(w,-1)),{title:1}),notes:op==='build'?`${M-v} ${M-v===1?'counter turns':'counters turn'} yellow. Ask: ${M} is ${v} and what? Students say it.`:`${v} ${v===1?'comes':'come'} off. Ask: ${M} take away ${v} is? Students say it.`,resp:'choral',cap:op==='build'?`Ways to build ${M}: ${v} and ?`:`Ways to break ${M}: take away ${v} is ?`}); /* v119: build asks, then confirms, like break */
   const ex=frameList(fr,items.slice(0,k+1).map((w,i)=>ln(w,i)),items.map(w=>ln(w,-1)),{title:1});
   act('structure',d,{q:Q,force:true,extra:ex,notes:op==='build'?`Yes. ${M} is ${v} and ${M-v}.`:`Yes. ${M} take away ${v} is ${M-v}.`,resp:'choral',cap:op==='build'?`Ways to build ${M}: ${v} and ${M-v}`:`Ways to break ${M}: take away ${v} is ${M-v}`})})};
+  if(n===11&&!G20){ /* v233 (Laurie): Base Ten at the very beginning of Number Structure */
+  const C=.58,FW=2*(2*C)+.5,FH=5*C,u=FH/10,rx=C-u/2,T=(a,b)=>[Tx(.7,4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,5.1,11.93,.7,[NUMR(b,34)])]:[])],A=(pc,t1,t2,notes,cap)=>act('structure',d,{force:true,pc,pcBottom:4.15,extra:T(t1,t2),notes,resp:'echo',cap});
+  /* v233 (Laurie): the bundle is just the ten; the counters morph from the ten frame into a stack, then into the rod */
+  const fr10=cfr(1,j=>({fill:RD,id:'lc'+j}),C),col=pic([...Array(10).keys()].flatMap(j=>token(C-u/2,j*u,u,{fill:RD,id:'lc'+j})),2*C,FH),st=pic(mv(tenRodV(u).p,C-u/2,0),2*C,FH);
+   A(fr10,'We bundle 10 ones.',null,'Show the full ten frame: 10 ones.','Bundle: 10 ones');
+   A(col,'We bundle 10 ones.',null,'The 10 counters move together. Students push their 10 counters together.','Bundle: 10 ones move together');
+   A(st,'10 ones make 1 ten.',null,'The 10 ones are bundled into 1 ten.','Bundle: 1 ten');
+   A(st,'We use a Base Ten system.','We bundle at every ten.','Say: We use a Base Ten system. We bundle at every ten. Students say it with you.','Base Ten: we bundle at every ten');
+   const D=.78,dg=pic([...Array(10).keys()].flatMap(v=>[Rc(v*D,0,D,D,{fill:WH,line:NV,lw:1.6}),Tx(v*D,0,D,D,[[run(String(v),30,true,NV)]])]),10*D,D);
+   A(dg,'Base Ten has 10 digits.','We use them to write every number.','Point to each digit as students say it: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9. Base Ten has 10 digits. We use them to write every number.','Base Ten: 10 digits');
+   /* v233 (Laurie): 11 is 1 more than 10; what the numerals 10 and 11 say */
+   const r1=k1=>{const p=[...mv(tenRodV(u).p,C-u/2,0)],fx=2*C+.5;for(let c=0;c<10;c++)p.push(Rc(fx+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));if(k1)p.push(...token(fx,0,C,{fill:YL,id:'lc10'}));return pic(p,FW,FH)};
+   A(r1(1),'11 is 1 more than 10.',null,'Say: 11 is 1 more than 10. Students say it with you.','11 is 1 more than 10');
+   A(r1(0),'10 says 1 ten 0 unbundled ones.',null,'Point to the ten and the empty ten frame. Say: 10 says 1 ten 0 unbundled ones. Students say it with you.','10: 1 ten 0 unbundled ones');
+   A(r1(1),'11 says 1 ten 1 unbundled one.',null,'Point to the ten, then the 1. Say: 11 says 1 ten 1 unbundled one. Students say it with you.','11: 1 ten 1 unbundled one');
+ }
  if(G1R()||G20){for(const op of ops)REVIEW10(op)} else
  for(const op of ops){
  if(op==='build'){
@@ -1103,10 +1115,10 @@ function rStructReview(d){const n=state.n,G20=T2()&&n===20,m=G20?10:n-1,ops=stat
  /* v135 (Laurie, UFLI Day 2): students do the work. Tell someone near you; each row the number's fact is blank, students say it or show it with counters, then it confirms (random order);
     then the class reads the whole list together. */
  /* v176 (Laurie): Base Ten review, then the structure of the number; each question on its own slide, the answer on the next */
- if(!G20){const Qs=[['What system do we use?','We use a Base Ten system.'],['How many digits does Base Ten have?','Base Ten has 10 digits.'],['When do we bundle?','We bundle at every ten.'],['Tell me the structure of the number '+n+'.',n+' is '+pvName(n)+'.']];
+ if(!G20){const Qs=[/* v233 (Laurie): Base Ten taken out */['Tell me the structure of the number '+n+'.',n+' is '+pvName(n)+'.']];
   const C=.5,u=5*C/10,o=n%10,PV=()=>{const p=n>=20?[...mv(tenRodV(u).p,6.1,2.4),...mv(tenRodV(u).p,6.9,2.4)]:[...mv(tenRodV(u).p,5.75,2.4)];if(n>=20)return p;for(let c=0;c<10;c++)p.push(Rc(6.45+(c%2)*C,2.4+Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));for(let j=0;j<o;j++)p.push(...token(6.45+(j%2)*C,2.4+Math.floor(j/2)*C,C,{fill:YL}));return p};
-  Qs.forEach(([q,a],i)=>{const last=i===3;act('review',d,{q:[NUMR(q,34)],force:true,extra:last?PV():[],notes:`Ask: ${q} Students tell a partner, then say it together.`,resp:'say',cap:`Base Ten review ${i+1}: ${q}`});
-   act('review',d,{q:[NUMR(q,34)],force:true,extra:[...(last?PV():[]),Tx(0,last?5.15:3.2,13.33,1,[NUMR(a,40)])],notes:`${a} Say it together.`,resp:'choral',cap:`Base Ten review ${i+1}: ${a}`})})}
+  Qs.forEach(([q,a],i)=>{const last=i===Qs.length-1;act('review',d,{q:[NUMR(q,34)],force:true,extra:last?PV():[],notes:`Ask: ${q} Students tell a partner, then say it together.`,resp:'say',cap:`Structure review: ${q}`});
+   act('review',d,{q:[NUMR(q,34)],force:true,extra:[...(last?PV():[]),Tx(0,last?5.15:3.2,13.33,1,[NUMR(a,40)])],notes:`${a} Say it together.`,resp:'choral',cap:`Structure review: ${a}`})})}
  const B=v=>v==null?'___':String(v);
  const BF=(w,a,b)=>(G20||n>=15)?[[String(a),1],[' + ',0],[B(b),1],[' = ',0],[String(w),1]]:[[String(w),1],[' is ',0],[String(a),1],[' and ',0],[B(b),1]];
  const KF=(w,t,v)=>(G20||n>=15)?[[String(w),1],[' − ',0],[String(t),1],[' = ',0],[B(v),1]]:[[String(w),1],[' take away ',0],[String(t),1],[' is ',0],[B(v),1]];
@@ -2720,11 +2732,11 @@ function tPlayT_97(d){const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1
 function cfr(F,fn,C=.56){const p=[],gap=.5;for(let f=0;f<F;f++)for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C,y=Math.floor(c/2)*C;p.push(Rc(x,y,C,C,{fill:WH,line:NV,lw:1.4}));let t=fn(f*10+c);/* v133 (Laurie): back to counters (cubes can't show the parts inside the number) */if(t)p.push(...token(x,y,C,t))}return pic(p,F*2*C+(F-1)*gap,5*C)}
 function revTaught(){const G2=T2(),n=state.n;return G2?upto(11,20):[...upto(1,10),...upto(11,n)]}
 function rNumerosity(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,8,n*17+3);
- vals.forEach((v,i)=>act('numerosity',d,{q:["What's the number?"],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null),notes:i===0?`Quick look: show for a moment, students say how many together. You confirm or correct. (${v})`:`How many? (${v})`,resp:'choral',cap:`How many? ${v}`}))}
+ vals.forEach((v,i)=>act('numerosity',d,{q:["What's the number?"],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null,.8) /* v233 (Laurie): bigger frames */,pcBottom:6.35,notes:i===0?`Quick look: show for a moment, students say how many together. You confirm or correct. (${v})`:`How many? (${v})`,resp:'choral',cap:`How many? ${v}`}))}
 function rGroup(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,6,n*19+5);
- vals.forEach((v,i)=>{const a=v>10?10:5;act('group',d,{q:['What are the parts?',"What's the number?"],force:true,pc:cfr(2,j=>j<a?{fill:RD}:j<10&&v<=10&&j<v?{fill:YL}:v>10&&j>=10&&j<v?{fill:YL}:null),notes:`Students say the parts and the whole: ${a} and ${v-a} make ${v}. You confirm or correct.`,resp:'choral',cap:`${a} and ${v-a} make ${v}`})})}
+ vals.forEach((v,i)=>{const a=v>10?10:5;act('group',d,{q:['What are the parts?',"What's the number?"],force:true,pc:cfr(2,j=>j<a?{fill:RD}:j<10&&v<=10&&j<v?{fill:YL}:v>10&&j>=10&&j<v?{fill:YL}:null,.8),pcBottom:6.35,notes:`Students say the parts and the whole: ${a} and ${v-a} make ${v}. You confirm or correct.`,resp:'choral',cap:`${a} and ${v-a} make ${v}`})})}
 function rVisual(d){const n=state.n,items=take(upto(11,19),6,n*23+1); /* v103 (Laurie): The number is 20. This is one part. What is the other part? */
- items.forEach(v=>act('visual',d,{q:['The number is 20.','This is one part. What is the other part?'],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null),notes:`Write the other part large. Hover. Show. Check the boards (${20-v}). Wipe.`,resp:'whiteboard',cap:`20: one part ${v} (${20-v})`}))}
+ items.forEach(v=>act('visual',d,{q:['The number is 20.','This is one part. What is the other part?'],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null,.8),pcBottom:6.35,notes:`Write the other part large. Hover. Show. Check the boards (${20-v}). Wipe.`,resp:'whiteboard',cap:`20: one part ${v} (${20-v})`}))}
 function wbQuick(d,sec){const W=['Write it large.','Hover.','Show.','Wipe.'],bw=2.75,gap=.3,p=[];W.forEach((w,i)=>{const x=i*(bw+gap);p.push(Rc(x,0,bw,1.5,{fill:WH,line:NV,lw:2,r:.18}),Tx(x,.08,bw,.55,[[run(i+1,26,true,GR)]]),Tx(x,.6,bw,.8,[[run(w,24,true,NV)]]))});
  act(sec,d,{q:['Whiteboards'],force:true,pc:pic(p,4*bw+3*gap,1.5),notes:'Write the missing part large. Hover: hold the board upside down. Show: everyone turns their board over on the signal. Look at every board. Wipe.',resp:'whiteboard',cap:'Whiteboards: write it large, hover, show, wipe'})}
 function wbLines(d,sec){const W=['Write it on the next line.','Hold up your board.','Teacher checks.'],bw=3.9,gap=.35,p=[];W.forEach((w,i)=>{const x=i*(bw+gap);p.push(Rc(x,0,bw,1.5,{fill:WH,line:NV,lw:2,r:.18}),Tx(x,.08,bw,.55,[[run(i+1,26,true,GR)]]),Tx(x,.6,bw,.8,[[run(w,24,true,NV)]]))});
