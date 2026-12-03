@@ -1441,7 +1441,7 @@ function bundleStory(d,op,R_){const n=state.n,o=n%10,NB=Math.floor(n/10),c=.6,BK
  const C2=.38,fx=9.4,fy=3.62 /* v257: clear of the box label and the answer lines */,U=5*C2/10,f2=fx+2*C2+.4,FX=[fx,f2];
  /* build ph: 0 loose, 1 boxes shown, 2 ten frames, 3 bundle, 4 tens (items go into the boxes) */
  const picsB=ph=>{const p=[];if(ph>=1)p.push(...boxes());
-  for(let j=0;j<n;j++){if(ph>=4&&j<10*NB){const [x,y]=inBox(j);p.push(item(j,x,y,bc))}else{const q=ph>=4?j-10*NB:j;p.push(item(j,.85+(q%10)*c*.95,3.95+Math.floor(q/10)*c*1.1,c))}}
+  for(let j=0;j<n;j++){if(ph>=4&&j<10*NB){const [x,y]=inBox(j);p.push(item(j,x,y,bc))}else if(ph>=4){const q=j-10*NB,cols=3,xr=BX[0].x-.2;p.push(item(j,xr-((q%cols)+1)*bc*1.05,BX[0].y+.15+Math.floor(q/cols)*bc*1.12,bc))} /* v261 (Laurie): the extra ones move close to the box, not into it */else{const q=j;p.push(item(j,.85+(q%10)*c*.95,3.95+Math.floor(q/10)*c*1.1,c))}}
   if(ph>=2){for(let fi=0;fi<2;fi++){if(fi<NB&&ph>2)continue;if(fi>=NB&&!o)continue;for(let k=0;k<10;k++)p.push(Rc(FX[fi]+(k%2)*C2,fy+Math.floor(k/2)*C2,C2,C2,{fill:WH,line:NV,lw:1.2}))}
    for(let tt=0;tt<NB;tt++){const X=FX[tt],rx=X+C2-U/2;for(let j=0;j<10;j++){if(ph===2)p.push(...token(X+(j%2)*C2,fy+Math.floor(j/2)*C2,C2,{fill:RD,id:'cx'+(tt*10+j)}));}if(ph===3)p.push(...mv(tenRodV(U).p,rx,fy)) /* v255 (Laurie): the ones stay in place and morph straight into the rod (no stack) */
     if(ph>=4)p.push(...mv(tenRodV(U).p,rx,fy))}
