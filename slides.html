@@ -2758,7 +2758,7 @@ function rTransform(d){const n=state.n,k=n-10,C=.62,mode=state.mode;
  /* v130 (Laurie): two phases. In order: the words, students write the expression, the next slide shows it.
     Then random: the expression, students write the numeral, the next slide confirms. */
  const IC=r=>r==='I do'?'echo':'whiteboard';
- const doB=(b,r)=>{const [Q0,a]=BU(b),Q=n===11?[...Q0,[run('Write an expression to match your build.',28,false,NV)]] /* v240 (Laurie): on both slides so the frames stay put */:Q0,e=`${a} + ${b}`;
+ const doB=(b,r)=>{const [Q0,a]=BU(b),Q=n>=11&&n<=19?[...Q0,[run('Write an expression to match your build.',28,false,NV)]] /* v240 (Laurie): on both slides so the frames stay put */:Q0,e=`${a} + ${b}`;
   act('transform',d,{q:Q,force:true,pc:fr(a,0),notes:`${say[r](e)} Start with ${a} counters.`,resp:IC(r),cap:`${r}: use ${a} to build ${n}`});
   act('transform',d,{q:Q,force:true,pc:fr(a,b),s:[a,'+',b],sOpt:{green:false},notes:`${b?`${b} more ${b===1?'counter':'counters'}`:'No more counters'}. ${e}.${r==='I do'?'':' Students check their expression.'}`,resp:IC(r),cap:`${r}: ${e}`})};
  const doT=(t,r)=>{const Q=[[run(n,38,true,NV),run(' take away ',32,false,NV),run(t,38,true,NV),run('.',32,false,NV)]],e=`${n} − ${t}`;
