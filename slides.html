@@ -796,7 +796,7 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
  const T=(a,b)=>[Tx(.7,4.2,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,4.95,11.93,.7,[NUMR(b,34)])]:[])];
  const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:3.9,extra:T(t1,t2),notes,resp:resp||'say',cap});
  /* Review: what we know (the ways to build or break the number before), one slide that builds */
- if(m>=2)for(const op of ops){const items=op==='build'?Array.from({length:Math.floor(m/2)},(_,k)=>[k+1,m-k-1]):pBreakItems(m); /* v191: the facts the connections use */
+ if(m>=2)for(const op of ops){const items=op==='build'?(ANIM5()?Array.from({length:Math.floor(m/2)},(_,k)=>[m-k-1,k+1]):Array.from({length:Math.floor(m/2)},(_,k)=>[k+1,m-k-1])):pBreakItems(m); /* v202 (Laurie): Number 5 - biggest part first */ /* v191: the facts the connections use */
   items.forEach((it,k)=>{const big=ANIM5()&&m<=10,fs=big?36:30; /* v193 (Laurie): larger picture and text; the path lines up with the fact being said */
    const lines=items.slice(0,k+1).map((x,i)=>{const txt=op==='build'?pAdd(x[0],x[1],m):pSub(m,x,m-x);return NUMR(txt,fs).map(r=>i===k?{...r,color:GR}:r)});
    const fr=op==='build'?pParts(top,it[0],it[1],null,ANIM5()?.72:big?.78:.6):pParts(top,m-it,it,it,ANIM5()?.72:big?.78:.6);
@@ -812,7 +812,15 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
  /* I do, we do: the number before beside the new number, split down the middle (4 is 3 and 1 | 5 is 3 and 2) */
  const R_=(txt,cur)=>NUMR(txt,28).map(r=>cur?{...r,color:GR}:r);
  for(const op of ops){
-  if(m>=2){if(op==='build'){const ws=[];for(let a=1;a<=Math.floor(m/2);a++)ws.push(a); /* v191 (Laurie): smaller part first (1 and 3 make 4, so 1 and 4 make 5; 2 and 2, so 2 and 3), so no new fact is another reversed */const h=Math.ceil(ws.length/2),fL=ws.map(a=>R_(pAdd(a,m-a,m))),fR=ws.map(a=>R_(pAdd(a,n-a,n)));
+  if(ANIM5()&&op==='build'){ /* v202 (Laurie): Number 5 - biggest part first all the way through: 3 and 1 make 4, 4 and 1 make 5, use 4 to make 5; 2 and 2, 2 and 3, use 2; 1 and 3, 1 and 4, use 1 */
+   const G=[[3,1,4,'I do'],[2,2,2,'We do'],[1,3,1,'You do']],fL=G.map(g=>R_(pAdd(g[0],g[1],m))),fR=G.map(g=>R_(pAdd(g[2],n-g[2],n)));
+   G.forEach(([a,b,p,Rl],i)=>{const L=G.slice(0,i+1).map((g,j)=>R_(pAdd(g[0],g[1],m),j===i)),Rd=G.slice(0,i).map(g=>R_(pAdd(g[2],n-g[2],n))),lf=pParts(top,a,b,null,C);
+    const sl=(right,fr,notes,cap)=>act('structure',d,{force:true,extra:splitSets(lf,fr,L,right,fL,fR),notes,resp:'say',cap});
+    sl(Rd,pParts(top,p,m-p,null,C),Rl==='I do'?`I do. ${pAdd(a,b,m)}.`:`${Rl}. Say: ${pAdd(a,b,m)}. Ask: What do ${a} and ${b} make? Students answer.`,`${Rl}: ${pAdd(a,b,m)}`);
+    sl([...Rd,R_(`${p} and ___ make ${n}`,1)],pParts(top,p,n-p,null,C),`Add one more counter. Ask: ${p} and what make ${n}?`,`${Rl}: ${p} and ? make ${n}`);
+    sl([...Rd,R_(pAdd(p,n-p,n),1)],pParts(top,p,n-p,null,C),`${pAdd(p,n-p,n)}.`,`${Rl}: ${pAdd(p,n-p,n)}`);
+    A(pPath(top,()=>null,C),`Use ${p} to make ${n}.`,null,`${Rl}. Students build ${pAdd(p,n-p,n)} on their own paths and say it.`,`${Rl}: use ${p} to make ${n}`,'build')})}
+  else if(m>=2){if(op==='build'){const ws=[];for(let a=1;a<=Math.floor(m/2);a++)ws.push(a); /* v191 (Laurie): smaller part first (1 and 3 make 4, so 1 and 4 make 5; 2 and 2, so 2 and 3), so no new fact is another reversed */const h=Math.ceil(ws.length/2),fL=ws.map(a=>R_(pAdd(a,m-a,m))),fR=ws.map(a=>R_(pAdd(a,n-a,n)));
     ws.forEach((a,i)=>{const Rl=i<h?'I do':'We do',L=ws.slice(0,i+1).map((x,j)=>R_(pAdd(x,m-x,m),j===i)),Rd=ws.slice(0,i).map(x=>R_(pAdd(x,n-x,n)));
      const sl=(right,fr,notes,cap)=>act('structure',d,{force:true,extra:splitSets(pParts(top,a,m-a,null,ANIM5()?.72:.6),fr,L,right,fL,fR),notes,resp:'say',cap});
      sl(Rd,pParts(top,a,m-a,null,ANIM5()?.72:.6),Rl==='I do'?`I do. ${pAdd(a,m-a,m)}.`:`We do. Say: ${pAdd(a,m-a,m)}. Ask: What do ${a} and ${m-a} make? Students answer.`,`${Rl}: ${pAdd(a,m-a,m)}`);
@@ -825,7 +833,7 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
      sl([...Rd,R_(`${n} take away ${t} is ___`,1)],`Ask: so ${n} take away ${t} is what?`,`${Rl}: so ${n} take away ${t} is ?`);
      sl([...Rd,R_(pSub(n,t,n-t),1)],`So ${pSub(n,t,n-t)}.`,`${Rl}: so ${pSub(n,t,n-t)}`)})}}
   /* you do: every way to build (greater part first, then the turnarounds) or break the number; students show it with their counters */
-  const items=op==='build'?pBuildItems(n,1):pBreakItems(n,1);
+  const items=op==='build'?(ANIM5()?pBuildItems(n,1).slice().sort((x,y)=>y[0]-x[0]):pBuildItems(n,1)):pBreakItems(n,1); /* v202: Number 5 biggest part first */
   items.forEach((it,i)=>{const R_=m>=2?'You do':i===0?'I do':i===1?'We do':'You do';
    if(op==='build'){const [a,b]=it,fr=pParts(top,a,b,null,C);
     A(pPath(top,()=>null,C),`${a} and ___ make ${n}.`,null,`${R_}. Ask: ${a} and what make ${n}? Students show it with their counters and say it.`,`${R_}: ${a} and ? make ${n}`,'build');
