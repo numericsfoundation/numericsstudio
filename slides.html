@@ -1802,7 +1802,7 @@ function losGen(n,op,k){const r=rng(n*97+(op==='break'?31:7)+k*1009),ri=(lo,hi)=
 /* v167 (Laurie): Number Play picture riddles, taking turns with Last One Standing (Break lessons). Each picture stands for a number;
    line 1 is a double (⭐ + ⭐ is 10), line 2 uses it to build the focus number (⭐ + 🌙 is 13), line 3 asks a new fact (🌙 + 🌙 is ?).
    Two pictures per line, + and − only, "is" until = is taught (15), then =. I do, then we do. */
-function rPicRiddle(d){const n=state.n,G2=T2(),EQ=(G2||n>=15)?'=':'is',HG='CDEFC2',F=G2?n+4:n,hi=G2?29:20;
+function rPicRiddle(d){const n=state.n,G2=T2(),EQ=(G2||n>=15)?'=':'is',HG='CDEFC2',F=G2?n+4:n,G1P=!G2&&n>=11&&n<=19 /* v256 (Laurie): Grade 1 - every amount up to the focus number; the picture amounts show only after the solution */,hi=G2?29:G1P?n:20;
  const PICS=[['⭐','🌙'],['🔺','🟢'],['🔷','🟣'],['🌸','🍀']];
  const mk=k=>{const xs=[];for(let x=Math.max(2,Math.ceil(F/2)-3);x<=Math.min(G2?14:9,F-1);x++)if(2*x<=hi&&F-x>=1&&F-x!==x)xs.push(x);const add=xs.filter(x=>2*(F-x)<=hi),use=add.length?add:xs,x0=use[n%use.length],x=k===0?x0:(use.find(v=>v!==x0)??xs.find(v=>v!==x0)??x0),y=F-x; /* the two riddles never repeat */ /* the last line adds when it can (Build) */ /* parts up to 9 in Grade 1: never 10 and some more */
   const [P,Q]=PICS[(n+k*2)%PICS.length];const fin=2*y<=hi?[Q,'+',Q,2*y]:(x>y?[P,'−',Q,x-y]:[Q,'−',P,y-x]);
@@ -1815,10 +1815,10 @@ function rPicRiddle(d){const n=state.n,G2=T2(),EQ=(G2||n>=15)?'=':'is',HG='CDEFC
   return e};
  [0,1].forEach(k=>{const p=mk(k),R_=k===0?'I do':'We do';
   act('play',d,{force:true,extra:draw(p,1,0,[],null),notes:`${R_}. The same pictures are the same number. What number is each ${p.lines[0][0]}? ${R_==='I do'?'Think aloud.':'Partners work it out.'}`,resp:R_==='I do'?'say':'talk',cap:`${R_}: picture riddle, line 1`});
-  act('play',d,{force:true,extra:draw(p,1,0,[p.solve[0]],null),notes:`${p.solve[0][2]}, so each ${p.solve[0][0]} is ${p.solve[0][1]}.`,resp:'say',cap:`${R_}: ${p.solve[0][0]} is ${p.solve[0][1]}`});
-  act('play',d,{force:true,extra:draw(p,2,1,[p.solve[0]],null),notes:`Use what we know. ${p.lines[1][0]} is ${p.solve[0][1]}. What is ${p.lines[1][2]}?`,resp:R_==='I do'?'say':'talk',cap:`${R_}: picture riddle, line 2`});
-  act('play',d,{force:true,extra:draw(p,2,1,p.solve,null),notes:`${p.solve[1][2]}, so ${p.solve[1][0]} is ${p.solve[1][1]}.`,resp:'say',cap:`${R_}: ${p.solve[1][0]} is ${p.solve[1][1]}`});
-  act('play',d,{force:true,extra:draw(p,3,2,p.solve,null),notes:'What is the answer? Partners work it out, then share.',resp:'talk',cap:`${R_}: the question`});
+  if(!G1P)act('play',d,{force:true,extra:draw(p,1,0,[p.solve[0]],null),notes:`${p.solve[0][2]}, so each ${p.solve[0][0]} is ${p.solve[0][1]}.`,resp:'say',cap:`${R_}: ${p.solve[0][0]} is ${p.solve[0][1]}`});
+  act('play',d,{force:true,extra:draw(p,2,1,G1P?[]:[p.solve[0]],null),notes:`Use what we know. ${p.lines[1][0]} is ${p.solve[0][1]}. What is ${p.lines[1][2]}?`,resp:R_==='I do'?'say':'talk',cap:`${R_}: picture riddle, line 2`});
+  if(!G1P)act('play',d,{force:true,extra:draw(p,2,1,p.solve,null),notes:`${p.solve[1][2]}, so ${p.solve[1][0]} is ${p.solve[1][1]}.`,resp:'say',cap:`${R_}: ${p.solve[1][0]} is ${p.solve[1][1]}`});
+  act('play',d,{force:true,extra:draw(p,3,2,G1P?[]:p.solve,null),notes:'What is the answer? Partners work it out, then share.',resp:'talk',cap:`${R_}: the question`});
   act('play',d,{force:true,extra:draw(p,3,2,p.solve,p.ans),notes:`The answer is ${p.val}.`,resp:'say',cap:`${R_}: the answer is ${p.val}`})})}
 function rPlayLOS(d){const n=state.n,D=T2()?LOS[n]:null,EQ=(T2()||state.n>=15)?'=':'is',HG='CDEFC2',mode=state.mode;
  const sets=PR()?(mode==='both'?[losGenP(n,'build',0),losGenP(n,'break',0)]:[losGenP(n,mode,0),losGenP(n,mode,1)]):D?(mode==='both'?[D.build[0],D.break[0]]:D[mode]):(mode==='both'?[losGen(n,'build',0),losGen(n,'break',0)]:[losGen(n,mode,0),losGen(n,mode,1)]);
