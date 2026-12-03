@@ -1465,8 +1465,8 @@ function bundleStory(d,op,R_){const n=state.n,o=n%10,NB=Math.floor(n/10),c=.6,BK
    A(sent.length,3,[T(`Give ${mo} more from the ${cont}. 10 − ${mo} ${EQ} ${left}`,5.55,30)],`${R_} bundling story: then more`,`${o} and ${mo} make ${t}. ${mo} more slide out of the ${cont}. 10 − ${mo} ${EQ} ${left}.`,'choral')}
   A(sent.length,3,[T(`${n} − ${t} ${EQ} ${left}`,5.55,34),T(`You have ${left} ${one(left)} now.`,6.35,30)],`${R_} bundling story: answer`,'Read the answer sentence together.','choral');
  }else{
-  A(sent.length,2,[T(`Show ${n} in the ten frames.`,5.55,30)],`${R_} bundling story: ten frames`,NB>1?'Two full ten frames.':`A full ten frame and ${o} more.`,'choral');
-  A(sent.length,3,[T(NB>1?'Bundle the full ten frames.':'Bundle the full ten frame.',5.55,30)],`${R_} bundling story: bundle`,NB>1?'The counters in each full ten frame move together.':'The 10 counters in the full ten frame move together.','choral');
+  A(sent.length,2,[] /* v250 (Laurie): no narration - the counters just do it */,`${R_} bundling story: ten frames`,NB>1?'Two full ten frames.':`A full ten frame and ${o} more.`,'choral');
+  A(sent.length,3,[],`${R_} bundling story: bundle`,NB>1?'The counters in each full ten frame move together.':'The 10 counters in the full ten frame move together.','choral');
   A(sent.length,4,[T(`${n} is ${NB} ${NB>1?'tens':'ten'} ${o} ${o===1?'one':'ones'}.`,5.55,34),T(`You can fill ${NB} ${CS(NB)}. ${o} ${one(o)} ${isAre(o)} left.`,6.35,28)],`${R_} bundling story: answer`,`${10*NB} ones make ${NB} ${NB>1?'tens':'ten'}. ${10*NB} ${pl} slide into the ${CS(NB)}. Read the answer sentences together.`,'choral');}
 }
 function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20:CTX[n],EQ=(T2()||state.n>=15)?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='CDEFC2',HY='FFF2C2';
