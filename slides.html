@@ -698,7 +698,7 @@ function tagFor(sec){const n=typeof T2==='function'&&T2()&&state.n<100?`${state.
 const AMT=n=>n<=3?3:n<=5?5:10, upto=(lo,hi)=>Array.from({length:hi-lo+1},(_,i)=>lo+i);
 function cNumerosity(d){const n=state.n,P=lvl()==='P';
  if(P){const pool=upto(1,R9()&&n>=3?n:AMT(n)),vals=take(pool,10,n*13+1);
-  vals.forEach((v,i)=>{const rep=i%3;let pc,what;
+  vals.forEach((v,i)=>{const rep=ANIM5()&&i===8?1:i%3;let pc,what; /* v200 (Laurie): Number 5 - the second 1 is a five path, not cubes again */
    if(v<=5){pc=rep===0?die(v,2.6):rep===1?frameH(5,1.6,j=>j<v?{fill:NV}:null):cubes([[{n:v}]],1.2);what=['dice dots','a five path','cubes'][rep]}
    else{pc=rep===0?frameH(10,1.12,j=>j<v?{fill:NV}:null):rep===1?hcat([die(5,2.3),die(v-5>5?5:v-5,2.3)].concat(v>10?[]:[]),.5):cubes([[{n:v}]],1.0);what=['a ten frame','dice (5 and more)','cubes'][rep]}
    act('numerosity',d,{pc,notes:`Show for about 2 seconds. Students say the number together. Check: ${v} (${what}). Move on quickly.`,resp:'choral',q:['Say the number.'],cap:`Say the number: ${v}`})});
@@ -712,7 +712,8 @@ function cNumerosity(d){const n=state.n,P=lvl()==='P';
 const T1=()=>upto(11,Math.max(15,Math.min(20,state.n))); /* v98: Grade 1 teen lessons use 11 to 15 until the lesson passes 15 */
 function cGroup(d){if(!R9())return cGroup_97.apply(this,arguments);const n=state.n,P=lvl()==='P',q=['What are the parts?','What is the whole?'];
  if(P){const pool=upto(2,n>=2?n:AMT(n)),vals=take(pool,10,n*7+5),r=rng(n*31+2);
-  vals.forEach((v,i)=>{let a=1+Math.floor(r()*(v-1));const b=v-a;
+  const G5=[[1,2],[1,3],[1,4],[2,3],[2,4]]; /* v200 (Laurie): Number 5 Groupitizing is 2, 3, 4, 3, 4 */
+  (ANIM5()?G5.map(x=>x[1]):vals).forEach((v,i)=>{let a=ANIM5()?G5[i][0]:1+Math.floor(r()*(v-1));const b=v-a;
    const useDice=i%2===1&&a<=5&&b<=5;
    const pc=useDice?hcat([die(a,2.3),die(b,2.3)],.6):pAmount(v,j=>j<a?{fill:RD}:j<v?{fill:YL}:null);
    const note=useDice?'One numeral cube for each part.':'Red is one part, yellow is the other.';
@@ -726,7 +727,8 @@ function cGroup(d){if(!R9())return cGroup_97.apply(this,arguments);const n=state
 }
 function cVisual(d){if(!R9())return cVisual_97.apply(this,arguments);const n=state.n,P=lvl()==='P';
  if(P){const pool=upto(2,n>=2?n:AMT(n)),vals=take(pool,10,n*5+11),r=rng(n*19+4);
-  vals.forEach((v,i)=>{const a=1+Math.floor(r()*(v-1)),b=v-a;
+  const V5=[1,2,3,4]; /* v200 (Laurie): Number 5 Visualizing is 4 only, on a four frame: 1 and 3, 2 and 2, 3 and 1, 4 and 0 */
+  (ANIM5()?V5.map(()=>4):vals).forEach((v,i)=>{const a=ANIM5()?V5[i]:1+Math.floor(r()*(v-1)),b=v-a;
    if(i<5){const pc=on=>pAmount(v,j=>j<a?{fill:RD}:on&&j<v?{fill:YL}:null,{trim:v}); /* v91 (Laurie): just a frame for the whole, no darker section */
     act('visual',d,{pc:pc(false),notes:`The frame shows the whole (${v}). Students picture the other part, then show it on their hands.`,resp:'individual',cap:`Whole ${v}, one part ${a}`});
     act('visual',d,{pc:pc(true),s:addS(a,b,v),notes:`Reveal the other part: ${b}. ${a} and ${b} make ${v}.`,resp:'individual',cap:`${a} and ${b} make ${v}`})}
@@ -2962,11 +2964,31 @@ function nbIn(g,back){const m=g.dataset.k.match(NBD);g.style.transformBox='fill-
 const CHROME=b=>b.y<1.1||b.y+b.height>6.5;function ANIM5(){return PR()&&state.n===5} /* v196 (Laurie): these extra animations are for Number 5 only, as a trial */
 function popIn(g,delay,dur){g.style.transformBox='fill-box';g.style.transformOrigin='center';
  g.animate([{opacity:0,transform:'scale(.35)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'none'}],{duration:dur||650,delay:delay||0,easing:'cubic-bezier(.3,.7,.4,1)',fill:'backwards'})}
-function enterAll(svg,old,sec){if(!ANIM5())return 0;let k=0,last=0;const stagger=sec==='numerosity'?0:140;
- svg.querySelectorAll('g[data-k]').forEach(g=>{const key=g.dataset.k;if(NBD.test(key)||NBG.test(key))return;const o=old&&old[key];
-  let bb;try{bb=g.getBBox()}catch(e){return}if(CHROME(bb))return;
+function enterAll(svg,old,sec){if(!ANIM5())return 0;
+ /* v200 (Laurie): frames hold still; dots and counters fly in; a die rolls in whole (outline and dots together); a cube rolls in whole */
+ const items=[];svg.querySelectorAll('g[data-k]').forEach(g=>{const key=g.dataset.k;if(NBD.test(key)||NBG.test(key))return;const o=old&&old[key];
+  let bb;try{bb=g.getBBox()}catch(e){return}if(CHROME(bb))return;const el=g.firstElementChild;if(!el)return;
   if(g.querySelector('text')){if((!o||o.txt!==g.textContent)&&g.querySelector('[fill="#355E3B"]'))popIn(g,500,750);return}
-  if(o)return;const d=Math.min(k*stagger,1600);popIn(g,d);last=Math.max(last,d+650);k++});return last}
+  if(o)return;items.push({g,bb,tag:el.tagName,rx:+(el.getAttribute('rx')||0)})});
+ const inside=(p,q,pad=0)=>p.bb.x>=q.bb.x-pad&&p.bb.y>=q.bb.y-pad&&p.bb.x+p.bb.width<=q.bb.x+q.bb.width+pad&&p.bb.y+p.bb.height<=q.bb.y+q.bb.height+pad;
+ const used=new Set(),groups=[];
+ items.forEach(r=>{if(r.tag!=='rect'||used.has(r))return;
+  if(r.rx>0&&r.bb.width>.8){const m=[r,...items.filter(e=>e!==r&&!used.has(e)&&inside(e,r))];m.forEach(e=>used.add(e));groups.push({kind:'die',m});return}
+  const inner=items.find(e=>e!==r&&e.tag==='rect'&&!used.has(e)&&inside(e,r)&&e.bb.width<r.bb.width*.8);
+  const knob=items.find(e=>e!==r&&e.tag==='rect'&&!used.has(e)&&Math.abs(e.bb.y+e.bb.height-r.bb.y)<.12&&e.bb.x>=r.bb.x&&e.bb.x+e.bb.width<=r.bb.x+r.bb.width&&e.bb.height<r.bb.height*.4);
+  if(inner&&knob){const m=[r,inner,knob,...items.filter(e=>e!==r&&e!==inner&&e!==knob&&!used.has(e)&&e.tag!=='rect'&&inside(e,r))];m.forEach(e=>used.add(e));groups.push({kind:'cube',m})}});
+ items.forEach(e=>{if(used.has(e))return;if(e.tag==='rect'){used.add(e);return} /* frames hold still */
+  groups.push({kind:/ellipse|circle/.test(e.tag)?'dot':'pic',m:[e]})});
+ const box=gr=>{const xs=gr.m.map(e=>e.bb);const x0=Math.min(...xs.map(b=>b.x)),y0=Math.min(...xs.map(b=>b.y)),x1=Math.max(...xs.map(b=>b.x+b.width)),y1=Math.max(...xs.map(b=>b.y+b.height));return {x0,y0,cx:(x0+x1)/2,cy:(y0+y1)/2}};
+ groups.forEach(gr=>gr.b=box(gr));groups.sort((p,q)=>p.b.x0-q.b.x0||p.b.y0-q.b.y0);
+ const ease='cubic-bezier(.25,.8,.3,1)';let k=0,last=0;const stagger=sec==='numerosity'?0:160;
+ groups.forEach(gr=>{const d=Math.min(k*stagger,1800),{cx,cy}=gr.b;let frames,dur;
+  if(gr.kind==='die'){dur=1100;frames=[{opacity:0,transform:'translateX(-3px) rotate(-300deg) scale(.6)'},{opacity:1,transform:'translateX(.2px) rotate(15deg) scale(1.03)',offset:.8},{opacity:1,transform:'none'}]}
+  else if(gr.kind==='cube'){dur=1100;frames=[{opacity:0,transform:'translateX(-2.6px) rotate(-360deg)'},{opacity:1,transform:'translateX(.12px) rotate(8deg)',offset:.8},{opacity:1,transform:'none'}]}
+  else if(gr.kind==='dot'){dur=800;frames=[{opacity:0,transform:'translate(-1.2px,-2.2px) scale(.5)'},{opacity:1,transform:'translate(0,.06px) scale(1.06)',offset:.8},{opacity:1,transform:'none'}]}
+  else{dur=650;frames=[{opacity:0,transform:'scale(.35)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'none'}]}
+  gr.m.forEach(e=>{e.g.style.transformBox='view-box';e.g.style.transformOrigin=`${cx}px ${cy}px`;e.g.animate(frames,{duration:dur,delay:d,easing:ease,fill:'backwards'})});
+  last=Math.max(last,d+dur);k++});return last}
 function morphInto(box,html,doMorph,ms,fwd,sec){const MORPH_MS=ms||(ANIM5()?1500:MORPH_MS0);const oldSvg=box.querySelector('svg');
  if(!doMorph||!oldSvg){box.innerHTML=html;if(fwd){const sv=box.querySelector('svg');if(sv){sv.querySelectorAll('g[data-k]').forEach(nbIn);return enterAll(sv,null,sec)}}return 0} /* v88: morph is part of the teaching, so it plays even when the computer asks for less motion */
  const old={};oldSvg.querySelectorAll('g[data-k]').forEach(g=>{try{old[g.dataset.k]={g,bb:g.getBBox(),txt:g.textContent,fill:g.firstElementChild&&g.firstElementChild.getAttribute('fill')}}catch(e){}});
