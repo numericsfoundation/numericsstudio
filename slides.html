@@ -3062,22 +3062,25 @@ function morphInto(box,html,doMorph,ms,fwd,sec){const MORPH_MS=ms||(ANIM5()?1500
  if(!doMorph||!oldSvg){box.innerHTML=html;if(fwd){const sv=box.querySelector('svg');if(sv){sv.querySelectorAll('g[data-k]').forEach(nbIn);return enterAll(sv,null,sec)}}return 0} /* v88: morph is part of the teaching, so it plays even when the computer asks for less motion */
  const old={};oldSvg.querySelectorAll('g[data-k]').forEach(g=>{try{old[g.dataset.k]={g,bb:g.getBBox(),txt:g.textContent,fill:g.firstElementChild&&g.firstElementChild.getAttribute('fill')}}catch(e){}});
  box.innerHTML=html;const svg=box.querySelector('svg');if(!svg)return;
- const ease='cubic-bezier(.4,0,.2,1)',seen=new Set(),S5=ANIM5()&&(sec==='structure'||sec==='transform'),CX=ANIM5()&&sec==='context';
+ const ease='cubic-bezier(.4,0,.2,1)',seen=new Set(),S5=ANIM5()&&(sec==='structure'||sec==='transform'),CX=ANIM5()&&sec==='context';const cxNew=[];let cxMoved=false; /* v264 (Laurie): Number 5 context - new words show only after the counters have moved */
  const maths=k=>k&&k.startsWith('!!id_')&&!/^!!id_(sym|xp[ct]|dp[ct])|_g(rect|text|ell|line)/.test(k); /* v91: sentences, boxes, path squares and things that stay put never animate */ /* v89 (Laurie): only the maths moves (counters, cubes, rods, parts); titles and text change plainly */
- svg.querySelectorAll('g[data-k]').forEach(g=>{if(!maths(g.dataset.k))return;const o=old[g.dataset.k];
+ svg.querySelectorAll('g[data-k]').forEach(g=>{if(!maths(g.dataset.k)){if(CX){const o0=old[g.dataset.k];if(!o0||o0.txt!==g.textContent||o0.fill!==(g.firstElementChild&&g.firstElementChild.getAttribute('fill')))cxNew.push(g)}return}const o=old[g.dataset.k];
   if(!o&&S5&&/F$/.test(g.dataset.k)){const el0=g.firstElementChild,nf0=el0&&el0.getAttribute('fill');if(el0&&nf0){g.style.transformBox='fill-box';g.style.transformOrigin='center';g.animate([{transform:'scaleX(1)'},{transform:'scaleX(1)',offset:.35},{transform:'scaleX(0)',offset:.65},{transform:'scaleX(1)'}],{duration:1100,easing:'ease-in-out'});el0.animate([{fill:'#'+RD},{fill:'#'+RD,offset:.65},{fill:nf0,offset:.65},{fill:nf0}],{duration:1100})}return}
-  if(!o){if(nbIn(g,(g.dataset.k.match(/^!!id_(nb\d+)/)||[])[1]&&Object.keys(old).some(k=>k.startsWith('!!id_'+g.dataset.k.match(/^!!id_(nb\d+)/)[1]+'d'))))return;if(!ANIM5())g.animate([{opacity:0},{opacity:1}],{duration:MORPH_MS,easing:ease});return}
+  if(!o){if(nbIn(g,(g.dataset.k.match(/^!!id_(nb\d+)/)||[])[1]&&Object.keys(old).some(k=>k.startsWith('!!id_'+g.dataset.k.match(/^!!id_(nb\d+)/)[1]+'d'))))return;if(!ANIM5())g.animate([{opacity:0},{opacity:1}],{duration:MORPH_MS,easing:ease});else if(CX)cxNew.push(g);return}
   seen.add(g.dataset.k);
+  if(CX&&o.txt!==g.textContent){cxNew.push(g);return}
   if(o.txt!==g.textContent&&!S5&&!CX){const ghost=o.g.cloneNode(true);svg.appendChild(ghost);ghost.animate([{opacity:1},{opacity:0}],{duration:MORPH_MS*.6,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove();g.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:MORPH_MS,easing:ease});return}
   let nb;try{nb=g.getBBox()}catch(e){return}
   const sx=nb.width?o.bb.width/nb.width:1,sy=nb.height?o.bb.height/nb.height:1;
   const moved=Math.abs(o.bb.x-nb.x)>.001||Math.abs(o.bb.y-nb.y)>.001||Math.abs(sx-1)>.001||Math.abs(sy-1)>.001,FLP=S5||(R9()&&!T2()&&state.n>=11&&state.n<=19&&!moved); /* v246 (Laurie): Grade 1 counters flip, not fade */
+  if(CX&&moved)cxMoved=true;
   if(!S5&&moved)
    {const dx=Math.abs(o.bb.x-nb.x),lift=Math.min(.7,dx*.35),mx=(o.bb.x+nb.x)/2,my=(o.bb.y+nb.y)/2-lift,ms_=(sx+1)/2,ms2=(sy+1)/2; /* v195: moving counters jump */
    g.animate(dx>.25&&ANIM5()&&!CX?[{transform:`translate(${o.bb.x}px,${o.bb.y}px) scale(${sx},${sy}) translate(${-nb.x}px,${-nb.y}px)`},{transform:`translate(${mx}px,${my}px) scale(${ms_},${ms2}) translate(${-nb.x}px,${-nb.y}px)`},{transform:'none'}]:[{transform:`translate(${o.bb.x}px,${o.bb.y}px) scale(${sx},${sy}) translate(${-nb.x}px,${-nb.y}px)`},{transform:'none'}],{duration:MORPH_MS,easing:ease});}
   const el=g.firstElementChild,nf=el&&el.getAttribute('fill');const CTRC=c=>/^#?(C2483D|EBC34A)$/i.test(String(c).replace('#','#')); /* v254 (Laurie): only counters flip (red/yellow); highlights fade */
   if(el&&o.fill&&nf&&o.fill!==nf&&o.fill!=='none'&&nf!=='none')((FLP&&(S5||CTRC(o.fill)&&CTRC(nf)))?(()=>{g.style.transformBox='fill-box';g.style.transformOrigin='center';g.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)',offset:.5},{transform:'scaleX(1)'}],{duration:700,easing:'ease-in-out'});el.animate([{fill:o.fill},{fill:o.fill,offset:.5},{fill:nf,offset:.5},{fill:nf}],{duration:700})})():el.animate([{fill:o.fill},{fill:nf}],{duration:MORPH_MS,easing:ease}))});
  const ent=enterAll(svg,old,sec);
+ if(cxMoved)cxNew.filter(g=>{try{const b=g.getBBox();return b.y>4.3&&b.y<6.9&&!g.querySelector('image')}catch(e){return false}}).forEach(g=>g.animate([{opacity:0},{opacity:1}],{duration:400,delay:MORPH_MS,easing:ease,fill:'backwards'}));
  for(const k in old){if(seen.has(k)||!maths(k)||S5||CX||(ANIM5()&&sec==='review'))continue; /* v262 (Laurie): Number 5 review - old counters do not linger on the next slide */const ghost=old[k].g.cloneNode(true);svg.appendChild(ghost);const lift=NBD.test(k);if(lift){ghost.style.transformBox='fill-box'}ghost.animate(lift?[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-.7px)'}]:[{opacity:1},{opacity:0}],{duration:lift?900:MORPH_MS*.6,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}
  return ent
 }
