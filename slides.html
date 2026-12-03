@@ -3029,7 +3029,7 @@ function enterAll(svg,old,sec){if(!ANIM5()||!sec /* v277 (Laurie): no animation 
   const it=[];svg.querySelectorAll('g[data-k]').forEach(g=>{if(old&&old[g.dataset.k])return;let bb;try{bb=g.getBBox()}catch(e){return}if(CHROME(bb))return;const el=g.firstElementChild;if(!el)return;it.push({g,bb,tag:el.tagName,rx:+(el.getAttribute('rx')||0),fo:el.getAttribute('fill-opacity')})});
   const ins=(p,q,pad=.02)=>p.bb.x>=q.bb.x-pad&&p.bb.y>=q.bb.y-pad&&p.bb.x+p.bb.width<=q.bb.x+q.bb.width+pad&&p.bb.y+p.bb.height<=q.bb.y+q.bb.height+pad;
   const groups=[];
-  it.filter(e=>e.tag==='rect'&&e.rx>0&&e.bb.width<1.6&&Math.abs(e.bb.width-e.bb.height)<.2).forEach(r=>groups.push({kind:'card',m:[r,...it.filter(e=>e!==r&&e.tag==='text'&&ins(e,r))]}));
+  it.filter(e=>e.tag==='rect'&&e.rx>0&&e.bb.width>2&&e.bb.height>1.8&&!e.fo).forEach(r=>groups.push({kind:'card',m:[r,...it.filter(e=>e!==r&&(e.tag==='text'||e.tag==='ellipse'||e.tag==='rect'||e.tag==='line'||e.tag==='g')&&ins(e,r))]})); /* v278: the big numeral cards roll in (with everything on them); the small matching cards stay still */
   const xs=it.filter(e=>e.tag==='line'||(e.tag==='rect'&&e.fo));if(xs.length)groups.push({kind:'x',m:xs});
   let k=0,last=0;groups.forEach(gr=>{const bs=gr.m.map(e=>e.bb),x0=Math.min(...bs.map(b=>b.x)),y0=Math.min(...bs.map(b=>b.y)),x1=Math.max(...bs.map(b=>b.x+b.width)),y1=Math.max(...bs.map(b=>b.y+b.height)),cx=(x0+x1)/2,cy=(y0+y1)/2,L=(k+(typeof index==='number'?index:0))%2===0?-1:1,d=k*200;
    const fr=gr.kind==='card'?[{opacity:0,transform:`translateX(${3*L}px) rotate(${300*-L}deg) scale(.6)`},{opacity:1,transform:`translateX(${-.15*L}px) rotate(${12*L}deg) scale(1.03)`,offset:.8},{opacity:1,transform:'none'}]:[{opacity:0,transform:`translateX(${3*L}px) rotate(${360*-L}deg) scale(.5)`},{opacity:1,transform:`rotate(${10*L}deg) scale(1.05)`,offset:.8},{opacity:1,transform:'none'}];
@@ -3100,7 +3100,7 @@ function morphInto(box,html,doMorph,ms,fwd,sec){const MORPH_MS=ms||(ANIM5()?1500
 let lastShown=-1;
 function show(){const s=slides[index];
  if(!s){$('slide').innerHTML='<div class="empty" style="inset:0">No slides yet.</div>';$('position').textContent='';$('count').textContent='';$('prev').disabled=$('next').disabled=$('export').disabled=true;$('guidance').textContent='';$('resp').innerHTML='';return}
- $('export').disabled=false;const fwd=index===lastShown+1,doMorph=fwd&&morphsInto(index);lastShown=index;{const ent=morphInto($('slide'),slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.sec);writeDigits($('slide'),s,fwd)}bindLinks($('slide'),show);
+ $('export').disabled=false;const fwd=index===lastShown+1,doMorph=fwd&&morphsInto(index);lastShown=index;{const ent=morphInto($('slide'),slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.kind==='act'?s.sec:undefined) /* v278 (Laurie): only teaching slides animate */;writeDigits($('slide'),s,fwd)}bindLinks($('slide'),show);
  $('position').textContent=`Slide ${index+1} of ${slides.length}`;$('count').textContent=`${slides.length} slides`;
  $('prev').disabled=index===0;$('next').disabled=index===slides.length-1;
  $('guidance').textContent=s.notes||'';
@@ -3147,7 +3147,7 @@ function bindLinks(box,after){box.querySelectorAll('[data-link]').forEach(el=>el
  const j=slides.findIndex(x=>x.kind==='section'&&x.sec===el.dataset.link);if(j>=0){index=j;after()}}))}
 let lastPresented=-1;
 function showPresent(){const s=slides[index];if(!s)return;let box=$('pslide').querySelector('.slide');if(!box){$('pslide').innerHTML='<div class="slide"></div>';box=$('pslide').querySelector('.slide')}
- const fwd=index===lastPresented+1,doMorph=fwd&&morphsInto(index);lastPresented=index;{const ent=morphInto(box,slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.sec);writeDigits(box,s,fwd)}bindLinks(box,showPresent);$('ppos').textContent=`${index+1} / ${slides.length}`;
+ const fwd=index===lastPresented+1,doMorph=fwd&&morphsInto(index);lastPresented=index;{const ent=morphInto(box,slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.kind==='act'?s.sec:undefined) /* v278 (Laurie): only teaching slides animate */;writeDigits(box,s,fwd)}bindLinks(box,showPresent);$('ppos').textContent=`${index+1} / ${slides.length}`;
  $('pnotes').textContent=(s.notes||'')+(s.kind==='act'?`  ·  ${RESP[s.resp]}`:'');
  const p=$('present');p.style.setProperty('--pbar',(p.querySelector('.pbar').offsetHeight+(p.classList.contains('notes')?p.querySelector('.pnotes').offsetHeight:0))+'px')}
 function openPresent(){if(!slides.length)return;lastPresented=-1;$('pslide').innerHTML='';const p=$('present');p.classList.add('on');p.setAttribute('tabindex','-1');try{document.activeElement&&document.activeElement.blur();p.focus({preventScroll:true})}catch(e){}p.setAttribute('aria-hidden','false');p.classList.remove('black');showPresent();if(p.requestFullscreen)p.requestFullscreen().catch(()=>{})}
