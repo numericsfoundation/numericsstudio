@@ -948,7 +948,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
    A(stack(true),`We write ${n}.`,`The numeral ${n} tells us ${pvName(n)}.`,`Numeral. Show ${n}. The numeral ${n} tells us ${pvName(n)}.`,'Numeral');
    A(stack(true),`${n} is ${pvName(n)}.`,null,`Structure name. Say: ${n} is ${pvName(n)}. Students say it with you.`,'Structure name');
   }
-  A(G20?lc('frames'):stack(true),sym?`10 + ${k} = ${n}`:`10 and ${k} more is ${n}.`,null,`10 and ${k} more is ${n}. Students say it with you.`,`10 and ${k} more is ${n}`); /* v113 (Laurie): parts first after filling the frame, then the formation line */
+  if(n!==11) /* v237 (Laurie): taken out of 11 */A(G20?lc('frames'):stack(true),sym?`10 + ${k} = ${n}`:`10 and ${k} more is ${n}.`,null,`10 and ${k} more is ${n}. Students say it with you.`,`10 and ${k} more is ${n}`); /* v113 (Laurie): parts first after filling the frame, then the formation line */
   A(G20?lc('frames'):stack(true),G20?`${n} is ${pvName(n)}.`:sym?`${n} = 10 + ${k}`:`${n} is 10 and ${k}.`,null,`${n} is 10 and ${k}. ${n} is ${pvName(n)}. Students say it with you.`,`${n} is 10 and ${k}`)
   /* v114 (Laurie): formation is an action: students move counters to show the number on their ten frame boards, then write it */
   A(cfr(2,()=>null,C),`Show ${n} with your counters.`,G20?`Write 10 + ${k} = ${n} under it.`:`Write ${n} and ${pvName(n)} under it.`,`Students fill one ten frame with red counters and put ${k} more in the next frame${k>1?' with yellow counters':' with a yellow counter'}. They write ${G20?`10 + ${k} = ${n}`:`${n} and ${pvName(n)}`} under it. You check the boards.`,`Formation: show ${n}`,'whiteboard')};
