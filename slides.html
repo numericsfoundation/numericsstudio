@@ -2769,7 +2769,7 @@ const REV_G1={transform:rTransform};
    a fixed gap between them, the top of the picture lines up with the first line, a fixed space under the title (more than between lines),
    the group centred up and down in the space left. The group is sized for the finished list so nothing moves as lines are added. */
 /* v121 (Laurie): numerals bold and a little larger, words regular, so the digits stand out */
-const NUMR=(str,size)=>String(str).split(/(\d+)/).filter(x=>x!=='').map((x,i,arr)=>/^\d+$/.test(x)?run(x,Math.round(size*1.15),true,NV):run(ANIM5()?x.replace(/^ /,i>0&&/^\d+$/.test(arr[i-1])?'\u2002':' ').replace(/ $/,i<arr.length-1&&/^\d+$/.test(arr[i+1])?'\u2002':' '):x,size,false,NV)); /* v223 (Laurie): Number 5 - more space between a number and the words beside it */
+const NUMR=(str,size)=>String(str).split(/(\d+)/).filter(x=>x!=='').map((x,i,arr)=>/^\d+$/.test(x)?run(x,Math.round(size*1.15),true,NV):run(ANIM5()?x.replace(/^ /,i>0&&/^\d+$/.test(arr[i-1])?'\u2002\u2009':' ').replace(/ $/,i<arr.length-1&&/^\d+$/.test(arr[i+1])?'\u2002\u2009':' '):x,size,false,NV)); /* v223 (Laurie): Number 5 - more space between a number and the words beside it */
 /* v122 (Laurie): SPLIT SLIDE. A line down the middle. Left: the known number (10) in blue. Right: the new number (11) in red.
    Each side has its two ten frames on top and its list under them; the lists are sized for the finished list so nothing moves. */
 const BLU='3A7CC1';
