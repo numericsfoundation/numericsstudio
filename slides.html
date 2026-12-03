@@ -1232,11 +1232,10 @@ function pBA(d){if(!ANIM5())return pBA_old(d); /* v226 (Laurie): Number 5 keeps 
   act('neighbours',d,{q:Q(`This is ${m}.`),force:true,extra:path(m),notes:`${R_}. The dots fill the path from 1. Say: This is ${m}.`,resp:'say',cap:`${R_}: this is ${m}`});
   act('neighbours',d,{q:Q(`What comes before ${m}?`),force:true,extra:path(m,{less:1}),notes:`Take 1 off. Ask: What comes before ${m}? Students take 1 off their paths.`,resp:'say',cap:`${R_}: before ${m}?`});
   /* v230 (Laurie): one at a time, and the sentence on its own slide, not with the path */
-  act('neighbours',d,{q:Q(`What comes before ${m}?`),force:true,extra:path(m,{less:1,rLess:1}),notes:`Students find it on their paths.`,resp:'choral',cap:`${R_}: before ${m} on the path`});
-  act('neighbours',d,{q:Q(`What comes before ${m}?`),force:true,extra:[Tx(0,3.1,13.33,1.4,[NUMR(`${m-1} comes before ${m}.`,54).map(r=>r.s.trim()===String(m-1)?{...r,c:RD}:r)])],notes:`Students answer: ${m-1} comes before ${m}.`,resp:'choral',cap:`${R_}: ${m-1} comes before ${m}`});
+  /* v262 (Laurie): the sentence is on the path slide, under the path */
+  act('neighbours',d,{q:Q(`What comes before ${m}?`),force:true,extra:[...path(m,{less:1,rLess:1}),Tx(0,4.9,13.33,1,[NUMR(`${m-1} comes before ${m}.`,44).map(r=>r.s.trim()===String(m-1)?{...r,c:RD}:r)])],notes:`Students answer: ${m-1} comes before ${m}.`,resp:'choral',cap:`${R_}: ${m-1} comes before ${m}`});
   act('neighbours',d,{q:Q(`What comes after ${m}?`),force:true,extra:path(m,{more:1}),notes:`Put 1 on. Ask: What comes after ${m}? Students put 1 on their paths.`,resp:'say',cap:`${R_}: after ${m}?`});
-  act('neighbours',d,{q:Q(`What comes after ${m}?`),force:true,extra:path(m,{more:1,rMore:1}),notes:`Students find it on their paths.`,resp:'choral',cap:`${R_}: after ${m} on the path`});
-  act('neighbours',d,{q:Q(`What comes after ${m}?`),force:true,extra:[Tx(0,3.1,13.33,1.4,[NUMR(`${m+1} comes after ${m}.`,54).map(r=>r.s.trim()===String(m+1)?{...r,c:GR}:r)])],notes:`Students answer: ${m+1} comes after ${m}.`,resp:'choral',cap:`${R_}: ${m+1} comes after ${m}`});
+  act('neighbours',d,{q:Q(`What comes after ${m}?`),force:true,extra:[...path(m,{more:1,rMore:1}),Tx(0,4.9,13.33,1,[NUMR(`${m+1} comes after ${m}.`,44).map(r=>r.s.trim()===String(m+1)?{...r,c:GR}:r)])],notes:`Students answer: ${m+1} comes after ${m}.`,resp:'choral',cap:`${R_}: ${m+1} comes after ${m}`});
  });
  /* missing neighbours: one number is missing, students say it */
  const C2=1.6,box=(vals,y,hl,gap=0,fills)=>{const st=C2+gap,x1=(13.33-vals.length*st+gap)/2;return vals.flatMap((v,k)=>[Rc(x1+k*st,y,C2,C2,{fill:fills&&fills[k]?fills[k]:WH,line:NV,lw:2}),Tx(x1+k*st,y,C2,C2,[[run(v==null?'':String(v),60,true,hl&&hl[k]?hl[k]:NV)]])])};
@@ -3079,7 +3078,7 @@ function morphInto(box,html,doMorph,ms,fwd,sec){const MORPH_MS=ms||(ANIM5()?1500
   const el=g.firstElementChild,nf=el&&el.getAttribute('fill');const CTRC=c=>/^#?(C2483D|EBC34A)$/i.test(String(c).replace('#','#')); /* v254 (Laurie): only counters flip (red/yellow); highlights fade */
   if(el&&o.fill&&nf&&o.fill!==nf&&o.fill!=='none'&&nf!=='none')((FLP&&(S5||CTRC(o.fill)&&CTRC(nf)))?(()=>{g.style.transformBox='fill-box';g.style.transformOrigin='center';g.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)',offset:.5},{transform:'scaleX(1)'}],{duration:700,easing:'ease-in-out'});el.animate([{fill:o.fill},{fill:o.fill,offset:.5},{fill:nf,offset:.5},{fill:nf}],{duration:700})})():el.animate([{fill:o.fill},{fill:nf}],{duration:MORPH_MS,easing:ease}))});
  const ent=enterAll(svg,old,sec);
- for(const k in old){if(seen.has(k)||!maths(k)||S5||CX)continue;const ghost=old[k].g.cloneNode(true);svg.appendChild(ghost);const lift=NBD.test(k);if(lift){ghost.style.transformBox='fill-box'}ghost.animate(lift?[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-.7px)'}]:[{opacity:1},{opacity:0}],{duration:lift?900:MORPH_MS*.6,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}
+ for(const k in old){if(seen.has(k)||!maths(k)||S5||CX||(ANIM5()&&sec==='review'))continue; /* v262 (Laurie): Number 5 review - old counters do not linger on the next slide */const ghost=old[k].g.cloneNode(true);svg.appendChild(ghost);const lift=NBD.test(k);if(lift){ghost.style.transformBox='fill-box'}ghost.animate(lift?[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-.7px)'}]:[{opacity:1},{opacity:0}],{duration:lift?900:MORPH_MS*.6,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}
  return ent
 }
 let lastShown=-1;
