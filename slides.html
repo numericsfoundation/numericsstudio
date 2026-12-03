@@ -1204,8 +1204,8 @@ function pBA(d){if(!ANIM5())return pBA_old(d); /* v226 (Laurie): Number 5 keeps 
  Q=t=>[NUMR(t,32)],sx=v=>x0+(v-1)*C,ny=y0+C+.12,nh=.62;
  const path=(m,o={})=>{const p=[];for(let v=1;v<=S;v++){const x=sx(v);p.push(Rc(x,y0,C,C,{fill:WH,line:NV,lw:1.6}),Tx(x,ny,C,nh,[[run(String(v),26,false,NV)]]))}
   const dots=o.less?m-1:m;for(let v=1;v<=dots;v++){const x=sx(v);p.push(El(x+.15,y0+.15,C-.3,C-.3,{fill:NV,line:NV,lw:1,id:`nb${m}d${v}`}))}
-  if(o.less)p.push(El(sx(m)+.15,y0+.15,C-.3,C-.3,{fill:null,line:RD,lw:2.4,dash:true}));
-  if(o.more)p.push(El(sx(m+1)+.15,y0+.15,C-.3,C-.3,{fill:GR,line:GR,lw:1,id:`nb${m}g`}));
+  /* v230 (Laurie): no dotted circle; the dot put on stays navy */
+  if(o.more)p.push(El(sx(m+1)+.15,y0+.15,C-.3,C-.3,{fill:NV,line:NV,lw:1,id:`nb${m}g`}));
   const ring=(v,col)=>{const cx=v>=1?sx(v)+C/2:x0-.45;p.push(El(cx-.34,ny+nh/2-.34,.68,.68,{fill:null,line:col,lw:4}));if(v<1)p.push(Tx(cx-.4,ny,.8,nh,[[run('0',26,false,NV)]]))};
   ring(m,YL);if(o.rLess)ring(m-1,RD);if(o.rMore)ring(m+1,GR);return p};
  const say=(m,k,y)=>{const v=k==='less'?m-1:m+1,col=k==='less'?RD:GR;return [Tx(0,y,13.33,.8,[NUMR(`${v} comes ${k==='less'?'before':'after'} ${m}.`,34).map(r=>r.s.trim()===String(v)?{...r,c:col}:r)])]};
@@ -1213,9 +1213,12 @@ function pBA(d){if(!ANIM5())return pBA_old(d); /* v226 (Laurie): Number 5 keeps 
  others.forEach((m,i)=>{const R_=['I do','We do','You do'][i];
   act('neighbours',d,{q:Q(`This is ${m}.`),force:true,extra:path(m),notes:`${R_}. The dots fill the path from 1. Say: This is ${m}.`,resp:'say',cap:`${R_}: this is ${m}`});
   act('neighbours',d,{q:Q(`What comes before ${m}?`),force:true,extra:path(m,{less:1}),notes:`Take 1 off. Ask: What comes before ${m}? Students take 1 off their paths.`,resp:'say',cap:`${R_}: before ${m}?`});
-  act('neighbours',d,{q:Q(`What comes before ${m}?`),force:true,extra:[...path(m,{less:1,rLess:1}),...say(m,'less',4.95)],notes:`Students answer: ${m-1} comes before ${m}.`,resp:'choral',cap:`${R_}: ${m-1} comes before ${m}`});
-  act('neighbours',d,{q:Q(`What comes after ${m}?`),force:true,extra:[...path(m,{more:1,rLess:1}),...say(m,'less',4.95)],notes:`Put 1 on. Ask: What comes after ${m}? Students put 1 on their paths.`,resp:'say',cap:`${R_}: after ${m}?`});
-  act('neighbours',d,{q:Q(`What comes after ${m}?`),force:true,extra:[...path(m,{more:1,rLess:1,rMore:1}),...say(m,'less',4.95),...say(m,'more',5.7)],notes:`Students answer: ${m+1} comes after ${m}.`,resp:'choral',cap:`${R_}: ${m+1} comes after ${m}`});
+  /* v230 (Laurie): one at a time, and the sentence on its own slide, not with the path */
+  act('neighbours',d,{q:Q(`What comes before ${m}?`),force:true,extra:path(m,{less:1,rLess:1}),notes:`Students find it on their paths.`,resp:'choral',cap:`${R_}: before ${m} on the path`});
+  act('neighbours',d,{q:Q(`What comes before ${m}?`),force:true,extra:[Tx(0,3.1,13.33,1.4,[NUMR(`${m-1} comes before ${m}.`,54).map(r=>r.s.trim()===String(m-1)?{...r,c:RD}:r)])],notes:`Students answer: ${m-1} comes before ${m}.`,resp:'choral',cap:`${R_}: ${m-1} comes before ${m}`});
+  act('neighbours',d,{q:Q(`What comes after ${m}?`),force:true,extra:path(m,{more:1}),notes:`Put 1 on. Ask: What comes after ${m}? Students put 1 on their paths.`,resp:'say',cap:`${R_}: after ${m}?`});
+  act('neighbours',d,{q:Q(`What comes after ${m}?`),force:true,extra:path(m,{more:1,rMore:1}),notes:`Students find it on their paths.`,resp:'choral',cap:`${R_}: after ${m} on the path`});
+  act('neighbours',d,{q:Q(`What comes after ${m}?`),force:true,extra:[Tx(0,3.1,13.33,1.4,[NUMR(`${m+1} comes after ${m}.`,54).map(r=>r.s.trim()===String(m+1)?{...r,c:GR}:r)])],notes:`Students answer: ${m+1} comes after ${m}.`,resp:'choral',cap:`${R_}: ${m+1} comes after ${m}`});
  });
  /* missing neighbours: one number is missing, students say it */
  const C2=1.6,box=(vals,y,hl,gap=0,fills)=>{const st=C2+gap,x1=(13.33-vals.length*st+gap)/2;return vals.flatMap((v,k)=>[Rc(x1+k*st,y,C2,C2,{fill:fills&&fills[k]?fills[k]:WH,line:NV,lw:2}),Tx(x1+k*st,y,C2,C2,[[run(v==null?'':String(v),60,true,hl&&hl[k]?hl[k]:NV)]])])};
