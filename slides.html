@@ -1438,7 +1438,7 @@ function bundleStory(d,op,R_){const n=state.n,o=n%10,NB=Math.floor(n/10),c=.6,BK
  const inBox=(j,dx=0)=>{const b=BX[Math.floor(j/10)],q=j%10;return [b.x+.15+(q%5)*bc+dx,b.y+.15+Math.floor(q/5)*bc*1.12]};
  const boxes=(gone=-1)=>BX.flatMap((b,k)=>{const x=k===gone?13.6:b.x;return [Rc(x,b.y,bw,bh,{fill:'F5EFE6',line:NV,lw:2,id:'obbox'+k}),Tx(x,b.y+bh+.05,bw,.4,[[run(cont+' of 10',16,false,NV)]],{id:'obboxl'+k})]});
  const item=(j,x,y,sz)=>Tx(x,y,sz,sz,[[run(em,sz*72*.62,false,NV,{emoji:1})]],{id:'ob'+j});
- const C2=.42,fx=9.4,fy=3.6,U=5*C2/10,f2=fx+2*C2+.4,FX=[fx,f2];
+ const C2=.38,fx=9.4,fy=3.62 /* v257: clear of the box label and the answer lines */,U=5*C2/10,f2=fx+2*C2+.4,FX=[fx,f2];
  /* build ph: 0 loose, 1 boxes shown, 2 ten frames, 3 bundle, 4 tens (items go into the boxes) */
  const picsB=ph=>{const p=[];if(ph>=1)p.push(...boxes());
   for(let j=0;j<n;j++){if(ph>=4&&j<10*NB){const [x,y]=inBox(j);p.push(item(j,x,y,bc))}else{const q=ph>=4?j-10*NB:j;p.push(item(j,.85+(q%10)*c*.95,3.95+Math.floor(q/10)*c*1.1,c))}}
