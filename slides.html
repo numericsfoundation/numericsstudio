@@ -356,11 +356,10 @@ function frameH(cells,cell,fn,o={}){const p=[];if(o.trim){const T=Math.min(o.tri
  if(o.outline){const k=Math.min(o.outline,cells);p.push(Rc(0,0,Math.min(k,5)*cell,Math.ceil(k/5)*cell,{line:NV,lw:6}))}
  return o.trim?pic(p,Math.min(cells,5)*cell,Math.ceil(cells/5)*cell):pic(p,5*cell,cells/5*cell)}
 // Vertical ten frame (5 rows x 2 columns); fill order 'five' = left column bottom-up then right, 'two' = pairs from the bottom.
-function posV(k,order){return order==='two'?{c:k%2,r:4-Math.floor(k/2)}:{c:k%2===0?1:0,r:4-Math.floor(k/2)}} /* v266 (Laurie): from the bottom; the first ten starts at the bottom right, the next ten at the bottom left */
+function posV(k,order){return {c:k%2,r:4-Math.floor(k/2)}} /* v270: bottom left first, up row by row */ /* v266 (Laurie): from the bottom; the first ten starts at the bottom right, the next ten at the bottom left */
 function frameV(cell,fn,order='five'){const p=[];
  for(let r=0;r<5;r++)for(let c=0;c<2;c++)p.push(Rc(c*cell,r*cell,cell,cell,{fill:WH,line:NV,lw:Math.max(1.5,cell*2.6)}));
- const ts=[];for(let k=0;k<10;k++)ts.push(fn(k));const on=ts.filter(Boolean).reverse(); /* the second part sits at the bottom */
- on.forEach((s,q)=>{const {c,r}=posV(q,order);p.push(...token(c*cell,r*cell,cell,s))});
+ for(let k=0;k<10;k++){const s=fn(k);if(!s)continue;const {c,r}=posV(k,order);p.push(...token(c*cell,r*cell,cell,s))}
  return pic(p,2*cell,5*cell)}
 // Two vertical frames for ten and more: fn(k) for k = 0..19 (0-9 first frame, 10-19 second).
 function pairFrames(cell,fn,order='five'){return hcat([frameV(cell,k=>fn(k),'five'),frameV(cell,k=>fn(10+k),'two')],cell*1.1)}
@@ -912,7 +911,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
  const KF=(w,t,v)=>sym?[[String(w),1],[' − ',0],[String(t),1],[' = ',0],[v==null?'___':String(v),1]]:[[String(w),1],[' take away ',0],[String(t),1],[' is ',0],[v==null?'___':String(v),1]];
  /* v100 (Laurie): one representation, two ten frames with counters. Watch the counter move on the screen, then students move theirs. */
  const C=.62,ctr=(a,cross)=>{const p=[],X2=2*C+.55;for(const fx of [0,X2])for(let c=0;c<10;c++)p.push(Rc(fx+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
-   for(let q=0;q<n;q++){const inA=q<a,cell=inA?q:n-1-q,x=(inA?0:X2)+(inA?((a-1-cell)%2===0?1:0):(cell%2))*C,y=(inA?4-Math.floor((a-1-cell)/2):4-Math.floor(cell/2))*C;if(cross&&cross(q,inA))continue;p.push(...token(x,y,C,{fill:inA?RD:YL,id:'ctr'+q}))} /* v102: taken counters come off (no Xs) */
+   for(let q=0;q<n;q++){const inA=q<a,cell=inA?q:n-1-q,x=(inA?0:X2)+(cell%2)*C,y=(4-Math.floor(cell/2))*C;if(cross&&cross(q,inA))continue;p.push(...token(x,y,C,{fill:inA?RD:YL,id:'ctr'+q}))} /* v102: taken counters come off (no Xs) */
    return pic(p,X2+2*C,5*C)};
  /* v103 (Laurie, UFLI New Concept): form it, then decoding (read it, from the fact before) and encoding (build it) */
  const fr=fn=>cfr(2,fn,.6),X=(a,b)=>sym?`${a} + ${b}`:`${a} and ${b}`;
@@ -930,7 +929,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
   const BIG=n===11 /* v242 (Laurie): larger pictures in 11 */,C=BIG?.74:.58,FW=2*(2*C)+.5,FH=5*C,T=(a,b)=>[Tx(.7,BIG?5.0:4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,BIG?5.7:5.1,11.93,.7,[NUMR(b,34)])]:[])]; /* v121: numerals bold, words regular */
   const loose=(()=>{const r=rng(n*31+7),spots=mix([...Array(24).keys()],n*31+7).slice(0,n);return spots.map(sp=>[(sp%6)*(FW/6)+(r()-.5)*.1,Math.floor(sp/6)*(FH/4)+(r()-.5)*.1])})();
   const lc=(mode)=>{const p=[];if(mode!=='loose')for(let f=0;f<2;f++)for(let c=0;c<10;c++)p.push(Rc(f*(2*C+.5)+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
-   for(let j=0;j<n;j++){let x,y;const inF=mode!=='loose';if(inF){const f=Math.floor(j/10),c=j%10;x=f*(2*C+.5)+(f?c%2:(c%2===0?1:0))*C;y=(4-Math.floor(c/2))*C}else{[x,y]=loose[j];}
+   for(let j=0;j<n;j++){let x,y;const inF=mode!=='loose';if(inF){const f=Math.floor(j/10),c=j%10;x=f*(2*C+.5)+(c%2)*C;y=(4-Math.floor(c/2))*C}else{[x,y]=loose[j];}
     p.push(...token(x,y,C,{fill:mode==='frames'?(j<10?RD:YL):RD,id:'lc'+j}))}return pic(p,FW,FH)}; /* v133: counters again */
   const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:BIG?4.85:4.15,extra:T(t1,t2),notes,resp:resp||'echo',cap});
   const u=FH/10,rx=C-u/2;
@@ -2740,7 +2739,12 @@ function tPlayT_97(d){const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1
 /* v247 (Laurie): every ten frame fills from the bottom up and counters never move. Added counters go in the next empty square up.
    flip: on slides where counters change colour, they flip from the bottom up (the second part sits at the bottom). */
 function cfr(F,fn,C=.56,flip,whole,cid){const p=[],gap=.5;for(let f=0;f<F;f++){const ts=[];for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C;p.push(Rc(x,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));ts.push(fn(f*10+c))}
-  /* v260 (Laurie): every frame fills from the bottom. The second part sits at the bottom: it starts at the bottom right of the first frame (the tenth) and at the bottom left of the next frame, beside it. */const kf=whole?Math.max(0,Math.min(10,whole-f*10)):ts.filter(Boolean).length,on=[];ts.forEach((t,c)=>{if(t)on[kf-1-c]=t});on.forEach((t,q)=>{if(!t)return;const col=f===0?(q%2===0?1:0):(q%2===0?0:1),row=4-Math.floor(q/2);p.push(...token(f*(2*C+gap)+col*C,row*C,C,cid?{...t,id:cid+(t.fill===YL?'y':'r')+f+'_'+col+'_'+row}:t))})} /* v267: cid - counters keep their square, so nothing slides around */
+  /* v270 (Laurie): every frame fills from the bottom: bottom left, bottom right, then up row by row; the tenth is the top right, then the next frame starts at its bottom left. Added counters go in the next empty square (nothing moves).
+   flip: when counters flip (all there, the parts change), the flipped part sits at the bottom, starting at the bottom right. */
+const occ=[];ts.forEach((t,c)=>{if(t)occ.push(c)});const k=occ.length,cell=q=>({col:q%2,row:4-Math.floor(q/2)});
+ let place=occ.map((c,i)=>({t:ts[c],...cell(c)}));
+ if(flip&&k===10){place=[...Array(10).keys()].map(q=>({t:ts[9-q],col:q%2===0?1:0,row:4-Math.floor(q/2)}))} /* each counter keeps its square; the flips start at the bottom right */
+ place.forEach(({t,col,row})=>p.push(...token(f*(2*C+gap)+col*C,row*C,C,cid?{...t,id:cid+(t.fill===YL?'y':'r')+f+'_'+col+'_'+row}:t)))}
  return pic(p,F*2*C+(F-1)*gap,5*C)}
 function revTaught(){const G2=T2(),n=state.n;return G2?upto(11,20):[...upto(1,10),...upto(11,n)]}
 function rNumerosity(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,8,n*17+3);
