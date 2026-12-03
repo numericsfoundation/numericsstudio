@@ -918,12 +918,12 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
  /* v104 (Laurie): morph through the facts once (I do), then students write them (you do); big number text on two lines */
  const m=G20?10:n-1,PLUS=sym?'+':'and',IS=sym?'=':'is',TAKE=sym?'−':'take away';
  const L=(t1,t2,sh)=>[...slotS(t1,{size:60,wordSize:36,green:false,show:sh||99},4.35,.9),...(t2?slotS(t2,{size:60,wordSize:36,green:false},5.5,.9):[])];
- const cf=(cnt,red)=>cfr(2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58),cf1=(cnt,red)=>cfr(m<=10?1:2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58); /* v110: the work with 10 uses one ten frame */
+ const cf=(cnt,red)=>cfr(2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58,1),cf1=(cnt,red)=>cfr(m<=10?1:2,j=>j<cnt?{fill:j<red?RD:YL,id:'ct'+j}:null,.58,1); /* v110: the work with 10 uses one ten frame */
  const ways=(m>=16?[10,9,8,7,6,5]:[9,8,7,6,5]).filter(a=>m-a>=1&&a>=m-a); /* v160: from 17 the 10 fact is one of the ways */
  const S2=(text,pc,t1,t2,notes,cap,resp,sh)=>act('structure',d,{...(text?{q:[text]}:{}),force:true,pc,pcBottom:4.15,extra:L(t1,t2,sh),notes,resp:resp||'choral',cap});
  /* v111 (Laurie): you do as a list, one line below the next, the ten frames on the left */
  const LIST=(lines,cur,notes,cap,full,X=0,PA=null)=>{ /* v133: PA = the red part of the line just answered */const R=(ln,i)=>ln.map(([t,num],k)=>run(t,num?40:28,!!num,i===cur&&k===ln.length-1&&t!=='___'?GR:NV)); /* v115: spacing rule */
-  act('structure',d,{force:true,extra:frameList((f=>{const k=Math.min(1,(4.15-1.45)/f.h);return pic(mv(f.p,0,0,k),f.w*k,f.h*k)})(cfr(2,j=>j<n?{fill:PA!=null&&j>=PA?YL:RD,id:'ct'+j,cross:j>=n-X,xw:1}:null,.58)),lines.map(R),(full||lines).map(R)),notes,resp:'whiteboard',cap})}; /* v123 (Laurie): structure has writing too: students move their counters and print the missing part */
+  act('structure',d,{force:true,extra:frameList((f=>{const k=Math.min(1,(4.15-1.45)/f.h);return pic(mv(f.p,0,0,k),f.w*k,f.h*k)})(cfr(2,j=>j<n?{fill:PA!=null&&j>=PA?YL:RD,id:'ct'+j,cross:j>=n-X,xw:1}:null,.58,!X)),lines.map(R),(full||lines).map(R)),notes,resp:'whiteboard',cap})}; /* v123 (Laurie): structure has writing too: students move their counters and print the missing part */
  const tk=(t,ans)=>G20?KF(n,t,ans):[[String(n),1],[sym?' − ':' take away ',0],[String(t),1],[sym?' = ':' is ',0],[ans==null?'___':String(ans),1]],bl=(a,ans)=>G20?BF(n,a,ans):[[String(n),1],[sym?' = ':' is ',0],[String(a),1],[sym?' + ':' and ',0],[ans==null?'___':String(ans),1]];
  const intro=()=>{ /* v111 (Laurie): one representation and one size: counters in two ten frames, frames at the top, text below */
   const BIG=n===11 /* v242 (Laurie): larger pictures in 11 */,C=BIG?.74:.58,FW=2*(2*C)+.5,FH=5*C,T=(a,b)=>[Tx(.7,BIG?5.0:4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,BIG?5.7:5.1,11.93,.7,[NUMR(b,34)])]:[])]; /* v121: numerals bold, words regular */
@@ -957,7 +957,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
  /* v112 (Laurie): for 11 the intro is one review slide that builds: the ten frame on the left changes, the list of the ways to build (or break) 10 on the right fills in, the newest line green */
  const REVIEW10=op=>{const M=G20?10:n-1,items=op==='build'?(M===10?[9,8,7,6,5]:[10,9,8,7,6].filter(a=>a<M&&a>=M-a)):[1,2,3,4,5].filter(t=>t<=M-t); /* v157: 12 to 15 review the number before */items.forEach((v,k)=>{ /* v115: spacing rule */
   const ln=(w,i,blank)=>(op==='build'?BF(M,w,blank?null:M-w):KF(M,w,blank?null:M-w)).map(([t,num])=>run(t,num?40:28,!!num,i===k?GR:NV));
-  const fr=cfr(M>10?2:1,j=>{const shown=op==='build'?M:M-v;return j<shown?{fill:op==='build'&&j>=v?YL:RD,id:'rv'+j}:null},M>10?.5:.62),Q=[NUMR(op==='build'?`We know the ways to build ${M}.`:`We know the ways to break ${M}.`,32)];
+  const fr=cfr(M>10?2:1,j=>{const shown=op==='build'?M:M-v;return j<shown?{fill:op==='build'&&j>=v?YL:RD,id:'rv'+j}:null},M>10?.5:.62,op==='build'),Q=[NUMR(op==='build'?`We know the ways to build ${M}.`:`We know the ways to break ${M}.`,32)];
   /* v115 (Laurie): break 10 take away v: the counters come off with the answer blank, students say it, then the answer confirms */
   act('structure',d,{q:Q,force:true,extra:frameList(fr,items.slice(0,k+1).map((w,i)=>ln(w,i,i===k)),items.map(w=>ln(w,-1)),{title:1}),notes:op==='build'?`${M-v} ${M-v===1?'counter turns':'counters turn'} yellow. Ask: ${M} is ${v} and what? Students say it.`:`${v} ${v===1?'comes':'come'} off. Ask: ${M} take away ${v} is? Students say it.`,resp:'choral',cap:op==='build'?`Ways to build ${M}: ${v} and ?`:`Ways to break ${M}: take away ${v} is ?`}); /* v119: build asks, then confirms, like break */
   const ex=frameList(fr,items.slice(0,k+1).map((w,i)=>ln(w,i)),items.map(w=>ln(w,-1)),{title:1});
@@ -995,7 +995,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
       Each row: the 10 fact, then one more yellow counter on the 11 side with the 11 fact blank, then the answer. First half I do, the rest we do. */
    {const ws=ways.filter(a=>{const A=G20?a+10:a;return A>=n-A}) /* v185 (Laurie): no 10 is 5 and 5 / 11 is 5 and 6 (a turnaround) */,h=Math.ceil(ws.length/2),tok=BF;
     const R_=(t,cur)=>t.map(([x,num])=>run(x,num?34:26,!!num,cur?GR:NV)),fL=ws.map(a=>R_(tok(m,a,m-a))),AR=a=>G20?a+10:a,fR=ws.map(a=>R_(tok(n,AR(a),n-AR(a))));
-    const F=(tot,a,pre)=>cfr(2,j=>j<tot?{fill:j<a?RD:YL,id:pre+j}:null,.42);
+    const F=(tot,a,pre)=>cfr(2,j=>j<tot?{fill:j<a?RD:YL,id:pre+j}:null,.42,1);
     ws.forEach((a,i)=>{const I=i<h,Rl=I?'I do':'We do',L=()=>ws.slice(0,i+1).map((x,jj)=>R_(tok(m,x,m-x),jj===i)),Rd=()=>ws.slice(0,i).map(x=>R_(tok(n,AR(x),n-AR(x))));
      const F20=(full,a)=>cfr(2,j=>j<10?(full?{fill:RD,id:'bt'+j}:null):{fill:j-10<a?RD:YL,id:'bb'+(j-10)},.42); /* v133 (Laurie): 20 side: the 10 fact sits in the second frame, then ten more fill the first */
      const sl=(totR,R,notes,cap)=>act('structure',d,{force:true,extra:splitSets(F(m,a,'ba'),G20?F20(totR===n,a):F(totR,totR===n?AR(a):a,'bb'),L(),R,fL,fR),notes,resp:'choral',cap});
@@ -2734,8 +2734,11 @@ function tPlayT_97(d){const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1
   Q(hcat([fr(N),area(true,hid)],.7),steps,{ans:`${rest?`${toTen} and ${rest} make ${hid}. `:''}${hid} ${hid===1?'is':'are'} ${where}.`,notes:`${LA}. ${hid} ${hid===1?'is':'are'} ${where}.`,cap:`${hid} hiding`})})}
 /* ===== end of the v97 copies ===== */
 /* ===== v102 (Laurie, UFLI): revised-lesson components. Drills are fast and cumulative, one slide per item; the teacher confirms or corrects (no answer slides). ===== */
-/* v243 (Laurie): every ten frame builds from the bottom up, and the counters flip from the bottom (the second part sits at the bottom) */
-function cfr(F,fn,C=.56){const p=[],gap=.5;for(let f=0;f<F;f++){const ts=[];for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C,y=Math.floor(c/2)*C;p.push(Rc(x,y,C,C,{fill:WH,line:NV,lw:1.4}));const t=fn(f*10+c);if(t)ts.push(t)}ts.reverse().forEach((t,q)=>{const x=f*(2*C+gap)+(q%2)*C,y=(4-Math.floor(q/2))*C;p.push(...token(x,y,C,t))})}return pic(p,F*2*C+(F-1)*gap,5*C)}
+/* v247 (Laurie): every ten frame fills from the bottom up and counters never move. Added counters go in the next empty square up.
+   flip: on slides where counters change colour, they flip from the bottom up (the second part sits at the bottom). */
+function cfr(F,fn,C=.56,flip){const p=[],gap=.5;for(let f=0;f<F;f++){const ts=[];for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C;p.push(Rc(x,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));ts.push(fn(f*10+c))}
+  const on=ts.filter(Boolean),k=on.length;ts.forEach((t,c)=>{if(!t)return;let tt=t;if(flip){const q=on.indexOf(t),src=on[k-1-q];tt={...t,fill:src.fill,cross:src.cross}}p.push(...token(f*(2*C+gap)+(c%2)*C,(4-Math.floor(c/2))*C,C,tt))})}
+ return pic(p,F*2*C+(F-1)*gap,5*C)}
 function revTaught(){const G2=T2(),n=state.n;return G2?upto(11,20):[...upto(1,10),...upto(11,n)]}
 function rNumerosity(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,8,n*17+3);
  vals.forEach((v,i)=>act('numerosity',d,{q:["What's the number?"],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null,.8) /* v233 (Laurie): bigger frames */,pcBottom:6.35,notes:i===0?`Quick look: show for a moment, students say how many together. You confirm or correct. (${v})`:`How many? (${v})`,resp:'choral',cap:`How many? ${v}`}))}
