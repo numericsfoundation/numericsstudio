@@ -2934,27 +2934,57 @@ function nbIn(g,back){const m=g.dataset.k.match(NBD);g.style.transformBox='fill-
  if(m){g.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none'}],{duration:450,delay:back?0:(+m[1]-1)*380,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});return true} /* back: a dot of the same number returns, no one-at-a-time */
  if(NBG.test(g.dataset.k)){g.animate([{opacity:0,transform:'translateY(-.7px)'},{opacity:1,transform:'none'}],{duration:900,delay:back?500:0,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});return true}
  return false}
-function morphInto(box,html,doMorph,ms,fwd){const MORPH_MS=ms||MORPH_MS0;const oldSvg=box.querySelector('svg');
- if(!doMorph||!oldSvg){box.innerHTML=html;if(fwd){const sv=box.querySelector('svg');if(sv)sv.querySelectorAll('g[data-k]').forEach(nbIn)}return} /* v88: morph is part of the teaching, so it plays even when the computer asks for less motion */
+/* v195 (Laurie): lots of animation for Primary. New pictures pop in one after another (patterns all at once, so students see them, not count them);
+   green answers pop; moving counters jump; numerosity patterns show for 2 seconds then go; question slides show a Think ... Everyone! cue. */
+const CHROME=b=>b.y<1.1||b.y+b.height>6.5;
+function popIn(g,delay,dur){g.style.transformBox='fill-box';g.style.transformOrigin='center';
+ g.animate([{opacity:0,transform:'scale(.35)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'none'}],{duration:dur||650,delay:delay||0,easing:'cubic-bezier(.3,.7,.4,1)',fill:'backwards'})}
+function enterAll(svg,old,sec){let k=0,last=0;const stagger=sec==='numerosity'?0:140;
+ svg.querySelectorAll('g[data-k]').forEach(g=>{const key=g.dataset.k;if(NBD.test(key)||NBG.test(key))return;const o=old&&old[key];
+  let bb;try{bb=g.getBBox()}catch(e){return}if(CHROME(bb))return;
+  if(g.querySelector('text')){if((!o||o.txt!==g.textContent)&&g.querySelector('[fill="#355E3B"]'))popIn(g,500,750);return}
+  if(o)return;const d=Math.min(k*stagger,1600);popIn(g,d);last=Math.max(last,d+650);k++});return last}
+function afterShow(box,s,ent){const svg=box.querySelector('svg');if(!svg||!s||s.kind!=='act')return;
+ const T0=Math.max(ent||0,600);let cueAt=T0+200;
+ if(s.sec==='numerosity'){const dots=[...svg.querySelectorAll('g[data-k]')].filter(g=>{try{return !CHROME(g.getBBox())&&g.querySelector('ellipse,circle')}catch(e){return false}});
+  dots.forEach(g=>g.animate([{opacity:1},{opacity:0}],{duration:400,delay:2200,fill:'forwards'}));cueAt=2500}
+ if(!(s.sec==='numerosity'||/\bAsk\b|picture/.test(s.notes||'')))return;
+ const NS='http://www.w3.org/2000/svg',mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+ const cx=13.333/2,cy=6.95,FF="'Century Gothic','Questrial','Trebuchet MS',Arial,sans-serif",cue=mk('g',{opacity:0});
+ const pill=mk('rect',{x:cx-1.05,y:cy-.24,width:2.1,height:.48,rx:.24,fill:'#EEF1F6',stroke:'#1F3A5F','stroke-width':.015});
+ const txt=mk('text',{x:cx-.25,y:cy+.1,'font-size':.28,'font-family':FF,fill:'#1F3A5F','text-anchor':'middle'});txt.textContent='Think';
+ const dots=[0,1,2].map(i=>mk('circle',{cx:cx+.42+i*.2,cy:cy+.01,r:.06,fill:'none',stroke:'#1F3A5F','stroke-width':.02}));
+ cue.append(pill,txt,...dots);svg.appendChild(cue);
+ const at=(ms,f)=>setTimeout(()=>{if(cue.isConnected)f()},ms);
+ at(cueAt,()=>cue.animate([{opacity:0},{opacity:1}],{duration:300,fill:'forwards'}));
+ dots.forEach((d,i)=>at(cueAt+350+i*550,()=>d.setAttribute('fill','#1F3A5F')));
+ at(cueAt+350+3*550,()=>{dots.forEach(d=>d.remove());txt.textContent='Everyone!';txt.setAttribute('x',cx);txt.setAttribute('fill','#FFFFFF');txt.setAttribute('font-weight','700');
+  pill.setAttribute('fill','#355E3B');pill.setAttribute('stroke','#355E3B');cue.style.transformBox='fill-box';cue.style.transformOrigin='center';
+  cue.animate([{transform:'scale(.8)'},{transform:'scale(1.12)'},{transform:'none'}],{duration:450})})}
+function morphInto(box,html,doMorph,ms,fwd,sec){const MORPH_MS=ms||MORPH_MS0;const oldSvg=box.querySelector('svg');
+ if(!doMorph||!oldSvg){box.innerHTML=html;if(fwd){const sv=box.querySelector('svg');if(sv){sv.querySelectorAll('g[data-k]').forEach(nbIn);return enterAll(sv,null,sec)}}return 0} /* v88: morph is part of the teaching, so it plays even when the computer asks for less motion */
  const old={};oldSvg.querySelectorAll('g[data-k]').forEach(g=>{try{old[g.dataset.k]={g,bb:g.getBBox(),txt:g.textContent,fill:g.firstElementChild&&g.firstElementChild.getAttribute('fill')}}catch(e){}});
  box.innerHTML=html;const svg=box.querySelector('svg');if(!svg)return;
  const ease='cubic-bezier(.4,0,.2,1)',seen=new Set();
  const maths=k=>k&&k.startsWith('!!id_')&&!/^!!id_(sym|xp[ct]|dp[ct])|_g(rect|text|ell|line)/.test(k); /* v91: sentences, boxes, path squares and things that stay put never animate */ /* v89 (Laurie): only the maths moves (counters, cubes, rods, parts); titles and text change plainly */
  svg.querySelectorAll('g[data-k]').forEach(g=>{if(!maths(g.dataset.k))return;const o=old[g.dataset.k];
-  if(!o){if(nbIn(g,(g.dataset.k.match(/^!!id_(nb\d+)/)||[])[1]&&Object.keys(old).some(k=>k.startsWith('!!id_'+g.dataset.k.match(/^!!id_(nb\d+)/)[1]+'d'))))return;g.animate([{opacity:0},{opacity:1}],{duration:MORPH_MS,easing:ease});return}
+  if(!o){if(nbIn(g,(g.dataset.k.match(/^!!id_(nb\d+)/)||[])[1]&&Object.keys(old).some(k=>k.startsWith('!!id_'+g.dataset.k.match(/^!!id_(nb\d+)/)[1]+'d'))))return;return}
   seen.add(g.dataset.k);
   if(o.txt!==g.textContent){const ghost=o.g.cloneNode(true);svg.appendChild(ghost);ghost.animate([{opacity:1},{opacity:0}],{duration:MORPH_MS*.6,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove();g.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:MORPH_MS,easing:ease});return}
   let nb;try{nb=g.getBBox()}catch(e){return}
   const sx=nb.width?o.bb.width/nb.width:1,sy=nb.height?o.bb.height/nb.height:1;
   if(Math.abs(o.bb.x-nb.x)>.001||Math.abs(o.bb.y-nb.y)>.001||Math.abs(sx-1)>.001||Math.abs(sy-1)>.001)
-   g.animate([{transform:`translate(${o.bb.x}px,${o.bb.y}px) scale(${sx},${sy}) translate(${-nb.x}px,${-nb.y}px)`},{transform:'none'}],{duration:MORPH_MS,easing:ease});
+   {const dx=Math.abs(o.bb.x-nb.x),lift=Math.min(.7,dx*.35),mx=(o.bb.x+nb.x)/2,my=(o.bb.y+nb.y)/2-lift,ms_=(sx+1)/2,ms2=(sy+1)/2; /* v195: moving counters jump */
+   g.animate(dx>.25?[{transform:`translate(${o.bb.x}px,${o.bb.y}px) scale(${sx},${sy}) translate(${-nb.x}px,${-nb.y}px)`},{transform:`translate(${mx}px,${my}px) scale(${ms_},${ms2}) translate(${-nb.x}px,${-nb.y}px)`},{transform:'none'}]:[{transform:`translate(${o.bb.x}px,${o.bb.y}px) scale(${sx},${sy}) translate(${-nb.x}px,${-nb.y}px)`},{transform:'none'}],{duration:MORPH_MS,easing:ease});}
   const el=g.firstElementChild,nf=el&&el.getAttribute('fill');if(el&&o.fill&&nf&&o.fill!==nf&&o.fill!=='none'&&nf!=='none')el.animate([{fill:o.fill},{fill:nf}],{duration:MORPH_MS,easing:ease})});
+ const ent=enterAll(svg,old,sec);
  for(const k in old){if(seen.has(k)||!maths(k))continue;const ghost=old[k].g.cloneNode(true);svg.appendChild(ghost);const lift=NBD.test(k);if(lift){ghost.style.transformBox='fill-box'}ghost.animate(lift?[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-.7px)'}]:[{opacity:1},{opacity:0}],{duration:lift?900:MORPH_MS*.6,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}
+ return ent
 }
 let lastShown=-1;
 function show(){const s=slides[index];
  if(!s){$('slide').innerHTML='<div class="empty" style="inset:0">No slides yet.</div>';$('position').textContent='';$('count').textContent='';$('prev').disabled=$('next').disabled=$('export').disabled=true;$('guidance').textContent='';$('resp').innerHTML='';return}
- $('export').disabled=false;const fwd=index===lastShown+1,doMorph=fwd&&morphsInto(index);lastShown=index;morphInto($('slide'),slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd);bindLinks($('slide'),show);
+ $('export').disabled=false;const fwd=index===lastShown+1,doMorph=fwd&&morphsInto(index);lastShown=index;{const ent=morphInto($('slide'),slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.sec);if(fwd)afterShow($('slide'),s,ent)}bindLinks($('slide'),show);
  $('position').textContent=`Slide ${index+1} of ${slides.length}`;$('count').textContent=`${slides.length} slides`;
  $('prev').disabled=index===0;$('next').disabled=index===slides.length-1;
  $('guidance').textContent=s.notes||'';
@@ -3001,7 +3031,7 @@ function bindLinks(box,after){box.querySelectorAll('[data-link]').forEach(el=>el
  const j=slides.findIndex(x=>x.kind==='section'&&x.sec===el.dataset.link);if(j>=0){index=j;after()}}))}
 let lastPresented=-1;
 function showPresent(){const s=slides[index];if(!s)return;let box=$('pslide').querySelector('.slide');if(!box){$('pslide').innerHTML='<div class="slide"></div>';box=$('pslide').querySelector('.slide')}
- const fwd=index===lastPresented+1,doMorph=fwd&&morphsInto(index);lastPresented=index;morphInto(box,slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd);bindLinks(box,showPresent);$('ppos').textContent=`${index+1} / ${slides.length}`;
+ const fwd=index===lastPresented+1,doMorph=fwd&&morphsInto(index);lastPresented=index;{const ent=morphInto(box,slideSVG(s,index+1,true),doMorph,slowAt(index)?SLOW_MS:0,fwd,s.sec);if(fwd)afterShow(box,s,ent)}bindLinks(box,showPresent);$('ppos').textContent=`${index+1} / ${slides.length}`;
  $('pnotes').textContent=(s.notes||'')+(s.kind==='act'?`  ·  ${RESP[s.resp]}`:'');
  const p=$('present');p.style.setProperty('--pbar',(p.querySelector('.pbar').offsetHeight+(p.classList.contains('notes')?p.querySelector('.pnotes').offsetHeight:0))+'px')}
 function openPresent(){if(!slides.length)return;lastPresented=-1;$('pslide').innerHTML='';const p=$('present');p.classList.add('on');p.setAttribute('tabindex','-1');try{document.activeElement&&document.activeElement.blur();p.focus({preventScroll:true})}catch(e){}p.setAttribute('aria-hidden','false');p.classList.remove('black');showPresent();if(p.requestFullscreen)p.requestFullscreen().catch(()=>{})}
