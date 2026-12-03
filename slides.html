@@ -2958,7 +2958,7 @@ function nbIn(g,back){const m=g.dataset.k.match(NBD);g.style.transformBox='fill-
  if(NBG.test(g.dataset.k)){g.animate([{opacity:0,transform:'translateY(-.7px)'},{opacity:1,transform:'none'}],{duration:900,delay:back?500:0,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});return true}
  return false}
 /* v195 (Laurie): lots of animation for Primary. New pictures pop in one after another (patterns all at once, so students see them, not count them);
-   green answers pop; moving counters jump; numerosity patterns show for 2 seconds then go; question slides show a Think ... Everyone! cue. */
+   green answers pop; moving counters jump. (v198: no cue and no numerosity flash.) */
 const CHROME=b=>b.y<1.1||b.y+b.height>6.5;function ANIM5(){return PR()&&state.n===5} /* v196 (Laurie): these extra animations are for Number 5 only, as a trial */
 function popIn(g,delay,dur){g.style.transformBox='fill-box';g.style.transformOrigin='center';
  g.animate([{opacity:0,transform:'scale(.35)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'none'}],{duration:dur||650,delay:delay||0,easing:'cubic-bezier(.3,.7,.4,1)',fill:'backwards'})}
