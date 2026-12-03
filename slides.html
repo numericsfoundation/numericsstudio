@@ -911,7 +911,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
  const KF=(w,t,v)=>sym?[[String(w),1],[' − ',0],[String(t),1],[' = ',0],[v==null?'___':String(v),1]]:[[String(w),1],[' take away ',0],[String(t),1],[' is ',0],[v==null?'___':String(v),1]];
  /* v100 (Laurie): one representation, two ten frames with counters. Watch the counter move on the screen, then students move theirs. */
  const C=.62,ctr=(a,cross)=>{const p=[],X2=2*C+.55;for(const fx of [0,X2])for(let c=0;c<10;c++)p.push(Rc(fx+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
-   for(let q=0;q<n;q++){const inA=q<a,cell=inA?q:n-1-q,x=(inA?0:X2)+(cell%2)*C,y=(inA?Math.floor(cell/2):4-Math.floor(cell/2))*C;if(cross&&cross(q,inA))continue;p.push(...token(x,y,C,{fill:inA?RD:YL,id:'ctr'+q}))} /* v102: taken counters come off (no Xs) */
+   for(let q=0;q<n;q++){const inA=q<a,cell=inA?q:n-1-q,x=(inA?0:X2)+(inA?((a-1-cell)%2===0?1:0):(cell%2))*C,y=(inA?4-Math.floor((a-1-cell)/2):4-Math.floor(cell/2))*C;if(cross&&cross(q,inA))continue;p.push(...token(x,y,C,{fill:inA?RD:YL,id:'ctr'+q}))} /* v102: taken counters come off (no Xs) */
    return pic(p,X2+2*C,5*C)};
  /* v103 (Laurie, UFLI New Concept): form it, then decoding (read it, from the fact before) and encoding (build it) */
  const fr=fn=>cfr(2,fn,.6),X=(a,b)=>sym?`${a} + ${b}`:`${a} and ${b}`;
@@ -929,7 +929,7 @@ function cStructure(d){if(!R9())return cStructure_97.apply(this,arguments);if(PR
   const BIG=n===11 /* v242 (Laurie): larger pictures in 11 */,C=BIG?.74:.58,FW=2*(2*C)+.5,FH=5*C,T=(a,b)=>[Tx(.7,BIG?5.0:4.35,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,BIG?5.7:5.1,11.93,.7,[NUMR(b,34)])]:[])]; /* v121: numerals bold, words regular */
   const loose=(()=>{const r=rng(n*31+7),spots=mix([...Array(24).keys()],n*31+7).slice(0,n);return spots.map(sp=>[(sp%6)*(FW/6)+(r()-.5)*.1,Math.floor(sp/6)*(FH/4)+(r()-.5)*.1])})();
   const lc=(mode)=>{const p=[];if(mode!=='loose')for(let f=0;f<2;f++)for(let c=0;c<10;c++)p.push(Rc(f*(2*C+.5)+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
-   for(let j=0;j<n;j++){let x,y;const inF=mode!=='loose';if(inF){const f=Math.floor(j/10),c=j%10;x=f*(2*C+.5)+(c%2)*C;y=(f?4-Math.floor(c/2):Math.floor(c/2))*C}else{[x,y]=loose[j];}
+   for(let j=0;j<n;j++){let x,y;const inF=mode!=='loose';if(inF){const f=Math.floor(j/10),c=j%10;x=f*(2*C+.5)+(f?c%2:(c%2===0?1:0))*C;y=(4-Math.floor(c/2))*C}else{[x,y]=loose[j];}
     p.push(...token(x,y,C,{fill:mode==='frames'?(j<10?RD:YL):RD,id:'lc'+j}))}return pic(p,FW,FH)}; /* v133: counters again */
   const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:BIG?4.85:4.15,extra:T(t1,t2),notes,resp:resp||'echo',cap});
   const u=FH/10,rx=C-u/2;
@@ -1475,7 +1475,7 @@ function rContext2(d){const n=state.n,W=PR(),D=W?pCtx(n):(!T2()&&n===20)?CTX.g20
  const lineW=t=>.25+t.length*.165;
  const storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.75,1.75+k*.62+.03,lineW(t),.46,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.85,1.75+k*.62,6.2,.5,[NUMR(t,22)],{align:'l'})]); /* v149: the sentence being read is highlighted light green */
  const answerX=(tpl,v)=>{const [p0,p1]=tpl.split('_');if(v==null)return [Tx(.7,6.4,11.93,.6,[[run(p0,24,false,NV),run('____',24,false,NV),run(p1,24,false,NV)]])];const L=(p0+v+p1).length*.205+.5;return [Rc(.7+11.93/2-L/2,6.3,L,.75,{fill:HG,line:HG,lw:0,r:.06}),Tx(.7,6.3,11.93,.75,[[run(p0,30,false,NV),run(String(v),34,true,GR),run(p1,30,false,NV)]])]}; /* check: answer sentence larger and highlighted */ /* v149: answer sentence frame from the start, blank until the check */
- const BIGX=!W&&state.n>=11&&state.n<=19 /* v249 (Laurie): Grade 1 - bigger expression */,boxes=v=>v?[Tx(BIGX?.5:0,BIGX?4.95:5.2,BIGX?8.8:13.33,BIGX?1.25:.9, /* v254: below the pictures */[NUMR(W?(v[1]==='+'?pAdd(v[0],v[2],v[4]):pSub(v[0],v[2],v[4])):`${v[0]} ${v[1]} ${v[2]} ${EQ} ${v[4]}`,BIGX?46:28)])]:[Tx(0,5.2,13.33,.9,[[run('Write the equation.',26,false,'8A93A0')]])]; /* v152 (Laurie): no boxes around the parts of the equation */
+ const BIGX=!W&&state.n>=11&&state.n<=19 /* v249 (Laurie): Grade 1 - bigger expression */,boxes=v=>v?[Tx(0,BIGX?4.95:5.2,13.33,BIGX?1.25:.9, /* v254: below the pictures */[NUMR(W?(v[1]==='+'?pAdd(v[0],v[2],v[4]):pSub(v[0],v[2],v[4])):`${v[0]} ${v[1]} ${v[2]} ${EQ} ${v[4]}`,BIGX?46:28)])]:[Tx(0,5.2,13.33,.9,[[run('Write the equation.',26,false,'8A93A0')]])]; /* v152 (Laurie): no boxes around the parts of the equation */
  const eq2=e=>[]; /* v154 (Laurie): no second equation */
  /* bond: [top, left, right]; build = parts are the two numbers, ? on top; break = top is the start, left is taken, right is what is left */
  const CU=e=>e[3]==='cu',ans=e=>CU(e)?e[2]:val(e);const SN=e=>W?(e[1]==='+'?pAdd(e[0],e[2],val(e)):pSub(e[0],e[2],val(e))):`${e.slice(0,3).join(' ')} ${EQ} ${val(e)}`; /* v175: Primary notes and captions in words */ /* v160 (Laurie): from 16, missing parts (change unknown): 9 + ? = 16, 16 − ? = 9 */
@@ -2740,7 +2740,7 @@ function tPlayT_97(d){const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1
 /* v247 (Laurie): every ten frame fills from the bottom up and counters never move. Added counters go in the next empty square up.
    flip: on slides where counters change colour, they flip from the bottom up (the second part sits at the bottom). */
 function cfr(F,fn,C=.56,flip){const p=[],gap=.5;for(let f=0;f<F;f++){const ts=[];for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C;p.push(Rc(x,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));ts.push(fn(f*10+c))}
-  /* v252 (Laurie): the first ten fills from the top and ends at the bottom right (the tenth); the next ten starts beside it at the bottom left and builds up. Counters never move. */ts.forEach((t,c)=>{if(!t)return;p.push(...token(f*(2*C+gap)+(c%2)*C,(f===0?Math.floor(c/2):4-Math.floor(c/2))*C,C,t))})}
+  /* v260 (Laurie): every frame fills from the bottom. The second part sits at the bottom: it starts at the bottom right of the first frame (the tenth) and at the bottom left of the next frame, beside it. */const on=ts.filter(Boolean).reverse();on.forEach((t,q)=>{const col=f===0?(q%2===0?1:0):(q%2===0?0:1);p.push(...token(f*(2*C+gap)+col*C,(4-Math.floor(q/2))*C,C,t))})}
  return pic(p,F*2*C+(F-1)*gap,5*C)}
 function revTaught(){const G2=T2(),n=state.n;return G2?upto(11,20):[...upto(1,10),...upto(11,n)]}
 function rNumerosity(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,8,n*17+3);
