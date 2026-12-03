@@ -1807,7 +1807,7 @@ function rPlayLOS(d){const n=state.n,D=T2()?LOS[n]:null,EQ=(T2()||state.n>=15)?'
  const X0=5.48,Y0=1.55,CW=2.4,CH=2.05,GX=.16,GY=.92;
  let NC=6;const cardAt=i=>{const row=Math.floor(i/3),inRow=Math.min(3,NC-row*3),off=(3-inRow)*(CW+GX)/2;return [X0+off+(i%3)*(CW+GX),Y0+row*(CH+GY)]}; /* v164: a short row is centred */
  const content=(c,x,y)=>{const cx=x+CW/2,cy=y+CH/2;
-  if(c[0]==='w')return [Tx(x+.1,y,CW-.2,CH,[NUMR(c[1],c[1].length>12?19:c[1].length>10?22:36)])];
+  if(c[0]==='w')return ANIM5()?(c[1].length>10?[Tx(x+.15,y,CW-.3,CH,[NUMR(c[1],21).map(r=>({...r,s:r.s.replace(/[\u2002\u2009]+/g,'\u2009 ')}))])]:[Tx(x+.25,y,CW-.5,CH,[NUMR(c[1],30)])]) /* v232 (Laurie): Number 5 - smaller, so the spaced words sit well inside the card */:[Tx(x+.1,y,CW-.2,CH,[NUMR(c[1],c[1].length>12?19:c[1].length>10?22:36)])];
   if(c[0]==='f'&&PR()){const f=pPath(PDOM(n),j=>j<c[1]?{fill:RD,id:'lc'+j}:null,.4);return mv(f.p,cx-f.w/2,cy-f.h/2)}
   if(c[0]==='e')return [Tx(x,y,CW,CH,[NUMR(c[1],c[1].length>6?36:44)])];
   if(c[0]==='b'){const f=bondPic(String(c[1]),String(c[2]),String(c[3]),.55);return mv(f.p,cx-f.w/2,cy-f.h/2)}
