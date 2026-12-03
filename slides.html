@@ -818,7 +818,11 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
    for(let a=n;a>=1;a--){const b=n-a;A(pParts(top,a,b,null,C),`${n} is ${a} and ${b}.`,null,a===n?`I do. All the counters are red. Say: ${n} is ${n} and 0.`:`I do. Flip one counter to yellow. Say: ${n} is ${a} and ${b}.`,`I do: ${n} is ${a} and ${b}`)}
    for(const Rl of ['We do','You do'])for(let a=n;a>=1;a--){const b=n-a;
     A(Rl==='You do'?pParts(top,a,0,null,C):pParts(top,a,n-a,null,C),`Use ${a} to make ${n}.`,null,Rl==='We do'? /* v209 (Laurie): We do shows the model to build together */`We do. Build it together: use ${a} to make ${n}. Students show it with their counters.`:`You do. Students use ${a} to make ${n} on their own paths and say it.`,`${Rl}: use ${a} to make ${n}`,'build');
-    A(pParts(top,a,b,null,C),pAdd(a,b,n)+'.',null,`${pAdd(a,b,n)}.`,`${Rl}: ${pAdd(a,b,n)}`)}}
+    A(pParts(top,a,b,null,C),pAdd(a,b,n)+'.',null,`${pAdd(a,b,n)}.`,`${Rl}: ${pAdd(a,b,n)}`)}
+   {const rows=[];for(let a=n;a>=1;a--)rows.push([a,n-a]); /* v220 (Laurie): end of Number Structure - now we know all the ways to build 5 */
+    const fs=34,lines=rows.map(r=>NUMR(pAdd(r[0],r[1],n),fs)),lw=Math.max(...lines.map(ln=>ln.reduce((w,q)=>w+runW(q),0)))+.2,f0=frameH(5,.6,()=>null),y0=SP.titleBottom+SP.underTitle,rowH=Math.min(1.05,(6.4-y0)/rows.length),x0=(13.33-(f0.w+.6+lw))/2,p=[];
+    rows.forEach((r,i)=>{const f=frameH(5,.6,j=>j<n?{fill:j<r[0]?RD:YL}:null),y=y0+i*rowH;p.push(...mv(f.p,x0,y),Tx(x0+f0.w+.6,y+(f.h-.7)/2,lw,.7,[lines[i]],{align:'l',nowrap:1}))});
+    act('structure',d,{q:[NUMR(`Now we know all the ways to build ${n}.`,32)],force:true,extra:p,notes:`Say: Now we know all the ways to build ${n}. Read them with me.`,resp:'say',cap:`All the ways to build ${n}`})}}
   else if(m>=2){if(op==='build'){const ws=[];for(let a=1;a<=Math.floor(m/2);a++)ws.push(a); /* v191 (Laurie): smaller part first (1 and 3 make 4, so 1 and 4 make 5; 2 and 2, so 2 and 3), so no new fact is another reversed */const h=Math.ceil(ws.length/2),fL=ws.map(a=>R_(pAdd(a,m-a,m))),fR=ws.map(a=>R_(pAdd(a,n-a,n)));
     ws.forEach((a,i)=>{const Rl=i<h?'I do':'We do',L=ws.slice(0,i+1).map((x,j)=>R_(pAdd(x,m-x,m),j===i)),Rd=ws.slice(0,i).map(x=>R_(pAdd(x,n-x,n)));
      const sl=(right,fr,notes,cap)=>act('structure',d,{force:true,extra:splitSets(pParts(top,a,m-a,null,ANIM5()?.72:.6),fr,L,right,fL,fR),notes,resp:'say',cap});
