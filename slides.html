@@ -1128,8 +1128,8 @@ function rStructReview(d){const n=state.n,G20=T2()&&n===20,m=G20?10:n-1,ops=stat
  for(const op of ops){const vb=op==='build'?'build':'break';
   act('review',d,{force:true,pc:cfr(2,j=>j<n?{fill:RD,id:'ro'+j}:null,.58),pcBottom:4.15,extra:T(`We learned to ${vb} ${n}.`,`Tell someone near you a way to ${vb} ${n}.`),notes:`Turn and talk: students tell a partner a way to ${vb} ${n}. Ask two or three to share.`,resp:'talk',cap:`Tell someone near you a way to ${vb} ${n}`});
   if(op==='build'){const ws=(m>=16?[10,9,8,7,6,5]:[9,8,7,6,5]).filter(a=>G20||m<15||a>=m-a),rnd=ws,fL=ws.map(a=>R_(BF(m,a,m-a))),fR=ws.map(a=>R_(BF(n,AR(a),n-AR(a))));
-   const FL=a=>cfr(2,j=>j<m?{fill:j<a?RD:YL,id:'ra'+j}:null,.42);
-   const FR=a=>G20?cfr(2,j=>j<10?{fill:RD,id:'rt'+j}:{fill:j-10<a?RD:YL,id:'rb'+(j-10)},.42):cfr(2,j=>j<n?{fill:j<a?RD:YL,id:'rb'+j}:null,.42);
+   const FL=a=>cfr(2,j=>j<m?{fill:j<a?RD:YL,id:'ra'+j}:null,.42,1);
+   const FR=a=>G20?cfr(2,j=>j<10?{fill:RD,id:'rt'+j}:{fill:j-10<a?RD:YL,id:'rb'+(j-10)},.42,1):cfr(2,j=>j<n?{fill:j<a?RD:YL,id:'rb'+j}:null,.42,1);
    /* v136 (Laurie): asked in random order, but every row has its own place in the ordered list, so the pattern stays */
    rnd.forEach((a,i)=>{const done=rnd.slice(0,i),L=ws.map(x=>R_(BF(m,x,m-x),x===a)),Rr=sh=>ws.map(x=>x===a?R_(BF(n,AR(x),sh?n-AR(x):null),1):null); /* v138 (Laurie): the 10 list stays; on the right only the fact being read, on its own row */
     act('review',d,{force:true,extra:splitSets(FL(a),FR(a),L,Rr(0),fL,fR),notes:`${m} is ${a} and ${m-a}. Ask: so ${n} is ${AR(a)} and what? Students say it.`,resp:'choral',cap:`Review: ${n} is ${AR(a)} and ?`});
@@ -2737,7 +2737,7 @@ function tPlayT_97(d){const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1
 /* v247 (Laurie): every ten frame fills from the bottom up and counters never move. Added counters go in the next empty square up.
    flip: on slides where counters change colour, they flip from the bottom up (the second part sits at the bottom). */
 function cfr(F,fn,C=.56,flip){const p=[],gap=.5;for(let f=0;f<F;f++){const ts=[];for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C;p.push(Rc(x,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));ts.push(fn(f*10+c))}
-  const on=ts.filter(Boolean),k=on.length;ts.forEach((t,c)=>{if(!t)return;let tt=t;if(flip){const q=on.indexOf(t),src=on[k-1-q];tt={...t,fill:src.fill,cross:src.cross}}p.push(...token(f*(2*C+gap)+(c%2)*C,(4-Math.floor(c/2))*C,C,tt))})}
+  const k=ts.filter(Boolean).length,full=flip&&k===10; /* v248 (Laurie): a full frame that flips has its tenth counter at the bottom right */ts.forEach((t,c)=>{if(!t)return;p.push(...token(f*(2*C+gap)+(c%2)*C,(full?Math.floor(c/2):4-Math.floor(c/2))*C,C,t))})}
  return pic(p,F*2*C+(F-1)*gap,5*C)}
 function revTaught(){const G2=T2(),n=state.n;return G2?upto(11,20):[...upto(1,10),...upto(11,n)]}
 function rNumerosity(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,8,n*17+3);
