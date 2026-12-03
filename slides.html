@@ -795,9 +795,10 @@ function rStructP(d){const n=state.n,top=PDOM(n),ops=state.mode==='both'?['build
  const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:3.9,extra:T(t1,t2),notes,resp:resp||'say',cap});
  /* Review: what we know (the ways to build or break the number before), one slide that builds */
  if(m>=2)for(const op of ops){const items=op==='build'?Array.from({length:Math.floor(m/2)},(_,k)=>[k+1,m-k-1]):pBreakItems(m); /* v191: the facts the connections use */
-  items.forEach((it,k)=>{const lines=items.slice(0,k+1).map((x,i)=>{const txt=op==='build'?pAdd(x[0],x[1],m):pSub(m,x,m-x);return NUMR(txt,30).map(r=>i===k?{...r,color:GR}:r)});
-   const fr=op==='build'?pParts(top,it[0],it[1],null,.6):pParts(top,m-it,it,it,.6);
-   act('structure',d,{q:[NUMR(op==='build'?`We know the ways to build ${m}.`:`We know the ways to break ${m}.`,32)],force:true,extra:frameList(fr,lines,items.map(x=>NUMR(op==='build'?pAdd(x[0],x[1],m):pSub(m,x,m-x),30)),{title:1}),notes:'Students say each one with you.',resp:'say',cap:`We know ${m}`})})}
+  items.forEach((it,k)=>{const big=m<=10,fs=big?36:30; /* v193 (Laurie): larger picture and text; the path lines up with the fact being said */
+   const lines=items.slice(0,k+1).map((x,i)=>{const txt=op==='build'?pAdd(x[0],x[1],m):pSub(m,x,m-x);return NUMR(txt,fs).map(r=>i===k?{...r,color:GR}:r)});
+   const fr=op==='build'?pParts(top,it[0],it[1],null,big?.78:.6):pParts(top,m-it,it,it,big?.78:.6);
+   act('structure',d,{q:[NUMR(op==='build'?`We know the ways to build ${m}.`:`We know the ways to break ${m}.`,32)],force:true,extra:frameList(fr,lines,items.map(x=>NUMR(op==='build'?pAdd(x[0],x[1],m):pSub(m,x,m-x),fs)),{title:1,alignTo:k,lh:big?SP.lh*1.45:SP.lh}),notes:'Students say each one with you.',resp:'say',cap:`We know ${m}`})})}
  /* Introduce and formation */
  if(m>=1){A(pPath(top,j=>j<m?{fill:RD,id:'pc'+j}:null,C),`We know ${m}.`,`Today we will learn ${m} and 1 more.`,`Connect: we know ${m}. Today we learn ${n}.`,`We know ${m}`);
   A(pPath(top,j=>j<n?{fill:j<m?RD:YL,id:'pc'+j}:null,C),pAdd(m,1,n)+'.',null,`${m} and 1 make ${n}. Ask: What do ${m} and 1 make? Students answer.`,`${m} and 1 make ${n}`);
@@ -2735,9 +2736,10 @@ const SP={W:13.33,margin:.8,gap:.7,underTitle:.45,titleBottom:2.05,topNoTitle:1.
 const runW=r=>[...r.s].reduce((w,ch)=>w+(ch===' '?.28:/[0-9]/.test(ch)?(r.b?.6:.55):/[A-Z]/.test(ch)?.68:.5),0)*r.pt/72;
 function frameList(fp,lines,full,o={}){ /* v186 (Laurie): list lines never wrap in PowerPoint (the ___ dropped to its own line) */ /* fp = pic (p,w,h); lines/full = arrays of run arrays */
  const lw=Math.max(...full.map(ln=>ln.reduce((w,r)=>w+runW(r),0)))+.2,top=o.title?SP.titleBottom+SP.underTitle:SP.topNoTitle;
- const lh=Math.min(SP.lh,(SP.bottom-top)/full.length),gh=Math.max(fp.h,full.length*lh),tw=fp.w+SP.gap+lw;
+ const lh=Math.min(o.lh||SP.lh,(SP.bottom-top)/full.length),gh=Math.max(fp.h,full.length*lh),tw=fp.w+SP.gap+lw;
  const x0=(SP.W-tw)/2,y0=top+Math.max(0,(SP.bottom-top-gh)/2),lx=x0+fp.w+SP.gap,capOff=(lh-Math.max(...full[0].map(r=>r.pt))/72*.72)/2;
- return [...mv(fp.p,x0,y0+capOff),...lines.map((ln,i)=>Tx(lx,y0+i*lh,lw,lh,[ln],{align:'l',nowrap:1}))]}
+ const py=o.alignTo!=null?y0+o.alignTo*lh+(lh-fp.h)/2:y0+capOff; /* v193: picture centred on the line it shows */
+ return [...mv(fp.p,x0,py),...lines.map((ln,i)=>Tx(lx,y0+i*lh,lw,lh,[ln],{align:'l',nowrap:1}))]}
 /* v117 (Laurie): SPACING RULE, two lists either side of the picture (10 is ... | frames | 11 is ...). Same rule: one group centred, fixed gaps,
    tops lined up, sized for the finished lists. */
 function sidesList(fp,L,R,fullL,fullR,o={}){const wOf=f=>Math.max(...f.map(ln=>ln.reduce((w,r)=>w+runW(r),0)))+.2;
