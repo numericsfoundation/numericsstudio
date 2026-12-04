@@ -2013,7 +2013,7 @@ function numberRiddle(x,dom,seed,used){const r=rng(seed),opts=[];
  const fresh=opts.filter(([a,b])=>!used.has('nr|'+a[1])&&!used.has('nr|'+b[1]));const list=fresh.length?fresh:opts;
  if(list.length){const [a,b]=list[Math.floor(r()*list.length)];used.add('nr|'+a[1]);used.add('nr|'+b[1]);
   return {x,facts:[a,b],clues:[{t:`I am the ${a[1]}`,m:{type:'shade',v:a[0]},emo:a[2]},{t:`and the ${b[1]}.`,m:{type:'join',a:a[0],b:b[0]},emo:b[2]}],s:addS(a[0],b[0],x)}}
- const one=FACTS.find(f=>f[0]===x);if(one)return {x,facts:[one],clues:[{t:`I am the ${one[1]}.`,m:{type:'shade',v:x},emo:one[2]}],s:null};
+ const ones=FACTS.filter(f=>f[0]===x),one=ones.find(f=>!used.has('nr|'+f[1]))||ones[0]; /* v318: a new object for each riddle (Number 1 repeated the elephant riddle) */if(one){used.add('nr|'+one[1]);return {x,facts:[one],clues:[{t:`I am the ${one[1]}.`,m:{type:'shade',v:x},emo:one[2]}],s:null}}
  return null}
 function riddleAnswers(n,seed){if(!R9())return riddleAnswers_97.apply(this,arguments);const r=rng(seed);if(n<=2)return [n];
  if(n>10){const L=state.n>10&&state.n<=20?state.n:n,pool=upto(11,n).filter(v=>v!==L),out=[L]; /* v98: only numbers taught so far */for(let i=0;i<2;i++)out.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return mix(out,seed+1)} // v58: Grade 1 riddles stay in 11 to 20
@@ -2093,7 +2093,7 @@ let LOSK=0;function rPlayLOS(d){const n=state.n,D=T2()?LOS[n]:null,EQ=(T2()||sta
    if(out)p.push(Rc(x+.03,y+.03,CW-.06,CH-.06,{fill:WH,tp:35,r:.12}),Ln(x+.3,y+.2,x+CW-.3,y+CH-.2,'000000',5),Ln(x+CW-.3,y+.2,x+.3,y+CH-.2,'000000',5))});return p};
  const left=(set,hl,ans,wht)=>{const p=[Tx(.6,1.15,4.6,.6,[[run('What number am I?',32,true,NV)]],{align:'l'}),Tx(.6,1.72,4.6,.5,[[run('Cross off the card that matches the numeral.',14,false,'5A6573')]],{align:'l'})];
   const NN=set.nums.length,per=NN===4?2:3,upto=hl==null?-1:hl===-9?NN-1:hl;set.nums.forEach((v,i)=>{if(i>upto)return;const row=Math.floor(i/per),inRow=Math.min(per,NN-row*per),x=.6+(3-inRow)*.7+(i%per)*1.4,y=2.35+row*1.45,cur=i===hl;p.push(Rc(x,y,1.2,1.2,{fill:cur&&wht?WH:HG,line:cur&&!wht?GR:NV,lw:cur?3.5:2,r:.12}) /* v184 (Laurie): the numeral shows up white and turns green when the match is made */,Tx(x,y,1.2,1.2,[[run(String(v),40,true,NV)]]))}); /* v182/v183 (Laurie): numerals come one at a time in mixed order and stay on the slide once found */
-  if(ans){const c=set.cards[ans.i];p.push(Rc(.6,5.2,4.0,1.3,{fill:HG,line:HG,lw:0,r:.14}),Tx(.6,5.25,4.0,.65,[[run(`I am ${ans.v}!`,36,true,GR)]]),Tx(.6,5.85,4.0,.55,c[0]==='w'?[NUMR(c[3],22)]:c[0]==='e'?[NUMR(`${c[1]} ${EQ} ${ans.v}`,24)]:[[run(c[0]==='b'?`${c[2]} and ${c[3]} make ${ans.v}`:`${ans.v}`,22,false,NV)]]))}
+  if(ans){const c=set.cards[ans.i];p.push(Rc(.6,5.2,4.0,1.3,{fill:HG,line:HG,lw:0,r:.14}),Tx(.6,5.25,4.0,.65,[[run(`I am ${ans.v}!`,36,true,GR)]]),Tx(.6,5.85,4.0,.55,c[0]==='w'?[NUMR(c[3],22)]:c[0]==='e'?[NUMR(`${c[1]} ${EQ} ${ans.v}`,24)]:[[run(c[0]==='b'?`${c[2]} and ${c[3]} make ${ans.v}`:'',22,false,NV)]]))}
   return p};
  sets.forEach((set,k)=>{const R_=k===0?'I do':'We do';LOSK=k;
   set.nums=[...set.nums].sort((a,b)=>((a*7+n+k*3)%11)-((b*7+n+k*3)%11)); /* v182: numerals come in mixed order */
