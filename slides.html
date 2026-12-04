@@ -350,9 +350,20 @@ function token(x,y,cell,c){const p=[],d=cell*.68,o=(cell-d)/2;
  if(c.q)p.push(Tx(x,y,cell,cell,[[run('?',cell*72*.5,true,NV)]]));
  return p}
 // Five path (5 cells) or ten frame (2 rows of 5). fn(i) -> token spec or null.
+/* v303 (Laurie): a two-row frame fills from the bottom row. Two parts: first part red on the top row, second part yellow on the bottom row.
+   If a part is more than 5, the yellow comes in at the bottom and pushes the red up. Returns [token index, cell] pairs (cell 0-4 top row, 5-9 bottom row). */
+let PL_LAST=null; /* v303 (Laurie): two parts in a ten frame - first part red on the top row, second part yellow on the bottom row; on the next slide it morphs to the number's arrangement (top row first: red then yellow) */
+function PLACE(BR,occ,cs,TP){const SL=i=>BR?(i>=5?i-5:i+5):i;
+ const two=TP&&occ.length&&occ[occ.length-1]===occ.length-1&&cs.some(c=>c&&c.fill===YL)&&cs.some(c=>c&&c.fill!==YL);
+ if(!two){if(TP)PL_LAST=null;return occ.map(i=>[i,SL(i)])}
+ const rd=occ.filter(i=>cs[i].fill!==YL),yl=occ.filter(i=>cs[i].fill===YL),sig=rd.length+'/'+yl.length;
+ if(sig!==PL_LAST&&rd.length<=5&&yl.length<=5){PL_LAST=sig;return [...rd.map((i,q)=>[i,q]),...yl.map((i,q)=>[i,5+q])]}
+ PL_LAST=sig;return occ.map(i=>[i,i])}
 function frameH(cells,cell,fn,o={}){const p=[];if(o.trim){const T=Math.min(o.trim,cells);cells=T;} /* v91: trim: only the whole's squares are drawn (a frame for the whole) */
  for(let i=0;i<cells;i++)p.push(Rc((i%5)*cell,Math.floor(i/5)*cell,cell,cell,{fill:WH,line:NV,lw:Math.max(1.5,cell*2.4)}));
- for(let i=0;i<cells;i++){const c=fn(i);if(c)p.push(...token((i%5)*cell,Math.floor(i/5)*cell,cell,c))}
+ const BR=cells===10&&!!o.bottom; /* bottom row first only where asked (Grade 1 pairs, v266) */
+ const cs=[...Array(cells).keys()].map(i=>fn(i)),occ=cs.map((c,i)=>c?i:-1).filter(i=>i>=0);
+ PLACE(BR,occ,cs,cells===10&&!o.bottom&&lvl()==='P').forEach(([i,k])=>p.push(...token((k%5)*cell,Math.floor(k/5)*cell,cell,cs[i])));
  if(o.outline){const k=Math.min(o.outline,cells);p.push(Rc(0,0,Math.min(k,5)*cell,Math.ceil(k/5)*cell,{line:NV,lw:6}))}
  return o.trim?pic(p,Math.min(cells,5)*cell,Math.ceil(cells/5)*cell):pic(p,5*cell,cells/5*cell)}
 // Vertical ten frame (5 rows x 2 columns); fill order 'five' = left column bottom-up then right, 'two' = pairs from the bottom.
@@ -616,7 +627,7 @@ function act(sec,day,o){if(R9()&&o.resp){const r=o.resp;o={...o,resp:r==='whiteb
  const p=chrome(sec,day);
  const qOn=o.q&&(lvl()==='G'?showQ():(o.force||showQ())); // v62: Grade 1 follows Show questions
  const LS=lvl()==='G'?1.35:1,qParas=qOn?o.q.map(l=>typeof l==='string'?[run(l,o.qSize||32,!o.qRegular,NV)]:l):null;
- if(qOn)p.push(Tx(.7,1.18,11.93,1.25,qParas,LS>1?{ls:LS}:{}));
+ if(qOn)p.push(Tx(o.qBox?o.qBox[0]:.7,1.18,o.qBox?o.qBox[1]:11.93,1.25,qParas,LS>1?{ls:LS}:{})); /* v303: qBox - centre the question over part of the slide */
  if(o.text)p.push(Tx(.9,1.2,11.53,1.9,o.text,{valign:'t',...(LS>1?{ls:LS}:{})}));
  if(o.big)p.push(Tx(.7,qOn?2.45:1.9,11.93,2.6,o.big,LS>1?{ls:LS}:{}));
  // Same picture area on every activity slide, so a picture sits in exactly the same place on the question and the answer slide.
@@ -646,7 +657,7 @@ function coverSlide(day){const n=state.n,P=lvl()==='P';
   Tx(7.9,.8,5.433,3.4,[[run(state.unit&&!T2()?(XE()?'=':state.mode==='break'?'−':state.mode==='both'?'+ −':'+'):T2()&&n<100?`${n}–${n+9}`:state.rev&&P?`${state.lo||1}–${n}`:n,state.unit&&!T2()?170:T2()&&n<100?110:state.rev&&P?(n>9?120:140):n>99?160:n>9?200:230,true,NV)]])]; /* v284: review covers show the range */
  if(state.unit&&!T2()){slides.push({kind:'cover',day,prims:p,notes:`Lesson cover. ${LBL()}, ${MODE_LABEL[state.mode]}, Day ${day}.`,cap:`Day ${day} cover`});return}
  const cell=.42,fr=T2()?tensGrid(n/10,()=>({fill:NV})):P?(n<=5?frameH(5,cell*1.4,i=>i<n?{fill:NV}:null):frameH(10,cell,i=>i<n?{fill:NV}:null))
-  :hcat([frameH(10,cell,()=>({fill:NV})),frameH(10,cell,i=>(i>=5?i-5:i+5)<n-10?{fill:NV}:null)],.23); /* v266 (Laurie): from the bottom row */
+  :hcat([frameH(10,cell,()=>({fill:NV})),frameH(10,cell,i=>i<n-10?{fill:NV}:null,{bottom:1})],.23); /* v266 (Laurie): from the bottom row */
  p.push(...place(fr,4.9,6.2,10.62,4.8));
  slides.push({kind:'cover',day,prims:p,notes:`Lesson cover. ${LBL()}, ${MODE_LABEL[state.mode]}, Day ${day}.`,cap:`Day ${day} cover`})}
 function titleSlide(){const n=state.n,P=lvl()==='P',days=state.day==='both'?[1,2]:[+state.day];
@@ -861,7 +872,10 @@ function factList(rows,picOf,txtOf,o={}){const cols=o.cols||(rows.length>6?[rows
  if(two)p.push(Ln(13.33/2,y0,13.33/2,y0+per*rowH-.25,'C9CED4',1.5));
  return p}
 const PDOM=n=>n<=3?3:n<=5?5:10;
-function pPath(top,fn,C=.7){const p=[],rows=top>5?2:1,cells=top<5?top:rows*5 /* v279: a path shorter than 5 when the whole is less than 5 */;for(let j=0;j<cells;j++){const x=(j%5)*C,y=Math.floor(j/5)*C;p.push(Rc(x,y,C,C,{fill:WH,line:NV,lw:1.6}));const t=fn(j);if(t)p.push(...token(x,y,C,t))}return pic(p,Math.min(5,cells)*C,rows*C)}
+function pPath(top,fn,C=.7){const p=[],rows=top>5?2:1,cells=top<5?top:rows*5 /* v279: a path shorter than 5 when the whole is less than 5 */;for(let j=0;j<cells;j++)p.push(Rc((j%5)*C,Math.floor(j/5)*C,C,C,{fill:WH,line:NV,lw:1.6}));
+ /* v303 (Laurie): every frame fills from the bottom row; yellow comes in at the bottom and pushes the red up */
+ const BR=false,cs=[...Array(cells).keys()].map(j=>fn(j)),occ=cs.map((c,j)=>c?j:-1).filter(j=>j>=0);
+ PLACE(BR,occ,cs,rows===2).forEach(([j,k])=>p.push(...token((k%5)*C,Math.floor(k/5)*C,C,cs[j])));return pic(p,Math.min(5,cells)*C,rows*C)}
 const pParts=(top,a,b,cross,C,col)=>pPath(top,j=>j<a+b?{fill:col||(cross!=null?RD:(j<a?RD:YL)),id:'pc'+j,...(cross!=null&&j>=a+b-cross?{cross:true,xw:1}:{})}:null,C);
 const pAdd=(a,b,n)=>`${a} and ${b} make ${n}`,pSub=(n,t,v)=>`${n} take away ${t} is ${v}`;
 function pBuildItems(n,turn){const a=[];for(let x=n-1;x>=Math.ceil(n/2)&&x>=1;x--)a.push([x,n-x]);if(turn)a.slice().forEach(([x,y])=>{if(x!==y)a.push([y,x])});if(n<=2)a.push([n,0]);return a} /* greater part first, then the turnarounds; 0 last */
@@ -1383,20 +1397,29 @@ function rNeighbours2(d){const n=state.n,W=PR(),ch=W?pChain(n,state.mode):(G1R()
  ch.forEach((f,i)=>{const e=[f[0],OW(f[1]),f[2]],full=[...e,EQf(f[1]),val(f)];let say;
   if(i===0)say=`Start with ${e.join(' ')}.`;else{const p=ch[i-1];say=p[1]!==f[1]?`Change ${nm(p[1])} to ${nm(f[1])}.`:p[0]!==f[0]?`Change the ${p[0]} to ${f[0]}.`:`Change the ${p[2]} to ${f[2]}.`}
   const prev=i?ch[i-1]:null,UF=!W&&n>=11&&i>0,SPELL=UF&&i%2===0; /* v302 (Laurie): scripted like the UFLI word work chain - steps alternate: reading (change one symbol, What is it?) and spelling (change the whole expression; students find which symbol changes) */
-  if(UF){const pe=[prev[0],OW(prev[1]),prev[2]];say=SPELL?`Change ${pe.join(' ')} to ${e.join(' ')}.`:say+' What is it?'}
+  if(UF){const pe=[prev[0],OW(prev[1]),prev[2]];say=SPELL?say:say+' What is it?' /* v303 (Laurie): name only the number or sign to change, never the whole new expression */}
   /* v144 (Laurie): no answer during the chain; students write each step on their mats and check the whole chain at the end */
   /* v146 (Laurie): show the expression being changed (no value), with the symbol to change circled, so it is clear which one */
-  let ex=[];if(prev){const pe=[prev[0],OW(prev[1]),prev[2]],k=prev[1]!==f[1]?1:prev[0]!==f[0]?0:2,ws=W?[2.0,4.2,2.0]:[2.2,1.2,2.2],tot=ws.reduce((a,b)=>a+b),x0=(13.33-tot)/2,y=2.9,h=1.5;let x=x0;
+  let ex=[];if(prev){const pe=[prev[0],OW(prev[1]),prev[2]],k=prev[1]!==f[1]?1:prev[0]!==f[0]?0:2,ws=W?[2.0,4.2,2.0]:[2.2,1.2,2.2],tot=ws.reduce((a,b)=>a+b),x0=((!W&&n>=11?9.2:13.33)-tot)/2,y=2.9,h=1.5;let x=x0;
    pe.forEach((t,ii)=>{ex.push(Tx(x,y,ws[ii],h,[[run(t,ii===1?(W?60:80):96,ii!==1,NV)]]));if(ii===k&&!SPELL){const ew=W&&ii===1?4.0:2.0;ex.push(El(x+ws[ii]/2-ew/2,y+.05,ew,1.4,{fill:null,line:YL,lw:6}))}x+=ws[ii]})}
-  const G1N=!W&&n>=11; /* v281: 20 and Grade 2 too */ /* v244 (Laurie): Grade 1 - 'Start with' at the top and the expression large in the middle; after each change, the new expression on its own slide */
-  const exOf=(pe,k)=>{const o=[],ws=W?[2.0,4.2,2.0]:[2.2,1.2,2.2],tot=ws.reduce((a,b)=>a+b),x0=(13.33-tot)/2,y=2.9,h=1.5;let x=x0;pe.forEach((t,ii)=>{o.push(Tx(x,y,ws[ii],h,[[run(t,ii===1?(W?60:80):96,ii!==1,NV)]]));if(ii===k){const ew=W&&ii===1?4.0:2.0;o.push(El(x+ws[ii]/2-ew/2,y+.05,ew,1.4,{fill:null,line:YL,lw:6}))}x+=ws[ii]});return o};
-  if(G1N&&i===0){act('neighbours',d,{q:Q('Start with'),force:true,extra:exOf(e,-1),notes:`Say: Start with ${e.join(' ')}. Students write it and its value on the first row of their mat. (${full.join(' ')})`,resp:'whiteboard',cap:say});/* v253 (Laurie): show the solution for the first one so they know what to write */
-   act('neighbours',d,{q:Q('Start with'),force:true,extra:[Tx(0,2.9,13.33,1.5,[NUMR(`${e[0]} ${e[1]} ${e[2]} ${EQf(f[1])} ${val(f)}`,80).map(r=>/^\s*[a-z]+\s*$/.test(r.s)?{...r,s:'\u2002'+r.s.trim()+'\u2002'}:r).map((r,ri,arr)=>ri===arr.length-1?{...r,c:GR}:r) /* v259 (Laurie): more space around is */])],notes:`${full.join(' ')}. This is what we write: the expression and its value.`,resp:'whiteboard',cap:`${full.join(' ')}`});return}
-  act('neighbours',d,{q:Q(say),force:true,extra:ex,notes:W?`Say: ${say} Students change their counters and say the new sentence. (${full.join(' ')})`:SPELL?`Say: ${say} [spelling] Students work out which number or sign changes, then write the new expression on the next row of their mat. (${full.join(' ')})`:UF?`Say: ${say} [reading] Students make the change, then read the new expression and say its value: ${val(f)}. They write it on the next row of their mat. (${full.join(' ')})`:`Say: ${say} Students write the new expression and its value on the next row of their mat. (${full.join(' ')})`,resp:W?'build':'whiteboard',cap:say});
-  if(G1N)act('neighbours',d,{q:Q(say),force:true,extra:exOf(e,-1),notes:`Show the new expression: ${e.join(' ')}. Students check the row they wrote. (${full.join(' ')})`,resp:'whiteboard',cap:`${say} ${e.join(' ')}`})});
+  const G1N=!W&&n>=11; /* v281: 20 and Grade 2 too */
+  /* v303 (Laurie): the chain builds on the right of the slide - each new expression joins the ladder */
+  const LX=9.55,LW=3.3,lad=k=>{const o=[],rh=Math.min(.62,4.1/ch.length),y0=2.5;o.push(Rc(LX-.15,y0-.2,LW+.3,ch.length*rh+.32,{fill:SOFT,line:null,r:.14}));
+   for(let j=0;j<k;j++){const g=ch[j],y=y0+j*rh;o.push(Rc(LX,y+.04,LW,rh-.1,{fill:WH,line:'D8CFC2',lw:1.2,r:.1}),El(LX+.12,y+(rh-.1)/2+.04-.19,.38,.38,{fill:NV}),Tx(LX+.12,y+.04,.38,rh-.1,[[run(String(j+1),14,true,WH)]]),Tx(LX+.6,y+.04,LW-.7,rh-.1,[[run(`${g[0]} ${OW(g[1])} ${g[2]} ${EQf(g[1])} ${val(g)}`,24,true,NV)]],{align:'l'}))}return o};
+  const CX=G1N?9.2:13.33; /* v244 (Laurie): Grade 1 - 'Start with' at the top and the expression large in the middle; after each change, the new expression on its own slide */
+  const exOf=(pe,k)=>{const o=[],ws=W?[2.0,4.2,2.0]:[2.2,1.2,2.2],tot=ws.reduce((a,b)=>a+b),x0=(CX-tot)/2,y=2.9,h=1.5;let x=x0;pe.forEach((t,ii)=>{o.push(Tx(x,y,ws[ii],h,[[run(t,ii===1?(W?60:80):96,ii!==1,NV)]]));if(ii===k){const ew=W&&ii===1?4.0:2.0;o.push(El(x+ws[ii]/2-ew/2,y+.05,ew,1.4,{fill:null,line:YL,lw:6}))}x+=ws[ii]});return o};
+  /* v303 (Laurie): Grade 1 and 2 chain - no circles; each step: Change 10 to 9. -> What is the number? (new expression) -> the ladder gets 9 + 1 is 10. The value shows only in the ladder. */
+  if(G1N){const pv=i?[ch[i-1][0],OW(ch[i-1][1]),ch[i-1][2]]:null;
+   if(i===0)act('neighbours',d,{q:Q('Start with'),force:true,qBox:[0,CX],extra:[...exOf(e,-1),...lad(0)],notes:`Say: Start with ${e.join(' ')}. What is the number? (${full.join(' ')})`,resp:'whiteboard',cap:say});
+   else{const p0=ch[i-1],cs=p0[1]!==f[1]?`Change the ${p0[1]} to ${f[1]}.`:p0[0]!==f[0]?`Change the ${p0[0]} to ${f[0]}.`:`Change the ${p0[2]} to ${f[2]}.`;
+    act('neighbours',d,{q:Q(cs),force:true,qBox:[0,CX],extra:[...exOf(pv,-1),...lad(i)],notes:`Say: ${cs} Show it. Wait until every student has shown the change on their mat before you advance.`,resp:'whiteboard',cap:cs});
+    act('neighbours',d,{q:Q('What is the number?'),force:true,qBox:[0,CX],extra:[...exOf(e,-1),...lad(i)],notes:`Ask: What is the number? Students read ${e.join(' ')} and say its value. (${full.join(' ')})`,resp:'choral',cap:`What is the number? ${e.join(' ')}`})}
+   act('neighbours',d,{q:Q(i===0?'Start with':'What is the number?'),force:true,qBox:[0,CX],extra:[...exOf(e,-1),...lad(i+1)],notes:`${full.join(' ')}. Students write it on the next row of their mat; it joins the chain.`,resp:'whiteboard',cap:full.join(' ')});return}
+  act('neighbours',d,{q:Q(say),force:true,extra:G1N?[...ex,...lad(i)]:ex,notes:W?`Say: ${say} Students change their counters and say the new sentence. (${full.join(' ')})`:SPELL?`Say: ${say} [spelling] Students make the change and write the new expression on the next row of their mat. (${full.join(' ')})`:UF?`Say: ${say} [reading] Students make the change, then read the new expression and say its value: ${val(f)}. They write it on the next row of their mat. (${full.join(' ')})`:`Say: ${say} Students write the new expression and its value on the next row of their mat. (${full.join(' ')})`,resp:W?'build':'whiteboard',cap:say});
+  if(G1N)act('neighbours',d,{q:Q(say),force:true,extra:[...exOf(e,-1),...lad(i+1)],notes:`Show the new expression: ${e.join(' ')}. Students check the row they wrote. (${full.join(' ')})`,resp:'whiteboard',cap:`${say} ${e.join(' ')}`})});
  /* v144 (Laurie): the whole chain on one slide, in the rows of the mat, to check and read together */
  const lh=Math.min(.56,3.9/ch.length),y0=2.4;
- act('neighbours',d,{q:Q(W?'Read the chain together.':'Check your chain with a partner.'),force:true,extra:ch.map((f,i)=>Tx(3.2,y0+i*lh,6.93,lh,[[f[0],' '+OW(f[1])+' ',f[2],' '+EQf(f[1])+' ',val(f)].map((t,k)=>run(String(t).trim()===String(t)?t:t,k%2?26:32,!(k%2),NV))])),notes:'Turn and talk: partners check every row of their mats against the chain and fix together. Then ask: what do you notice about the answers?',resp:'talk',cap:'Check your chain with a partner'})}
+ if(!(!W&&n>=11)) /* v303 (Laurie): no check slide for Grade 1 and 2 - the ladder shows the chain */ act('neighbours',d,{q:Q(W?'Read the chain together.':'Check your chain with a partner.'),force:true,extra:ch.map((f,i)=>Tx(3.2,y0+i*lh,6.93,lh,[[f[0],' '+OW(f[1])+' ',f[2],' '+EQf(f[1])+' ',val(f)].map((t,k)=>run(String(t).trim()===String(t)?t:t,k%2?26:32,!(k%2),NV))])),notes:'Turn and talk: partners check every row of their mats against the chain and fix together. Then ask: what do you notice about the answers?',resp:'talk',cap:'Check your chain with a partner'})}
 /* v173 (Laurie): Primary Number Neighbours: before (red) and after (green) on a white number path, missing neighbours, then print three numbers in order (in a row, then skipping) */
 function pBA_old(d){const n=state.n,F=n<=5,top=F?6:n>=10?11:10,base=0,C=F?1.2:.95,x0=(13.33-(top-base+1)*C)/2,y0=2.6, /* v174 (Laurie): Numbers 1 to 5 use a 0 to 6 path */Q=t=>{const mm=t.match(/^What number comes (before|after) (\d+)\?$/);return mm?[[run('What number comes ',32,false,NV),run(mm[1],32,true,NV),run(' ',32,false,NV),run(mm[2],32,true,NV),run('?',32,false,NV)]]:[NUMR(t,32)]};
  const path=(rings,lo=base,hi=top)=>{const p=[];for(let v=lo;v<=hi;v++){const x=x0+(v-base)*C;p.push(Rc(x,y0,C,C,{fill:WH,line:NV,lw:1.6}),Tx(x,y0,C,C,[[run(String(v),30,true,NV)]]));const rg=rings.find(r=>(Array.isArray(r)?r[0]:r)===v);if(rg!=null)p.push(El(x+.06,y0+.06,C-.12,C-.12,{fill:null,line:Array.isArray(rg)?rg[1]:YL,lw:5}))}return p};
@@ -1486,7 +1509,7 @@ function pickObjects(count,seed,skip=0){const seen=new Set(),list=mix(state.n>10
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const isAre=k=>k===1?'is':'are';
 // A picture of a story amount: five path (5 or less), ten frame (10 or less), two frames above 10.
-const hPair=(cell,fn)=>{const B=i=>i>=5?i-5:i+5; /* v266 (Laurie): ten frames fill from the bottom row */return hcat([frameH(10,cell,i=>fn(B(i))),frameH(10,cell,i=>fn(10+B(i)))],cell*.6)};
+const hPair=(cell,fn)=>hcat([frameH(10,cell,i=>fn(i),{bottom:1}),frameH(10,cell,i=>fn(10+i),{bottom:1})],cell*.6); /* v266 (Laurie): ten frames fill from the bottom row */
 function storyFrame(w,fn){if(T2())return tensGrid(Math.ceil(w/10),fn);const P=lvl()==='P';return P&&state.n<=5?frameH(5,1.05,fn):w<=10?frameH(10,.82,fn):hPair(.62,fn)}
 /* Number in Context: three different kinds of problem. Totals can be any number up to the lesson's number. */
 /* ======================================================================
@@ -3083,7 +3106,7 @@ function cRetrievalRev(d){const R=state.n,LO=state.lo||1,G=R>10,both=state.mode=
     act('retrieval',d,{q,big,notes:"Ask: What's the number? Students tell the number. Give 3 seconds of think time.",resp:'choral',cap:`What's the number? ${m} take away ${a}`});
     act('retrieval',d,{q,big:big2,notes:`Reveal. Read the number sentence aloud: ${m} take away ${a} is ${b}.`,resp:'choral',cap:`${m} take away ${a} is ${b}`})}}}
 }
-function build(){slides=[];const days=state.day==='both'?[1,2]:[+state.day];
+function build(){slides=[];PL_LAST=null;const days=state.day==='both'?[1,2]:[+state.day];
  titleSlide();
  for(const d of days){coverSlide(d);const chosen=DAYS[d].filter(k=>state.selected.has(k));
   if(!chosen.length)continue;
@@ -3227,6 +3250,8 @@ const CHROME=b=>b.y<1.1||b.y+b.height>6.5;function ANIM5(){return PR()} function
 function popIn(g,delay,dur){g.style.transformBox='fill-box';g.style.transformOrigin='center';
  g.animate([{opacity:0,transform:'scale(.35)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'none'}],{duration:dur||650,delay:delay||0,easing:'cubic-bezier(.3,.7,.4,1)',fill:'backwards'})}
 function enterAll(svg,old,sec){if(!ANIMX()||!sec /* v277 (Laurie): no animation on the cover or the day page */||sec==='structure'||sec==='transform'||sec==='context')return 0; /* v228 (Laurie): Number in Context - only moves */
+ if(sec==='neighbours'&&state.n>=11){ /* v303 (Laurie): the chain ladder - a new row (and its number circle) fades in; nothing flies */
+  let k=0;svg.querySelectorAll('g[data-k]').forEach(g=>{if(old&&old[g.dataset.k])return;let bb;try{bb=g.getBBox()}catch(e){return}if(bb.x<9.3||bb.y<2)return;g.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out',fill:'backwards'});k++});return k?500:0}
  if(sec==='review'){ /* v269 (Laurie): Number 5 Structure Review - new counters fill in order, row by row, left to right */
   const it=[];svg.querySelectorAll('g[data-k]').forEach(g=>{if(old&&old[g.dataset.k])return;const el=g.firstElementChild;if(!el||el.tagName!=='ellipse')return;let bb;try{bb=g.getBBox()}catch(e){return}it.push({g,bb})});
   it.sort((p,q)=>Math.abs(p.bb.y-q.bb.y)>.1?p.bb.y-q.bb.y:p.bb.x-q.bb.x);
