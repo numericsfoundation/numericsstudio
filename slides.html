@@ -71,6 +71,7 @@ select{width:100%;border:1px solid #cbd5db;padding:10px 12px;border-radius:9px;b
 .thumb .cap b{color:var(--navy)}.thumb .cap span{overflow:hidden;text-overflow:ellipsis}
 .thumb.active{border-color:var(--green);background:#f1f6f0}
 .details{padding:12px 14px;background:var(--soft);border-radius:10px;font-size:14px;line-height:1.6;display:grid;gap:4px}
+#guidance{white-space:pre-line}
 .details strong{color:var(--navy);font-size:13px;text-transform:uppercase;letter-spacing:.5px}
 .details .resp{font-size:13px;color:#4d626f;display:flex;align-items:center;gap:8px}
 .details .resp svg{width:26px;height:24px}
@@ -3467,7 +3468,7 @@ function notesDoc(){const n=state.n,title=`${LBL()} · ${MODE_LABEL[state.mode]}
   if(s.kind==='act'&&s.sec!==lastSec){html+=`<h3>${esc(COMP[s.sec]?COMP[s.sec].name:s.sec)}</h3>`;lastSec=s.sec}
   html+=`<p><b>${i+1}.</b> ${esc(s.notes||'')}${s.kind==='act'&&RESP[s.resp]?` <span class="rs">(${esc(RESP[s.resp])})</span>`:''}</p>`});
  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:letter;margin:.5in}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1F3A5F;margin:0;font-size:10.5pt;line-height:1.35;column-count:2;column-gap:.35in}
- h1{font-size:15pt;margin:0 0 6pt;column-span:all}h2{font-size:12.5pt;margin:10pt 0 3pt;color:#355E3B;break-after:avoid}h3{font-size:10.5pt;margin:7pt 0 2pt;color:#7E705B;break-after:avoid}p{margin:0 0 3pt;break-inside:avoid}.rs{color:#355E3B}
+ h1{font-size:15pt;margin:0 0 6pt;column-span:all}h2{font-size:12.5pt;margin:10pt 0 3pt;color:#355E3B;break-after:avoid}h3{font-size:10.5pt;margin:7pt 0 2pt;color:#7E705B;break-after:avoid}p{margin:0 0 3pt;break-inside:avoid;white-space:pre-line}.rs{color:#355E3B}
  </style></head><body><h1>${esc(title)}</h1>${html}</body></html>`}
 async function printNotes(){if(!slides.length)return;const btn=$('printNotes');btn.disabled=true;const old=btn.textContent;btn.textContent='Making notes…';
  try{let html=notesDoc();
@@ -3519,7 +3520,7 @@ function pvOpen(){ /* v89: the teacher's window moves to the other screen when t
 function pvUpdate(){if(!pv||pv.closed)return;try{const d=pv.document,s=slides[index],nx=slides[index+1];if(!s||!d.getElementById('cur'))return;
  d.getElementById('cur').innerHTML=slideSVG(s,index+1,true);d.getElementById('next').innerHTML=nx?slideSVG(nx,index+2,true):'<div style="padding:30px;text-align:center;color:#66717C">End of the lesson</div>';
  d.getElementById('count').textContent=`Slide ${index+1} of ${slides.length}`;
- d.getElementById('notes').innerHTML='';const nt=d.createElement('div');nt.textContent=s.notes||'';d.getElementById('notes').appendChild(nt);
+ d.getElementById('notes').innerHTML='';const nt=d.createElement('div');nt.style.whiteSpace='pre-line';nt.textContent=s.notes||'';d.getElementById('notes').appendChild(nt);
  if(s.kind==='act'&&RESP[s.resp]){const r=d.createElement('div');r.id='resp';r.textContent='Response: '+RESP[s.resp];d.getElementById('notes').appendChild(r)}}catch(e){}}
 $('pnotesBtn').onclick=pvOpen;
 /* v187 (Laurie): works with a slide clicker. Clickers send Page Down / Page Up (or arrows), F5 or Shift+F5 to start, Esc to stop, and . or B for a black screen.
