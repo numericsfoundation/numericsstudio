@@ -377,7 +377,7 @@ function cubes(rows,u){const p=[];let y=0,maxW=0;
   maxW=Math.max(maxW,x);y+=u*1.16+u*.3}
  return pic(p,maxW,y-u*.3)}
 // Cuisenaire rods with their numerals. rows = [[{v,cross,q}],...]; values over 10 are drawn as a 10 rod and the rest.
-function rods(rows,U,h=1.0){const p=[];let y=0,maxW=0;
+function rods(rows,U,h=1.0,gap=.4){const p=[];let y=0,maxW=0;
  for(const row of rows){let x=0;
   const segs=row.flatMap(s=>s.v>10&&!s.q?[{...s,v:10,cross:s.cross},{...s,v:s.v-10}]:[s]);
   for(const s of segs){const w=s.v*U;
@@ -388,8 +388,8 @@ function rods(rows,U,h=1.0){const p=[];let y=0,maxW=0;
    if(s.cross)p.push(...cross(x+Math.min(.12,w*.15),y+.12,w-2*Math.min(.12,w*.15),h-.24,PR()?'000000':BK,3.5)); /* v283 (Laurie): Primary rods are crossed with a black X, like the counters */
    p.push(Tx(x,y,w,h,[[run(s.v,Math.min(37,w*72*.62,h*72*.5),true,RODTXT[s.v])]])); /* v282: the numeral stays readable on a crossed rod */
    x+=w}
-  maxW=Math.max(maxW,x);y+=h+.4}
- return pic(p,maxW,y-.4)}
+  maxW=Math.max(maxW,x);y+=h+gap}
+ return pic(p,maxW,y-gap)}
 const rodUnit=n=>Math.min(1.22,11.5/n);
 // Number path: squares 1..max, the first `shade` dark blue; arrows above: {from,to,c,label}.
 function npath(max,cell,shade,big,arrows=[],room=false){const p=[],top=arrows.length||room?.95:0;
@@ -779,9 +779,9 @@ function rvVisual(d){const L=rvShare(RGW().map(w=>Array.from({length:w},(_,k)=>[
    act('visual',d,{q,force:true,qRegular:true,pc:row(false),notes:`Say: The whole is ${v}. This is one part. What is the other part? Students show it on their hands.`,resp:'individual',cap:`The whole is ${v}`});
    act('visual',d,{q,force:true,qRegular:true,pc:row(true),s:addS(a,b,v),notes:`Reveal: ${b}. ${a} and ${b} make ${v}.`,resp:'individual',cap:`${a} and ${b} make ${v}`})}})}
 /* the lists of what we know, one slide for each number in the range (two columns when long) */
-function rvList(sec,d,m,title){const mode=state.mode,RR=(r,i,cell)=>rods([[{v:r[0]},{v:r[1]}]],cell,Math.max(.32,cell*.9)),RK=(t,i,cell)=>rods([[{v:m-t},{v:t,cross:true}]],cell,Math.max(.32,cell*.9));
+function rvList(sec,d,m,title){const mode=state.mode,RR=(r,i,cell)=>rods([[{v:r[0]},{v:r[1]}]],cell,cell),RK=(t,i,cell)=>rods([[{v:m-t},{v:t,cross:true}]],cell,cell);
  if(mode==='both'){const B=pBothBuild(m),K=pBothBreak(m);act(sec,d,{q:[NUMR(`${title} build and break ${m}.`,30)],force:true,extra:factList(null,(r,i,cell)=>typeof r==='number'?RK(r,i,cell):RR(r,i,cell),r=>typeof r==='number'?pSub(m,r,m-r):pAdd(r[0],r[1],m),{cols:K.length?[B,K]:[B],fs:24,cell:Math.min(.42,3.2/m)}),notes:'Read them together.',resp:'say',cap:`Read together: ${m}`});return}
- if(mode==='build'){const rows=[];for(let a=m;a>=1;a--)rows.push([a,m-a]);act(sec,d,{q:[NUMR(`${title} build ${m}.`,32)],force:true,extra:factList(rows,(r,i,cell)=>rowPath(m,cell,j=>({fill:j<r[0]?RD:YL})),r=>pAdd(r[0],r[1],m),{fs:rows.length>6?24:(m>7?28:34),cell:rows.length>6?.3:(m>5?.48:.6)}),notes:'Read them together.',resp:'say',cap:`Read together: ${m}`});return}
+ if(mode==='build'){const rows=[];for(let a=m;a>=0;a--)rows.push([a,m-a]); /* v289 */act(sec,d,{q:[NUMR(`${title} build ${m}.`,32)],force:true,extra:factList(rows,(r,i,cell)=>rowPath(m,cell,j=>({fill:j<r[0]?RD:YL})),r=>pAdd(r[0],r[1],m),{fs:rows.length>6?24:(m>7?28:34),cell:rows.length>6?.3:(m>5?.48:.6)}),notes:'Read them together.',resp:'say',cap:`Read together: ${m}`});return}
  const ts=pBrkSmall(m);act(sec,d,{q:[NUMR(`${title} break ${m}.`,32)],force:true,extra:factList(ts,(t,i,cell)=>rowPath(m,cell,j=>({fill:RD,...(j>=m-t?{cross:true,xw:1}:{})})),t=>pSub(m,t,m-t),{fs:m>7?28:34,cell:m>5?.48:.6}),notes:'Read them together.',resp:'say',cap:`Read together: ${m}`})}
 /* the facts of the range, shared out evenly; no 0 facts unless the range has too few */
 function rvItems(total,seed){const mode=state.mode,ms=RG().filter(m=>m>=1);
@@ -790,7 +790,13 @@ function rvItems(total,seed){const mode=state.mode,ms=RG().filter(m=>m>=1);
   const a=[];pBothBuild(m).filter(r=>r[1]>0).forEach(r=>a.push(['build',m,r[0]]));pBothBreak(m).forEach(t=>a.push(['break',m,t]));return a.length?a:[['build',m,m]]});
  return rvShare(gs,total,seed)}
 function rvRodU(){return pRodU(state.n)} /* every rod keeps the same length through the deck */
-function rvShowItem(sec,d,it,Rl,ask){const [op,m,x]=it,C=.72,top=pTop(m),mode=state.mode,T=t=>[Tx(.7,mode==='both'?4.6:4.2,11.93,.7,[NUMR(t,34)])],A=(pc,t,notes,cap,resp)=>act(sec,d,{force:true,pc,pcBottom:mode==='both'?4.4:3.9,extra:T(t),notes,resp:resp||'say',cap}),R=rows=>rods(rows,rvRodU(),.7);
+/* v289, replaced by a horizontal cube bar in v291 (Laurie): review units (Build, Break) - Unifix cubes as a tower and a train, side by side: the red tower is the first part, the yellow train the second (5 tower; 4 tower and a 1-car train; ... no tower and a 5-car train).
+   Break: the tower is what is left; the train is what is taken away (crossed). Single-fact slides only; the lists keep their counter rows (a tower of 9 or 10 cubes is too tall for a list). */
+function ttPic(m,a,b,o={}){ /* v291 (Laurie): a horizontal bar made of cubes: the first part red on the left, the second part yellow on the right; Break: the part taken away is crossed off the right end */
+ const u=o.u||Math.min(1.0,10.5/(m+.3)),p=[],n=a+b,brk=o.brk,pre=o.pre||'tt'+m;
+ for(let i=0;i<n;i++){const id=`${pre}c${i}`,x=i*u,fill=i<a?RD:(brk?RD:YL);p.push(Rc(x,0,u,u,{fill,line:NV,lw:u*3,id}),Rc(x+u*.22,u*.22,u*.56,u*.56,{fill,line:NV,lw:u*1.6,id:id+'i'}));if(i===n-1)p.push(Rc(x+u,u*.29,u*.2,u*.42,{fill,line:NV,lw:u*2,id:id+'n'}));if(brk&&i>=a)p.push(...cross(x+u*.1,u*.1,u*.8,u*.8,'000000',Math.max(2,u*5)))}
+ return pic(p,n*u+u*.2,u)}
+function rvShowItem(sec,d,it,Rl,ask){if(state.mode!=='both')return rvShowCubes(sec,d,it,Rl,ask);const [op,m,x]=it,C=.72,top=pTop(m),mode=state.mode,T=t=>[Tx(.7,mode==='both'?4.6:4.2,11.93,.7,[NUMR(t,34)])],A=(pc,t,notes,cap,resp)=>act(sec,d,{force:true,pc,pcBottom:mode==='both'?4.4:3.9,extra:T(t),notes,resp:resp||'say',cap}),R=rows=>rods(pNoWhole(rows),rvRodU(),rvRodU(),rvRodU());
  if(op==='build'){const a=x,b=m-x;
   A(mode==='both'?R([[{v:m}],[{v:a}]]):pParts(top,a,0,null,C),ask==='review'?`${a} and ___ make ${m}.`:`Use ${a} to make ${m}.`,ask==='review'?`Ask: ${a} and what make ${m}? Students say it.`:`${Rl}. Students use ${a} to make ${m} on their own ${mode==='both'?'rods':'paths'} and say it.`,`${Rl}: use ${a} to make ${m}`,ask==='review'?'say':'build');
   A(mode==='both'?R([[{v:m}],[{v:a},{v:b}]]):pParts(top,a,b,null,C),pAdd(a,b,m)+'.',`${pAdd(a,b,m)}.`,`${Rl}: ${pAdd(a,b,m)}`)}
@@ -798,9 +804,9 @@ function rvShowItem(sec,d,it,Rl,ask){const [op,m,x]=it,C=.72,top=pTop(m),mode=st
   A(mode==='both'?R([[{v:m}],[{v:m-t},{v:t}]]):pPath(top,j=>j<m?{fill:RD,id:'pc'+j}:null,C),ask==='review'?`${m} take away ${t} is ___.`:`${m} take away ${t}.`,ask==='review'?`Ask: ${m} take away ${t} is what? Students say it.`:`${Rl}. Students take ${t} away on their own ${mode==='both'?'rods':'paths'} and say what is left.`,`${Rl}: ${m} take away ${t}`,ask==='review'?'say':'build');
   A(mode==='both'?R([[{v:m}],[{v:m-t},{v:t,cross:true}]]):pParts(top,m-t,t,t,C),pSub(m,t,m-t)+'.',`${pSub(m,t,m-t)}.`,`${Rl}: ${pSub(m,t,m-t)}`)}}
 /* v286 (Laurie): review Number Structure - each list builds one line per slide, the changed counter flips (like Now we know all the ways) */
-function rvListBuild(d,m){const mode=state.mode,RR=(r,i,cell)=>rods([[{v:r[0]},{v:r[1]}]],cell,Math.max(.32,cell*.9)),RK=(t,i,cell)=>rods([[{v:m-t},{v:t,cross:true}]],cell,Math.max(.32,cell*.9));
+function rvListBuild(d,m){const mode=state.mode,RR=(r,i,cell)=>rods([[{v:r[0]},{v:r[1]}]],cell,cell),RK=(t,i,cell)=>rods([[{v:m-t},{v:t,cross:true}]],cell,cell);
  if(mode==='both'){const B=pBothBuild(m),K=pBothBreak(m),all=[...B,...K];all.forEach((_,k)=>act('structure',d,{q:[NUMR(`We know the ways to build and break ${m}.`,30)],force:true,extra:factList(null,(r,i,cell)=>typeof r==='number'?RK(r,i,cell):RR(r,i,cell),r=>typeof r==='number'?pSub(m,r,m-r):pAdd(r[0],r[1],m),{cols:K.length?[B,K]:[B],fs:24,cell:Math.min(.42,3.2/m),k,cur:k}),notes:k===0?`Say: We know the ways to build and break ${m}. Read them with me.`:'Students say it with you.',resp:'say',cap:`We know ${m} (${k+1})`}));return}
- if(mode==='build'){const rows=[];for(let a=m;a>=1;a--)rows.push([a,m-a]);rows.forEach((_,k)=>act('structure',d,{q:[NUMR(`We know the ways to build ${m}.`,32)],force:true,extra:factList(rows,(r,i,cell)=>rowPath(m,cell,j=>({fill:j<r[0]?RD:YL,id:`k${m}_${i}_${j}${j===r[0]&&i>0?'F':''}`})),r=>pAdd(r[0],r[1],m),{k,cur:k,fs:rows.length>6?24:(m>7?28:34),cell:rows.length>6?.3:(m>5?.48:.6)}),notes:k===0?`Say: We know the ways to build ${m}. Read them with me. ${pAdd(m,0,m)}.`:`Flip one counter. ${pAdd(rows[k][0],rows[k][1],m)}.`,resp:'say',cap:`We know ${m} (${k+1})`}));return}
+ if(mode==='build'){const rows=[];for(let a=m;a>=0;a--)rows.push([a,m-a]); /* v289 (Laurie): ends with 0 and m make m */rows.forEach((_,k)=>act('structure',d,{q:[NUMR(`We know the ways to build ${m}.`,32)],force:true,extra:factList(rows,(r,i,cell)=>rowPath(m,cell,j=>({fill:j<r[0]?RD:YL,id:`k${m}_${i}_${j}${j===r[0]&&i>0?'F':''}`})),r=>pAdd(r[0],r[1],m),{k,cur:k,fs:rows.length>6?24:(m>7?28:34),cell:rows.length>6?.3:(m>5?.48:.6)}),notes:k===0?`Say: We know the ways to build ${m}. Read them with me. ${pAdd(m,0,m)}.`:`Flip one counter. ${pAdd(rows[k][0],rows[k][1],m)}.`,resp:'say',cap:`We know ${m} (${k+1})`}));return}
  const ts=pBrkSmall(m);ts.forEach((_,k)=>act('structure',d,{q:[NUMR(`We know the ways to break ${m}.`,32)],force:true,extra:factList(ts,(t,i,cell)=>rowPath(m,cell,j=>({fill:RD,id:`k${m}_${i}_${j}`,...(j>=m-t?{cross:true,xw:1}:{})})),t=>pSub(m,t,m-t),{k,cur:k,fs:m>7?28:34,cell:m>5?.48:.6}),notes:k===0?`Say: We know the ways to break ${m}. Read them with me.`:`${pSub(m,ts[k],m-ts[k])}.`,resp:'say',cap:`We know ${m} (${k+1})`}))}
 /* v286 (Laurie): review Transforming - a fact of one number, then the fact of the next number with one more (2 and 2 make 4, 2 and 3 make 5; 3 and 1 make 4, 3 and 2 make 5; 4 and 1 make 5).
    Ranges of up to three numbers: each chain runs through every number in the range. Bigger ranges: pairs of neighbouring numbers, shared across the range (about 6 pairs).
@@ -813,10 +819,17 @@ function rvChain(){const lo=state.lo||1,hi=state.n,mode=state.mode,small=hi-lo+1
  const NG=groups.filter(g=>g.length),N=Math.min(6,NG.length),used=new Set(),pick=[]; /* spread evenly across the range; no fact twice */
  for(let i=0;i<N;i++){const g=NG[N===1?0:Math.round(i*(NG.length-1)/(N-1))],st=(i*2+1)%g.length;for(let j=0;j<g.length;j++){const p=g[(st+j)%g.length],ks=p.map(x=>x.join());if(ks.some(x=>used.has(x)))continue;ks.forEach(x=>used.add(x));pick.push(p);break}}
  return pick.sort((p,q)=>p[0][1]-q[0][1]||p[0][2]-q[0][2]).flat()}
+function rvShowCubes(sec,d,it,Rl,ask){const [op,m,x]=it,T=t=>[Tx(.7,4.85,11.93,.7,[NUMR(t,34)])],A=(pc,t,notes,cap,resp)=>act(sec,d,{force:true,pc,pcBottom:4.65,extra:T(t),notes,resp:resp||'say',cap}),pre=`q${sec[0]}${m}_${x}_${op[1]}`;
+ if(op==='build'){const a=x,b=m-x;
+  A(ttPic(m,a,0,{pre,h:3.0}),ask==='review'?`${a} and ___ make ${m}.`:`Use ${a} to make ${m}.`,ask==='review'?`Ask: ${a} and what make ${m}? Students say it.`:`${Rl}. Students build ${a} cubes and add cubes to make ${m}, then say it.`,`${Rl}: use ${a} to make ${m}`,ask==='review'?'say':'build');
+  A(ttPic(m,a,b,{pre,h:3.0}),pAdd(a,b,m)+'.',`${pAdd(a,b,m)}.`,`${Rl}: ${pAdd(a,b,m)}`)}
+ else{const t=x;
+  A(ttPic(m,m,0,{pre,h:3.0}),ask==='review'?`${m} take away ${t} is ___.`:`${m} take away ${t}.`,ask==='review'?`Ask: ${m} take away ${t} is what? Students say it.`:`${Rl}. Students take ${t} cubes off their ${m} cubes and say what is left.`,`${Rl}: ${m} take away ${t}`,ask==='review'?'say':'build');
+  A(ttPic(m,m-t,t,{pre,brk:1,h:3.0}),pSub(m,t,m-t)+'.',`${pSub(m,t,m-t)}.`,`${Rl}: ${pSub(m,t,m-t)}`)}}
 function rvStructure(d){RG().forEach(m=>rvListBuild(d,m));rvItems(10,RVS()+21).forEach(it=>rvShowItem('structure',d,it,'You do','do'))}
-function rvTransform(d){const mode=state.mode,R=rows=>rods(rows,rvRodU(),.7),C=.72;
- rvChain().forEach(it=>{const [op,m,x]=it,top=pTop(m),P=wr=>{if(op==='build'){const a=x,b=m-x;act('transform',d,{force:true,pc:mode==='both'?R([[{v:m}],[{v:a},{v:b}]]):pParts(top,a,b,null,C),pcBottom:3.9,extra:[Tx(.7,4.05,11.93,.7,[NUMR(pAdd(a,b,m)+'.',32)]),Tx(.7,5.7,11.93,1.0,[NUMR(`___ and ___ make ${m}.`,46)])],notes:wr?`${pAdd(a,b,m)}. Students check what they printed and say it.`:`You do. Students print the numbers on their whiteboards: ${pAdd(a,b,m)}.`,resp:wr?'say':'whiteboard',cap:wr?`You do: ${pAdd(a,b,m)}`:`You do: print ${pAdd(a,b,m)}`,...(wr?{write:[a,b]}:{})})}
-  else{const t=x;act('transform',d,{force:true,pc:mode==='both'?R([[{v:m}],[{v:m-t},{v:t,cross:true}]]):pParts(top,m-t,t,t,C),pcBottom:3.9,extra:[Tx(.7,4.05,11.93,.7,[NUMR(pSub(m,t,m-t)+'.',32)]),Tx(.7,5.7,11.93,1.0,[NUMR(`${m} take away ___ is ___.`,46)])],notes:wr?`${pSub(m,t,m-t)}. Students check what they printed and say it.`:`You do. Students print the numbers on their whiteboards: ${pSub(m,t,m-t)}.`,resp:wr?'say':'whiteboard',cap:wr?`You do: ${pSub(m,t,m-t)}`:`You do: print ${pSub(m,t,m-t)}`,...(wr?{write:[t,m-t]}:{})})}};P(false);P(true)})}
+function rvTransform(d){const mode=state.mode,R=rows=>rods(pNoWhole(rows),rvRodU(),rvRodU(),rvRodU()),C=.72;
+ rvChain().forEach(it=>{const [op,m,x]=it,top=pTop(m),P=wr=>{if(op==='build'){const a=x,b=m-x;act('transform',d,{force:true,pc:mode==='both'?R([[{v:m}],[{v:a},{v:b}]]):ttPic(m,a,b,{pre:`tf${m}_${a}`}) /* v289: cubes */,pcBottom:3.9,extra:[Tx(.7,4.05,11.93,.7,[NUMR(pAdd(a,b,m)+'.',32)]),Tx(.7,5.7,11.93,1.0,[NUMR(`___ and ___ make ${m}.`,46)])],notes:wr?`${pAdd(a,b,m)}. Students check what they printed and say it.`:`You do. Students print the numbers on their whiteboards: ${pAdd(a,b,m)}.`,resp:wr?'say':'whiteboard',cap:wr?`You do: ${pAdd(a,b,m)}`:`You do: print ${pAdd(a,b,m)}`,...(wr?{write:[a,b]}:{})})}
+  else{const t=x;act('transform',d,{force:true,pc:mode==='both'?R([[{v:m}],[{v:m-t},{v:t,cross:true}]]):ttPic(m,m-t,t,{pre:`tf${m}_${t}b`,brk:1}) /* v289: cubes */,pcBottom:3.9,extra:[Tx(.7,4.05,11.93,.7,[NUMR(pSub(m,t,m-t)+'.',32)]),Tx(.7,5.7,11.93,1.0,[NUMR(`${m} take away ___ is ___.`,46)])],notes:wr?`${pSub(m,t,m-t)}. Students check what they printed and say it.`:`You do. Students print the numbers on their whiteboards: ${pSub(m,t,m-t)}.`,resp:wr?'say':'whiteboard',cap:wr?`You do: ${pSub(m,t,m-t)}`:`You do: print ${pSub(m,t,m-t)}`,...(wr?{write:[t,m-t]}:{})})}};P(false);P(true)})}
 function rvReview(d){const mode=state.mode,vb=mode==='both'?'build and break':mode==='break'?'break':'build',vb2=mode==='both'?'build or break':vb;
  act('review',d,{force:true,extra:[Tx(.7,2.9,11.93,.8,[NUMR(`We learned to ${vb} ${RANGE()}.`,34)]),Tx(.7,3.8,11.93,.8,[NUMR(`Tell someone near you a way to ${vb2} ${RVOR()}.`,34)])],notes:`Turn and talk: students tell a partner a way to ${vb2} ${RVOR()}. Ask two or three to share.`,resp:'talk',cap:'Tell someone near you'});
  rvItems(8,RVS()+41).forEach(it=>rvShowItem('review',d,it,'Review','review'));
@@ -829,7 +842,8 @@ const pBrkSmall=n=>{const a=[0];for(let t=1;t<=Math.floor(n/2);t++)a.push(t);ret
 const pBothBuild=n=>{const a=[];for(let x=n;x>=Math.ceil(n/2)&&x>=1;x--)a.push([x,n-x]);return a};
 const pBothBreak=n=>{const a=[];for(let t=n-1;t>=Math.ceil(n/2)&&t>=1;t--)a.push(t);return a};
 const pRodU=n=>Math.min(1.0,8.5/(n+1));
-const pRods=(rows,n,h)=>rods(rows,pRodU(n),h||.8);
+const pNoWhole=rows=>rows.length===2&&rows[0].length===1&&rows[0][0].v>=rows[1].reduce((t,r)=>t+(r.v||0),0)?[rows[1]]:rows; /* v288 (Laurie): no whole rod above the parts - the numerals are on the rods (a whole over its parts looked like 10) */
+const pRods=(rows,n,h)=>{const U=pRodU(n);return rods(pNoWhole(rows),U,U,U)}; /* v287 (Laurie): rods true to size - as tall as one unit (the 1 rod is a square), a rod-height gap between the whole and the parts, unit lines kept */
 const pRodBuild=(n,a,b)=>pRods([[{v:n}],[{v:a},{v:b}]],n);
 const pRodBreak=(n,t,cross)=>pRods([[{v:n}],[{v:n-t},{v:t,cross:!!cross}]],n);
 /* v282 (Laurie): a long list (more than 6 lines) goes in two columns on one slide. cols = [left rows, right rows] or one list split in half */
@@ -858,7 +872,7 @@ function rStructReviewBothP(d){const n=state.n,B=pBothBuild(n),K=pBothBreak(n),T
   else{const t=it[1];
    A(pRods([[{v:n}],[{v:n-t},{v:t}]],n,.7),`${n} take away ${t} is ___.`,`Ask: ${n} take away ${t} is what? Students say it.`,`Review: ${n} take away ${t} is ?`);
    A(pRods([[{v:n}],[{v:n-t},{v:t,cross:true}]],n,.7),pSub(n,t,n-t)+'.',`Yes. ${pSub(n,t,n-t)}.`,`Review: ${pSub(n,t,n-t)}`)}});
- act('review',d,{q:[NUMR(`We know all the ways to build and break ${n}.`,30)],force:true,extra:factList(null,(r,i,cell)=>typeof r==='number'?rods([[{v:n-r},{v:r,cross:true}]],cell,Math.max(.32,cell*.9)):rods([[{v:r[0]},{v:r[1]}]],cell,Math.max(.32,cell*.9)),r=>typeof r==='number'?pSub(n,r,n-r):pAdd(r[0],r[1],n),{cols:K.length?[B,K]:[B],fs:24,cell:Math.min(.42,3.2/n)}),notes:'Read them together: building, then breaking.',resp:'say',cap:'Read it together'})}
+ act('review',d,{q:[NUMR(`We know all the ways to build and break ${n}.`,30)],force:true,extra:factList(null,(r,i,cell)=>typeof r==='number'?rods([[{v:n-r},{v:r,cross:true}]],cell,cell):rods([[{v:r[0]},{v:r[1]}]],cell,cell),r=>typeof r==='number'?pSub(n,r,n-r):pAdd(r[0],r[1],n),{cols:K.length?[B,K]:[B],fs:24,cell:Math.min(.42,3.2/n)}),notes:'Read them together: building, then breaking.',resp:'say',cap:'Read it together'})}
 function rStructReviewP(d){if(state.mode==='both')return rStructReviewBothP(d);const n=state.n,top=ANIM5()&&n<5?n:PDOM(n) /* v279 (Laurie): the path matches the whole (Numbers 1 to 4) */,m=n-1,ops=state.mode==='both'?['build','break']:[state.mode];
  const R_=(txt,cur)=>NUMR(txt,28).map(r=>cur?{...r,color:GR}:r),T=(a,b)=>[Tx(.7,4.2,11.93,.7,[NUMR(a,32)]),...(b?[Tx(.7,4.95,11.93,.7,[NUMR(b,32)])]:[])];
  for(const op of ops){const vb=op==='build'?'build':'break';
@@ -918,9 +932,9 @@ function rTransformP(d){if(state.mode==='both')return rTransformBothP(d);const n
 /* v282 (Laurie): Build and Break - Cuisenaire rods in place of paths and dots; one side of each fact (larger part first; take away the larger part); building and breaking mixed */
 function rStructBothP(d){const n=state.n,m=n-1,T=(a,b)=>[Tx(.7,4.6,11.93,.7,[NUMR(a,34)]),...(b?[Tx(.7,5.35,11.93,.7,[NUMR(b,34)])]:[])];
  const A=(pc,t1,t2,notes,cap,resp)=>act('structure',d,{force:true,pc,pcBottom:4.4,extra:T(t1,t2),notes,resp:resp||'say',cap});
- const RL=(r,i,cell)=>rods([[{v:r[0]},{v:r[1]}]],cell,Math.max(.32,cell*.9)),RK=(t,i,cell)=>rods([[{v:n-t},{v:t,cross:true}]],cell,Math.max(.32,cell*.9));
+ const RL=(r,i,cell)=>rods([[{v:r[0]},{v:r[1]}]],cell,cell),RK=(t,i,cell)=>rods([[{v:n-t},{v:t,cross:true}]],cell,cell);
  if(m>=1){const Bm=pBothBuild(m);
-  act('structure',d,{q:[NUMR(`We know the ways to build ${m}.`,32)],force:true,extra:factList(Bm,(r,i,cell)=>rods([[{v:r[0]},{v:r[1]}]],cell,Math.max(.32,cell*.9)),r=>pAdd(r[0],r[1],m),{fs:30,cell:Math.min(.6,5/m)}),notes:'Read them together.',resp:'say',cap:`We know ${m}`});
+  act('structure',d,{q:[NUMR(`We know the ways to build ${m}.`,32)],force:true,extra:factList(Bm,(r,i,cell)=>rods([[{v:r[0]},{v:r[1]}]],cell,cell),r=>pAdd(r[0],r[1],m),{fs:30,cell:Math.min(.6,5/m)}),notes:'Read them together.',resp:'say',cap:`We know ${m}`});
   A(pRods([[{v:m}]],n,.7),`We know ${m}.`,`Today we will learn ${m} and 1 more.`,`Connect: we know ${m}. Today we learn ${n}.`,`We know ${m}`);
   A(pRods([[{v:n}],[{v:m},{v:1}]],n,.7),pAdd(m,1,n)+'.',null,`${m} and 1 make ${n}. Ask: What do ${m} and 1 make? Students answer.`,`${m} and 1 make ${n}`)}
  A(pRods([[{v:n}]],n,.7),`This is ${n}.`,null,`Ask: How many? Students say it. Then say: This is ${n}.`,`This is ${n}`);
@@ -1375,7 +1389,7 @@ function pBA(d){if(!ANIM5())return pBA_old(d); /* v226 (Laurie): Number 5 keeps 
   const ring=(v,col)=>{const cx=v>=1?sx(v)+C/2:x0-.45;p.push(El(cx-.34,ny+nh/2-.34,.68,.68,{fill:null,line:col,lw:4}));if(v<1)p.push(Tx(cx-.4,ny,.8,nh,[[run('0',26,false,NV)]]))};
   ring(m,YL);if(o.rLess)ring(m-1,RD);if(o.rMore)ring(m+1,GR);return p};
  /* v282 (Laurie): Build and Break - Cuisenaire rods in place of the dot path: the number's rod, then the rod before or after it underneath */
- const path=(m,o={})=>{if(state.mode!=='both')return path0(m,o);const U=pRodU(S),rows=[[{v:m}]];if(o.less&&m>1)rows.push([{v:m-1}]);if(o.more)rows.push([{v:m+1}]);const f=rods(rows,U,.75);return mv(f.p,(13.33-S*U)/2,y0-.15)};
+ const path=(m,o={})=>{if(state.mode!=='both')return path0(m,o);const U=Math.min(pRodU(S),.72) /* v287: room for the sentence under two rods */,rows=[[{v:m}]];if(o.less&&m>1)rows.push([{v:m-1}]);if(o.more)rows.push([{v:m+1}]);const f=rods(rows,U,U,U);return mv(f.p,(13.33-S*U)/2,y0-.15)}; /* v287: true to size */
  const say=(m,k,y)=>{const v=k==='less'?m-1:m+1,col=k==='less'?RD:GR;return [Tx(0,y,13.33,.8,[NUMR(`${v} comes ${k==='less'?'before':'after'} ${m}.`,34).map(r=>r.s.trim()===String(v)?{...r,c:col}:r)])]};
  const DN=n<=3?3:n,B0=state.rev?Math.max(2,state.lo||1):2,cand0=mix(upto(B0,DN).filter(v=>v!==n),n*41+MDX()*7),cand1=cand0.length>=2?cand0:[...cand0,state.rev?Math.max(1,B0-1):1],cand=MDX()%2&&cand1.length===2?[cand1[1],cand1[0]]:cand1,others=[n,...cand.slice(0,2)]; /* v282 (Laurie): We do and You do use numbers taught (1 to 3 for Numbers 1 to 3), different for each number and lesson */
  others.forEach((m,i)=>{const R_=['I do','We do','You do'][i];
