@@ -1411,8 +1411,8 @@ function nnChain(n,m){const a=n-1;return m==='build'?[[a,'+',1],[a-1,'+',1],[a-1
 /* v301 (Laurie): Grade 1 Break and Build and Break chains stay with the lesson number (its facts), with one change to the number before */
 function nnChainG1(n,m){return m==='break'?[[n,'−',1],[n,'−',2],[n,'−',3],[n,'−',4],[n,'−',5],[n-1,'−',5]]:[[n-1,'+',1],[n-2,'+',1],[n-2,'+',2],[n-2,'−',2],[n,'−',2],[n,'−',1],[n,'−',3]]}
 function pChain(n,m){const top=PDOM(n),c=nnChain(n,m),out=[];for(const f of c){const v=f[1]==='+'?f[0]+f[2]:f[0]-f[2];if(f[0]<1||f[2]<1||v<1||v>top)break;out.push(f)}return out}
-function rNeighbours2(d){const n=state.n,W=PR(),ch=W?pChain(n,state.mode):(G1R()&&n<20&&state.mode!=='build'?nnChainG1(n,state.mode):((NN_CHAIN[n]||{})[state.mode]||nnChain(n,state.mode))),EQ0=(T2()||state.n>=15)?'=':'is',val=([a,o,b])=>o==='+'?a+b:a-b,nm=o=>W?(o==='+'?'and':'take away'):o==='+'?'addition':'subtraction';
- const OW=o=>W?(o==='+'?'and':'take away'):o,EQf=o=>W?(o==='+'?'make':'is'):EQ0,EQ=EQ0; /* v164: Primary chain in words: 4 and 1, change and to take away */
+function rNeighbours2(d){const n=state.n,W=PR()&&!state.unit,U=!!state.unit&&!T2(),WD=!W&&!U&&!T2()&&(state.rev?(state.top||n):n)<=15 /* v317 (Laurie): 11 to 15 chains use and / take away; 16 to 20 use + and − */,ch=W?pChain(n,state.mode):((G1R()||U)&&n<20&&state.mode!=='build'?nnChainG1(n,state.mode):((NN_CHAIN[n]||{})[state.mode]||nnChain(n,state.mode))),EQ0=U?(XE()?'=':'is'):(T2()||state.n>=15)?'=':'is',val=([a,o,b])=>o==='+'?a+b:a-b,nm=o=>W||WD?(o==='+'?'and':'take away'):o==='+'?'addition':'subtraction';
+ const OW=o=>W||WD?(o==='+'?'and':'take away'):o,EQf=o=>W||WD?(o==='+'?'make':'is'):EQ0,EQ=EQ0; /* v164: Primary chain in words: 4 and 1, change and to take away */
  const big=e=>slotS(e,{size:110,wordSize:64,green:false},2.6,2.6),Q=t=>[NUMR(t,32)];
  ch.forEach((f,i)=>{const e=[f[0],OW(f[1]),f[2]],full=[...e,EQf(f[1]),val(f)];let say;
   if(i===0)say=`Start with ${e.join(' ')}.`;else{const p=ch[i-1];say=p[1]!==f[1]?`Change ${nm(p[1])} to ${nm(f[1])}.`:p[0]!==f[0]?`Change the ${p[0]} to ${f[0]}.`:`Change the ${p[2]} to ${f[2]}.`}
@@ -1422,16 +1422,16 @@ function rNeighbours2(d){const n=state.n,W=PR(),ch=W?pChain(n,state.mode):(G1R()
   /* v146 (Laurie): show the expression being changed (no value), with the symbol to change circled, so it is clear which one */
   let ex=[];if(prev){const pe=[prev[0],OW(prev[1]),prev[2]],k=prev[1]!==f[1]?1:prev[0]!==f[0]?0:2,ws=W?[2.0,4.2,2.0]:[2.2,1.2,2.2],tot=ws.reduce((a,b)=>a+b),x0=((!W&&n>=11?9.2:13.33)-tot)/2,y=2.9,h=1.5;let x=x0;
    pe.forEach((t,ii)=>{ex.push(Tx(x,y,ws[ii],h,[[run(t,ii===1?(W?60:80):96,ii!==1,NV)]]));if(ii===k&&!SPELL){const ew=W&&ii===1?4.0:2.0;ex.push(El(x+ws[ii]/2-ew/2,y+.05,ew,1.4,{fill:null,line:YL,lw:6}))}x+=ws[ii]})}
-  const G1N=!W&&n>=11; /* v281: 20 and Grade 2 too */
+  const G1N=!W&&(n>=11||U); /* v281: 20 and Grade 2 too */ /* v317: and the Symbols decks */
   /* v303 (Laurie): the chain builds on the right of the slide - each new expression joins the ladder */
   const LX=9.55,LW=3.3,lad=k=>{const o=[],rh=Math.min(.62,4.1/ch.length),y0=2.5;o.push(Rc(LX-.15,y0-.2,LW+.3,ch.length*rh+.32,{fill:SOFT,line:null,r:.14}));
-   for(let j=0;j<k;j++){const g=ch[j],y=y0+j*rh;o.push(Rc(LX,y+.04,LW,rh-.1,{fill:WH,line:'D8CFC2',lw:1.2,r:.1}),El(LX+.12,y+(rh-.1)/2+.04-.19,.38,.38,{fill:NV}),Tx(LX+.12,y+.04,.38,rh-.1,[[run(String(j+1),14,true,WH)]]),Tx(LX+.6,y+.04,LW-.7,rh-.1,[[run(`${g[0]} ${OW(g[1])} ${g[2]} ${EQf(g[1])} ${val(g)}`,24,true,NV)]],{align:'l'}))}return o};
+   for(let j=0;j<k;j++){const g=ch[j],y=y0+j*rh;o.push(Rc(LX,y+.04,LW,rh-.1,{fill:WH,line:'D8CFC2',lw:1.2,r:.1}),El(LX+.12,y+(rh-.1)/2+.04-.19,.38,.38,{fill:NV}),Tx(LX+.12,y+.04,.38,rh-.1,[[run(String(j+1),14,true,WH)]]),Tx(LX+.6,y+.04,LW-.7,rh-.1,[[run(`${g[0]} ${OW(g[1])} ${g[2]} ${EQf(g[1])} ${val(g)}`,WD?(g[1]==='+'?20:18):24,true,NV)]],{align:'l'}))}return o};
   const CX=G1N?9.2:13.33; /* v244 (Laurie): Grade 1 - 'Start with' at the top and the expression large in the middle; after each change, the new expression on its own slide */
-  const exOf=(pe,k)=>{const o=[],ws=W?[2.0,4.2,2.0]:[2.2,1.2,2.2],tot=ws.reduce((a,b)=>a+b),x0=(CX-tot)/2,y=2.9,h=1.5;let x=x0;pe.forEach((t,ii)=>{o.push(Tx(x,y,ws[ii],h,[[run(t,ii===1?(W?60:80):96,ii!==1,NV)]]));if(ii===k){const ew=W&&ii===1?4.0:2.0;o.push(El(x+ws[ii]/2-ew/2,y+.05,ew,1.4,{fill:null,line:YL,lw:6}))}x+=ws[ii]});return o};
+  const exOf=(pe,k)=>{const o=[],WO=WD&&pe[1]!=='and',ws=W?[2.0,4.2,2.0]:WD?[2.0,WO?4.8:2.2,2.0]:[2.2,1.2,2.2],tot=ws.reduce((a,b)=>a+b),x0=(CX-tot)/2,y=2.9,h=1.5;let x=x0;pe.forEach((t,ii)=>{o.push(Tx(x,y,ws[ii],h,[[run(t,ii===1?(W?60:WD?54:80):96,ii!==1,NV)]]));if(ii===k){const ew=W&&ii===1?4.0:2.0;o.push(El(x+ws[ii]/2-ew/2,y+.05,ew,1.4,{fill:null,line:YL,lw:6}))}x+=ws[ii]});return o};
   /* v303 (Laurie): Grade 1 and 2 chain - no circles; each step: Change 10 to 9. -> What is the number? (new expression) -> the ladder gets 9 + 1 is 10. The value shows only in the ladder. */
   if(G1N){const pv=i?[ch[i-1][0],OW(ch[i-1][1]),ch[i-1][2]]:null;
    if(i===0)act('neighbours',d,{q:Q('Start with'),force:true,qBox:[0,CX],extra:[...exOf(e,-1),...lad(0)],notes:`Say: Start with ${e.join(' ')}. What is the number? (${full.join(' ')})`,resp:'whiteboard',cap:say});
-   else{const p0=ch[i-1],cs=p0[1]!==f[1]?`Change the ${p0[1]} to ${f[1]}.`:p0[0]!==f[0]?`Change the ${p0[0]} to ${f[0]}.`:`Change the ${p0[2]} to ${f[2]}.`;
+   else{const p0=ch[i-1],cs=p0[1]!==f[1]?(WD?`Change ${OW(p0[1])} to ${OW(f[1])}.`:`Change the ${p0[1]} to ${f[1]}.`):p0[0]!==f[0]?`Change the ${p0[0]} to ${f[0]}.`:`Change the ${p0[2]} to ${f[2]}.`;
     act('neighbours',d,{q:Q(cs),force:true,qBox:[0,CX],extra:[...exOf(pv,-1),...lad(i)],notes:`Say: ${cs} Show it. Wait until every student has shown the change on their mat before you advance.`,resp:'whiteboard',cap:cs});
     act('neighbours',d,{q:Q('What is the number?'),force:true,qBox:[0,CX],extra:[...exOf(e,-1),...lad(i)],notes:`Ask: What is the number? Students read ${e.join(' ')} and say its value. (${full.join(' ')})`,resp:'choral',cap:`What is the number? ${e.join(' ')}`})}
    act('neighbours',d,{q:Q(i===0?'Start with':'What is the number?'),force:true,qBox:[0,CX],extra:[...exOf(e,-1),...lad(i+1)],notes:`${full.join(' ')}. Students write it on the next row of their mat; it joins the chain.`,resp:'whiteboard',cap:full.join(' ')});return}
@@ -2309,7 +2309,7 @@ function xPlay(d){if(T2())return tPlay(d);const max=XTOP(),cell=max===10?1.05:.5
    P(rng_(1,w,NV),null,{notes:`Show ${w}.`,cap:`Show ${w}`});
    P(rng_(1,w,NV),new Set(upto(b+1,w)),{notes:`Take away ${a}.`,cap:`Take away ${a}`});
    P({...rng_(1,w,NV),[b]:GR},new Set(upto(b+1,w)),{pill:[`I am ${b}!`,'fill'],notes:`${b} is left. ${w} take away ${a} is ${b}.`,cap:`I am ${b}!`})}})}
-const CONTENT_X={numerosity:xNumerosity,group:xGroup,visual:xVisual,structure:xStructure,transform:xTransform,retrieval:xRetrieval,review:xReview,neighbours:xNeighbours,context:xContext,play:xPlay};
+const CONTENT_X={numerosity:xNumerosity,group:xGroup,visual:xVisual,structure:xStructure,transform:xTransform,retrieval:xRetrieval,review:xReview,neighbours:d=>R9()&&!T2()?rNeighbours2(d):xNeighbours(d) /* v317 (Laurie): every deck has the chain */,context:xContext,play:xPlay};
 /* ======================================================================
    v77 Grade 2 Tens: the regular lesson, exactly as in Primary and Grade 1, with tens.
    Number 20, 30 ... 100 is built and broken the way Number 2, 3 ... 10 is: same components, questions,
