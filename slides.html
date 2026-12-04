@@ -1026,7 +1026,7 @@ function rStructP(d){if(state.mode==='both')return rStructBothP(d);const n=state
     A(fr,pSub(n,t,n-t)+'.',null,`${pSub(n,t,n-t)}.`,`${R_}: ${pSub(n,t,n-t)}`)}})}}
 /* Numbers in Context, Primary: learning problem first, then stories; pictures, then the five path or ten frame, then the sentence */
 const POBJ=[['cat','cats','🐱'],['duck','ducks','🦆'],['apple','apples','🍎'],['fish','fish','🐟'],['frog','frogs','🐸'],['star','stars','⭐'],['bee','bees','🐝'],['ball','balls','⚽'],['car','cars','🚗'],['bird','birds','🐦'],['pig','pigs','🐷'],['cookie','cookies','🍪'],['bunny','bunnies','🐰'],['boat','boats','⛵'],['flower','flowers','🌼'],['bear','bears','🐻'],['lemon','lemons','🍋'],['snail','snails','🐌'],['turtle','turtles','🐢'],['cupcake','cupcakes','🧁'],['owl','owls','🦉'],['carrot','carrots','🥕'],['penguin','penguins','🐧'],['balloon','balloons','🎈'],['shell','shells','🐚'],['kite','kites','🪁'],['bus','buses','🚌'],['crab','crabs','🦀'],['mouse','mice','🐭'],['pear','pears','🍐'],['ant','ants','🐜'],['cow','cows','🐮'],['dog','dogs','🐶'],['egg','eggs','🥚'],['fox','foxes','🦊'],['goat','goats','🐐'],['teddy bear','teddy bears','🧸'],['lamb','lambs','🐑'],['leaf','leaves','🍃'],['crayon','crayons','🖍️'],['nut','nuts','🌰'],['orange','oranges','🍊'],['peach','peaches','🍑'],['grape','grapes','🍇'],['rock','rocks','🪨'],['book','books','📘'],['spoon','spoons','🥄'],['mushroom','mushrooms','🍄'],['truck','trucks','🚚'],['plane','planes','✈️'],['butterfly','butterflies','🦋'],['ladybug','ladybugs','🐞'],['banana','bananas','🍌'],['strawberry','strawberries','🍓'],['pencil','pencils','✏️'],['hen','hens','🐔'],['chick','chicks','🐣'],['bike','bikes','🚲'],['horse','horses','🐴'],['monkey','monkeys','🐵']]; /* v179 (Laurie): only objects that make sense in a story (no bones, keys, bells, drums, boxes, top hats; no zoo animals in a field) */ /* v164: 60 objects so the Primary numbers never share one */
-function rContextP(d){const n=state.n,top=PDOM(n),mode=state.mode,HG='CDEFC2';
+function rContextP(d){const n=state.n,top=PDOM(n),mode=state.mode,HG='DCE8C9';
  const lineW=t=>.25+t.length*.165,storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.75,1.75+k*.62+.03,lineW(t),.46,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.85,1.75+k*.62,6.2,.5,[NUMR(t,22)],{align:'l'})]);
  const answerX=(tpl,v)=>{const [p0,p1]=tpl.split('_');if(v==null)return [Tx(.7,6.4,11.93,.6,[[run(p0,24,false,NV),run('____',24,false,NV),run(p1,24,false,NV)]])];const L=(p0+v+p1).length*.205+.5;return [Rc(.7+11.93/2-L/2,6.3,L,.75,{fill:HG,line:HG,lw:0,r:.06}),Tx(.7,6.3,11.93,.75,[[run(p0,30,false,NV),run(String(v),34,true,GR),run(p1,30,false,NV)]])]};
  const path=(e,k)=>{const B=e[1]==='+',f=B?pParts(top,e[0],k>=2?e[2]:0,null,.62):pParts(top,e[0]-(k>=2?e[2]:0),k>=2?e[2]:0,k>=2?e[2]:null,.62);return mv(f.p,8.0,2.0)};
@@ -1662,7 +1662,7 @@ function bundleStory(d,op,R_){const n=state.n,o=n%10,NB=Math.floor(n/10),c=.6,BK
  const OB=[['crayon','crayons','🖍️','box'],['pencil','pencils','✏️','box'],['juice box','juice boxes','🧃','pack'],['cookie','cookies','🍪','bag'],['marker','markers','🖊️','box']][n%5],[sg,pl,em,cont]=OB,PL=pl[0].toUpperCase()+pl.slice(1),one=k=>k===1?sg:pl,isAre=k=>k===1?'is':'are',conts=cont==='box'?'boxes':cont+'s',CS=k=>k===1?cont:conts;
  const sent=BK?(NB>1?[`There are ${n} ${pl}.`,`They are in ${NB} ${conts} of 10.`,`You give ${t} ${pl} to a friend.`,`How many ${pl} do you have now?`]:[`There are ${n} ${pl}.`,`10 are in a ${cont}. ${o} ${isAre(o)} not.`,`You give ${t} ${pl} to a friend.`,`How many ${pl} do you have now?`]):[`There are ${n} ${pl}.`,`${PL} come in ${conts} of 10.`,`How many ${conts} can you fill?`,`How many ${pl} are left?`];
  const qk=BK?3:2,ST=k=>sent.slice(0,k).map((tx,i)=>Tx(.7,1.3+i*.62,7.4,.55,[NUMR(tx,24)],{align:'l'}));
- const HL=k=>k>qk?[Rc(.6,1.3+qk*.62,(BK?6.6:5.6),(BK?.6:1.2),{fill:'D7F0CF',line:null})]:[];
+ const HL=k=>k>qk?[Rc(.6,1.3+qk*.62,(BK?6.6:5.6),(BK?.6:1.2),{fill:'E2ECD3',line:null})]:[];
  const bc=NB>1?.42:c,bw=5*bc+.3,bh=2*bc*1.12+.3,BX=NB>1?[{x:8.2,y:1.4},{x:10.75,y:1.4}]:[{x:8.9,y:1.4}];
  const inBox=(j,dx=0)=>{const b=BX[Math.floor(j/10)],q=j%10;return [b.x+.15+(q%5)*bc+dx,b.y+.15+Math.floor(q/5)*bc*1.12]};
  const boxes=(gone=-1)=>BX.flatMap((b,k)=>{const x=k===gone?13.6:b.x;return [Rc(x,b.y,bw,bh,{fill:'F5EFE6',line:NV,lw:2,id:'obbox'+k}),Tx(x,b.y+bh+.05,bw,.4,[[run(cont+' of 10',16,false,NV)]],{id:'obboxl'+k})]});
@@ -1684,7 +1684,7 @@ function bundleStory(d,op,R_){const n=state.n,o=n%10,NB=Math.floor(n/10),c=.6,BK
    p.push(item(j,x,y,sz))}return p};
  const A=(k,ph,extra,cap,notes,resp='say')=>act('context',d,{force:true,extra:[...HL(k),...ST(k),...(BK?pics(ph):picsB(ph)),...extra],notes,resp,cap});
  const T=(tx,y,sz)=>Tx(0,y,13.33,.7,[NUMR(tx,sz)]);
- const TH=(tx,y,sz)=>{const w=tx.length*sz*.0072+.6;return [Rc(13.33/2-w/2,y-.02,w,.74,{fill:'CDEFC2',line:'CDEFC2',lw:0,r:.06}),T(tx,y,sz)]}; /* v255 (Laurie): solutions are highlighted */
+ const TH=(tx,y,sz)=>{const w=tx.length*sz*.0072+.6;return [Rc(13.33/2-w/2,y-.02,w,.74,{fill:'DCE8C9',line:'DCE8C9',lw:0,r:.06}),T(tx,y,sz)]}; /* v255 (Laurie): solutions are highlighted */
  A(1,BK?1:0,[],`${R_} bundling story: sentence 1`,'Read the first sentence.');
  A(2,1,[],`${R_} bundling story: sentence 2`,BK?(NB>1?`${n} ${pl} fill ${NB} ${conts}.`:`10 ${pl} are in the ${cont}. ${o} ${isAre(o)} not.`):`A ${cont} holds 10.`);
  A(3,1,[],`${R_} bundling story: sentence 3`,BK?(NB>1?`You give away ${t}. That is more than 1 ${cont}.`:`You give away ${t}. That is more than the ${o} that ${isAre(o)} not in the ${cont}.`):'What do we need to find?');
@@ -1700,7 +1700,7 @@ function bundleStory(d,op,R_){const n=state.n,o=n%10,NB=Math.floor(n/10),c=.6,BK
   A(sent.length,3,[],`${R_} bundling story: bundle`,NB>1?'The counters in each full ten frame move together.':'The 10 counters in the full ten frame move together.','choral');
   A(sent.length,4,[...TH(`${n} is ${NB} ${NB>1?'tens':'ten'} ${o} ${o===1?'one':'ones'}.`,5.55,34),...TH(`You can fill ${NB} ${CS(NB)}. ${o} ${one(o)} ${isAre(o)} left.`,6.35,28)],`${R_} bundling story: answer`,`${10*NB} ones make ${NB} ${NB>1?'tens':'ten'}. ${10*NB} ${pl} slide into the ${CS(NB)}. Read the answer sentences together.`,'choral');}
 }
-function rContext2(d){const n=state.n,W=PR(),D=W?(state.rev?pCtxRev():pCtx(n)):(!T2()&&n===20)?CTX.g20:CTX[n],EQ=(T2()||state.n>=15)?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='CDEFC2',HY='FFF2C2';
+function rContext2(d){const n=state.n,W=PR(),D=W?(state.rev?pCtxRev():pCtx(n)):(!T2()&&n===20)?CTX.g20:CTX[n],EQ=(T2()||state.n>=15)?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='DCE8C9',HY='FFF2C2';
  const lineW=t=>.25+t.length*.165;
  const storyX=(L,hl)=>L.slice(0,3).flatMap((t,k)=>[...(k===hl?[Rc(.75,1.75+k*.62+.03,lineW(t),.46,{fill:HG,line:HG,lw:0,r:.05})]:[]),Tx(.85,1.75+k*.62,6.2,.5,[NUMR(t,22)],{align:'l'})]); /* v149: the sentence being read is highlighted light green */
  const answerX=(tpl,v)=>{const [p0,p1]=tpl.split('_');if(v==null)return [Tx(.7,6.4,11.93,.6,[[run(p0,24,false,NV),run('____',24,false,NV),run(p1,24,false,NV)]])];const L=(p0+v+p1).length*.205+.5;return [Rc(.7+11.93/2-L/2,6.3,L,.75,{fill:HG,line:HG,lw:0,r:.06}),Tx(.7,6.3,11.93,.75,[[run(p0,30,false,NV),run(String(v),34,true,GR),run(p1,30,false,NV)]])]}; /* check: answer sentence larger and highlighted */ /* v149: answer sentence frame from the start, blank until the check */
@@ -2031,7 +2031,7 @@ function losGen(n,op,k){const r=rng(n*97+(op==='break'?31:7)+k*1009),ri=(lo,hi)=
 /* v167 (Laurie): Number Play picture riddles, taking turns with Last One Standing (Break lessons). Each picture stands for a number;
    line 1 is a double (⭐ + ⭐ is 10), line 2 uses it to build the focus number (⭐ + 🌙 is 13), line 3 asks a new fact (🌙 + 🌙 is ?).
    Two pictures per line, + and − only, "is" until = is taught (15), then =. I do, then we do. */
-function rPicRiddle(d){const n=state.n,G2=T2(),EQ=(G2||n>=15)?'=':'is',HG='CDEFC2',F=G2?n+4:n,G1P=G2||(n>=11&&n<=20) /* v256 (Laurie): Grade 1 - every amount up to the focus number; the picture amounts show only after the solution */,hi=G2?29:G1P?n:20;
+function rPicRiddle(d){const n=state.n,G2=T2(),EQ=(G2||n>=15)?'=':'is',HG='DCE8C9',F=G2?n+4:n,G1P=G2||(n>=11&&n<=20) /* v256 (Laurie): Grade 1 - every amount up to the focus number; the picture amounts show only after the solution */,hi=G2?29:G1P?n:20;
  const PICS=[['⭐','🌙'],['🔺','🟢'],['🔷','🟣'],['🌸','🍀']];
  const mk=k=>{const xs=[];for(let x=Math.max(2,Math.ceil(F/2)-3);x<=Math.min(G2?14:9,F-1);x++)if(2*x<=hi&&F-x>=1&&F-x!==x)xs.push(x);const add=xs.filter(x=>2*(F-x)<=hi),use=add.length?add:xs,x0=use[n%use.length],x=k===0?x0:(use.find(v=>v!==x0)??xs.find(v=>v!==x0)??x0),y=F-x; /* the two riddles never repeat */ /* the last line adds when it can (Build) */ /* parts up to 9 in Grade 1: never 10 and some more */
   const [P,Q]=PICS[(n+k*2)%PICS.length],R3=['☀️','🦋','⭐','🔶'][(n+k*2)%4];const fin=2*y<=hi?[Q,'+',Q,2*y]:(x>y?[P,'−',Q,x-y]:[Q,'−',P,y-x]);
@@ -2050,7 +2050,7 @@ function rPicRiddle(d){const n=state.n,G2=T2(),EQ=(G2||n>=15)?'=':'is',HG='CDEFC
   if(!G1P)act('play',d,{force:true,extra:draw(p,2,1,p.solve,null),notes:`${p.solve[1][2]}, so ${p.solve[1][0]} is ${p.solve[1][1]}.`,resp:'say',cap:`${R_}: ${p.solve[1][0]} is ${p.solve[1][1]}`});
   act('play',d,{force:true,extra:draw(p,3,2,G1P?[]:p.solve,null),notes:'What is the answer? Partners work it out, then share.',resp:'talk',cap:`${R_}: the question`});
   act('play',d,{force:true,extra:draw(p,3,2,p.solve,p.ans),notes:`The answer is ${p.val}.`,resp:'say',cap:`${R_}: the answer is ${p.val}`})})}
-let LOSK=0;function rPlayLOS(d){const n=state.n,D=T2()?LOS[n]:null,EQ=(T2()||state.n>=15)?'=':'is',HG='CDEFC2',mode=state.mode;
+let LOSK=0;function rPlayLOS(d){const n=state.n,D=T2()?LOS[n]:null,EQ=(T2()||state.n>=15)?'=':'is',HG='DCE8C9',mode=state.mode;
  const sets=PR()?(mode==='both'?[losGenP(n,'build',0),losGenP(n,'break',1) /* v282: the two games end on different numbers */]:[losGenP(n,mode,0),losGenP(n,mode,1)]):D?(mode==='both'?[D.build[0],D.break[0]]:D[mode]):(mode==='both'?[losGen(n,'build',0),losGen(n,'break',1)] /* v301: the two games end on different numbers */:[losGen(n,mode,0),losGen(n,mode,1)]);
  const valOf=c=>c[0]==='e'||c[0]==='w'?c[2]:c[1];
  const X0=5.48,Y0=1.55,CW=2.4,CH=2.05,GX=.16,GY=.92;
