@@ -3264,7 +3264,7 @@ function pptSlide(pptx,s,page){const sl=pptx.addSlide();sl.background={color:'FF
   else if(p.t==='text'){const runs=[];p.paras.forEach((pa,i)=>pa.forEach((r,j)=>runs.push({text:r.s,options:{fontSize:+r.pt.toFixed(1),bold:!!r.b,color:r.c,fontFace:r.emoji?'Segoe UI Emoji':'Century Gothic',breakLine:j===pa.length-1&&i<p.paras.length-1}})));
    sl.addText(runs,{x:p.x,y:p.y,w:p.w,h:p.h,align:p.align==='l'?'left':p.align==='r'?'right':'center',valign:p.valign==='t'?'top':'middle',margin:0,fontFace:'Century Gothic',objectName,...(p.ls?{lineSpacingMultiple:p.ls}:{}),...(p.nowrap?{wrap:false}:{})})}
  }
- const notes=(s.notes||'')+(s.resp&&RESP[s.resp]?`\nResponse: ${RESP[s.resp]}.`:'');
+ const notes=(s.notes||'')+(s.resp&&RESP[s.resp]&&!/(^|\n)Students: /.test(s.notes||'') /* v313 (Laurie): no Response label when the script already says what students do */?`\nResponse: ${RESP[s.resp]}.`:'');
  if(notes.trim())sl.addNotes(notes);
 }
 function fileBase(){const n=state.n,m=MODE_LABEL[state.mode].replace(/ /g,'_'),dp=state.day==='both'?'Days_1-2':'Day_'+state.day;return `Numerics_${lvl()==='P'?'Number_'+n:n}_${m}_${dp}`}
@@ -3475,7 +3475,7 @@ function notesDoc(){const n=state.n,title=`${LBL()} · ${MODE_LABEL[state.mode]}
  slides.forEach((s,i)=>{if(!s.notes&&s.kind!=='act')return;
   if(s.day&&s.day!==lastDay){html+=`<h2>Day ${s.day}</h2>`;lastDay=s.day;lastSec=null}
   if(s.kind==='act'&&s.sec!==lastSec){html+=`<h3>${esc(COMP[s.sec]?COMP[s.sec].name:s.sec)}</h3>`;lastSec=s.sec}
-  html+=`<p><b>${i+1}.</b> ${esc(s.notes||'')}${s.kind==='act'&&RESP[s.resp]?` <span class="rs">(${esc(RESP[s.resp])})</span>`:''}</p>`});
+  html+=`<p><b>${i+1}.</b> ${esc(s.notes||'')}${s.kind==='act'&&RESP[s.resp]&&!/(^|\n)Students: /.test(s.notes||'')?` <span class="rs">(${esc(RESP[s.resp])})</span>`:''}</p>`});
  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:letter;margin:.5in}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1F3A5F;margin:0;font-size:10.5pt;line-height:1.35;column-count:2;column-gap:.35in}
  h1{font-size:15pt;margin:0 0 6pt;column-span:all}h2{font-size:12.5pt;margin:10pt 0 3pt;color:#355E3B;break-after:avoid}h3{font-size:10.5pt;margin:7pt 0 2pt;color:#7E705B;break-after:avoid}p{margin:0 0 3pt;break-inside:avoid;white-space:pre-line}.rs{color:#355E3B}
  </style></head><body><h1>${esc(title)}</h1>${html}</body></html>`}
