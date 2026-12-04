@@ -96,7 +96,7 @@ select{width:100%;border:1px solid #cbd5db;padding:10px 12px;border-radius:9px;b
 #present .pslide .slide{border:0;box-shadow:none}
 #present .pbar{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c9d4dc;font-size:13px;padding:8px 14px;background:#0b141c}
 #present .pbar button{background:#1d2b38;border:1px solid #2c3e4f;color:#e6edf2;border-radius:7px;padding:6px 12px;cursor:pointer}
-#present .pnotes{background:#0b141c;color:#dfe7ec;font-size:15px;line-height:1.5;padding:10px 16px;border-top:1px solid #1d2b38;display:none;max-height:22vh;overflow:auto}
+#present .pnotes{white-space:pre-line;background:#0b141c;color:#dfe7ec;font-size:15px;line-height:1.5;padding:10px 16px;border-top:1px solid #1d2b38;display:none;max-height:22vh;overflow:auto}
 #present.notes .pnotes{display:block}
 #present.hidebar .pbar{display:none}
 #present .blank{position:absolute;inset:0;background:#000;display:none}
@@ -682,7 +682,21 @@ function pathSlide(day,done,isEnd=false){const ks=DAYS[day],p=[Tx(.5,.55,12.33,.
  slides.push({kind:isEnd?'done':'path',day,prims:p,
   notes:isEnd?'All five steps done. Give me a high five! Give yourself a pat on the back!':done?`Count the hands to show how many steps are done (${done}). Name the next step: ${COMP[ks[done]].name}.`:'Introduce today\'s pathway: five steps, one hand for each. Name the first step.',
   cap:isEnd?'Well done!':done?`Pathway ✓${done}`:`Day ${day} pathway`})}
-function sectionSlide(sec,day,tag){slides.push({kind:'section',sec,day,cap:COMP[sec].name,notes:`${COMP[sec].name}. ${tag}`,prims:[
+/* v310 (Laurie): each component opens with what it is, word for word, in the grade's own words; the question is the last thing said */
+function introScript(sec){const P=lvl()==='P',m=state.mode,brk=m==='break',both=m==='both',rv=state.rev,N=T2()&&state.n<100?String(state.n):rv?RANGE():String(state.n),pl=rv,
+ bv=both?(pl?'are built and how they break apart':'is built and how it breaks apart'):brk?(pl?'break apart':'breaks apart'):(pl?'are built':'is built'),
+ ex=P?'fact':(T2()||state.n>=15||state.unit==='eq')?'equation':'expression',chain=G1R()||T2()||(state.unit&&!P);
+ return {numerosity:'Numerosity Awareness is knowing how many without counting. Look at the screen. What\'s the number?',
+  group:'Groupitizing is seeing the parts and putting them together to know the whole. Look at the parts. What\'s the number?',
+  visual:P?'Visualizing is picturing the part you cannot see. Picture the other part. Show it on your hands. What is the other part?':'Visualizing is picturing the part you cannot see. Picture the other part. Write it on your whiteboard. What is the other part?',
+  structure:`Number Structure is how a number is built from its parts. Today we ${pl?'review':'learn'} how ${N} ${bv}. Watch me.`,
+  transform:'Transforming is changing how we show a number. Build it with your counters. Write it on your whiteboard.',
+  retrieval:`Retrieval Practice is recalling facts we already know. Read the ${P?'fact':'expression'}. What's the number?`,
+  review:`Structure Review is recalling how ${pl?'our numbers are':'our number is'} built. Tell someone near you a way to ${both?'build or break':brk?'break':'build'} ${pl?'a number from '+N.replace(' and ',' or '):N}.`,
+  neighbours:chain?'Number Neighbours is understanding how a change to an expression changes the whole number it shows. Change one symbol at a time.':'Number Neighbours is understanding how a number changes with 1 less and 1 more. Look at the path. What comes before? What comes after?',
+  context:'Number in Context is applying what we know about number to story problems. Listen to the story.',
+  play:P?'Number Play is using clues to find a number. Listen to the clues. What number am I?':(T2()||G1R())&&state.mode==='build'?'Number Play is using clues to find a number. The same pictures are the same number. Find what each picture is worth.':'Number Play is using clues to find a number. Read the clues. What number am I?'}[sec]}
+function sectionSlide(sec,day,tag){slides.push({kind:'section',sec,day,cap:COMP[sec].name,notes:introScript(sec)||`${COMP[sec].name}. ${tag}`,prims:[
  Tx(.5,.42,12.33,.45,[[run('DAY '+day,15,true,TP)]]),Tx(.5,.85,12.33,1.0,[[run(COMP[sec].name,50,true,GR)]]),
  Im(4.53,1.62,4.27,4.27,'big_'+COMP[sec].ic),Tx(1,5.95,11.33,.7,[[run(tag,26,true,GY)]])]})}
 
@@ -3116,6 +3130,91 @@ function cRetrievalRev(d){const R=state.n,LO=state.lo||1,G=R>10,both=state.mode=
     act('retrieval',d,{q,big,notes:"Ask: What's the number? Students tell the number. Give 3 seconds of think time.",resp:'choral',cap:`What's the number? ${m} take away ${a}`});
     act('retrieval',d,{q,big:big2,notes:`Reveal. Read the number sentence aloud: ${m} take away ${a} is ${b}.`,resp:'choral',cap:`${m} take away ${a} is ${b}`})}}}
 }
+/* v310 (Laurie): word-for-word teacher script in the notes, Grade 2 Build Numbers 20 - 29. Teacher lines first, then what students answer. The question is the last thing the teacher says; Think. once at the start of an exchange; no say it with me. */
+function g2ScriptBuild(sl){
+ const T=(...a)=>a.filter(Boolean).join(' '),S=t=>'Students: '+t,J=(...l)=>l.filter(Boolean).join('\n');
+ const rows=x=>{const m=new Map();for(const p of (x.prims||[]))if(p.t==='text'&&p.y>=1.75&&p.y<7.05&&p.paras){const s=p.paras.map(r=>r.map(q=>q.s).join('')).join(' ').trim();if(!s)continue;const k=Math.round(p.y*4)/4;if(!m.has(k))m.set(k,[]);m.get(k).push([p.x,s])}
+  return [...m.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>v.sort((a,b)=>a[0]-b[0]).map(z=>z[1]).join(' ').replace(/\s+/g,' ').trim())};
+ const NAME={numerosity:'Numerosity Awareness',group:'Groupitizing Skill',visual:'Visualizing Skill',structure:'Number Structure',transform:'Transforming Skill',retrieval:'Retrieval Practice',review:'Structure Review',neighbours:'Number Neighbours',context:'Number in Context',play:'Number Play'};
+ let first={},lastSec=null,riddle=null;const EM={'⭐':'star','🌙':'moon','☀️':'sun','🔷':'blue diamond','🟣':'purple circle','🔺':'red triangle','🟢':'green circle','🟦':'blue square','❤️':'heart','🍎':'apple','🌸':'flower','🔶':'orange diamond','🟡':'yellow circle','🟥':'red square','⚽':'ball'},nm=t=>String(t).replace(/(⭐|🌙|☀️|🔷|🟣|🔺|🟢|🟦|❤️|🍎|🌸|🔶|🟡|🟥|⚽)/gu,(z)=>EM[z]||z);
+ const once=(k)=>{if(first[k])return false;first[k]=1;return true};
+ sl.forEach((x,i)=>{const c=x.cap||'',n=x.notes||'';let m,out=null;
+  if(x.kind==='cover'){out=`Today is Day ${x.day||(/Day 2/.test(c)?2:1)} of Numbers 20 to 29. We are building numbers.`}
+  else if(x.kind==='path'){if(/pathway$/.test(c)){const f=(n.match(/Name the first step/)&&sl.slice(i+1).find(y=>y.kind==='section'));out=`This is our pathway. We have five steps today. Our first step is ${f?NAME[f.sec]:''}.`}
+   else if((m=c.match(/✓(\d)/))){const k=+m[1],nx=(n.match(/next step: (.+)\.$/)||[])[1],pv=sl.slice(0,i).reverse().find(y=>y.kind==='section');out=J(`We finished ${pv?NAME[pv.sec]:''}. Our next step is ${nx}. Show me on your fingers. How many steps are done?`,S(k+'.'))}}
+  else if(x.kind==='done'){out='We finished all five steps. Give me a high five!'}
+  else if(x.kind==='act'){const sec=x.sec;
+   if(sec==='numerosity'&&(m=c.match(/How many\? (\d+)/)))out=J(once('num')?'Look at the screen. Think. What\'s the number?':'Think. What\'s the number?',S(m[1]+'.'),`Yes. ${m[1]}.`);
+   else if(sec==='group'&&(m=c.match(/^(\d+) and (\d+) make (\d+)/)))out=J(once('grp')?'Look at the parts. Think. What are the parts? What\'s the number?':'Think. What are the parts? What\'s the number?',S(`${m[1]} and ${m[2]}. ${m[3]}.`),`${m[1]} and ${m[2]} make ${m[3]}.`);
+   else if(sec==='visual'&&(m=c.match(/^(\d+): one part (\d+) \((\d+)\)/)))out=J(`The number is ${m[1]}. This is one part. Write the other part large on your whiteboard, then hover. Think. What is the other part?`,'Show me.',S(`(show) ${m[3]}`),`${m[1]} is ${m[2]} and ${m[3]}. Wipe your boards.`);
+   else if(sec==='structure'||sec==='review'){
+    if(/^Base Ten questions/.test(c))out=J('Think. Tell your partner. What system do we use?',S('We use a Base Ten system.'),'We use a Base Ten system.','Tell your partner. When do we bundle?',S('We bundle at every 10.'),'We bundle at every 10.','Write the number on your whiteboard. How many digits does Base Ten have?',S('(show) 10'),'Base Ten has 10 digits: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9.','Thumbs up or thumbs down. Is 10 a digit?',S('(thumbs down)'),'No. 10 is a numeral. It has two digits, 1 and 0.');
+    else if((m=c.match(/^Ways to build 10: (\d+) and \?/)))out=J(once('w10')?`We know the ways to build 10. Think. 10 is ${m[1]} and what?`:`Think. 10 is ${m[1]} and what?`,S(`${10-m[1]}.`));
+    else if((m=c.match(/^Ways to build 10: (\d+) and (\d+)/)))out=`10 is ${m[1]} and ${m[2]}.`;
+    else if(c==='We know 10')out='We know 10. Today we will learn 10 and 10 more.';
+    else if(c==='How many?')out='Here are some counters. We fill ten frames to find how many. Watch.';
+    else if(/^Fill the ten frame/.test(c))out='The counters fill two ten frames. 10 and 10 more.';
+    else if((m=c.match(/^10 and (\d+) more is (\d+)/)))out=J(`10 + ${m[1]} = ${m[2]}. What is 10 + ${m[1]}?`,S(`${m[2]}.`));
+    else if(/^Bundle: 10 ones and/.test(c))out='We bundle 10 ones, and 10 more ones. Push your 10 counters together. Push the other 10 counters together.';
+    else if(/^Bundle: 2 tens/.test(c))out=J('10 ones make 1 ten. Show me on your fingers. How many tens do we have?',S('2.'),'We have 2 tens.');
+    else if(/^20 is 10 and 10/.test(c))out=J('20 is 2 tens. What is 20?',S('20 is 2 tens.'));
+    else if(/^Formation/.test(c))out=J('Show 20 with your counters. Fill both ten frames. Write 10 + 10 = 20 under it.','(Check the boards.)');
+    else if((m=c.match(/^I do: 10 is (\d+) and (\d+)/)))out=once('ido')?`Watch me. 10 is ${m[1]} and ${m[2]}.`:`10 is ${m[1]} and ${m[2]}.`;
+    else if((m=c.match(/^I do: so 20 is (\d+) and \?/)))out=`I add 10 more counters. Now the red part is ${m[1]}. I know 10 is ${m[1]-10} and ${20-m[1]}.`;
+    else if((m=c.match(/^I do: so 20 is (\d+) and (\d+)/)))out=`So 20 is ${m[1]} and ${m[2]}.`;
+    else if((m=c.match(/^We do: 10 is (\d+) and (\d+)/)))out=J(`${once('wedo')?'Now we do it together. ':''}10 is ${m[1]} and ${m[2]}. What is 10?`,S(`10 is ${m[1]} and ${m[2]}.`));
+    else if((m=c.match(/^We do: so 20 is (\d+) and \?/)))out=J(`Add 10 more counters to your ${m[1]-10}. Now you have ${m[1]}. Think. 20 is ${m[1]} and what?`,S(`${20-m[1]}.`));
+    else if((m=c.match(/^We do: so 20 is (\d+) and (\d+)/)))out=`20 is ${m[1]} and ${m[2]}.`;
+    else if((m=c.match(/^You do: 20 is (\d+) and (\d+) \(check\)/)))out='Check your board. Fix it if you need to.';
+    else if((m=c.match(/^You do: 20 is (\d+) and (\d+)/)))out=J(`${once('youdo')?'Now you do it on your own. ':''}Move your counters. Print the missing part on your whiteboard. 20 is ${m[1]} and what?`,S(`(show) ${m[2]}`),`20 is ${m[1]} and ${m[2]}.`);
+    else if((m=c.match(/^Tell someone near you a way to build (\d+)/)))out=J(`We learned to build ${m[1]}. Turn to someone near you. Tell them a way to build ${m[1]}.`,'(Partners talk.)','What did your partner tell you?',S(`(two or three share) 20 is 19 and 1.`));
+    else if((m=c.match(/^Review: 20 is (\d+) and \?/)))out=J(`10 is ${m[1]-10} and ${20-m[1]}. Think. So 20 is ${m[1]} and what?`,S(`${20-m[1]}.`));
+    else if((m=c.match(/^Review: 20 is (\d+) and (\d+)/)))out=`20 is ${m[1]} and ${m[2]}.`;
+    else if(c==='Read it together')out=J('Read the list together.',S('(read both sides of the list)'));
+   }
+   else if(sec==='transform'){
+    if((m=c.match(/^The number is (\d+)/)))out=J(`The number is ${m[1]}. Build ${m[1]} with your counters.`,'(Check the counters.)');
+    else if((m=c.match(/^I do: use (\d+) to build (\d+)/)))out=`Watch me. I start with ${m[1]} counters. I use ${m[1]} to build ${m[2]}.`;
+    else if((m=c.match(/^I do: (\d+) \+ (\d+)/)))out=+m[2]===0?`I need no more counters. I write ${m[1]} + 0.`:`I add ${m[2]} more. I write ${m[1]} + ${m[2]}.`;
+    else if((m=c.match(/^We do: use (\d+) to build (\d+)/)))out=J(`Start with ${m[1]} counters. Use ${m[1]} to build ${m[2]}. Move your counters with me. Write the expression with me. What do we add to ${m[1]}?`,S(`${m[2]-m[1]}. ${m[1]} + ${m[2]-m[1]}.`));
+    else if((m=c.match(/^We do: (\d+) \+ (\d+)/)))out=`${m[1]} + ${m[2]}. Check your expression.`;
+    else if((m=c.match(/^You do: use (\d+) to build (\d+)/)))out=J(`${once('tyou')?'Now you do it on your own. ':''}Start with ${m[1]} counters. Use ${m[1]} to build ${m[2]}. Build it with your counters. Write the expression on your whiteboard.`,S(`(show) ${m[1]} + ${m[2]-m[1]}`));
+    else if((m=c.match(/^You do: (\d+) \+ (\d+)/)))out=`${m[1]} + ${m[2]}. Check your expression.`;
+   }
+   else if(sec==='retrieval'&&(m=c.match(/^(Pattern|Mixed): (\d+) ([+−]) (\d+)/))){const v=m[3]==='+'?+m[2]+ +m[4]:m[2]-m[4];
+    out=J(once('ret')?'Read the expression. Think. What\'s the number?':'Think. What\'s the number?',S(`${v}.`),`${m[2]} ${m[3]} ${m[4]} = ${v}.`)}
+   else if(sec==='neighbours'){
+    if((m=c.match(/^Start with (.+)\.$/))){const v=(n.match(/= (\d+)\)/)||[])[1];out=J(`Start with ${m[1]}. Build it on your mat. What is the number?`,S(`${v}.`))}
+    else if((m=c.match(/^Change the (.+) to (.+)\.$/)))out=J(`Change the ${m[1]} to ${m[2]}. Show me.`,'(Wait until every mat shows the change.)');
+    else if(/^What is the number\?/.test(c)){const v=(n.match(/= (\d+)\)/)||[])[1];out=J('What is the number?',S(`${v}.`))}
+    else if((m=c.match(/^(.+ = \d+)$/)))out=`${m[1]}. Write it on the next row of your mat.`;
+   }
+   else if(sec==='context'){const say=(n.match(/Read it aloud: (.+)$/)||[])[1],sent=(n.match(/Read: (.+?[.?])\s/)||[])[1],R=(c.match(/^(I do|We do|You do)/)||[])[1],r=rows(x);
+    if(/: hear it$/.test(c))out=J(`${R==='I do'?'Watch me. ':R==='We do'?'Now we do one together. ':'Now you do one on your own. '}Listen. ${say}`);
+    else if(/learning problem: sentence 1/.test(c)){const v=(sent.match(/(\d+)/)||[])[1];out=`${sent} I put ${v} in the number bond. I show ${v} in the ten frames.`}
+    else if(/learning problem: sentence 2/.test(c)){const v=(sent.match(/(\d+)/)||[])[1];out=`${sent} I put ${v} in the number bond. I show ${v} more in the ten frames.`}
+    else if(/learning problem: sentence 3/.test(c))out=`${sent} We need to find the number. I put a question mark at the top of the number bond.`;
+    else if(/learning problem: write it/.test(c)){const e=(n.match(/boxes: (.+)\.$/)||[])[1];out=`I write the equation. ${e}.`}
+    else if(/story: sentence 1/.test(c))out=J(`${sent} ${R==='We do'?'Tell your partner.':'Think.'} What do we know?`,S(sent));
+    else if(/story: sentence 2/.test(c))out=J(`${sent} ${R==='We do'?'Tell your partner.':'Think.'} What happens in the story?`,S(sent));
+    else if(/story: sentence 3/.test(c))out=J(`${sent} ${R==='We do'?'Tell your partner.':'Think.'} What do we need to find?`,S(sent.replace(/^How many (.+?) do you have now\?$/,'How many $1 you have now.').replace(/^How many (.+?) are (.+?) now\?$/,'How many $1 are $2 now.')));
+    else if(/story: ten frame and bond/.test(c)){const e=(sl[i+2]&&sl[i+2].cap||'').match(/: (\d+) \+ (\d+) = (\d+)/);out=e?J(`Here is the story in the ten frames and the number bond. ${e[1]} and ${e[2]} are the parts. Think. Where does the question mark go?`,S('At the top. We need to find the number.')):null}
+    else if(/story: write it/.test(c))out=J(R==='We do'?'Write the equation with me on your whiteboard.':'Write the equation on your whiteboard.',S('(write it)'));
+    else if((m=c.match(/^(I do|We do|You do): (\d+ \+ \d+ = \d+)/))){const ans=r[r.length-1]||'';out=R==='I do'?`${m[2]}. ${ans}`:J(`${m[2]}. Check your equation. Read the answer sentence together.`,S(ans))}
+   }
+   else if(sec==='play'){const R=(c.match(/^(I do|We do)/)||[])[1],eqs=rows(x).filter(t=>/=/.test(t)&&!/is \d/.test(t)).map(t=>t.replace(/ is \d+$/,''));
+    if(/line 1/.test(c)){const e=eqs[0],mm=e.match(/^(\S+) \+ (\S+) = (\d+)/),v=mm?mm[3]/2:'';riddle={a:mm&&mm[1],va:v};
+     out=R==='I do'?`Watch me. The same pictures are the same number. ${e}. ${v} + ${v} = ${mm[3]}, so each ${mm[1]} is ${v}.`:J(`Now we do one together. The same pictures are the same number. ${e}. Think. Tell your partner. What number is each ${mm[1]}?`,S(`${v}.`),`${v} + ${v} = ${mm[3]}. Each ${mm[1]} is ${v}.`)}
+    else if(/line 2/.test(c)){const e=eqs[1],mm=e.match(/^(\S+) \+ (\S+) = (\d+)/),vb=mm[3]-riddle.va;riddle.b=mm[2];riddle.vb=vb;
+     out=R==='I do'?`${e}. ${riddle.a} is ${riddle.va}. ${riddle.va} + ${vb} = ${mm[3]}, so ${mm[2]} is ${vb}.`:J(`${e}. ${riddle.a} is ${riddle.va}. Tell your partner. What is ${mm[2]}?`,S(`${vb}.`),`${riddle.va} + ${vb} = ${mm[3]}. ${mm[2]} is ${vb}.`)}
+    else if(/the question/.test(c)){const e=eqs[2],mm=e.match(/= (\S+)$/),vc=2*riddle.vb;riddle.c=mm[1];riddle.vc=vc;
+     out=R==='I do'?`${e}. ${riddle.b} is ${riddle.vb}. ${riddle.vb} + ${riddle.vb} = ${vc}.`:J(`${e}. Write it on your whiteboard. What is ${mm[1]}?`,S(`(show) ${vc}`))}
+    else if((m=c.match(/the answer is (\d+)/)))out=`${riddle.c} is ${m[1]}.`;
+   }
+  }
+  if(out!=null)x.notes=x.sec==='play'?nm(out):out});
+ return sl}
+
 function build(){slides=[];PL_LAST=null;const days=state.day==='both'?[1,2]:[+state.day];
  titleSlide();
  for(const d of days){coverSlide(d);const chosen=DAYS[d].filter(k=>state.selected.has(k));
@@ -3124,6 +3223,7 @@ function build(){slides=[];PL_LAST=null;const days=state.day==='both'?[1,2]:[+st
   chosen.forEach((sec,ci)=>{sectionSlide(sec,d,tagFor(sec));if(PR()&&state.rev)PREV[sec](d); /* v284: Primary review units */else if(R9()&&!PR()&&REV[sec])REV[sec](d);else if(R9()&&!PR()&&!T2()&&REV_G1[sec])REV_G1[sec](d); /* v163: Primary revised keeps its own Primary drills and Transforming (within 5, five path, no symbols) */else if(T2())CONTENT_T[sec](d);else if(state.unit)CONTENT_X[sec](d);else if(state.rev&&sec==='retrieval')cRetrievalRev(d);else if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
+ if(T2()&&R9()&&state.n===20&&state.mode==='build')g2ScriptBuild(slides); /* v310 (Laurie): word-for-word script, Grade 2 Build 20 - 29 */
  return slides}
 
 /* ======================================================================
