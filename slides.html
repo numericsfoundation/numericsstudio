@@ -3099,14 +3099,14 @@ const CONTENT={numerosity:cNumerosity,group:cGroup,visual:cVisual,structure:cStr
    take their items from every number in the range, in turn, keeping each question and its reveal together;
    build items come before break items. The other components already mix amounts up to the top number. */
 const MIXREV=['structure','transform','review']; // v48: review Retrieval Practice is its own: What's the number?
-function mixReview(sec,d){const R=state.n,LO=state.lo||1,runs={};state.top=R;
- for(let m=LO;m<=R;m++){state.n=m;const s0=slides.length;CONTENT[sec](d);runs[m]=slides.splice(s0)}state.n=R;state.top=0;
+function mixReview(sec,d){const R=state.n,LO=state.lo||1,runs={},TOP0=state.top;state.top=TOP0||R; /* v316: keep the deck's range when one review step builds another (pill showed 'Numbers 11 to 16') */
+ for(let m=LO;m<=R;m++){state.n=m;const s0=slides.length;CONTENT[sec](d);runs[m]=slides.splice(s0)}state.n=R;state.top=TOP0||0;
  const isBrk=u=>u.some(s=>/take away|−|^Break |^Take away| is left$/.test(s.cap||''));
  const unitsOf=m=>{let a=runs[m].slice();if(sec==='structure'){a=a.filter(s=>!/^This is |^All the parts|^\d+ and \d+ more$|^Base Ten|^Bundle the ten|^\d+ is \d+ tens? |^Four ways|^Explain:/.test(s.cap||''));const b=[];for(let j=0;j<a.length;j++){if(/^Parts of \d+$/.test(a[j].cap||'')&&lvl()==='G'){j++;continue}b.push(a[j])}a=b}const u=[];for(let j=0;j+1<a.length;j+=2)u.push([a[j],a[j+1]]);return u};
  const all={};for(let m=LO;m<=R;m++)all[m]=unitsOf(m);
  const target=all[R].length;
  if(sec==='structure'&&R>10)baseTen(d,false); // v53: Grade 1 reviews ask two Base Ten questions
- if(sec==='review'&&R>10){const pick=LO+((R*3+({build:0,break:1,both:2}[state.mode]||0))%(R-LO+1));const keep=state.n;state.n=pick;fourAsk(d,pick);state.n=keep} // v54
+ if(sec==='review'&&R>10){const pick=LO+((R*3+({build:0,break:1,both:2}[state.mode]||0))%(R-LO+1));const keep=state.n,kt=state.top;state.top=kt||keep;state.n=pick;fourAsk(d,pick);state.n=keep;state.top=kt} /* v316: the pill keeps the deck's range */ // v54
  for(const brk of [false,true]){const lists={},idx={};let need=all[R].filter(u=>isBrk(u)===brk).length;
   for(let m=LO;m<=R;m++){lists[m]=all[m].filter(u=>isBrk(u)===brk);if(LO>1){const nz=lists[m].filter(u=>!u.some(x=>/ and 0( make|$)|take away 0( is|$)|\+ 0( =|$)|− 0( =|$)/.test(x.cap||'')));if(nz.length)lists[m]=nz}idx[m]=0}
   const order=[];for(let m=R;m>=LO;m--)if(lists[m].length)order.push(m);
