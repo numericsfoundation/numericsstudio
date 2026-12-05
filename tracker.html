@@ -191,4 +191,5 @@ function init(){load();
  $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(d.classes){Object.entries(d.classes).forEach(([id,c])=>{ALL.classes[ALL.classes[id]?newId():id]=c});switchTo(Object.keys(d.classes)[0] in ALL.classes?Object.keys(d.classes)[0]:Object.keys(ALL.classes).pop());$('rmsg').textContent=`${Object.keys(d.classes).length} class(es) loaded from file.`}else if(d.students){const id=newId();ALL.classes[id]=d;switchTo(id);$('rmsg').textContent='Class loaded from file.'}else throw new Error('not a tracker file')}catch(err){$('rmsg').textContent='That file could not be read.'}})};
  fillClasses();fillSelect();render()}
 init();
-</script><footer class="nxcopy" style="text-align:center;color:#66717C;font-size:12px;padding:18px 0 22px;font-family:inherit;clear:both">© 2026 Numerics. All rights reserved.</footer></body></html>
+</script><footer class="nxcopy" style="text-align:center;color:#66717C;font-size:12px;padding:18px 0 22px;font-family:inherit;clear:both">© 2026 Numerics. All rights reserved.</footer><!-- visit counter: page views only, nothing personal (GoatCounter) --><script data-goatcounter="https://numericsstudio.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

@@ -61,4 +61,5 @@ window.addEventListener('message',async e=>{const d=e.data||{};if(d.type!=='nume
     const dl=await window.claude.use('downloads');await dl.save({filename:d.filename,data:d.data});reply({ok:true})}
   catch(err){reply({ok:false,code:err&&err.code,msg:err&&err.message})}});
 </script>
+<!-- visit counter: page views only, nothing personal (GoatCounter) --><script data-goatcounter="https://numericsstudio.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>

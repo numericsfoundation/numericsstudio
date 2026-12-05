@@ -64,4 +64,5 @@ document.querySelectorAll('button.dl').forEach(b=>b.onclick=async()=>{const [n,t
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);st.textContent='Downloading: '+n}}
  catch(err){st.textContent=err&&err.code==='declined'?'Download cancelled.':'Could not download ('+(err.code||err.message||'error')+'). Open Studio on claude.ai, or use the Numerics Library.'}
  finally{b.disabled=false}});
-</script></body></html>
+</script><!-- visit counter: page views only, nothing personal (GoatCounter) --><script data-goatcounter="https://numericsstudio.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
