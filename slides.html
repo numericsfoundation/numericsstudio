@@ -3009,6 +3009,7 @@ function tPlayT_97(d){const n=state.n,lo=n===100?90:n,hi=n===100?100:n+10,cell=1
 /* ===== v102 (Laurie, UFLI): revised-lesson components. Drills are fast and cumulative, one slide per item; the teacher confirms or corrects (no answer slides). ===== */
 /* v247 (Laurie): every ten frame fills from the bottom up and counters never move. Added counters go in the next empty square up.
    flip: on slides where counters change colour, they flip from the bottom up (the second part sits at the bottom). */
+let CUR_SEC=null;const FIVEW=()=>!PR()&&!['numerosity','group','visual'].includes(CUR_SEC); /* v324 (Laurie): Grade 1 and Grade 2 frames fill five-wise, except the quick drills (Numerosity, Groupitizing, Visualizing), which keep the two-wise fill */
 function cfr(F,fn,C=.56,flip,whole,cid,plain){const p=[],gap=.5;for(let f=0;f<F;f++){const ts=[];for(let c=0;c<10;c++){const x=f*(2*C+gap)+(c%2)*C;p.push(Rc(x,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));ts.push(fn(f*10+c))}
   /* v270 (Laurie): every frame fills from the bottom: bottom left, bottom right, then up row by row; the tenth is the top right, then the next frame starts at its bottom left. Added counters go in the next empty square (nothing moves).
    flip: when counters flip (all there, the parts change), the flipped part sits at the bottom, starting at the bottom right. */
@@ -3017,7 +3018,14 @@ const occ=[];ts.forEach((t,c)=>{if(t)occ.push(c)});const k=occ.length,cell=q=>({
     First frame: yellows start at the bottom right; next frames: at the bottom left. Reds fill bottom left, bottom right, up. */
  const reds=occ.map(c=>ts[c]).filter(t=>plain||t.fill!==YL),yels=plain?[]:occ.map(c=>ts[c]).filter(t=>t.fill===YL),yk=yels.length,rk=reds.length,rl=Math.ceil(rk/2),rr=Math.floor(rk/2),ys=(rl>rr||(rl===rr&&f===0&&rk>0)||(f===0&&rk===0))?1:0 /* v274: yellows start in the shorter column, so a full frame never overflows */,yc=col=>col===ys?Math.ceil(yk/2):Math.floor(yk/2);
  let place=[...yels.map((t,j)=>{const col=j%2===0?ys:1-ys;return {t,col,row:4-Math.floor(j/2)}}),...reds.map((t,i)=>{const col=i%2;return {t,col,row:4-(yc(col)+Math.floor(i/2))}})];
- if(flip&&k===10){place=[...Array(10).keys()].map(q=>({t:ts[9-q],col:q%2===0?1:0,row:4-Math.floor(q/2)}))} /* each counter keeps its square; the flips start at the bottom right */
+ if(flip&&k===10){place=[...Array(10).keys()].map(q=>({t:ts[9-q],col:q%2===0?1:0,row:4-Math.floor(q/2)}))}
+ /* v324 (Laurie): Grade 1 and Grade 2 frames fill five-wise, like the two columns students see everywhere: the left column from the bottom up, then the right column from the bottom up.
+    A second part (yellow) comes in at the bottom of the column being filled and pushes the reds in that column up; nothing is ever empty below a counter. */
+ if(FIVEW()){const tot=rk+yk,lc=Math.min(5,tot),rc=tot-lc,yR=Math.min(yk,rc),yL=yk-yR,colN=[lc,rc],yN=[yL,yR];
+  place=[];let yi=0,ri=0;
+  if(rk===0){yels.forEach((t,j)=>place.push({t,col:j<5?0:1,row:4-(j%5)}))}
+  else{[0,1].forEach(col=>{for(let r=0;r<yN[col];r++)place.push({t:yels[yi++],col,row:4-r});for(let r=yN[col];r<colN[col];r++)place.push({t:reds[ri++],col,row:4-r})})}
+  if(flip&&k===10)place=[...Array(10).keys()].map(q=>({t:ts[9-q],col:q<5?1:0,row:4-(q%5)}))} /* each counter keeps its square; the flips start at the bottom right */
  place.forEach(({t,col,row})=>p.push(...token(f*(2*C+gap)+col*C,row*C,C,cid?{...t,id:cid+(t.fill===YL?'y':'r')+f+'_'+col+'_'+row}:t)))}
  return pic(p,F*2*C+(F-1)*gap,5*C)}
 function revTaught(){const G2=T2(),n=state.n;return G2?upto(11,20):[...upto(1,10),...upto(11,n)]}
@@ -3057,7 +3065,13 @@ function rTransform(d){const n=state.n,k=n-10,G1F=n>=11 /* v281: 20 and Grade 2 
  /* v185 (Laurie): the random round looks like the slides before it (Use 7 to build 11, then the counters and 7 + 4), just in a random order */
  const rndB=b=>doB(b,'You do'),rndT=t=>doT(t,'You do');
  /* v323 (Laurie): make a ten with 9 and 8 in every Grade 1 number (11 to 19): 9 + 5, take 1 from the 5 and give it to the 9, we have 10 and 4. The counter slides across. */
- const mk=(a,b,mv)=>{const m=10-a;return cfr(2,j=>{if(j<a)return {fill:RD,id:'ctr'+j};if(j<10)return mv?{fill:YL,id:'my'+(b-m+(j-a))}:null;const i=j-10;return i<(mv?b-m:b)?{fill:YL,id:'my'+i}:null},C)};
+ /* v324 (Laurie): five-wise - the 9 fills the left column and 4 of the right column from the bottom, so the empty square is at the top of the right column;
+    the counter given moves into it and the frame is full. The second frame fills five-wise too. Nothing else moves. */
+ const mk=(a,b,mv)=>{const m=10-a,G=.5,p=[],XY=(f,q)=>[f*(2*C+G)+(q<5?0:1)*C,(4-(q%5))*C];
+  for(let f=0;f<2;f++)for(let c=0;c<10;c++)p.push(Rc(f*(2*C+G)+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
+  for(let q=0;q<a;q++)p.push(...token(...XY(0,q),C,{fill:RD,id:'ctr'+q}));
+  for(let i=0;i<b;i++){const moved=mv&&i>=b-m,[x,y]=moved?XY(0,a+(i-(b-m))):XY(1,i);p.push(...token(x,y,C,{fill:YL,id:'my'+i}))}
+  return pic(p,4*C+G,5*C)};
  const doM=(a,r)=>{const b=n-a,m=10-a,EQ=n>=15?'=':'is',F={pcBottom:G1F?5.55:undefined,sY:G1F?5.7:undefined,force:true},one=m===1;
   act('transform',d,{...F,q:[[run('Use ',32,false,NV),run(a,38,true,NV),run(' to build ',32,false,NV),run(n,38,true,NV),run('.',32,false,NV)],[run('Write an expression to match your build.',28,false,NV)]],pc:mk(a,b,false),s:[a,'+',b],sOpt:{green:false},notes:`${say[r](`${a} + ${b}`)} ${a} red counters in the first ten frame, ${b} yellow in the second.`,resp:IC(r),cap:`${r}: make a ten, ${a} + ${b}`});
   act('transform',d,{...F,q:[[run(`Take ${m} from the ${b}. Give ${one?'it':'them'} to the ${a}.`,32,false,NV)]],pc:mk(a,b,true),s:[a,'+',b],sOpt:{green:false},notes:`${one?'One counter slides':`${m} counters slide`} into the first ten frame. ${r==='I do'?'Students watch, then move theirs.':'Students move theirs.'}`,resp:'build',cap:`${r}: take ${m} from the ${b}, give ${one?'it':'them'} to the ${a}`});
@@ -3120,7 +3134,7 @@ function sidesList(fp,L,R,fullL,fullR,o={}){const wOf=f=>Math.max(...f.map(ln=>l
    v322: Break and Build and Break follow the same model (take away the ones, take away a ten; Build and Break mixes both, one of each). */
 const DEC=()=>R9()&&T2()&&state.n<100,DLO=()=>state.n,DHI=()=>state.n+9,DOPS=()=>state.mode==='both'?['build','break']:[state.mode];
 function dFrames(F,k,C,s=0,id='c',gap=.5,x=0){const p=[];for(let f=0;f<F;f++)for(let c=0;c<10;c++)p.push(Rc(f*(2*C+gap)+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
- for(let q=0;q<k;q++){const f=Math.floor(q/10),c=q%10;p.push(...token(f*(2*C+gap)+(c%2)*C,(4-Math.floor(c/2))*C,C,{fill:RD,id:id+(s+q),...(q>=k-x?{cross:true,xw:1}:{})}))}
+ for(let q=0;q<k;q++){const f=Math.floor(q/10),c=q%10;p.push(...token(f*(2*C+gap)+(FIVEW()?(c<5?0:1):c%2)*C,(4-(FIVEW()?c%5:Math.floor(c/2)))*C,C,{fill:RD,id:id+(s+q),...(q>=k-x?{cross:true,xw:1}:{})}))} /* v324: five-wise */
  return pic(p,F*2*C+(F-1)*gap,5*C)}
 function dRods(t,C,x=0){return t?hcat([...Array(t).keys()].map(i=>{const u=C/2,ps=tagIds(tenRodV(u).p,'rod'+i);if(i>=t-x)ps.push(...cross(-u*.4,u*1.5,u*1.8,u*7,BK,Math.max(3,C*6)));return pic(ps,u,5*C)}),C*.4):null}
 function dPic(v,way,C=.55,o={}){const t=Math.floor(v/10),r=v%10,xo=o.xOnes||0,xr=o.xRods||0;
@@ -3313,12 +3327,12 @@ function g2ScriptBuild(sl){
   if(out!=null)x.notes=x.sec==='play'?nm(out):out});
  return sl}
 
-function build(){slides=[];PL_LAST=null;const days=state.day==='both'?[1,2]:[+state.day];
+function build(){CUR_SEC=null;slides=[];PL_LAST=null;const days=state.day==='both'?[1,2]:[+state.day];
  titleSlide();
  for(const d of days){coverSlide(d);const chosen=DAYS[d].filter(k=>state.selected.has(k));
   if(!chosen.length)continue;
   pathSlide(d,DAYS[d].indexOf(chosen[0]));
-  chosen.forEach((sec,ci)=>{sectionSlide(sec,d,tagFor(sec));if(PR()&&state.rev)PREV[sec](d); /* v284: Primary review units */else if(DEC()&&DEC_D[sec])DEC_D[sec](d); /* v319: Grade 2 decade units */else if(R9()&&!PR()&&REV[sec])REV[sec](d);else if(R9()&&!PR()&&!T2()&&REV_G1[sec])REV_G1[sec](d); /* v163: Primary revised keeps its own Primary drills and Transforming (within 5, five path, no symbols) */else if(T2())CONTENT_T[sec](d);else if(state.unit)CONTENT_X[sec](d);else if(state.rev&&sec==='retrieval')cRetrievalRev(d);else if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
+  chosen.forEach((sec,ci)=>{CUR_SEC=sec;sectionSlide(sec,d,tagFor(sec));if(PR()&&state.rev)PREV[sec](d); /* v284: Primary review units */else if(DEC()&&DEC_D[sec])DEC_D[sec](d); /* v319: Grade 2 decade units */else if(R9()&&!PR()&&REV[sec])REV[sec](d);else if(R9()&&!PR()&&!T2()&&REV_G1[sec])REV_G1[sec](d); /* v163: Primary revised keeps its own Primary drills and Transforming (within 5, five path, no symbols) */else if(T2())CONTENT_T[sec](d);else if(state.unit)CONTENT_X[sec](d);else if(state.rev&&sec==='retrieval')cRetrievalRev(d);else if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
  if(T2()&&R9()&&state.n===20&&state.mode==='build')g2ScriptBuild(slides); /* v310 (Laurie): word-for-word script, Grade 2 Build 20 - 29 */
@@ -3376,7 +3390,7 @@ function getDownloads(){if(downloadsP)return downloadsP;
     window.addEventListener('message',on);window.parent.postMessage({type:'numerics-save',id,filename,data},'*')})});return downloadsP}
   return Promise.resolve(null)}
 const MORPH='<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159"><p:transition xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" spd="slow" p14:dur="700"><p159:morph option="byObject"/></p:transition></mc:Choice><mc:Fallback><p:transition spd="slow"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>';
-const morphsInto=i=>i>0&&slides[i].kind==='act'&&slides[i-1].kind==='act'&&slides[i].sec===slides[i-1].sec&&slides[i].day===slides[i-1].day;
+const morphsInto=i=>i>0&&slides[i].kind==='act'&&slides[i-1].kind==='act'&&slides[i].sec===slides[i-1].sec&&slides[i].day===slides[i-1].day&&!['numerosity','group','visual'].includes(slides[i].sec) /* v324: the quick drills never morph from one picture to the next */;
 async function addMorph(buf){const zip=await JSZip.loadAsync(buf);
  for(let i=0;i<slides.length;i++){if(!morphsInto(i))continue;const f='ppt/slides/slide'+(i+1)+'.xml',x=await zip.file(f).async('string');
   zip.file(f,x.replace('</p:clrMapOvr></p:sld>','</p:clrMapOvr>'+(slowAt(i)?MORPH.replace('p14:dur="700"','p14:dur="'+SLOW_MS+'"'):MORPH)+'</p:sld>'))}
@@ -3457,7 +3471,7 @@ function nbIn(g,back){const m=g.dataset.k.match(NBD);g.style.transformBox='fill-
 const CHROME=b=>b.y<1.1||b.y+b.height>6.5;function ANIM5(){return PR()} function ANIMX(){return PR()||G1R()} /* v301 (Laurie): Grade 1 (11 to 20) uses the Primary animations too */ /* v279 (Laurie): the Number 5 teaching animations now apply to every Primary number (1 to 10) */function IS5(){return PR()&&state.n===5} /* v196 (Laurie): these extra animations are for Number 5 only, as a trial */
 function popIn(g,delay,dur){g.style.transformBox='fill-box';g.style.transformOrigin='center';
  g.animate([{opacity:0,transform:'scale(.35)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'none'}],{duration:dur||650,delay:delay||0,easing:'cubic-bezier(.3,.7,.4,1)',fill:'backwards'})}
-function enterAll(svg,old,sec){if(!ANIMX()||!sec /* v277 (Laurie): no animation on the cover or the day page */||sec==='structure'||sec==='transform'||sec==='context')return 0; /* v228 (Laurie): Number in Context - only moves */
+function enterAll(svg,old,sec){if(!ANIMX()||!sec /* v277 (Laurie): no animation on the cover or the day page */||sec==='structure'||sec==='transform'||sec==='context'||sec==='numerosity'||sec==='group'||sec==='visual' /* v324 (Laurie): the quick drills show the picture whole and still - nothing flies, pops or rolls in, so students see the amount at once instead of counting */)return 0; /* v228 (Laurie): Number in Context - only moves */
  if(sec==='neighbours'&&state.n>=11){ /* v303 (Laurie): the chain ladder - a new row (and its number circle) fades in; nothing flies */
   let k=0;svg.querySelectorAll('g[data-k]').forEach(g=>{if(old&&old[g.dataset.k])return;let bb;try{bb=g.getBBox()}catch(e){return}if(bb.x<9.3||bb.y<2)return;g.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out',fill:'backwards'});k++});return k?500:0}
  if(sec==='review'){ /* v269 (Laurie): Number 5 Structure Review - new counters fill in order, row by row, left to right */
