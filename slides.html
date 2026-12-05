@@ -1315,7 +1315,12 @@ function pRetrieval(d){const n=state.n,both=state.mode==='both',ops=both?['build
   const Q=[state.rev?"What's the number?":op==='build'?'What do they make?':'What is left?']; /* v284: review lessons ask What's the number? */
   [...P.map(f=>[f,'pattern']),...M.map(f=>[f,'mixed'])].forEach(([[a,b],ph],i)=>{const e=op==='build'?[a,'and',b]:[a,'take away',b],v=op==='build'?a+b:a-b;
    act('retrieval',d,{q:Q,force:true,extra:slotS(e,{size:120,wordSize:64,green:false},2.6,2.4),notes:`${i===0?`${op==='build'?'Build':'Break'} 1 to ${n}: the pattern first, then mixed. `:''}Students say it together. You confirm or correct. (${v})`,resp:'choral',cap:`${ph==='pattern'?'Pattern':'Mixed'}: ${e.join(' ')}`})})}}
-function rRetrieval(d){if(PR())return pRetrieval(d);const [lo,hi]=rpSet(),ops=state.mode==='both'?['build','break']:[state.mode],both=ops.length>1;
+function dRetrieval(d){const ops=DOPS(),both=ops.length>1;
+ /* v327 (Laurie): Grade 2 Retrieval Practice - facts within 20, one kind as a sequence, then the other: Build 9 and more, then 8 and more; Break teen numbers taking away ones only (no unbundling); Build and Break one of each */
+ const seqs=[];if(ops.includes('build')){const k9=mix([2,3,4,5,6,7,8,9],state.n*3+MO()).slice(0,both?4:5).sort((a,b)=>a-b),k8=mix([3,4,5,6,7,8,9],state.n*5+MO()).slice(0,both?4:5).sort((a,b)=>a-b);seqs.push(['9 and more',k9.map(k=>[9,'+',k])]);if(!both)seqs.push(['8 and more',k8.map(k=>[8,'+',k])])}
+ if(ops.includes('break')){const it=mix(upto(13,19),state.n*7+MO()).slice(0,both?4:5).map((v,i)=>[v,'−',1+((v+i)%(v-10))]).sort((a,b)=>a[0]-b[0]);seqs.push(['teen numbers take away ones',it])}
+ seqs.forEach(([nm,list])=>list.forEach((e,i)=>{const val=e[1]==='+'?e[0]+e[2]:e[0]-e[2];act('retrieval',d,{q:[e[1]==='+'?'What is the whole?':'What part is left?'],force:true,extra:slotS(e,{size:120,wordSize:64,green:false},2.6,2.4),notes:`${i===0?`${nm[0].toUpperCase()+nm.slice(1)}. `:''}Students say it together. You confirm or correct. (${val})`,resp:'choral',cap:`${nm}: ${e.join(' ')}`})}))}
+function rRetrieval(d){if(PR())return pRetrieval(d);if(DEC())return dRetrieval(d);const [lo,hi]=rpSet(),ops=state.mode==='both'?['build','break']:[state.mode],both=ops.length>1;
  const facts=op=>{const out=[];for(let w=Math.max(2,lo);w<=hi;w++)for(let k=1;k<=Math.floor(w/2);k++)out.push(op==='build'?[w-k,k]:[w,k]);return out};
  for(const op of ops){let P=facts(op);
   const cap=both?6:10;if(P.length>cap){const ws=[...new Set(P.map(f=>op==='build'?f[0]+f[1]:f[0]))];let keep=[];for(let i=ws.length-1;i>=0;i--){const g=P.filter(f=>(op==='build'?f[0]+f[1]:f[0])===ws[i]);if(keep.length&&keep.length+g.length>cap)break;keep=g.concat(keep)}P=keep} /* big sets: the pattern runs through the top wholes */
@@ -3140,11 +3145,12 @@ const DCUBE=()=>R9()&&T2()&&['structure','transform'].includes(CUR_SEC) /* v326 
 function dFrames(F,k,C,s=0,id='c',gap=.5,x=0){const p=[];for(let f=0;f<F;f++)for(let c=0;c<10;c++)p.push(Rc(f*(2*C+gap)+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
  for(let q=0;q<k;q++){const f=Math.floor(q/10),c=q%10;p.push(...token(f*(2*C+gap)+(FIVEW()?(c<5?0:1):c%2)*C,(4-(FIVEW()?c%5:Math.floor(c/2)))*C,C,{fill:RD,...(DCUBE()?{cube:true}:{}),id:id+(s+q),...(q>=k-x?{cross:true,xw:1}:{})}))} /* v324: five-wise */
  return pic(p,F*2*C+(F-1)*gap,5*C)}
-function dRods(t,C,x=0){return t?hcat([...Array(t).keys()].map(i=>{const u=C/2,ps=tagIds(tenRodV(u).p,'rod'+i);if(i>=t-x)ps.push(...cross(-u*.4,u*1.5,u*1.8,u*7,BK,Math.max(3,C*6)));return pic(ps,u,5*C)}),C*.4):null}
+function dRods(t,C,x=0){const u=DCUBE()?C:C/2 /* v327 (Laurie): with cubes, a ten stick is 10 cubes the same size as the cubes in the frames */;return t?hcat([...Array(t).keys()].map(i=>{const ps=tagIds(tenRodV(u).p,'rod'+i);if(i>=t-x)ps.push(...cross(-u*.4,u*3,u*1.8,u*4,BK,Math.max(3,C*6)));return pic(ps,u,10*u)}),C*.4):null}
+function hcatB(pics,gap=.6){pics=pics.filter(Boolean);const h=Math.max(...pics.map(p=>p.h));let x=0;const ps=[];pics.forEach((p,i)=>{ps.push(...mv(p.p,x,h-p.h));x+=p.w+(i<pics.length-1?gap:0)});return pic(ps,x,h)} /* v327: frames sit on the same table line as the ten sticks */
 function dPic(v,way,C=.55,o={}){const t=Math.floor(v/10),r=v%10,xo=o.xOnes||0,xr=o.xRods||0;
  if(way==='ones')return dFrames(Math.max(1,Math.ceil(v/10)),v,C,0,'c',.5,xo);
- if(way==='teen')return hcat([dRods(t-1,C,xr),dFrames(r?2:1,10+r,C,(t-1)*10,'c',.5,xo)],C*1.1);
- return hcat([dRods(t,C,xr),r?dFrames(1,r,C,t*10,'c',.5,xo):null],C*1.1)}
+ if(way==='teen')return hcatB([dRods(t-1,C,xr),dFrames(r?2:1,10+r,C,(t-1)*10,'c',.5,xo)],C*1.1);
+ return hcatB([dRods(t,C,xr),r?dFrames(1,r,C,t*10,'c',.5,xo):null],C*1.1)}
 function dLoose(k,C,seed){const r=rng(seed),cols=10,rows=Math.ceil(k/10)+1,spots=mix([...Array(cols*rows).keys()],seed).slice(0,k),p=[];
  spots.forEach((s,q)=>p.push(...token((s%cols)*C*1.3+(r()-.5)*C*.3,Math.floor(s/cols)*C*1.3+(r()-.5)*C*.3,C,{fill:RD,...(DCUBE()?{cube:true}:{}),id:'c'+q})));return pic(p,cols*C*1.3,rows*C*1.3)}
 const dStr=(v,way)=>{const t=Math.floor(v/10),o=v%10,u=(n,w)=>`${n} ${w}${n===1?'':'s'}`;return way==='ones'?u(v,'one'):way==='teen'?`${u(t-1,'ten')} ${u(10+o,'one')}`:o?`${u(t,'ten')} ${u(o,'one')}`:u(t,'ten')};
@@ -3173,19 +3179,19 @@ function dStructure(d){const D=DLO(),t=D/10,C=.62,G=[4],ops=DOPS();
  /* the ways to build: all ones, unbundle one ten, tens and ones - the counters bundle on the same slide, then all three together */
  take(upto(D+2,D+8),ops.length>1?1:2,D*13+5+MO()).forEach((v,j)=>{const who=j?'We do':'I do',W3=['ones','teen','tens'];
   W3.forEach((w,i)=>{if(who==='We do'&&w!=='ones')S([`${v} is ${dStr(v,w)}.`,'Write an expression to match your build.'],dPic(v,w,C),{resp:'buildwrite',notes:`Bundle ${i===1?'one full ten frame':'the next full ten frame'} together. Students snap their cubes, then write an expression to match their build. Hover. Show.`,cap:`${who}: ${v} is ${dStr(v,w)}, write it`});S([`We can build ${v} in different ways.`,dStr(v,w)],dPic(v,w,C),{...(w==='ones'?{}:{s:[...dEx(v,w),'=',v]}),notes:i===0?`Say: ${v} ones. Students build ${v} ones in their ten frames${who==='We do'?' with you':' as you do'}.`:`Bundle ${i===1?'one full ten frame':'the next full ten frame'}. ${who==='We do'?'Ask: What is the structure now? ':'Say: '}${dStr(v,w)}. ${dEx(v,w).join(' ')} = ${v}.`,resp:'build',cap:`${who}: ${v} is ${dStr(v,w)}`})}); /* v323: students bundle along on their own frames */
-  const col=w=>vcat([dPic(v,w,.5),pic([Tx(0,0,3.6,.6,[NUMR(dStr(v,w),24)]),Tx(0,.65,3.6,.6,[NUMR(w==='ones'?String(v):`${dEx(v,w).join(' ')} = ${v}`,26)])],3.6,1.25)],.35);
+  const col=w=>vcat([(pp=>{const H=DCUBE()?5:2.5;return pic(mv(pp.p,0,H-pp.h),pp.w,H)})(dPic(v,w,.5)),pic([Tx(0,0,3.6,.6,[NUMR(dStr(v,w),24)]),Tx(0,.65,3.6,.6,[NUMR(w==='ones'?String(v):`${dEx(v,w).join(' ')} = ${v}`,26)])],3.6,1.25)],.35);
   act('structure',d,{q:[`The ways to build ${v}.`,'Read each way together.'],force:true,pc:hcat(W3.map(col),.5),pcBottom:6.6,notes:`Read each way together: ${W3.map(w=>`${dStr(v,w)}, ${w==='ones'?v:dEx(v,w).join(' ')}`).join('; ')}.`,resp:'choral',cap:`${who}: the ways to build ${v}`})});
  /* v326 (Laurie): You do - students build a new number one way with their cubes and write the matching expression; then the three ways show so they can check */
  {const wv=take(upto(D+2,D+8),ops.length>1?1:2,D*13+5+MO()),v=mix(upto(D+2,D+8).filter(x=>!wv.includes(x)),D*17+MO())[0],W3=['ones','teen','tens'];
-  const col=w=>vcat([dPic(v,w,.5),pic([Tx(0,0,3.6,.6,[NUMR(dStr(v,w),24)]),Tx(0,.65,3.6,.6,[NUMR(w==='ones'?String(v):`${dEx(v,w).join(' ')} = ${v}`,26)])],3.6,1.25)],.35);
+  const col=w=>vcat([(pp=>{const H=DCUBE()?5:2.5;return pic(mv(pp.p,0,H-pp.h),pp.w,H)})(dPic(v,w,.5)),pic([Tx(0,0,3.6,.6,[NUMR(dStr(v,w),24)]),Tx(0,.65,3.6,.6,[NUMR(w==='ones'?String(v):`${dEx(v,w).join(' ')} = ${v}`,26)])],3.6,1.25)],.35);
   act('structure',d,{q:[`Build ${v} with your cubes.`,'Write an expression to match your build.'],force:true,notes:`You do. Students build ${v} one way with their cubes, then write an expression to match their build. Hover. Show.`,resp:'buildwrite',cap:`You do: build ${v}, write it`});
   act('structure',d,{q:[`The ways to build ${v}.`,'Which way did you build?'],force:true,pc:hcat(W3.map(col),.5),pcBottom:6.6,notes:`Students check their build and their expression and tell a partner which way they built. Ask: Who built ${dStr(v,'tens')}? Who built ${dStr(v,'teen')}? Who built ${v} ones?`,resp:'talk',cap:`You do: the ways to build ${v}`})}}
 function dTransform(d){const D=DLO(),C=.62,ops=DOPS(),vals=take(upto(D+1,D+9),6,D*29+11+MO());
  /* v326 (Laurie): Transforming is writing only - no building. The words come first, students write the expression on their whiteboards, then the cubes and the expression show so they can check. */
  vals.forEach((v,i)=>{const who=i===0?'I do':i===1?'We do':'You do',op=ops[ops.length>1?i%2:0],how=who==='I do'?'Model it: say it and write it.':who==='We do'?'Students write it with you.':'Students write it on their own.';
-  if(op==='build'){const w=(ops.length>1?Math.floor(i/2):i)%2?'teen':'tens',e=dEx(v,w),bt=w==='teen'?'Bundle one ten.':'Bundle the tens.';
-   act('transform',d,{q:[`${v} ones. ${bt}`,'Write the expression.'],force:true,notes:`Say: ${v} ones. ${bt} Write the expression. ${how} (${e.join(' ')})`,resp:'whiteboard',cap:`${who}: ${v} ones, ${bt.toLowerCase().replace('.','')}`});
-   act('transform',d,{q:[`${v} ones. ${bt}`],force:true,pc:dPic(v,w,C),pcBottom:5.1,sY:5.45,s:e,sOpt:{green:[]},notes:`${e.join(' ')}. Students check their expression.`,resp:'whiteboard',cap:`${who}: ${e.join(' ')}`});return}
+  if(op==='build'){const w=(ops.length>1?Math.floor(i/2):i)%2?'teen':'tens',e=dEx(v,w),bt=w==='teen'?`Write ${v} after the first bundle.`:`Write ${v} bundled as tens and ones.` /* v327 (Laurie) */;
+   act('transform',d,{q:[bt],force:true,notes:`Say: ${bt} ${how} (${e.join(' ')})`,resp:'whiteboard',cap:`${who}: ${bt.replace('.','')}`});
+   act('transform',d,{q:[bt],force:true,pc:dPic(v,w,C),pcBottom:5.1,sY:5.45,s:e,sOpt:{green:[]},notes:`${e.join(' ')}. Students check their expression.`,resp:'whiteboard',cap:`${who}: ${e.join(' ')}`});return}
   const o=v%10,kind=(ops.length>1?Math.floor(i/2):i)%3,x=kind===1?10:kind===0?o:Math.max(1,o-1-((v*7)%Math.max(1,o-1))),tk=x===10?`${v} take away 1 ten.`:`${v} take away ${x}.`;
   act('transform',d,{q:[tk,'Write the expression.'],force:true,notes:`Say: ${tk} Write the expression. ${how} (${v} − ${x})`,resp:'whiteboard',cap:`${who}: ${tk.replace('.','')}`});
   act('transform',d,{q:[tk],force:true,pc:dPic(v,'tens',C,x===10?{xRods:1}:{xOnes:x}),pcBottom:5.1,sY:5.45,s:[v,'−',x],sOpt:{green:[]},notes:`${v} − ${x}. Students check their expression.`,resp:'whiteboard',cap:`${who}: ${v} − ${x}`})})}
@@ -3196,8 +3202,8 @@ function dReview(d){const D=DLO(),C=.62,ops=DOPS(),both=ops.length>1;baseTenQ('r
    act('review',d,{q:[`The number is ${v}. One part is ${a}.`,dStr(v,w)],force:true,pc:dPic(v,w,C),pcBottom:5.1,sY:5.45,s:[a,'+',b,'=',v],sOpt:{green:[2]},notes:`${a} + ${b} = ${v}. ${v} is ${dStr(v,w)}.`,resp:'choral',cap:`${v}: ${a} + ${b} = ${v}`});return}
   act('review',d,{q:[`The number is ${v}. Take away ${a}.`,'What is left?'],force:true,pc:dPic(v,w,C),pcBottom:5.1,sY:5.45,s:[v,'−',a,'=','___'],sOpt:{green:[]},notes:`Students say what is left together. You confirm or correct. (${b})`,resp:'choral',cap:`${v} − ${a} (${b})`});
   act('review',d,{q:[`The number is ${v}. Take away ${a}.`,`${b} is left.`],force:true,pc:dPic(v,w,C,{xRods:a/10}),pcBottom:5.1,sY:5.45,s:[v,'−',a,'=',b],sOpt:{green:[4]},notes:`${v} − ${a} = ${b}. ${a===10?'One ten':'The tens'} taken away, ${b} left.`,resp:'choral',cap:`${v} − ${a} = ${b}`})}));
- const BL=ops[0]==='break'&&!both,L=[...Array(9).keys()].map(k=>BL?`${D+k+1} − ${k+1} = ${D}`:`${D} + ${k+1} = ${D+k+1}`),col=(xs,x)=>xs.map((t,i)=>Tx(x,2.0+i*.82,4,.7,[NUMR(t,30)],{align:'l'}));
- act('review',d,{q:['Read it together.'],force:true,extra:[...col(L.slice(0,5),3.4),...col(L.slice(5),7.6)],notes:'Read each line together.',resp:'choral',cap:'Read it together'})}
+ const BL=ops[0]==='break'&&!both,L=[...Array(9).keys()].map(k=>BL?`${D+k+1} − ${k+1} = ${D}`:`${D} + ${k+1} = ${D+k+1}`),col=(xs,x)=>xs.map((t,i)=>Tx(x,2.35+i*.92,4,.75,[NUMR(t,30)],{align:'l'})); /* v327: more room under the title and between lines */
+ act('review',d,{q:['Read it together.'],force:true,extra:[...col(L.slice(0,5),3.0),...col(L.slice(5),7.9)],notes:'Read each line together.',resp:'choral',cap:'Read it together'})}
 /* v321 (Laurie): the chain changes digits too - 20 + 2, change the 0 to 3, 23 + 2 - alternating the ones of the first number and the second number, every whole in the decade.
    Build adds and ends on the next ten (30); Break takes away and ends on the ten (20); Build and Break also changes the sign. */
 const DEC_CHAIN=()=>{const D=DLO(),r=rng(D*41+7+MO()),dg=v=>String(v).split(''),m=state.mode,val=(a,o,b)=>o==='+'?a+b:a-b;
@@ -3561,7 +3567,7 @@ function morphInto(box,html,doMorph,ms,fwd,sec){const MORPH_MS=ms||(ANIMX()?1500
  /* v310 (Laurie): bundling - wherever a ten rod appears, the ten loose ones morph into it (they slide into the rod and become it) */
  const bundled=new Set();{const isRod=g=>{const r=g.firstElementChild;if(!r||r.tagName!=='rect')return false;const w=+r.getAttribute('width'),h=+r.getAttribute('height');return /EBC34A/i.test(r.getAttribute('fill')||'')&&h>w*4&&h>1};
   const rods=[...svg.querySelectorAll('g[data-k]')].filter(g=>!old[g.dataset.k]&&isRod(g));
-  if(rods.length){const free=Object.keys(old).filter(k=>!seen.has(k)&&!svg.querySelector('g[data-k="'+k+'"]')).filter(k=>{const e=old[k].g.firstElementChild;return e&&e.tagName==='ellipse'&&/^#?(C2483D|EBC34A|1F3A5F)$/i.test(e.getAttribute('fill')||'')}).map(k=>({k,bb:old[k].bb}));
+  if(rods.length){const free=Object.keys(old).filter(k=>!seen.has(k)&&!svg.querySelector('g[data-k="'+k+'"]')).filter(k=>{const e=old[k].g.firstElementChild;return e&&(e.tagName==='ellipse'||(e.tagName==='rect'&&Math.abs(old[k].bb.width-old[k].bb.height)<.25*old[k].bb.width))&&/^#?(C2483D|EBC34A|1F3A5F)$/i.test(e.getAttribute('fill')||'')} /* v327: cubes bundle into the ten stick as well as counters */).map(k=>({k,bb:old[k].bb}));
    if(free.length>=10)rods.forEach(rg=>{let rb;try{rb=rg.getBBox()}catch(e){return}const cx=rb.x+rb.width/2,cy=rb.y+rb.height/2;
     const pick=free.filter(f=>!bundled.has(f.k)).sort((a,b)=>Math.hypot(a.bb.x-cx,a.bb.y-cy)-Math.hypot(b.bb.x-cx,b.bb.y-cy)).slice(0,10).sort((a,b)=>a.bb.y-b.bb.y||a.bb.x-b.bb.x);if(pick.length<10)return;
     const T=900;pick.forEach((f,i)=>{bundled.add(f.k);const gh=old[f.k].g.cloneNode(true);svg.appendChild(gh);const tw=rb.width,th=rb.height/10,tx=rb.x,ty=rb.y+i*th,sx=tw/f.bb.width,sy=th/f.bb.height;
