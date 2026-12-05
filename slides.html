@@ -1431,7 +1431,7 @@ function rNeighbours2(d){const n=state.n,W=PR()&&!state.unit,U=!!state.unit&&!T2
   /* v303 (Laurie): Grade 1 and 2 chain - no circles; each step: Change 10 to 9. -> What is the number? (new expression) -> the ladder gets 9 + 1 is 10. The value shows only in the ladder. */
   if(G1N){const pv=i?[ch[i-1][0],OW(ch[i-1][1]),ch[i-1][2]]:null;
    if(i===0)act('neighbours',d,{q:Q('Start with'),force:true,qBox:[0,CX],extra:[...exOf(e,-1),...lad(0)],notes:`Say: Start with ${e.join(' ')}. What is the number? (${full.join(' ')})`,resp:'whiteboard',cap:say});
-   else{const p0=ch[i-1],cs=p0[1]!==f[1]?(WD?`Change ${OW(p0[1])} to ${OW(f[1])}.`:`Change the ${p0[1]} to ${f[1]}.`):p0[0]!==f[0]?`Change the ${p0[0]} to ${f[0]}.`:`Change the ${p0[2]} to ${f[2]}.`;
+   else{const p0=ch[i-1],cs=p0[1]!==f[1]?(WD?`Change ${OW(p0[1])} to ${OW(f[1])}.`:`Change the ${p0[1]} to ${f[1]}.`):p0[0]!==f[0]?(DEC()&&Math.floor(p0[0]/10)===Math.floor(f[0]/10)?`Change the ${p0[0]%10} to ${f[0]%10}.`:`Change the ${p0[0]} to ${f[0]}.`):`Change the ${p0[2]} to ${f[2]}.`;
     act('neighbours',d,{q:Q(cs),force:true,qBox:[0,CX],extra:[...exOf(pv,-1),...lad(i)],notes:`Say: ${cs} Show it. Wait until every student has shown the change on their mat before you advance.`,resp:'whiteboard',cap:cs});
     act('neighbours',d,{q:Q('What is the number?'),force:true,qBox:[0,CX],extra:[...exOf(e,-1),...lad(i)],notes:`Ask: What is the number? Students read ${e.join(' ')} and say its value. (${full.join(' ')})`,resp:'choral',cap:`What is the number? ${e.join(' ')}`})}
    act('neighbours',d,{q:Q(i===0?'Start with':'What is the number?'),force:true,qBox:[0,CX],extra:[...exOf(e,-1),...lad(i+1)],notes:`${full.join(' ')}. Students write it on the next row of their mat; it joins the chain.`,resp:'whiteboard',cap:full.join(' ')});return}
@@ -3154,7 +3154,15 @@ function dReview(d){const D=DLO(),C=.62;baseTenQ('review',d);
   act('review',d,{q:[`The number is ${v}. One part is ${a}.`,dStr(v,w)],force:true,pc:dPic(v,w,C),pcBottom:5.1,sY:5.45,s:[a,'+',b,'=',v],sOpt:{green:[2]},notes:`${a} + ${b} = ${v}. ${v} is ${dStr(v,w)}.`,resp:'choral',cap:`${v}: ${a} + ${b} = ${v}`})}));
  const L=[...Array(9).keys()].map(k=>`${D} + ${k+1} = ${D+k+1}`),col=(xs,x)=>xs.map((t,i)=>Tx(x,2.0+i*.82,4,.7,[NUMR(t,30)],{align:'l'}));
  act('review',d,{q:['Read it together.'],force:true,extra:[...col(L.slice(0,5),3.4),...col(L.slice(5),7.6)],notes:'Read each line together.',resp:'choral',cap:'Read it together'})}
-const DEC_CHAIN=()=>{const D=DLO(),k=mix([2,3,4,5,6,7,8],D*41+MO()).slice(0,4).sort((a,b)=>a-b);return [[D,'+',1],...k.map(x=>[D,'+',x]),[D,'+',9],[D,'+',10]]};
+const DEC_CHAIN=()=>{const D=DLO(),r=rng(D*41+7+MO()),dg=v=>String(v).split('');
+ /* v321 (Laurie): the chain changes digits too - 20 + 2, change the 0 to 3, 23 + 2 - alternating the ones of the first number and the second number, every whole in the decade, ending on the next ten */
+ for(let t=0;t<400;t++){let a=D,b=1+Math.floor(r()*4);const ch=[[a,'+',b]];let ok=true;
+  for(let k=0;k<5&&ok;k++){const last=k===4,firstSide=k%2===0;let opts=[];
+   if(firstSide){for(let o=1;o<=8;o++){const na=D+o;if(na===a||na+b>D+10||(last&&na+b!==D+10))continue;const old=a%10;if(dg(b).includes(String(old))||String(D/10)===String(old))continue;opts.push([na,b])}}
+   else{for(let nb=1;nb<=9;nb++){if(nb===b||a+nb>D+10||(last&&a+nb!==D+10))continue;if(dg(a).includes(String(b)))continue;opts.push([a,nb])}}
+   if(!opts.length){ok=false;break}const [na,nb]=opts[Math.floor(r()*opts.length)];a=na;b=nb;ch.push([a,'+',b])}
+  if(ok&&ch[ch.length-1][0]+ch[ch.length-1][2]===D+10)return ch}
+ return [[D,'+',1],[D,'+',10]]};
 const DEC_D={numerosity:dNumerosity,group:dGroup,visual:dVisual,structure:dStructure,transform:dTransform,review:dReview};
 const CONTENT_T={numerosity:tNumerosityT,group:tGroupT,visual:tVisualT,structure:tStructureT,transform:tTransformT,retrieval:tRetrievalT,review:tReviewT,neighbours:tNeighboursT,context:tContextT,play:tPlayT};
 
