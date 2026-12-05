@@ -1725,7 +1725,9 @@ function baseTenQ(sec,d){const C=.62,u=5*C/10,dp=[];for(let c=0;c<10;c++)dp.push
  const QA=[['What system do we use?','We use a Base Ten system.'],['When do we bundle?','We bundle at every 10.'],['How many digits does Base Ten have?','Base Ten has 10 digits: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9.'],['Is 10 a digit?','No. 10 is a numeral. It has two digits, 1 and 0.']];
  const gap=.8,y0=(1.45+6.3)/2-gap*QA.length/2;
  act(sec,d,{force:true,extra:[...mv(dg.p,.9,(1.45+6.3)/2-dg.h/2),...QA.map(([q],i)=>Tx(5.3,y0+i*gap,7.6,gap,[NUMR(q,28)],{align:"l"}))],notes:'Ask each question. Students answer together. You confirm or correct: '+QA.map(([,a])=>a).join(' '),resp:'choral',cap:'Base Ten questions'})}
-const CTX_D={20:{read:{build:["There are 20 ducks in the pond.","7 more swim over.","How many ducks are in the pond now?",[20,"+",7]]},learn:{build:[[20,"+",6]]},
+const CTX_D={20:{read:{build:["There are 20 ducks in the pond.","7 more swim over.","How many ducks are in the pond now?",[20,"+",7]],break:["There are 26 birds in the tree.","4 fly away.","How many birds are in the tree now?",[26,"−",4]]},learn:{build:[[20,"+",6]],break:[[27,"−",7]]},
+ break:[["There are 26 birds in the tree.","4 fly away.","How many birds are in the tree now?",[26,"−",4],"There are _ birds in the tree now.","🐦"],["There are 29 cars on the road.","Some drive away. Now there are 23.","How many cars drove away?",[29,"−",6,"cu"],"_ cars drove away.","🚗"]],
+ both:{learn:[28,"−",8],stories:[["There are 27 cookies on the plate.","You eat 5.","How many cookies are on the plate now?",[27,"−",5],"There are _ cookies on the plate now.","🍪"],["There are 20 frogs in the pond.","4 more hop over.","How many frogs are in the pond now?",[20,"+",4],"There are _ frogs in the pond now.","🐸"]]},
  build:[["There are 20 ducks in the pond.","7 more swim over.","How many ducks are in the pond now?",[20,"+",7],"There are _ ducks in the pond now.","🦆"],["You have 23 apples.","You pick some more. Now you have 28.","How many more apples did you pick?",[23,"+",5,"cu"],"You picked _ more apples.","🍎"]]}}; /* v319: Grade 2 decade stories (Build: result unknown, then a missing part) */
 function rContext2(d){const n=state.n,W=PR(),D=DEC()&&CTX_D[n]?CTX_D[n]:W?(state.rev?pCtxRev():pCtx(n)):(!T2()&&n===20)?CTX.g20:CTX[n],EQ=(T2()||state.n>=15)?'=':'is',mode=state.mode,val=([a,o,b])=>o==='+'?a+b:a-b,HG='DCE8C9',HY='FFF2C2';
  const lineW=t=>.25+t.length*.165;
@@ -1780,7 +1782,7 @@ function rContext2(d){const n=state.n,W=PR(),D=DEC()&&CTX_D[n]?CTX_D[n]:W?(state
     if(vis)p.push(Tx(x,y,cS,cS,[[run(em,cS*72*.62,false,NV,{emoji:1})]],{id:tag?undefined:'ob'+j}))}
    return p};
   const dScene=(ph,x0,y0,w,h,tag)=>{const p=[],JNs=e[1]==='+',start=e[0],add=JNs?e[2]:0,tot=start+add,showAdd=JNs&&(tag==='last'||(!tag&&ph>=2&&!CU(e)));
-   const groups=tag==='last'?[tot]:JNs&&!CU(e)&&tag!=='first'?[start,add]:[start],BL=g=>Math.ceil(g/10),nb=groups.reduce((a,g)=>a+BL(g),0),gapB=.45,gapG=1.1;
+   const groups=tag==='last'?[JNs?tot:val(e)]:JNs&&!CU(e)&&tag!=='first'?[start,add]:[start],BL=g=>Math.ceil(g/10),nb=groups.reduce((a,g)=>a+BL(g),0),gapB=.45,gapG=1.1;
    const yF0=SKIND==='pond'?.46:SKIND==='field'?.55:SKIND==='park'?.3:.5,TOP=tag?y0+h*.3:Math.max(y0+h*yF0,3.45),s=Math.min(h*.2,(w*.86)/(nb*5*1.12+(nb-1)*gapB+(groups.length-1)*gapG),(y0+h*.95-TOP)/(2*1.08));
    const gw=g=>BL(g)*5*s*1.12+(BL(g)-1)*gapB*s,totW=groups.reduce((a,g)=>a+gw(g),0)+(groups.length-1)*gapG*s;let bx=x0+(w-totW)/2,j0=0;
    groups.forEach((g,gi)=>{for(let q=0;q<g;q++){const b=Math.floor(q/10),r=q%10,x=bx+b*(5*s*1.12+gapB*s)+(r%5)*s*1.12,y=TOP+Math.floor(r/5)*s*1.08,j=j0+q;
@@ -3102,19 +3104,20 @@ function sidesList(fp,L,R,fullL,fullR,o={}){const wOf=f=>Math.max(...f.map(ln=>l
  const top=o.title?SP.titleBottom+SP.underTitle:SP.topNoTitle,n=Math.max(fullL.length,fullR.length),lh=Math.min(SP.lh,(SP.bottom-top)/n),gh=Math.max(fp.h,n*lh),tw=lw+SP.gap+fp.w+SP.gap+rw;
  const x0=(SP.W-tw)/2,y0=top+Math.max(0,(SP.bottom-top-gh)/2),fx=x0+lw+SP.gap,rx=fx+fp.w+SP.gap,capOff=(lh-Math.max(...fullL[0].map(r=>r.pt))/72*.72)/2;
  return [...mv(fp.p,fx,y0+capOff),...L.map((ln,i)=>ln&&Tx(x0,y0+i*lh,lw,lh,[ln],{align:'r',nowrap:1})).filter(Boolean),...R.map((ln,i)=>ln&&Tx(rx,y0+i*lh,rw,lh,[ln],{align:'l',nowrap:1})).filter(Boolean)]}
-/* ===== v319 (Laurie, Grade 2 option C): decade units. Build Numbers 20 - 29 is the model.
+/* ===== v319 (Laurie, Grade 2 option C): decade units. Numbers 20 - 29 is the model.
    Frames hold ones (red counters, every frame fills from the bottom); bundled tens are yellow rods; a number on its own is one colour.
-   Every number in the decade is taught: the ten first, then the decade pattern (20 + 1 ... 20 + 9), then the ways to build
-   (all ones, one ten unbundled, tens and ones). Bundling and unbundling morph: the counters slide into the rod. */
-const DEC=()=>R9()&&T2()&&state.mode==='build'&&state.n<100,DLO=()=>state.n,DHI=()=>state.n+9;
-function dFrames(F,k,C,s=0,id='c',gap=.5){const p=[];for(let f=0;f<F;f++)for(let c=0;c<10;c++)p.push(Rc(f*(2*C+gap)+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
- for(let q=0;q<k;q++){const f=Math.floor(q/10),c=q%10;p.push(...token(f*(2*C+gap)+(c%2)*C,(4-Math.floor(c/2))*C,C,{fill:RD,id:id+(s+q)}))}
+   Every number in the decade is taught: the ten first, then the decade pattern (20 + 1 ... 20 + 9; Break 21 − 1 ... 29 − 9), then the ways to build
+   (all ones, one ten unbundled, tens and ones). Bundling and unbundling morph: the counters slide into the rod.
+   v322: Break and Build and Break follow the same model (take away the ones, take away a ten; Build and Break mixes both, one of each). */
+const DEC=()=>R9()&&T2()&&state.n<100,DLO=()=>state.n,DHI=()=>state.n+9,DOPS=()=>state.mode==='both'?['build','break']:[state.mode];
+function dFrames(F,k,C,s=0,id='c',gap=.5,x=0){const p=[];for(let f=0;f<F;f++)for(let c=0;c<10;c++)p.push(Rc(f*(2*C+gap)+(c%2)*C,Math.floor(c/2)*C,C,C,{fill:WH,line:NV,lw:1.4}));
+ for(let q=0;q<k;q++){const f=Math.floor(q/10),c=q%10;p.push(...token(f*(2*C+gap)+(c%2)*C,(4-Math.floor(c/2))*C,C,{fill:RD,id:id+(s+q),...(q>=k-x?{cross:true,xw:1}:{})}))}
  return pic(p,F*2*C+(F-1)*gap,5*C)}
-function dRods(t,C){return t?hcat([...Array(t).keys()].map(i=>pic(tagIds(tenRodV(C/2).p,'rod'+i),C/2,5*C)),C*.4):null}
-function dPic(v,way,C=.55){const t=Math.floor(v/10),o=v%10;
- if(way==='ones')return dFrames(Math.max(1,Math.ceil(v/10)),v,C,0);
- if(way==='teen')return hcat([dRods(t-1,C),dFrames(o?2:1,10+o,C,(t-1)*10)],C*1.1);
- return hcat([dRods(t,C),o?dFrames(1,o,C,t*10):null],C*1.1)}
+function dRods(t,C,x=0){return t?hcat([...Array(t).keys()].map(i=>{const u=C/2,ps=tagIds(tenRodV(u).p,'rod'+i);if(i>=t-x)ps.push(...cross(-u*.4,u*1.5,u*1.8,u*7,BK,Math.max(3,C*6)));return pic(ps,u,5*C)}),C*.4):null}
+function dPic(v,way,C=.55,o={}){const t=Math.floor(v/10),r=v%10,xo=o.xOnes||0,xr=o.xRods||0;
+ if(way==='ones')return dFrames(Math.max(1,Math.ceil(v/10)),v,C,0,'c',.5,xo);
+ if(way==='teen')return hcat([dRods(t-1,C,xr),dFrames(r?2:1,10+r,C,(t-1)*10,'c',.5,xo)],C*1.1);
+ return hcat([dRods(t,C,xr),r?dFrames(1,r,C,t*10,'c',.5,xo):null],C*1.1)}
 function dLoose(k,C,seed){const r=rng(seed),cols=10,rows=Math.ceil(k/10)+1,spots=mix([...Array(cols*rows).keys()],seed).slice(0,k),p=[];
  spots.forEach((s,q)=>p.push(...token((s%cols)*C*1.3+(r()-.5)*C*.3,Math.floor(s/cols)*C*1.3+(r()-.5)*C*.3,C,{fill:RD,id:'c'+q})));return pic(p,cols*C*1.3,rows*C*1.3)}
 const dStr=(v,way)=>{const t=Math.floor(v/10),o=v%10,u=(n,w)=>`${n} ${w}${n===1?'':'s'}`;return way==='ones'?u(v,'one'):way==='teen'?`${u(t-1,'ten')} ${u(10+o,'one')}`:o?`${u(t,'ten')} ${u(o,'one')}`:u(t,'ten')};
@@ -3125,7 +3128,7 @@ function dGroup(d){const vals=take(upto(DLO()+1,DHI()),6,state.n*19+5+MO());
  vals.forEach((v,i)=>{const w=i%3===2?'teen':'tens',[a,,b]=dEx(v,w);act('group',d,{q:['What are the parts?',"What's the number?"],force:true,pc:dPic(v,w,.62),pcBottom:6.35,notes:`Students say the parts and the number: ${a} + ${b} = ${v}. You confirm or correct.`,resp:'choral',cap:`${a} + ${b} = ${v}`})})}
 function dVisual(d){const W=DLO()+10,F=W/10,items=[...take([DLO()-10,DLO()],2,state.n*7+1+MO()),...take(upto(DLO()+1,DHI()),4,state.n*23+1+MO())];
  items.forEach(v=>act('visual',d,{q:[`The number is ${W}.`,'This is one part. What is the other part?'],force:true,pc:dFrames(F,v,F>3?.5:.62),pcBottom:6.35,notes:`Write the other part large. Hover. Show. Check the boards (${W-v}). Wipe.`,resp:'whiteboard',cap:`${W}: one part ${v} (${W-v})`}))}
-function dStructure(d){const D=DLO(),t=D/10,C=.62,G=[4];
+function dStructure(d){const D=DLO(),t=D/10,C=.62,G=[4],ops=DOPS();
  const S=(q,pc,o={})=>act('structure',d,{q,force:true,pc,pcBottom:o.s?5.1:5.9,sY:5.45,resp:'echo',...o});
  S([`We know ${D-10} to ${D-1}.`,`Today we will learn ${D} to ${D+9}.`],dPic(D-1,'teen',C),{notes:`Say: We know ${D-10} to ${D-1}. Today we will learn ${D} to ${D+9}.`,cap:`We know ${D-10} to ${D-1}`});
  S(['How many?'],dLoose(D,C,D*31+7),{notes:`Show the loose counters. Ask: How many? Fill the ten frames to find out.`,resp:'choral',cap:'How many?'});
@@ -3133,36 +3136,47 @@ function dStructure(d){const D=DLO(),t=D/10,C=.62,G=[4];
  S(['We bundle at every 10.','10 ones make 1 ten.'],dRods(t,C),{notes:`The full ten frames bundle into ten rods. Say: We bundle at every 10. 10 ones make 1 ten.`,cap:'Bundle the tens'});
  S([`${D} is ${dStr(D,'tens')}.`],dRods(t,C),{s:[D],notes:`Say: ${D} is ${dStr(D,'tens')}. Students say it with you.`,cap:`${D} is ${dStr(D,'tens')}`});
  baseTenQ('structure',d);
- /* the decade pattern: I do 1 to 3, We do 4 to 6, You do 7 to 9 */
- for(let k=1;k<=9;k++){const v=D+k,pc=dPic(v,'tens',C),who=k<=3?'I do':k<=6?'We do':'You do',nm=`${v} is ${dStr(v,'tens')}.`;
-  if(k<=3){S([nm],pc,{s:[D,'+',k,'=',v],sOpt:{green:G},notes:`Say: ${D} and ${k} more. ${D} + ${k} = ${v}. ${nm} Students repeat.`,cap:`${who}: ${D} + ${k} = ${v}`});continue}
-  S(["What's the number?"],pc,{s:[D,'+',k,'=','___'],sOpt:{green:[]},notes:who==='We do'?`Ask: What's the number? Students say it with you: ${D} + ${k} = ${v}.`:`Students print the number on their whiteboards. Hover. Show. (${v})`,resp:who==='We do'?'choral':'whiteboard',cap:`${who}: ${D} + ${k} = ___`});
-  S([nm],pc,{s:[D,'+',k,'=',v],sOpt:{green:G},notes:`${D} + ${k} = ${v}. ${nm} Students check.`,cap:`${who}: ${D} + ${k} = ${v}`})}
+ /* the decade pattern: I do 1 to 3, We do 4 to 6, You do 7 to 9. Build: 20 + 1 = 21. Break: 21 − 1 = 20 (the ones are taken away). Build and Break: one of each, in turn. */
+ for(let k=1;k<=9;k++){const v=D+k,op=ops[ops.length>1?(k+1)%2:0],who=k<=3?'I do':k<=6?'We do':'You do',B=op==='build';
+  const pc=dPic(v,'tens',C,B?{}:{xOnes:k}),nm=B?`${v} is ${dStr(v,'tens')}.`:`${D} is ${dStr(D,'tens')}.`,full=B?[D,'+',k,'=',v]:[v,'−',k,'=',D],q0=B?[D,'+',k,'=','___']:[v,'−',k,'=','___'],say=B?`${D} and ${k} more. ${D} + ${k} = ${v}.`:`${v} take away ${k}. ${v} − ${k} = ${D}.`;
+  if(k<=3){S([nm],pc,{s:full,sOpt:{green:G},notes:`Say: ${say} ${nm} Students repeat.`,cap:`${who}: ${full.join(' ')}`});continue}
+  S([B?"What's the number?":'What is left?'],B?pc:dPic(v,'tens',C),{s:q0,sOpt:{green:[]},notes:who==='We do'?`Ask: ${B?"What's the number?":'What is left?'} Students say it with you: ${full.join(' ')}.`:`Students print the answer on their whiteboards. Hover. Show. (${full[4]})`,resp:who==='We do'?'choral':'whiteboard',cap:`${who}: ${q0.join(' ')}`});
+  S([nm],pc,{s:full,sOpt:{green:G},notes:`${full.join(' ')}. ${nm} Students check.`,cap:`${who}: ${full.join(' ')}`})}
  /* the ways to build: all ones, unbundle one ten, tens and ones - the counters bundle on the same slide, then all three together */
- take(upto(D+2,D+8),2,D*13+5+MO()).forEach((v,j)=>{const who=j?'We do':'I do',W3=['ones','teen','tens'];
+ take(upto(D+2,D+8),ops.length>1?1:2,D*13+5+MO()).forEach((v,j)=>{const who=j?'We do':'I do',W3=['ones','teen','tens'];
   W3.forEach((w,i)=>S([`We can build ${v} in different ways.`,dStr(v,w)],dPic(v,w,C),{...(w==='ones'?{}:{s:[...dEx(v,w),'=',v]}),notes:i===0?`Say: ${v} ones. ${who==='We do'?'Students build it with you.':''}`:`Bundle ${i===1?'one full ten frame':'the next full ten frame'}. ${who==='We do'?'Ask: What is the structure now? ':'Say: '}${dStr(v,w)}. ${dEx(v,w).join(' ')} = ${v}.`,resp:who==='We do'?'build':'echo',cap:`${who}: ${v} is ${dStr(v,w)}`}));
   const col=w=>vcat([dPic(v,w,.5),pic([Tx(0,0,3.6,.6,[NUMR(dStr(v,w),24)]),Tx(0,.65,3.6,.6,[NUMR(w==='ones'?String(v):`${dEx(v,w).join(' ')} = ${v}`,26)])],3.6,1.25)],.35);
   act('structure',d,{q:[`The ways to build ${v}.`],force:true,pc:hcat(W3.map(col),.5),pcBottom:6.5,notes:`Read each way together: ${W3.map(w=>dStr(v,w)).join('; ')}.`,resp:'choral',cap:`${who}: the ways to build ${v}`})})}
-function dTransform(d){const D=DLO(),C=.62,vals=take(upto(D+1,D+9),6,D*29+11+MO());
- vals.forEach((v,i)=>{const w=i%2?'teen':'tens',who=i===0?'I do':i===1?'We do':'You do',e=dEx(v,w),bt=w==='teen'?'Bundle one full ten frame.':'Bundle the full ten frames.';
-  act('transform',d,{q:[`Use ${v} ones.`,bt],force:true,pc:dPic(v,'ones',C),pcBottom:5.9,notes:`Say: Use ${v} ones. ${bt} Write an expression to match your build. ${who==='I do'?'Model it.':who==='We do'?'Do it together.':'Students build and write.'}`,resp:'buildwrite',cap:`${who}: ${v} ones, ${bt.toLowerCase().replace('.','')}`});
-  act('transform',d,{q:[`Use ${v} ones.`,bt],force:true,pc:dPic(v,w,C),pcBottom:5.1,sY:5.45,s:e,sOpt:{green:[]},notes:`The counters bundle. ${e.join(' ')}. Students check their build and their expression.`,resp:'buildwrite',cap:`${who}: ${e.join(' ')}`})})}
-function dReview(d){const D=DLO(),C=.62;baseTenQ('review',d);
- act('review',d,{q:['Tell someone near you',`a way to build a number from ${D} to ${D+9}.`],force:true,notes:`Partners take turns. Then ask two students: What did your partner tell you?`,resp:'talk',cap:'Tell someone near you'});
- take(upto(D+1,D+9),2,D*37+3+MO()).forEach(v=>['teen','tens'].forEach(w=>{const [a,,b]=dEx(v,w);
-  act('review',d,{q:[`The number is ${v}. One part is ${a}.`,'What is the other part?'],force:true,pc:dPic(v,w,C),pcBottom:5.1,sY:5.45,s:[a,'+','___','=',v],sOpt:{green:[]},notes:`Students say the other part together. You confirm or correct. (${b})`,resp:'choral',cap:`${v}: one part ${a} (${b})`});
-  act('review',d,{q:[`The number is ${v}. One part is ${a}.`,dStr(v,w)],force:true,pc:dPic(v,w,C),pcBottom:5.1,sY:5.45,s:[a,'+',b,'=',v],sOpt:{green:[2]},notes:`${a} + ${b} = ${v}. ${v} is ${dStr(v,w)}.`,resp:'choral',cap:`${v}: ${a} + ${b} = ${v}`})}));
- const L=[...Array(9).keys()].map(k=>`${D} + ${k+1} = ${D+k+1}`),col=(xs,x)=>xs.map((t,i)=>Tx(x,2.0+i*.82,4,.7,[NUMR(t,30)],{align:'l'}));
+function dTransform(d){const D=DLO(),C=.62,ops=DOPS(),vals=take(upto(D+1,D+9),6,D*29+11+MO());
+ vals.forEach((v,i)=>{const who=i===0?'I do':i===1?'We do':'You do',op=ops[ops.length>1?i%2:0];
+  if(op==='build'){const w=(ops.length>1?Math.floor(i/2):i)%2?'teen':'tens',e=dEx(v,w),bt=w==='teen'?'Bundle one full ten frame.':'Bundle the full ten frames.';
+   act('transform',d,{q:[`Use ${v} ones.`,bt],force:true,pc:dPic(v,'ones',C),pcBottom:5.9,notes:`Say: Use ${v} ones. ${bt} Write an expression to match your build. ${who==='I do'?'Model it.':who==='We do'?'Do it together.':'Students build and write.'}`,resp:'buildwrite',cap:`${who}: ${v} ones, ${bt.toLowerCase().replace('.','')}`});
+   act('transform',d,{q:[`Use ${v} ones.`,bt],force:true,pc:dPic(v,w,C),pcBottom:5.1,sY:5.45,s:e,sOpt:{green:[]},notes:`The counters bundle. ${e.join(' ')}. Students check their build and their expression.`,resp:'buildwrite',cap:`${who}: ${e.join(' ')}`});return}
+  /* Break: take away the ones, or take away a ten (the whole rod); the ones are never unbundled for now */
+  const o=v%10,kind=(ops.length>1?Math.floor(i/2):i)%3,x=kind===1?10:kind===0?o:Math.max(1,o-1-((v*7)%Math.max(1,o-1))),tk=x===10?'Take away 1 ten.':`Take away ${x}.`;
+  act('transform',d,{q:[`Use ${v}.`,tk],force:true,pc:dPic(v,'tens',C),pcBottom:5.9,notes:`Say: Use ${v}. ${tk} Write an expression to match. ${who==='I do'?'Model it.':who==='We do'?'Do it together.':'Students take it away and write.'}`,resp:'buildwrite',cap:`${who}: ${v}, ${tk.toLowerCase().replace('.','')}`});
+  act('transform',d,{q:[`Use ${v}.`,tk],force:true,pc:dPic(v,'tens',C,x===10?{xRods:1}:{xOnes:x}),pcBottom:5.1,sY:5.45,s:[v,'−',x],sOpt:{green:[]},notes:`${x===10?'One ten rod is taken away.':`${x} ones are taken away.`} ${v} − ${x}. Students check what they took away and their expression.`,resp:'buildwrite',cap:`${who}: ${v} − ${x}`})})}
+function dReview(d){const D=DLO(),C=.62,ops=DOPS(),both=ops.length>1;baseTenQ('review',d);
+ act('review',d,{q:['Tell someone near you',`a way to ${both?'build or break':ops[0]} a number from ${D} to ${D+9}.`],force:true,notes:`Partners take turns. Then ask two students: What did your partner tell you?`,resp:'talk',cap:'Tell someone near you'});
+ take(upto(D+1,D+9),2,D*37+3+MO()).forEach((v,vi)=>['teen','tens'].forEach((w,wi)=>{const [a,,b]=dEx(v,w),op=both?ops[(vi+wi)%2]:ops[0];
+  if(op==='build'){act('review',d,{q:[`The number is ${v}. One part is ${a}.`,'What is the other part?'],force:true,pc:dPic(v,w,C),pcBottom:5.1,sY:5.45,s:[a,'+','___','=',v],sOpt:{green:[]},notes:`Students say the other part together. You confirm or correct. (${b})`,resp:'choral',cap:`${v}: one part ${a} (${b})`});
+   act('review',d,{q:[`The number is ${v}. One part is ${a}.`,dStr(v,w)],force:true,pc:dPic(v,w,C),pcBottom:5.1,sY:5.45,s:[a,'+',b,'=',v],sOpt:{green:[2]},notes:`${a} + ${b} = ${v}. ${v} is ${dStr(v,w)}.`,resp:'choral',cap:`${v}: ${a} + ${b} = ${v}`});return}
+  act('review',d,{q:[`The number is ${v}. Take away ${a}.`,'What is left?'],force:true,pc:dPic(v,w,C),pcBottom:5.1,sY:5.45,s:[v,'−',a,'=','___'],sOpt:{green:[]},notes:`Students say what is left together. You confirm or correct. (${b})`,resp:'choral',cap:`${v} − ${a} (${b})`});
+  act('review',d,{q:[`The number is ${v}. Take away ${a}.`,`${b} is left.`],force:true,pc:dPic(v,w,C,{xRods:a/10}),pcBottom:5.1,sY:5.45,s:[v,'−',a,'=',b],sOpt:{green:[4]},notes:`${v} − ${a} = ${b}. ${a===10?'One ten':'The tens'} taken away, ${b} left.`,resp:'choral',cap:`${v} − ${a} = ${b}`})}));
+ const BL=ops[0]==='break'&&!both,L=[...Array(9).keys()].map(k=>BL?`${D+k+1} − ${k+1} = ${D}`:`${D} + ${k+1} = ${D+k+1}`),col=(xs,x)=>xs.map((t,i)=>Tx(x,2.0+i*.82,4,.7,[NUMR(t,30)],{align:'l'}));
  act('review',d,{q:['Read it together.'],force:true,extra:[...col(L.slice(0,5),3.4),...col(L.slice(5),7.6)],notes:'Read each line together.',resp:'choral',cap:'Read it together'})}
-const DEC_CHAIN=()=>{const D=DLO(),r=rng(D*41+7+MO()),dg=v=>String(v).split('');
- /* v321 (Laurie): the chain changes digits too - 20 + 2, change the 0 to 3, 23 + 2 - alternating the ones of the first number and the second number, every whole in the decade, ending on the next ten */
- for(let t=0;t<400;t++){let a=D,b=1+Math.floor(r()*4);const ch=[[a,'+',b]];let ok=true;
-  for(let k=0;k<5&&ok;k++){const last=k===4,firstSide=k%2===0;let opts=[];
-   if(firstSide){for(let o=1;o<=8;o++){const na=D+o;if(na===a||na+b>D+10||(last&&na+b!==D+10))continue;const old=a%10;if(dg(b).includes(String(old))||String(D/10)===String(old))continue;opts.push([na,b])}}
-   else{for(let nb=1;nb<=9;nb++){if(nb===b||a+nb>D+10||(last&&a+nb!==D+10))continue;if(dg(a).includes(String(b)))continue;opts.push([a,nb])}}
-   if(!opts.length){ok=false;break}const [na,nb]=opts[Math.floor(r()*opts.length)];a=na;b=nb;ch.push([a,'+',b])}
-  if(ok&&ch[ch.length-1][0]+ch[ch.length-1][2]===D+10)return ch}
- return [[D,'+',1],[D,'+',10]]};
+/* v321 (Laurie): the chain changes digits too - 20 + 2, change the 0 to 3, 23 + 2 - alternating the ones of the first number and the second number, every whole in the decade.
+   Build adds and ends on the next ten (30); Break takes away and ends on the ten (20); Build and Break also changes the sign. */
+const DEC_CHAIN=()=>{const D=DLO(),r=rng(D*41+7+MO()),dg=v=>String(v).split(''),m=state.mode,val=(a,o,b)=>o==='+'?a+b:a-b;
+ const kinds=m==='both'?['first','op','second','first','op','second']:m==='break'?['second','first','second','first','second']:['first','second','first','second','first'],END=m==='build'?[D+10]:m==='break'?[D]:[D,D+10];
+ for(let t=0;t<3000;t++){let a=m==='break'?D+4+Math.floor(r()*6):D,op=m==='break'?'−':'+',b=1+Math.floor(r()*3);if(val(a,op,b)<D||val(a,op,b)>D+10)continue;const ch=[[a,op,b]];let ok=true;
+  kinds.forEach((kd,k)=>{if(!ok)return;const last=k===kinds.length-1,opts=[],good=(na,no,nb)=>{const w=val(na,no,nb);return w>=D&&w<=D+10&&(!last||END.includes(w))&&na>=D&&na<=D+9&&!ch.some(c=>c[0]===na&&c[1]===no&&c[2]===nb)&&(last||!END.includes(w)||m==='both')};
+   if(kd==='first'){const old=a%10;if(dg(b).includes(String(old))||String(D/10)===String(old)){ok=false;return}for(let o=0;o<=9;o++){const na=D+o;if(na!==a&&good(na,op,b)&&(last||!dg(b).includes(String(o))))opts.push([na,op,b])}}
+   else if(kd==='second'){if(dg(a).includes(String(b))){ok=false;return}for(let nb=1;nb<=9;nb++)if(nb!==b&&good(a,op,nb)&&(last||!dg(a).includes(String(nb))))opts.push([a,op,nb])}
+   else{const no=op==='+'?'−':'+';if(good(a,no,b))opts.push([a,no,b])}
+   if(!opts.length){ok=false;return}[a,op,b]=opts[Math.floor(r()*opts.length)];ch.push([a,op,b])});
+  if(ok)return ch}
+ return m==='break'?[[D+9,'−',1],[D+9,'−',9]]:[[D,'+',1],[D,'+',10]]};
 const DEC_D={numerosity:dNumerosity,group:dGroup,visual:dVisual,structure:dStructure,transform:dTransform,review:dReview};
 const CONTENT_T={numerosity:tNumerosityT,group:tGroupT,visual:tVisualT,structure:tStructureT,transform:tTransformT,retrieval:tRetrievalT,review:tReviewT,neighbours:tNeighboursT,context:tContextT,play:tPlayT};
 
