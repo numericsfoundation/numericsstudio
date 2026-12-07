@@ -3734,6 +3734,15 @@ document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return
  else if(on&&e.key==='Escape')closePresent();
  /* v92 (Laurie): presenter view removed: on one screen it showed the teacher window to the class. The scripts are in the teacher guide. */
  else if(on&&(e.key==='b'||e.key==='B'))$('present').classList.toggle('black')});
+/* v342 (Laurie): more clickers - Tab, volume keys, mouse-style clickers (wheel, right click, back/forward buttons) move the slides in present mode; any other key shows its name in the corner for 2 s so we can match the clicker */
+let nxWheel=0;const nxTip=k=>{let t=$('nxkey');if(!t){t=document.createElement('div');t.id='nxkey';t.style.cssText='position:absolute;right:10px;bottom:8px;font:12px system-ui;color:#9aa5ae;background:rgba(0,0,0,.04);padding:2px 8px;border-radius:6px;pointer-events:none;z-index:9';$('present').appendChild(t)}t.textContent='key: '+k;clearTimeout(t._h);t.style.display='block';t._h=setTimeout(()=>t.style.display='none',2000)};
+document.addEventListener('keydown',e=>{if(!$('present').classList.contains('on'))return;const k=e.key;
+ if(k==='Tab'||k==='AudioVolumeDown'||k==='AudioVolumeUp'){e.preventDefault();go(index+((k==='Tab'&&e.shiftKey)||k==='AudioVolumeUp'?-1:1));return}
+ const known=['ArrowRight','PageDown','ArrowDown','Enter','N','n','MediaTrackNext','ArrowLeft','PageUp','ArrowUp','Backspace','P','p','MediaTrackPrevious',' ','F5','Escape','.','b','B','Shift','Control','Alt','Meta'];
+ if(!known.includes(k))nxTip(k+(e.code&&e.code!==k?' ('+e.code+')':''))},true);
+$('present').addEventListener('wheel',e=>{const now=Date.now();if(now-nxWheel<450||Math.abs(e.deltaY)<4)return;nxWheel=now;go(index+(e.deltaY>0?1:-1))},{passive:true});
+$('present').addEventListener('contextmenu',e=>{if(e.target.closest('.pbar'))return;e.preventDefault();go(index-1)});
+$('present').addEventListener('mouseup',e=>{if(e.button===3){e.preventDefault();go(index-1)}else if(e.button===4){e.preventDefault();go(index+1)}});
 $('present').addEventListener('pointerdown',()=>{try{window.focus();$('present').focus({preventScroll:true})}catch(_){}}); /* v340 */
 $('present').onclick=e=>{if(e.target.closest('.pbar')||e.target.closest('.pnotes'))return;go(index+1)};
 

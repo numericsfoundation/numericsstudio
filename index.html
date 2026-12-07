@@ -51,7 +51,7 @@ document.querySelectorAll('.tab,.open').forEach(b=>b.onclick=()=>open(b.dataset.
 const h=(location.hash||'').slice(1);open(h==='home'||FILES[h]?h:'home');
 /* v187 (Laurie): a slide clicker works in Studio too. When the lesson slides tab is open, clicker keys pressed outside the slides go to the slides. */
 /* v340 (Laurie): every key a clicker can send is passed on (arrows up/down, Enter, space, N/P, media keys too), and a hidden tool can never hold the keys. */
-const NX_KEYS=['PageDown','PageUp','F5','Escape','.','b','B','ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Enter',' ','Backspace','n','N','p','P','MediaTrackNext','MediaTrackPrevious'];
+const NX_KEYS=['PageDown','PageUp','F5','Escape','.','b','B','ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Enter',' ','Backspace','n','N','p','P','MediaTrackNext','MediaTrackPrevious','AudioVolumeDown','AudioVolumeUp'];
 document.addEventListener('keydown',e=>{const f=frames.slides;if(!f||!f.classList.contains('on')||e.altKey||e.ctrlKey||e.metaKey)return;
  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
  if(!NX_KEYS.includes(e.key))return;if(t&&(t.tagName==='BUTTON'||t.tagName==='A')&&(e.key==='Enter'||e.key===' '))return;e.preventDefault();
