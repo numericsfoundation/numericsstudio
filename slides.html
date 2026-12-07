@@ -749,7 +749,7 @@ function cGroup(d){if(!R9())return cGroup_97.apply(this,arguments);const n=state
    const useDice=i%2===1&&a<=5&&b<=5;
    const pc=useDice?hcat([die(a,2.3),die(b,2.3)],.6):pAmount(v,j=>j<a?{fill:RD}:j<v?{fill:YL}:null,ANIM5()?{trim:v}:{});
    const note=useDice?'One numeral cube for each part.':'Red is one part, yellow is the other.';
-   act('group',d,{q,pc,notes:`Ask: What's the first part? (${a}) What's the second part? (${b}) What's the whole? (${v}) ${note}`,resp:'choral',cap:`Parts of ${v}`});
+   act('group',d,{q,pc,notes:useDice?`Ask: What is the part on the first cube? (${a}) What is the part on the second cube? (${b}) What is the whole altogether? (${v}) ${note}`:`Ask: What is the red part? (${a}) What is the yellow part? (${b}) What is the whole altogether? (${v})` /* v343 (Laurie): ask by colour */,resp:'choral',cap:`Parts of ${v}`});
    act('group',d,{q,pc,s:addS(a,b,v),notes:`Say: ${a} and ${b} make ${v}. Ask: What do ${a} and ${b} make? Students answer.`,resp:'choral',cap:`${a} and ${b} make ${v}`})});
   return}
  const vals=take(T1(),6,n*11+7); /* v98: 6 quick looks, only numbers taught so far */
@@ -798,7 +798,7 @@ function rvNumerosity(d){const pool=upto(1,Math.max(3,state.n)) /* 1 to 3 at lea
   act('numerosity',d,{pc,notes:`Show for about 2 seconds. Students say the number together. Check: ${v} (${what}). Move on quickly.`,resp:'choral',q:['Say the number.'],cap:`Say the number: ${v}`})})}
 function rvGroup(d){const ws=RGW(),r=rng(RVS()+5),vals=rvShare(ws.map(w=>[w,w,w]),5,RVS()+9),q=['What are the parts?','What is the whole?'];
  vals.forEach((v,i)=>{const a=1+Math.floor(r()*(v-1)),b=v-a,useDice=i%2===1&&a<=5&&b<=5,pc=useDice?hcat([die(a,2.3),die(b,2.3)],.6):pAmount(v,j=>j<a?{fill:RD}:j<v?{fill:YL}:null,{trim:v});
-  act('group',d,{q,pc,notes:`Ask: What's the first part? (${a}) What's the second part? (${b}) What's the whole? (${v}) ${useDice?'One numeral cube for each part.':'Red is one part, yellow is the other.'}`,resp:'choral',cap:`Parts of ${v}`});
+  act('group',d,{q,pc,notes:useDice?`Ask: What is the part on the first cube? (${a}) What is the part on the second cube? (${b}) What is the whole altogether? (${v}) One numeral cube for each part.`:`Ask: What is the red part? (${a}) What is the yellow part? (${b}) What is the whole altogether? (${v})` /* v343 (Laurie): ask by colour */,resp:'choral',cap:`Parts of ${v}`});
   act('group',d,{q,pc,s:addS(a,b,v),notes:`Say: ${a} and ${b} make ${v}. Ask: What do ${a} and ${b} make? Students answer.`,resp:'choral',cap:`${a} and ${b} make ${v}`})})}
 function rvVisual(d){const L=rvShare(RGW().map(w=>Array.from({length:w},(_,k)=>[w,k+1])),8,RVS()+11);
  L.forEach(([v,a],i)=>{const b=v-a;
@@ -2617,7 +2617,7 @@ function cGroup_97(d){const n=state.n,P=lvl()==='P',q=['What are the parts?','Wh
    const useDice=i%2===1&&a<=5&&b<=5;
    const pc=useDice?hcat([die(a,2.3),die(b,2.3)],.6):pAmount(v,j=>j<a?{fill:RD}:j<v?{fill:YL}:null);
    const note=useDice?'One numeral cube for each part.':'Red is one part, yellow is the other.';
-   act('group',d,{q,pc,notes:`Ask: What's the first part? (${a}) What's the second part? (${b}) What's the whole? (${v}) ${note}`,resp:'choral',cap:`Parts of ${v}`});
+   act('group',d,{q,pc,notes:useDice?`Ask: What is the part on the first cube? (${a}) What is the part on the second cube? (${b}) What is the whole altogether? (${v}) ${note}`:`Ask: What is the red part? (${a}) What is the yellow part? (${b}) What is the whole altogether? (${v})` /* v343 (Laurie): ask by colour */,resp:'choral',cap:`Parts of ${v}`});
    act('group',d,{q,pc,s:addS(a,b,v),notes:`Say: ${a} and ${b} make ${v}. Ask: What do ${a} and ${b} make? Students answer.`,resp:'choral',cap:`${a} and ${b} make ${v}`})});
   return}
  const vals=take([11,12,13,14,15,16,17,18,19,20],10,n*11+7);
@@ -3047,7 +3047,7 @@ function revTaught(){const G2=T2(),n=state.n;return G2?upto(11,20):[...upto(1,10
 function rNumerosity(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,8,n*17+3+MO()) /* v301 (Laurie): Build, Break, and Build and Break get different numbers */;
  vals.forEach((v,i)=>act('numerosity',d,{q:["What's the number?"],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null,.8) /* v233 (Laurie): bigger frames */,pcBottom:6.35,notes:i===0?`Quick look: show for a moment, students say how many together. You confirm or correct. (${v})`:`How many? (${v})`,resp:'choral',cap:`How many? ${v}`}))}
 function rGroup(d){const n=state.n,G2=T2(),pool=upto(11,20),vals=take(pool,6,n*19+5+MO());
- vals.forEach((v,i)=>{const a=v>10?10:5;act('group',d,{q:['What are the parts?',"What's the number?"],force:true,pc:cfr(2,j=>j<a?{fill:RD}:j<10&&v<=10&&j<v?{fill:YL}:v>10&&j>=10&&j<v?{fill:YL}:null,.8),pcBottom:6.35,notes:`Students say the parts and the whole: ${a} and ${v-a} make ${v}. You confirm or correct.`,resp:'choral',cap:`${a} and ${v-a} make ${v}`})})}
+ vals.forEach((v,i)=>{const a=v>10?10:5;act('group',d,{q:['What are the parts?',"What's the number?"],force:true,pc:cfr(2,j=>j<a?{fill:RD}:j<10&&v<=10&&j<v?{fill:YL}:v>10&&j>=10&&j<v?{fill:YL}:null,.8),pcBottom:6.35,notes:`Ask: What is the red part? (${a}) What is the yellow part? (${v-a}) What is the whole altogether? (${v}) Students say: ${a} and ${v-a} make ${v}. You confirm or correct.` /* v343 (Laurie) */,resp:'choral',cap:`${a} and ${v-a} make ${v}`})})}
 function rVisual(d){const n=state.n,items=take(upto(11,19),6,n*23+1+MO()); /* v103 (Laurie): The number is 20. This is one part. What is the other part? */
  items.forEach(v=>act('visual',d,{q:['The number is 20.','This is one part. What is the other part?'],force:true,pc:cfr(2,j=>j<v?{fill:RD}:null,.8),pcBottom:6.35,notes:`Write the other part large. Hover. Show. Check the boards (${20-v}). Wipe.`,resp:'whiteboard',cap:`20: one part ${v} (${20-v})`}))}
 function wbQuick(d,sec){const W=['Write it large.','Hover.','Show.','Wipe.'],bw=2.75,gap=.3,p=[];W.forEach((w,i)=>{const x=i*(bw+gap);p.push(Rc(x,0,bw,1.5,{fill:WH,line:NV,lw:2,r:.18}),Tx(x,.08,bw,.55,[[run(i+1,26,true,GR)]]),Tx(x,.6,bw,.8,[[run(w,24,true,NV)]]))});
@@ -3175,7 +3175,7 @@ const dSplit=(lo,hi,n,seed)=>{const all=upto(lo,hi),m=Math.ceil(all.length/2),lo
 function dNumerosity(d){const vals=dSplit(DLO(),DHI()+1,8,state.n*17+3); /* v323 (Laurie): 20 to 30 */
  vals.forEach((v,i)=>act('numerosity',d,{q:["What's the number?"],force:true,pc:dPic(v,i%2?'ones':'tens',.62),pcBottom:6.35,notes:i===0?`Quick look: show it for a moment. Students say the number together. You confirm or correct. (${v})`:`What's the number? (${v})`,resp:'choral',cap:`What's the number? ${v}`}))}
 function dGroup(d){const vals=dSplit(DLO()+1,DHI()+1,6,state.n*19+5); /* v323: up to 30 */
- vals.forEach((v,i)=>{const w=i%3===2?'teen':'tens',[a,,b]=dEx(v,w);act('group',d,{q:['What are the parts?',"What's the number?"],force:true,pc:dPic(v,w,.62),pcBottom:6.35,notes:`Students say the parts and the number: ${a} + ${b} = ${v}. You confirm or correct.`,resp:'choral',cap:`${a} + ${b} = ${v}`})})}
+ vals.forEach((v,i)=>{const w=i%3===2?'teen':'tens',[a,,b]=dEx(v,w);act('group',d,{q:['What are the parts?',"What's the number?"],force:true,pc:dPic(v,w,.62),pcBottom:6.35,notes:`Ask: What is the yellow part? (${a}) What is the red part? (${b}) What is the whole altogether? (${v}) Students say: ${a} + ${b} = ${v}. You confirm or correct.` /* v343 (Laurie): ask by colour - in Grade 2 the tens are yellow sticks, the ones are red */,resp:'choral',cap:`${a} + ${b} = ${v}`})})}
 function dVisual(d){const W=DLO()+10,F=W/10,items=[...take([DLO()-10,DLO()],2,state.n*7+1+MO()),...dSplit(DLO()+1,DHI(),4,state.n*23+1)];
  items.forEach(v=>act('visual',d,{q:[`The number is ${W}.`,'This is one part. What is the other part?'],force:true,pc:dFrames(F,v,F>3?.5:.62),pcBottom:6.35,notes:`Write the other part large. Hover. Show. Check the boards (${W-v}). Wipe.`,resp:'whiteboard',cap:`${W}: one part ${v} (${W-v})`}))}
 const DPB=5.98,DSY=6.08,DGA=-.32; /* v335 (Laurie): the picture fills the space between the question and the equation */
