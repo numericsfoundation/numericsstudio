@@ -3721,8 +3721,8 @@ function pvUpdate(){if(!pv||pv.closed)return;try{const d=pv.document,s=slides[in
 $('pnotesBtn').onclick=pvOpen;
 /* v187 (Laurie): works with a slide clicker. Clickers send Page Down / Page Up (or arrows), F5 or Shift+F5 to start, Esc to stop, and . or B for a black screen.
    Page Down / Page Up always move the slides, even when a menu was the last thing clicked. */
-addEventListener('message',m=>{const k=m.data&&m.data.numericsKey;if(typeof k==='string')document.dispatchEvent(new KeyboardEvent('keydown',{key:k,shiftKey:!!m.data.shift,bubbles:true,cancelable:true}))}); /* keys passed on from Studio */
-const CLICK_NEXT=['ArrowRight','PageDown','ArrowDown','Enter','N','n'],CLICK_BACK=['ArrowLeft','PageUp','ArrowUp','Backspace','P','p'];
+addEventListener('message',m=>{const k=m.data&&m.data.numericsKey;if(typeof k==='string'){try{document.activeElement&&document.activeElement!==document.body&&$('present').classList.contains('on')&&document.activeElement.blur()}catch(_){}}if(typeof k==='string')document.dispatchEvent(new KeyboardEvent('keydown',{key:k,shiftKey:!!m.data.shift,bubbles:true,cancelable:true}))}); /* keys passed on from Studio */
+const CLICK_NEXT=['ArrowRight','PageDown','ArrowDown','Enter','N','n','MediaTrackNext'],CLICK_BACK=['ArrowLeft','PageUp','ArrowUp','Backspace','P','p','MediaTrackPrevious']; /* v340: media keys too (some clickers) */
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target,on=$('present').classList.contains('on');
  if(e.key==='F5'){e.preventDefault();if(!on)openPresent();return} /* starts from the slide you are on */
  if(t&&(t.tagName==='SELECT'||t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='BUTTON')){if(e.key==='PageDown'||e.key==='PageUp'){try{t.blur()}catch(_){}}else if(!on)return}
@@ -3734,6 +3734,7 @@ document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return
  else if(on&&e.key==='Escape')closePresent();
  /* v92 (Laurie): presenter view removed: on one screen it showed the teacher window to the class. The scripts are in the teacher guide. */
  else if(on&&(e.key==='b'||e.key==='B'))$('present').classList.toggle('black')});
+$('present').addEventListener('pointerdown',()=>{try{window.focus();$('present').focus({preventScroll:true})}catch(_){}}); /* v340 */
 $('present').onclick=e=>{if(e.target.closest('.pbar')||e.target.closest('.pnotes'))return;go(index+1)};
 
 drawComponents();syncQ();regenerate();

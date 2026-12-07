@@ -50,9 +50,15 @@ function open(k){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('ar
 document.querySelectorAll('.tab,.open').forEach(b=>b.onclick=()=>open(b.dataset.k));document.getElementById('homeLogo').onclick=()=>open('home');
 const h=(location.hash||'').slice(1);open(h==='home'||FILES[h]?h:'home');
 /* v187 (Laurie): a slide clicker works in Studio too. When the lesson slides tab is open, clicker keys pressed outside the slides go to the slides. */
+/* v340 (Laurie): every key a clicker can send is passed on (arrows up/down, Enter, space, N/P, media keys too), and a hidden tool can never hold the keys. */
+const NX_KEYS=['PageDown','PageUp','F5','Escape','.','b','B','ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Enter',' ','Backspace','n','N','p','P','MediaTrackNext','MediaTrackPrevious'];
 document.addEventListener('keydown',e=>{const f=frames.slides;if(!f||!f.classList.contains('on')||e.altKey||e.ctrlKey||e.metaKey)return;
- if(!['PageDown','PageUp','F5','Escape','.','b','B','ArrowRight','ArrowLeft'].includes(e.key))return;e.preventDefault();
- try{f.focus();f.contentWindow.focus();f.contentWindow.postMessage({numericsKey:e.key,shift:e.shiftKey},'*')}catch(_){}});
+ const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+ if(!NX_KEYS.includes(e.key))return;if(t&&(t.tagName==='BUTTON'||t.tagName==='A')&&(e.key==='Enter'||e.key===' '))return;e.preventDefault();
+ try{f.focus();f.contentWindow.focus();f.contentWindow.postMessage({numericsKey:e.key,shift:e.shiftKey},'*')}catch(_){}},true);
+const nxFix=()=>setTimeout(()=>{const a=document.activeElement,on=Object.values(frames).find(x=>x.classList.contains('on'));if(a&&a.tagName==='IFRAME'&&!a.classList.contains('on')&&on){try{on.focus();on.contentWindow.focus()}catch(_){}}},0);
+window.addEventListener('blur',nxFix);document.addEventListener('focusin',nxFix);
+setInterval(()=>{Object.values(frames).forEach(f=>{const off=!f.classList.contains('on');if(f.inert!==off)f.inert=off})},500); /* hidden tools cannot take focus or keys */
 </script><script>
 /* Studio saves files for the tools inside it (Lesson Slides) */
 window.addEventListener('message',async e=>{const d=e.data||{};if(d.type!=='numerics-save')return;
