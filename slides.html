@@ -347,11 +347,11 @@ function token(x,y,cell,c){const p=[],d=cell*.68,o=(cell-d)/2;
  if(c.ghost)p.push({...Rc(x+cell*.06,y+cell*.06,cell*.88,cell*.88,{fill:WH,tp:28}),...(c.id?{id:c.id+'g'}:{})});
  if(c.ringed)p.push(Rc(x+cell*.08,y+cell*.08,cell*.84,cell*.84,{line:GR,lw:2.5,r:cell*.15}));
  else if(c.fill&&c.cube&&c.snap)p.push({...Rc(x+cell*.08,y,cell*.84,cell,{fill:c.fill,line:NV,lw:Math.max(1.2,cell*2.2)}),...(c.id?{id:c.id}:{})}); /* v334: cubes snapped together in a stack (no gaps), the step before the ten stick */
- else if(c.fill&&c.cube){const lw=Math.max(1.2,cell*2.2),f=c.cross&&c.xw!==0?TINT(c.fill):c.fill /* v335 (Laurie): a cube taken away fades, with an X in its own colour */,ln=NV,W=c.wide /* v335: wide - the cube fills its square, the same size as one cube of a ten stick */;p.push(Rc(x+cell*(W?.35:.36),y+cell*(W?.06:.12),cell*(W?.3:.28),cell*(W?.12:.14),{fill:f,line:ln,lw}),Rc(x+cell*(W?.08:.17),y+cell*(W?.17:.24),cell*(W?.84:.66),cell*(W?.77:.62),{fill:f,line:ln,lw}))} // v55: Unifix cube in a frame
- else if(c.fill)p.push({...El(x+o,y+o,d,d,{fill:c.cross&&c.xw?TINT(c.fill):c.fill,line:c.ring||null,lw:c.ring?2:0}),...(c.id?{id:c.id}:{})}); // v79: an id lets a counter move (morph)
+ else if(c.fill&&c.cube){const lw=Math.max(1.2,cell*2.2),f=c.cross&&c.xw!==0?TINT(c.fill,.35):c.fill /* v335 (Laurie): a cube taken away fades, with an X in its own colour */,ln=NV,W=c.wide /* v335: wide - the cube fills its square, the same size as one cube of a ten stick */;p.push(Rc(x+cell*(W?.35:.36),y+cell*(W?.06:.12),cell*(W?.3:.28),cell*(W?.12:.14),{fill:f,line:ln,lw}),Rc(x+cell*(W?.08:.17),y+cell*(W?.17:.24),cell*(W?.84:.66),cell*(W?.77:.62),{fill:f,line:ln,lw}))} // v55: Unifix cube in a frame
+ else if(c.fill)p.push({...El(x+o,y+o,d,d,{fill:c.cross&&c.xw?TINT(c.fill,.35):c.fill,line:c.ring||null,lw:c.ring?2:0}),...(c.id?{id:c.id}:{})}); // v79: an id lets a counter move (morph)
  if(c.cross&&c.emoji&&c.big)p.push(Rc(x+cell*.04,y+cell*.04,cell*.92,cell*.92,{fill:WH,tp:55}),...cross(x+cell*.14,y+cell*.14,cell*.72,cell*.72,BK,Math.max(3.5,cell*6))); /* v88: faded picture, bold X */
- else if(c.cross&&c.cube)p.push(...(c.wide?cross(x+cell*.18,y+cell*.26,cell*.64,cell*.6,XC(c.fill),Math.max(4,cell*8)):cross(x+cell*.24,y+cell*.3,cell*.52,cell*.5,XC(c.fill),Math.max(4,cell*7))));
- else if(c.cross)p.push(...cross(x+cell*.2,y+cell*.2,cell*.6,cell*.6,c.xw?XC(c.fill):BK,c.xw?Math.max(4,cell*6):Math.max(2.5,cell*3))); // v119 (Laurie): X on the revised counters
+ else if(c.cross&&c.cube)p.push(...(c.wide?cross(x+cell*.18,y+cell*.26,cell*.64,cell*.6,'FFFFFF',Math.max(4,cell*8)):cross(x+cell*.24,y+cell*.3,cell*.52,cell*.5,'FFFFFF',Math.max(4,cell*7))));
+ else if(c.cross)p.push(...cross(x+cell*.2,y+cell*.2,cell*.6,cell*.6,c.xw?'FFFFFF':BK,c.xw?Math.max(5,cell*8):Math.max(2.5,cell*3))); // v119 (Laurie): X on the revised counters; v337 (Laurie): a white X (not red, not blue), thicker, on a counter faded a little
  if(c.q)p.push(Tx(x,y,cell,cell,[[run('?',cell*72*.5,true,NV)]]));
  return p}
 // Five path (5 cells) or ten frame (2 rows of 5). fn(i) -> token spec or null.
