@@ -3237,7 +3237,7 @@ function dStructure(d){const D=DLO(),t=D/10,C=.62,G=[4],ops=DOPS();
   {const BP=v=>dPic(v,'tens',C,{id:'b',rid:'rod'}) /* v356: the same ten sticks as 20 is 2 tens - the build carries on */,T=D/10,N=D+10;
    /* v358 (Laurie): decoding - three slides for each number: build it (everyone builds), then What's the number? (say it), then the explanation */
    [[1,'I do'],[2,'We do'],[3,'You do']].forEach(([k,who])=>{const v=D+k,I=who==='I do',Y=who==='You do';
-    S(I?['Watch me.',`I build ${D} + ${k}.`]:[`Build ${D} + ${k}.`],Y?null:BP(v),{s:[D,'+',k],sOpt:{green:[]},resp:I?'say':'build',
+    S(I?['Watch me.','I build it.']:['Build it.'] /* v359 (Laurie): the expression shows once, under the picture */,Y?null:BP(v),{s:[D,'+',k],sOpt:{green:[]},resp:I?'say':'build',
      notes:I?`Decoding - I do. Say: Watch me. I build ${D} + ${k}. ${D} is ${dStr(D,'tens')}. I put ${k} one in the ten frame.`:who==='We do'?`Decoding - We do. Students read the expression and build ${D} + ${k} on their mats while you build it on the screen.`:`Decoding - You do. Students read the expression and build ${D} + ${k} on their own.`,cap:`Decoding - ${who}: build ${D} + ${k}`});
     S(["What's the number?"],BP(v),{s:[D,'+',k,'=','___'],sOpt:{green:[]},resp:'say',notes:`Ask: What's the number? Students say it together. (${v})`,cap:`Decoding - ${who}: what's the number?`});
     S([`${v} is ${dStr(v,'tens')}.`],BP(v),{s:full(k),sOpt:{green:G},resp:'say',notes:`Say: ${v} is ${dStr(v,'tens')}. Read it together: ${D} plus ${k} equals ${v}.`,cap:`Decoding - ${who}: ${full(k).join(' ')}`})});
