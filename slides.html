@@ -671,6 +671,7 @@ const mY=qOn?Math.max(2.2,top-.16):2.2;
  if(CUE)p.push(Tx(.7,1.12,8,.38,[[run(CUE,12,false,'9AA3AE')]],{align:'l'}));
  const RR=respOf(sec,o);o={...o,resp:RR};if(lvl()==='G'&&T2()&&R9()){p.push(Im(.45,6.58,.62,.57,'r_'+(RESP_IMG[RR]||RR)))} /* v384 (Laurie): icon only - the word lives in the teacher notes and the guide, not on the slide */
  else p.push(Im(.45,6.58,.62,.57,'r_'+(o.resp||'choral')));
+ if(lvl()==='G'&&T2()&&R9()&&['review','neighbours','context','play'].includes(sec)){const said=[];const OFF=t=>{const x=t.trim();if(!/\?$/.test(x)||x.length<4)return false;if(sec==='context')return /^(What is the number\?|How much is left\?)$/.test(x);return true};for(let j=p.length-1;j>=0;j--){const q=p[j];if(q.t!=='text'||!q.paras||!q.paras.length)continue;const t=q.paras.map(r=>r.map(x=>x.s).join('')).join(' ');if(OFF(t)){said.unshift(t.trim());p.splice(j,1)}}if(said.length){const say=said.join(' ');if(!(o.notes||'').includes(say))o={...o,notes:`Say: ${say} ${o.notes||''}`}}} /* v388 (Laurie, for today's test): questions off the slides in Structure Review, Number Neighbours, Number in Context learning problems and Number Play - the teacher asks them; story questions stay */
  slides.push({kind:'act',sec,day,prims:p,notes:o.notes||'',resp:o.resp||'choral',cap:o.cap||'',...(o.fresh?{fresh:1}:{}),...(o.write?{write:o.write}:{})})}
 
 function coverSlide(day){const n=state.n,P=lvl()==='P';
