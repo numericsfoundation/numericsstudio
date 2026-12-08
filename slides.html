@@ -3229,8 +3229,8 @@ function dStructure(d){const D=DLO(),t=D/10,C=.62,G=[4],ops=DOPS();
    return hcatB([rp,fp],C*.6)};
   /* decoding - I do */
   S(['Watch me.',`I build ${D} + 1.`],BP(D+1),{s:[D,'+',1],sOpt:{green:[]},resp:'say',notes:`Decoding - I do. Say: Watch me. I build ${D} + 1. I put ${dStr(D,'tens')} and 1 one.`,cap:`Decoding - I do: build ${D} + 1`});
-  S([`${D} + 1`,`The ${D} is the ${dStr(D,'tens')}.`],hlPic(D+1,'tens'),{s:[D,'+',1],sOpt:{green:[],hl:[0]},resp:'say',notes:`Say: ${D} + 1. The ${D} is the ${dStr(D,'tens')}. (Point to the ten sticks, then the ${D}.)`,cap:`Decoding - I do: the ${D} is the ${dStr(D,'tens')}`});
-  S([`${D} + 1`,'The 1 is the 1 one.'],hlPic(D+1,'ones'),{s:[D,'+',1],sOpt:{green:[],hl:[2]},resp:'say',notes:`Say: The 1 is the 1 one. (Point to the cube, then the 1.)`,cap:'Decoding - I do: the 1 is the 1 one'});
+  S([`The ${D} is the ${dStr(D,'tens')}.`] /* v364 (Laurie): 20 + 1 shows once, under the picture */,hlPic(D+1,'tens'),{s:[D,'+',1],sOpt:{green:[],hl:[0]},resp:'say',notes:`Say: ${D} + 1. The ${D} is the ${dStr(D,'tens')}. (Point to the ten sticks, then the ${D}.)`,cap:`Decoding - I do: the ${D} is the ${dStr(D,'tens')}`});
+  S(['The 1 is the 1 one.'],hlPic(D+1,'ones'),{s:[D,'+',1],sOpt:{green:[],hl:[2]},resp:'say',notes:`Say: The 1 is the 1 one. (Point to the cube, then the 1.)`,cap:'Decoding - I do: the 1 is the 1 one'});
   S([`${D+1} is ${dStr(D+1,'tens')}.`],BP(D+1),{s:full(1),sOpt:{green:G},resp:'say',notes:`Say: ${D+1} is ${dStr(D+1,'tens')}. Read it with me: ${D} plus 1 equals ${D+1}.`,cap:`Decoding - I do: ${full(1).join(' ')}`});
   /* decoding - We do 22, You do 23: build it, what's the number?, what is the 20? what is the 2?, the explanation */
   [[2,'We do']].forEach(([k,who])=>{const v=D+k,Y=who==='You do' /* v361 (Laurie): decoding You do (23) cut to make room for the first-bundle We do */;
