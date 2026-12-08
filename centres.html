@@ -76,8 +76,8 @@ const LOGO_TXT='<span style="font-weight:800;color:#1F3A5F">Numerics</span>';
    Tens sit in rows of five; ones sit five-wise (left column from the bottom up, then the right column).
    Ten frames stand upright (2 across, 5 down). Ones of 10 or more are loose, in ten-frame arrangements with no frame. */
 const PVC={ten:{fill:'#2F6DB5',edge:'#1B3F6B',line:'#97B6DA'},one:{fill:'#F6CF3A',edge:'#7A6210',line:'#AC9129'}};
-/* Grade 1 and Grade 2 match the Grade 1 place value slides: yellow ten rods and yellow ones (change here later if needed). */
-function pvScheme(g){PVC.ten={fill:'#F6CF3A',edge:'#7A6210',line:'#AC9129'}}
+/* Grade 1 and Grade 2 follow the colour rule on the lesson slides: red tens, yellow ones (Laurie, 7 Dec 2026). */
+function pvScheme(g){PVC.ten={fill:'#C2483D',edge:'#7A231C',line:'#E39A91'}}
 const PV_ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
 const PV_TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 function pvWord(n){if(n===100)return 'one hundred';if(n<20)return PV_ONES[n];const t=Math.floor(n/10),o=n%10;return PV_TENS[t]+(o?'-'+PV_ONES[o]:'')}
