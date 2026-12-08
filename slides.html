@@ -1701,9 +1701,15 @@ function bundleStory(d,op,R_){const n=(T2()&&R9())?DLO()+6:state.n /* v371 (Laur
  const item=(j,x,y,sz)=>Tx(x,y,sz,sz,[[run(em,sz*72*.62,false,NV,{emoji:1})]],{id:'ob'+j});
  const C2=.38,fx=NB>2?13.0-(NB+1)*(2*C2+.4)+.4:9.4,fy=3.62 /* v257: clear of the box label and the answer lines */,U=5*C2/10,f2=fx+2*C2+.4,FX=[0,1,2,3].map(k=>fx+k*(2*C2+.4)) /* v371: one frame per ten, then one for the ones */;
  /* build ph: 0 loose, 1 boxes shown, 2 ten frames, 3 bundle, 4 tens (items go into the boxes) */
+ const G2S=T2()&&R9();let KB=0; /* v374 (Laurie): Grade 2 bundles like Number Structure - yellow cubes in ten frames, then 1 ten at a time into ten sticks */
+ const g2pic=(ph)=>{const C=.27,k0=DFC;DFC=1;let pc;try{const r=n-10*KB;pc=KB?hcatB([dRods(KB,C,0,'sbr'),r?dFrames(Math.max(1,Math.ceil(r/10)),r,C,10*KB,'sb',C*.5):null],C*.6):dFrames(Math.ceil(n/10),n,C,0,'sb')}finally{DFC=k0}
+  const x0=13.0-pc.w,y0=6.05-pc.h,q=mv(pc.p,x0,y0);
+  if(ph===3&&KB)q.push(Tx(x0+pc.w/2-2,6.15,4,.6,[NUMR(`${10*KB} + ${n-10*KB}`,30)])) /* the expression sits under the picture, as in Number Structure */;
+  return q};
  const picsB=ph=>{const p=[];if(ph>=1)p.push(...boxes());
   for(let j=0;j<n;j++){if(ph>=4&&j<10*NB){const [x,y]=inBox(j);p.push(item(j,x,y,bc))}else if(ph>=4){const q=j-10*NB,cols=3,xr=BX[0].x-.2;p.push(item(j,xr-((q%cols)+1)*bc*1.05,BX[0].y+.15+Math.floor(q/cols)*bc*1.12,bc))} /* v261 (Laurie): the extra ones move close to the box, not into it */else{const q=j;p.push(item(j,.85+(q%10)*c*.95,3.95+Math.floor(q/10)*c*1.1,c))}}
-  if(ph>=2){const STK=X=>{const q=[Rc(X+C2/2,fy,C2,5*C2,{fill:RD,line:NV,lw:1.6,r:.02})];for(let i=1;i<10;i++)q.push(Ln(X+C2/2+C2*.12,fy+i*C2/2,X+C2*1.5-C2*.12,fy+i*C2/2,'E39A91',1.2));return q} /* v346: tens are red */ /* v339 (Laurie): the ten stick is wide and sits where the ten frame is, so the ten counters are seen going into it */
+  if(ph>=2&&G2S)p.push(...g2pic(ph));
+  else if(ph>=2){const STK=X=>{const q=[Rc(X+C2/2,fy,C2,5*C2,{fill:RD,line:NV,lw:1.6,r:.02})];for(let i=1;i<10;i++)q.push(Ln(X+C2/2+C2*.12,fy+i*C2/2,X+C2*1.5-C2*.12,fy+i*C2/2,'E39A91',1.2));return q} /* v346: tens are red */ /* v339 (Laurie): the ten stick is wide and sits where the ten frame is, so the ten counters are seen going into it */
    for(let fi=0;fi<NB+(o?1:0);fi++){if(ph>=3&&fi<NB)continue; /* v372 (Laurie): once bundled, the ten is a stick - no ten frame under it */for(let k=0;k<10;k++)p.push(Rc(FX[fi]+(k%2)*C2,fy+Math.floor(k/2)*C2,C2,C2,{fill:WH,line:NV,lw:1.2}))}
    for(let tt=0;tt<NB;tt++){const X=FX[tt],rx=X+C2-U/2;for(let j=0;j<10;j++){if(ph===2)p.push(...token(X+(j%2)*C2,fy+Math.floor(j/2)*C2,C2,{fill:T2()?YL:RD /* Grade 2: ones are yellow until they are bundled */,id:'cx'+(tt*10+j)}));}if(ph>=3)p.push(...STK(X))} /* v255 (Laurie): the ones morph straight into the stick; v339: the frame stays and the stick fills its middle */
    for(let j=0;j<o;j++)p.push(...token(FX[NB]+(j<5?0:1)*C2,fy+(4-j%5)*C2,C2,{fill:YL,id:'cy'+j}))} /* v335: five-wise, like the rest of Grade 1 */
@@ -1728,6 +1734,9 @@ function bundleStory(d,op,R_){const n=(T2()&&R9())?DLO()+6:state.n /* v371 (Laur
    A(sent.length,3,[T(`Give ${mo} more from the ${cont}. 10 − ${mo} ${EQ} ${left}`,5.55,30)],`${R_} bundling story: then more`,`${o} and ${mo} make ${t}. ${mo} more slide out of the ${cont}. 10 − ${mo} ${EQ} ${left}.`,'choral')}
   A(sent.length,3,[...TH(`${n} − ${t} ${EQ} ${left}`,5.55,34),...TH(`You have ${left} ${one(left)} now.`,6.35,30)],`${R_} bundling story: answer`,'Read the answer sentence together.','choral');
  }else{
+  if(G2S){KB=0;A(sent.length,2,[],`${R_} bundling story: ten frames`,`${n} ones fill the ten frames.`,'choral');
+   for(let k=1;k<=NB;k++){KB=k;A(sent.length,3,[],`${R_} bundling story: bundle ${k===1?'1 ten':'1 more ten'}`,k===1?`Bundle 1 ten. This is the first bundle: 10 + ${n-10}.`:`Bundle 1 more ten. ${10*k} + ${n-10*k}.`,'choral')}
+   KB=NB;A(sent.length,4,[...TH(`${n} is ${NB} tens ${o} ${o===1?'one':'ones'}.`,5.55,34),...TH(`You can fill ${NB} ${CS(NB)}. ${o} ${one(o)} ${isAre(o)} left.`,6.35,28)],`${R_} bundling story: answer`,`${10*NB} ones make ${NB} tens. ${10*NB} ${pl} slide into the ${CS(NB)}. Read the answer sentences together.`,'choral');return}
   A(sent.length,2,[] /* v250 (Laurie): no narration - the counters just do it */,`${R_} bundling story: ten frames`,NB>1?'Two full ten frames.':`A full ten frame and ${o} more.`,'choral');
   A(sent.length,3,[],`${R_} bundling story: bundle`,NB>1?'The counters in each full ten frame move together.':'The 10 counters in the full ten frame move together.','choral');
   A(sent.length,4,[...TH(`${n} is ${NB} ${NB>1?'tens':'ten'} ${o} ${o===1?'one':'ones'}.`,5.55,34),...TH(`You can fill ${NB} ${CS(NB)}. ${o} ${one(o)} ${isAre(o)} left.`,6.35,28)],`${R_} bundling story: answer`,`${10*NB} ones make ${NB} ${NB>1?'tens':'ten'}. ${10*NB} ${pl} slide into the ${CS(NB)}. Read the answer sentences together.`,'choral');}
