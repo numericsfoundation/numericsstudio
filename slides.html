@@ -3240,22 +3240,34 @@ function dStructure(d){const D=DLO(),t=D/10,C=.62,G=[4],ops=DOPS();
    S([`How many ones does the ${k} show?`],BP(v),{s:[D,'+',k,'=',v],sOpt:{green:G},resp:'say',notes:`Ask: How many ones does the ${k} show? Students say: ${k} ones.`,cap:`Decoding - ${who}: how many ones does the ${k} show?`});
    S([`${v} is ${dStr(v,'tens')}.`],BP(v),{s:full(k),sOpt:{green:G},resp:'say',notes:`Say: ${v} is ${dStr(v,'tens')}. Read it together: ${D} plus ${k} equals ${v}.`,cap:`Decoding - ${who}: ${full(k).join(' ')}`})});
   /* the first bundle and fully bundled - taught here (I do) before Transforming asks for them */
+  /* v366 (Laurie): encoding follows decoding (both are equations); the first bundle comes last, so it leads straight into Transforming */
+  /* encoding - the teacher says the number, students build it and write the equation */
+  [D+7,D+9].forEach((v,i)=>{const k=v-D;
+   S([`Build ${v}.`,'Write the equation.'],null,{fresh:1,resp:'buildwrite',notes:`Encoding. Say: Build ${v}. Students build ${v} with their ten sticks and cubes, then print the equation on their whiteboards: ${D} + ${k} = ${v}. Hover. Show.`,cap:`Encoding: build ${v}`});
+   S([`${v} is ${dStr(v,'tens')}.`],BP(v),{s:full(k),sOpt:{green:G},resp:'say',notes:`${full(k).join(' ')}. Students check their build and their equation.`,cap:`Encoding: ${full(k).join(' ')}`})})
   if(D===20 /* the first bundle is a 20s idea; the 30s on still to be decided */){
    /* v361 (Laurie): the first bundle - I do (26, Watch me. I bundle 1 ten.), then We do (24, Bundle 1 ten with me.); Transforming is its You do */
    const ex=(v,w)=>dExW(v,w).slice(0,3);
    [[D+6,'I do'],[D+4,'We do']].forEach(([v,who])=>{const I=who==='I do',id='f'+v+'_',FP=w=>dPic(v,w,C,{id,rid:'fr'+v+'_'});
+    /* v366 (Laurie): highlight each part with its term - the ten and the 10, then the ones and the 16 */
+    const HB=(w,which)=>{const tt=Math.floor(v/10),r=v%10,rp=w==='teen'?dRods(tt-1,C,0):dRods(tt,C,0,'fr'+v+'_'),fp=w==='teen'?dFrames(r?2:1,10+r,C,(tt-1)*10,id,C*.5):dFrames(1,r,C,tt*10,id,.5);
+     if(which==='tens')rp.p.unshift(Rc(-.3,-.3,rp.w+.6,rp.h+.6,{fill:HL,r:.15}));
+     else{fp.p=fp.p.map(q=>q.t==='rect'&&q.fill==='FFFFFF'?{...q,fill:null}:q);fp.p.unshift(Rc(-.3,-.3,fp.w+.6,fp.h+.6,{fill:HL,r:.15}))}
+     return hcatB([rp,fp],C*.6)};
+    const parts=w=>{const e=ex(v,w);return {a:e[0],b:e[2]}};
+    const hlPair=(w)=>{const {a,b}=parts(w);
+     if(I){S([`The ${a} is the ${dStr(a,'tens')}.`],HB(w,'tens'),{s:ex(v,w),sOpt:{green:[],hl:[0]},resp:'say',notes:`Say: The ${a} is the ${dStr(a,'tens')}. (Point to the ten sticks, then the ${a}.)`,cap:`I do: the ${a} is the ${dStr(a,'tens')}`});
+      S([`The ${b} is the ${b} ones.`],HB(w,'ones'),{s:ex(v,w),sOpt:{green:[],hl:[2]},resp:'say',notes:`Say: The ${b} is the ${b} ones. (Point to the ones, then the ${b}.)`,cap:`I do: the ${b} is the ${b} ones`})}
+     else if(w==='teen'){S([`How many tens does the ${a} show?`],FP(w),{s:ex(v,w),sOpt:{green:[]},resp:'say',notes:`Ask: How many tens does the ${a} show? Students say: ${dStr(a,'tens')}.`,cap:`We do: how many tens does the ${a} show?`});
+      S([`How many ones does the ${b} show?`],FP(w),{s:ex(v,w),sOpt:{green:[]},resp:'say',notes:`Ask: How many ones does the ${b} show? Students say: ${b} ones.`,cap:`We do: how many ones does the ${b} show?`})}};
     /* v365 (Laurie): short lines, one idea on each slide */
     S([`Here are ${v} ones.`],dFrames(Math.ceil(v/10),v,C,0,id),{fresh:1,resp:I?'say':'build',notes:I?`Say: Here are ${v} ones.`:`Students have ${v} ones in their ten frames. Say: Here are ${v} ones.`,cap:`${who}: ${v} ones`});
     S([I?'Watch me. I bundle 1 ten.':'Bundle 1 ten with me.'],FP('teen'),{resp:I?'say':'build',notes:I?'One full ten frame bundles into a ten stick. Students watch.':'Students snap one full ten frame of cubes into a ten stick with you.',cap:`${who}: bundle 1 ten`});
     if(!I)S(['What is the expression for the first bundle?'],FP('teen'),{resp:'say',notes:`Ask: What is the expression for the first bundle? Students say it together: ${ex(v,'teen').join(' ')}.`,cap:`We do: what is the expression for the first bundle?`});
-    S(['This is the first bundle.'],FP('teen'),{s:ex(v,'teen'),sOpt:{green:[]},resp:'say',notes:`Say: This is the first bundle. ${v} is ${dStr(v,'teen')}. ${ex(v,'teen').join(' ')}.`,cap:`${who}: the first bundle - ${ex(v,'teen').join(' ')}`});
+    S(['This is the first bundle.'],FP('teen'),{s:ex(v,'teen'),sOpt:{green:[]},resp:'say',notes:`Say: This is the first bundle. ${v} is ${dStr(v,'teen')}. ${ex(v,'teen').join(' ')}.`,cap:`${who}: the first bundle - ${ex(v,'teen').join(' ')}`});hlPair('teen');
     S([I?'Watch me. I bundle 1 more ten.':'Bundle 1 more ten with me.'],FP('tens'),{resp:I?'say':'build',notes:I?'The next full ten frame bundles into a ten stick.':'Students snap the next full ten frame of cubes into a ten stick with you.',cap:`${who}: bundle 1 more ten`});
-    S([`${v} is fully bundled.`],FP('tens'),{s:ex(v,'tens'),sOpt:{green:[]},resp:'say',notes:`Say: All the tens are bundled. ${v} is fully bundled. ${v} is ${dStr(v,'tens')}. ${ex(v,'tens').join(' ')}.`,cap:`${who}: fully bundled - ${ex(v,'tens').join(' ')}`})})}
-  /* encoding - the teacher says the number, students build it and write the equation */
-  [D+7,D+9].forEach((v,i)=>{const k=v-D;
-   S([`Build ${v}.`,'Write the equation.'],null,{fresh:1,resp:'buildwrite',notes:`Encoding. Say: Build ${v}. Students build ${v} with their ten sticks and cubes, then print the equation on their whiteboards: ${D} + ${k} = ${v}. Hover. Show.`,cap:`Encoding: build ${v}`});
-   S([`${v} is ${dStr(v,'tens')}.`],BP(v),{s:full(k),sOpt:{green:G},resp:'say',notes:`${full(k).join(' ')}. Students check their build and their equation.`,cap:`Encoding: ${full(k).join(' ')}`})})}
- else for(let k=1;k<=9;k++){const v=D+k,op=ops[0],who=k<=1?'I do':k<=3?'We do':'You do',B=op==='build';
+    S([`${v} is fully bundled.`],FP('tens'),{s:ex(v,'tens'),sOpt:{green:[]},resp:'say',notes:`Say: All the tens are bundled. ${v} is fully bundled. ${v} is ${dStr(v,'tens')}. ${ex(v,'tens').join(' ')}.`,cap:`${who}: fully bundled - ${ex(v,'tens').join(' ')}`});hlPair('tens')})}
+} else for(let k=1;k<=9;k++){const v=D+k,op=ops[0],who=k<=1?'I do':k<=3?'We do':'You do',B=op==='build';
   const pc=dPic(v,'tens',C,B?{}:{xOnes:k}),p0=dPic(v,'tens',C),nm=B?`${v} is ${dStr(v,'tens')}.`:`${D} is ${dStr(D,'tens')}.`,full=B?[D,'+',k,'=',v]:[v,'−',k,'=',D],q0=B?[D,'+',k,'=','___']:[v,'−',k,'=','___'],rd=B?`${D} plus ${k} equals ${v}`:`${v} minus ${k} equals ${D}`;
   if(who==='I do'){S(['Watch me.',nm],pc,{s:full,sOpt:{green:G},resp:'say',notes:`Say: Watch me. ${B?`${D} and ${k} more.`:`${v} take away ${k}.`} Build it in front of the class while students watch. Then: Read it with me. Students read: ${rd}.`,cap:`I do: ${full.join(' ')}`});continue}
   if(who==='We do'){S([B?'Build it with me.':'Break it with me.'],p0,{s:q0,sOpt:{green:[]},resp:'build',notes:`Say: ${B?`Build it with me. ${D}. Then ${k} more.`:`Break it with me. Build ${v}. Take away ${k}.`} Students build each step with you. Ask: ${B?"What's the number?":'What is left?'}`,cap:`We do: ${q0.join(' ')}`});
