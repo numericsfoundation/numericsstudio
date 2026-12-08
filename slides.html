@@ -428,7 +428,7 @@ function sentence(tokens,{size=48,wordSize=33.6,green=true}={}){const rs=[];
  return [rs]}
 /* v58: Grade 1 sentences laid out in fixed slots. Every number (and the box) gets a two-digit slot, so a question
    (9 + □) and its answer (9 + 2) sit in exactly the same place; each token keeps an id so it morphs in place. */
-function slotS(tokens,{size=48,wordSize=33.6,green=true,show=99,hl=[]}={},y,h){if(typeof T2==='function'&&T2()&&state.n>=100&&size>=100)size=Math.round(size*.78); // v76: 100 needs room
+function slotS(tokens,{size=48,wordSize=33.6,green=true,show=99,hl=[],hlD=null}={},y,h){if(typeof T2==='function'&&T2()&&state.n>=100&&size>=100)size=Math.round(size*.78); // v76: 100 needs room
  const em=pt=>pt/72,out=[],gap=em(size)*.32;
  const items=tokens.map((t,i)=>{const last=i===tokens.length-1,isWord=typeof t==='string'&&t!=='?'&&t!=='□'&&isNaN(+t);
   const isOp=t==='+'||t==='−'||t==='=',r=t==='□'?run('□',size*1.4,false,NV):isOp?run(t,size*.8,false,NV):isWord?run(t,wordSize,false,NV):run(t,size,true,(Array.isArray(green)?green.includes(i):typeof green==='number'?i>=green:last&&green)&&t!=='?'?GR:NV);
@@ -437,7 +437,7 @@ function slotS(tokens,{size=48,wordSize=33.6,green=true,show=99,hl=[]}={},y,h){i
  items.forEach((it,i)=>{if(i>=show){x+=it.w+gap;return} // v72: tokens can appear one part at a time, in their final places
   if(tokens[i]==='□'){const e=em(size),lh=e*1.18,base=y+(h-lh)/2+lh*.78,bh=e*.72,bw=e*.62; // the box is drawn the size of a numeral, on the same line
    out.push({...Rc(x+(it.w-bw)/2,base-bh,bw,bh,{line:NV,lw:Math.max(2.5,size/20)}),id:'sym'+i})}
-  else{if(hl.includes(i))out.push(Rc(x-.08,y+h*.1,it.w+.16,h*.8,{fill:'DCEBD3',r:.12})) /* v360 (Laurie): a term can be highlighted, with its part of the picture */;out.push({...Tx(x,y,it.w,h,[[it.r]]),id:'sym'+i,nowrap:true})}x+=it.w+gap});return out}
+  else{if(hl.includes(i))out.push(Rc(x-.08,y+h*.1,it.w+.16,h*.8,{fill:'DCEBD3',r:.12}));if(hlD&&hlD[0]===i){const n=String(tokens[i]).length,cw=em(size)*.6,x0=x+it.w/2-cw*n/2;out.push(Rc(x0+hlD[1]*cw-.05,y+h*.1,cw+.1,h*.8,{fill:'DCEBD3',r:.1}))} /* v367: one digit of a numeral can be highlighted */ /* v360 (Laurie): a term can be highlighted, with its part of the picture */;out.push({...Tx(x,y,it.w,h,[[it.r]]),id:'sym'+i,nowrap:true})}x+=it.w+gap});return out}
 const addS=(a,b,w)=>[a,'and',b,'make',w];
 const subS=(w,a,b)=>b===undefined?[w,'take away',a]:[w,'take away',a,'is',b];
 
@@ -3228,17 +3228,21 @@ function dStructure(d){const D=DLO(),t=D/10,C=.62,G=[4],ops=DOPS();
    if(which==='ones'){const H=[];for(let q=0;q<r;q++)H.push(Rc((q<5?0:1)*C-.32,(4-q%5)*C-.32,C+.64,C+.64,{fill:HL,r:.18}));fp.p.unshift(...H);for(let i=H.length;i<H.length+10;i++)if(fp.p[i]&&fp.p[i].fill==='FFFFFF')fp.p[i]={...fp.p[i],fill:null}} /* the highlight shows through the frame square */
    return hcatB([rp,fp],C*.6)};
   /* decoding - I do */
-  S([`Watch me. I build ${D} + 1.`] /* v365: one line */,BP(D+1),{s:[D,'+',1],sOpt:{green:[]},resp:'say',notes:`Decoding - I do. Say: Watch me. I build ${D} + 1. I put ${dStr(D,'tens')} and 1 one.`,cap:`Decoding - I do: build ${D} + 1`});
+  S(['Watch me. I build it.'] /* v367 (Laurie): the expression shows once, under the picture */,BP(D+1),{s:[D,'+',1],sOpt:{green:[]},resp:'say',notes:`Decoding - I do. Say: Watch me. I build ${D} + 1. I put ${dStr(D,'tens')} and 1 one.`,cap:`Decoding - I do: build ${D} + 1`});
   S([`The ${D} is the ${dStr(D,'tens')}.`] /* v364 (Laurie): 20 + 1 shows once, under the picture */,hlPic(D+1,'tens'),{s:[D,'+',1],sOpt:{green:[],hl:[0]},resp:'say',notes:`Say: ${D} + 1. The ${D} is the ${dStr(D,'tens')}. (Point to the ten sticks, then the ${D}.)`,cap:`Decoding - I do: the ${D} is the ${dStr(D,'tens')}`});
   S(['The 1 is the 1 one.'],hlPic(D+1,'ones'),{s:[D,'+',1],sOpt:{green:[],hl:[2]},resp:'say',notes:`Say: The 1 is the 1 one. (Point to the cube, then the 1.)`,cap:'Decoding - I do: the 1 is the 1 one'});
   S([`${D+1} is ${dStr(D+1,'tens')}.`],BP(D+1),{s:full(1),sOpt:{green:G},resp:'say',notes:`Say: ${D+1} is ${dStr(D+1,'tens')}. Read it with me: ${D} plus 1 equals ${D+1}.`,cap:`Decoding - I do: ${full(1).join(' ')}`});
+  {const N=D+1,td=String(N)[0];/* v367 (Laurie): each digit of the numeral with its part of the picture */
+   S([`The ${td} in ${N} shows ${dStr(D,'tens')}.`],hlPic(N,'tens'),{s:full(1),sOpt:{green:G,hlD:[4,0]},resp:'say',notes:`Say: The ${td} in ${N} shows ${dStr(D,'tens')}. (Point to the ten sticks, then the ${td} in ${N}.)`,cap:`Decoding - I do: the ${td} in ${N} shows ${dStr(D,'tens')}`});
+   S([`The 1 in ${N} shows 1 one.`],hlPic(N,'ones'),{s:full(1),sOpt:{green:G,hlD:[4,1]},resp:'say',notes:`Say: The 1 in ${N} shows 1 one. (Point to the cube, then the 1 in ${N}.)`,cap:`Decoding - I do: the 1 in ${N} shows 1 one`})}
   /* decoding - We do 22, You do 23: build it, what's the number?, what is the 20? what is the 2?, the explanation */
   [[2,'We do']].forEach(([k,who])=>{const v=D+k,Y=who==='You do' /* v361 (Laurie): decoding You do (23) cut to make room for the first-bundle We do */;
-   S([`Build ${D} + ${k}.`],Y?null:BP(v),{s:[D,'+',k],sOpt:{green:[]},resp:'build',notes:Y?`Decoding - You do. Students read the expression and build ${D} + ${k} on their own.`:`Decoding - We do. Students read the expression and build ${D} + ${k} on their mats while you build it on the screen.`,cap:`Decoding - ${who}: build ${D} + ${k}`});
+   S(['Build it.'],Y?null:BP(v),{s:[D,'+',k],sOpt:{green:[]},resp:'build',notes:Y?`Decoding - You do. Students read the expression and build ${D} + ${k} on their own.`:`Decoding - We do. Students read the expression and build ${D} + ${k} on their mats while you build it on the screen.`,cap:`Decoding - ${who}: build ${D} + ${k}`});
    S(["What's the number?"],BP(v),{s:[D,'+',k,'=','___'],sOpt:{green:[]},resp:'say',notes:`Ask: What's the number? Students say it together. (${v})`,cap:`Decoding - ${who}: what's the number?`});
    S([`How many tens does the ${D} show?`] /* v365 (Laurie): precise questions, one on each slide */,BP(v),{s:[D,'+',k,'=',v],sOpt:{green:G},resp:'say',notes:`Ask: How many tens does the ${D} show? Students say: ${T} tens.`,cap:`Decoding - ${who}: how many tens does the ${D} show?`});
    S([`How many ones does the ${k} show?`],BP(v),{s:[D,'+',k,'=',v],sOpt:{green:G},resp:'say',notes:`Ask: How many ones does the ${k} show? Students say: ${k} ones.`,cap:`Decoding - ${who}: how many ones does the ${k} show?`});
-   S([`${v} is ${dStr(v,'tens')}.`],BP(v),{s:full(k),sOpt:{green:G},resp:'say',notes:`Say: ${v} is ${dStr(v,'tens')}. Read it together: ${D} plus ${k} equals ${v}.`,cap:`Decoding - ${who}: ${full(k).join(' ')}`})});
+   S([`${v} is ${dStr(v,'tens')}.`],BP(v),{s:full(k),sOpt:{green:G},resp:'say',notes:`Say: ${v} is ${dStr(v,'tens')}. Read it together: ${D} plus ${k} equals ${v}.`,cap:`Decoding - ${who}: ${full(k).join(' ')}`});
+   S([`What does the ${String(v)[0]} show?`],BP(v),{s:full(k),sOpt:{green:G,hlD:[4,0]},resp:'say',notes:`Point to the highlighted ${String(v)[0]} in ${v}. Ask: What does the ${String(v)[0]} show? Students say: ${dStr(D,'tens')}.`,cap:`Decoding - ${who}: what does the ${String(v)[0]} in ${v} show?`})});
   /* the first bundle and fully bundled - taught here (I do) before Transforming asks for them */
   /* v366 (Laurie): encoding follows decoding (both are equations); the first bundle comes last, so it leads straight into Transforming */
   /* encoding - the teacher says the number, students build it and write the equation */
