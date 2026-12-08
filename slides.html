@@ -669,7 +669,9 @@ function coverSlide(day){const n=state.n,P=lvl()==='P';
 function titleSlide(){const n=state.n,P=lvl()==='P',days=state.day==='both'?[1,2]:[+state.day];
  const SHORT={numerosity:'Numerosity',group:'Groupitizing',visual:'Visualizing',structure:'Structure',transform:'Transforming',retrieval:'Retrieval',review:'Review',neighbours:'Neighbours',context:'Context',play:'Play'};
  // the number, shown: five path to 5, ten frame to 10, two ten frames for teens
- const fr=T2()?tensGrid(n/10,()=>({fill:NV})):P?(n<=5?frameH(5,.95,j=>j<n?{fill:NV}:null):frameH(10,.82,j=>j<n?{fill:NV}:null)):hPair(.52,j=>j<n?{fill:NV}:null);
+ const fr=T2()&&n<100&&R9()?(()=>{const top=n+9,tt=Math.floor(top/10),oo=top%10;DFILL=NV;ROD_OV=NV;try{ /* v377 (Laurie): the title shows the top of the decade (29, 39 ...), all navy - vertical ten frames to the 50s, ten sticks (grouped in fives) with the ones in a frame from the 60s */
+  if(tt<6)return dFrames(Math.ceil(top/10),top,.38);
+  const C=.17,g1=dRods(5,C),g2=dRods(tt-5,C);return hcatB([g1,g2,dFrames(1,oo,C)],C*1.2)}finally{DFILL=null;ROD_OV=null}})():T2()?tensGrid(n/10,()=>({fill:NV})):P?(n<=5?frameH(5,.95,j=>j<n?{fill:NV}:null):frameH(10,.82,j=>j<n?{fill:NV}:null)):hPair(.52,j=>j<n?{fill:NV}:null);
  const k=Math.min(1,5.6/fr.w);
  const p=[Rc(0,0,W,H,{fill:PU}),Rc(.35,.35,12.63,6.8,{fill:WH,r:.25}),
   Tx(1.0,1.0,6,.6,[[run(MODE_LABEL[state.mode],32,true,NV)]],{align:'l'}),
