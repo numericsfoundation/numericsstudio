@@ -437,7 +437,7 @@ function slotS(tokens,{size=48,wordSize=33.6,green=true,show=99,hl=[],hlD=null}=
  items.forEach((it,i)=>{if(i>=show){x+=it.w+gap;return} // v72: tokens can appear one part at a time, in their final places
   if(tokens[i]==='□'){const e=em(size),lh=e*1.18,base=y+(h-lh)/2+lh*.78,bh=e*.72,bw=e*.62; // the box is drawn the size of a numeral, on the same line
    out.push({...Rc(x+(it.w-bw)/2,base-bh,bw,bh,{line:NV,lw:Math.max(2.5,size/20)}),id:'sym'+i})}
-  else{if(hl.includes(i))out.push(Rc(x-.08,y+h*.1,it.w+.16,h*.8,{fill:'DCEBD3',r:.12}));if(hlD&&hlD[0]===i){const n=String(tokens[i]).length,cw=em(size)*.6,x0=x+it.w/2-cw*n/2;out.push(Rc(x0+hlD[1]*cw-.05,y+h*.1,cw+.1,h*.8,{fill:'DCEBD3',r:.1}))} /* v367: one digit of a numeral can be highlighted */ /* v360 (Laurie): a term can be highlighted, with its part of the picture */;out.push({...Tx(x,y,it.w,h,[[it.r]]),id:'sym'+i,nowrap:true})}x+=it.w+gap});return out}
+  else{if(hl.includes(i))out.push(Rc(x-.08,y+h*.1,it.w+.16,h*.8,{fill:'DCEBD3',r:.12}));if(hlD)(Array.isArray(hlD[0])?hlD:[hlD]).forEach(([ti,di])=>{if(ti!==i)return;const n=String(tokens[i]).length,cw=em(size)*.6,x0=x+it.w/2-cw*n/2;out.push(Rc(x0+di*cw-.05,y+h*.1,cw+.1,h*.8,{fill:'DCEBD3',r:.1}))}) /* v379: several digits can be highlighted */ /* v367: one digit of a numeral can be highlighted */ /* v360 (Laurie): a term can be highlighted, with its part of the picture */;out.push({...Tx(x,y,it.w,h,[[it.r]]),id:'sym'+i,nowrap:true})}x+=it.w+gap});return out}
 const addS=(a,b,w)=>[a,'and',b,'make',w];
 const subS=(w,a,b)=>b===undefined?[w,'take away',a]:[w,'take away',a,'is',b];
 
@@ -3217,8 +3217,7 @@ function dStructure(d){const D=DLO(),t=D/10,C=.62,G=[4],ops=DOPS();
  const BO1=ops.length===1&&ops[0]==='build';if(BO1){const L=['We use a Base Ten system.','We bundle at every 10.','Base Ten has 10 digits: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9.','10 is not a digit. 10 is a numeral. It has two digits, 1 and 0.'],gap=.8,y0=(1.45+6.3)/2-gap*L.length/2;
   act('structure',d,{force:true,extra:L.map((s,i)=>Tx(.7,y0+i*gap,11.93,gap,[NUMR(s,30)],{align:'c'})),notes:'Explicit instruction. Read each line to the class. Students repeat it after you. '+L.join(' ')+' (Base Ten is taught here first; Structure Review asks the questions on Day 2.)',resp:'echo',cap:'Base Ten (taught)'})} /* v356 (Laurie): taught before the build starts, so the build runs without a break; v355 (Laurie): Base Ten is taught in the first lesson before it is reviewed - stated in the explicit instruction, asked in Structure Review */
  if(BO1&&D===20){/* v370 (Laurie): 20 is bundled one ten at a time - the first bundle, then fully bundled */
-  S([`Here are ${D} ones.`],dLoose(D,C,D*31+7,'o'),{resp:'say',notes:`Say: Here are ${D} ones.`,cap:`${D} ones`});
-  S(['Fill the ten frames.'],dFrames(t,D,C,0,'o'),{resp:'build',notes:'The cubes move into the ten frames, from the bottom. Students fill their ten frames.',cap:'Fill the ten frames'});
+  S([`Here are ${D} ones.`],dFrames(t,D,C,0,'o'),{resp:'build',notes:`Say: Here are ${D} ones. Students fill their ten frames.`,cap:`${D} ones`}); /* v379 (Laurie): the 20 ones start in the ten frames - the loose slide is cut */
   S(['Watch me. I bundle 1 ten.'],dPic(D,'teen',C,{id:'o'}),{resp:'say',notes:'One full ten frame bundles into a ten stick. Students watch.',cap:'Bundle 1 ten'});
   S(['This is the first bundle.'],dPic(D,'teen',C,{id:'o'}),{s:[10,'+',D-10],sOpt:{green:[]},resp:'say',notes:`Say: This is the first bundle. ${D} is 1 ten ${D-10} ones. 10 + ${D-10}.`,cap:`The first bundle: 10 + ${D-10}`});
   S(['Watch me. I bundle 1 more ten.'],dRods(t,C,0,'rod'),{resp:'say',notes:'The next full ten frame bundles into a ten stick. Say: We bundle at every 10.',cap:'Bundle 1 more ten'});
@@ -3258,8 +3257,8 @@ function dStructure(d){const D=DLO(),t=D/10,C=.62,G=[4],ops=DOPS();
      (the 20 is the 2 tens, the 1 is the 1 one). The first bundle and fully bundled are taught (I do) before Transforming asks for them. Encoding: the teacher says the number, students build it and write the equation. */
   const full=k=>[D,'+',k,'=',D+k],T=D/10,BP=v=>dPic(v,'tens',C,{id:'b',rid:'rod'}),HL='DCEBD3';
   const hlPic=(v,which)=>{const r=v-D,rp=dRods(T,C,0,'rod'),fp=dFrames(1,r,C,D,'b');
-   if(which==='tens')rp.p.unshift(Rc(-.3,-.3,rp.w+.6,rp.h+.6,{fill:HL,r:.15}));
-   if(which==='ones'){const H=[];for(let q=0;q<r;q++)H.push(Rc((q<5?0:1)*C-.32,(4-q%5)*C-.32,C+.64,C+.64,{fill:HL,r:.18}));fp.p.unshift(...H);for(let i=H.length;i<H.length+10;i++)if(fp.p[i]&&fp.p[i].fill==='FFFFFF')fp.p[i]={...fp.p[i],fill:null}} /* the highlight shows through the frame square */
+   if(which==='tens'||which==='both')rp.p.unshift(Rc(-.3,-.3,rp.w+.6,rp.h+.6,{fill:HL,r:.15}));
+   if(which==='ones'||which==='both'){const H=[];for(let q=0;q<r;q++)H.push(Rc((q<5?0:1)*C-.32,(4-q%5)*C-.32,C+.64,C+.64,{fill:HL,r:.18}));fp.p.unshift(...H);for(let i=H.length;i<H.length+10;i++)if(fp.p[i]&&fp.p[i].fill==='FFFFFF')fp.p[i]={...fp.p[i],fill:null}} /* the highlight shows through the frame square */
    return hcatB([rp,fp],C*.6)};
   /* v370 (Laurie): bundling one ten at a time comes first - you do not get to the fully bundled expression without the first bundle */
   if(D===20 /* the first bundle is a 20s idea; the 30s on still to be decided */){
@@ -3279,25 +3278,22 @@ function dStructure(d){const D=DLO(),t=D/10,C=.62,G=[4],ops=DOPS();
       S([`How many ones does the ${b} show?`],FP(w),{s:ex(v,w),sOpt:{green:[]},resp:'say',notes:`Ask: How many ones does the ${b} show? Students say: ${b} ones.`,cap:`We do: how many ones does the ${b} show?`})}};
     /* v365 (Laurie): short lines, one idea on each slide */
     S([`Here are ${v} ones.`],dFrames(Math.ceil(v/10),v,C,0,id),{fresh:1,resp:I?'say':'build',notes:I?`Say: Here are ${v} ones.`:`Students have ${v} ones in their ten frames. Say: Here are ${v} ones.`,cap:`${who}: ${v} ones`});
-    S([I?'Watch me. I bundle 1 ten.':'Bundle 1 ten with me.'],FP('teen'),{resp:I?'say':'build',notes:I?'One full ten frame bundles into a ten stick. Students watch.':'Students snap one full ten frame of cubes into a ten stick with you.',cap:`${who}: bundle 1 ten`});
-    if(!I)S(['What is the expression for the first bundle?'],FP('teen'),{resp:'say',notes:`Ask: What is the expression for the first bundle? Students say it together: ${ex(v,'teen').join(' ')}.`,cap:`We do: what is the expression for the first bundle?`});
-    S(['This is the first bundle.'],FP('teen'),{s:ex(v,'teen'),sOpt:{green:[]},resp:'say',notes:`Say: This is the first bundle. ${v} is ${dStr(v,'teen')}. ${ex(v,'teen').join(' ')}.`,cap:`${who}: the first bundle - ${ex(v,'teen').join(' ')}`});hlPair('teen');
+    if(I){S(['Watch me. I bundle 1 ten.'],FP('teen'),{resp:'say',notes:'One full ten frame bundles into a ten stick. Students watch.',cap:`${who}: bundle 1 ten`});
+     S(['This is the first bundle.'],FP('teen'),{s:ex(v,'teen'),sOpt:{green:[]},resp:'say',notes:`Say: This is the first bundle. ${v} is ${dStr(v,'teen')}. ${ex(v,'teen').join(' ')}.`,cap:`${who}: the first bundle - ${ex(v,'teen').join(' ')}`});hlPair('teen')}
+    else S(['Bundle 1 ten with me.'],FP('teen'),{s:ex(v,'teen'),sOpt:{green:[]},resp:'build',notes:`Students snap one full ten frame of cubes into a ten stick with you. Say together: This is the first bundle. ${ex(v,'teen').join(' ')}.`,cap:`${who}: bundle 1 ten - ${ex(v,'teen').join(' ')}`}); /* v379 (Laurie): a shorter We do - 4 slides, no questions in between */
     S([I?'Watch me. I bundle 1 more ten.':'Bundle 1 more ten with me.'],FP('tens'),{resp:I?'say':'build',notes:I?'The next full ten frame bundles into a ten stick.':'Students snap the next full ten frame of cubes into a ten stick with you.',cap:`${who}: bundle 1 more ten`});
     S([`${v} is fully bundled.`],FP('tens'),{s:ex(v,'tens'),sOpt:{green:[]},resp:'say',notes:`Say: All the tens are bundled. ${v} is fully bundled. ${v} is ${dStr(v,'tens')}. ${ex(v,'tens').join(' ')}.`,cap:`${who}: fully bundled - ${ex(v,'tens').join(' ')}`});hlPair('tens')})}
   /* decoding - I do */
   S(['Watch me. I build it.'] /* v367 (Laurie): the expression shows once, under the picture */,BP(D+1),{fresh:1,s:[D,'+',1],sOpt:{green:[]},resp:'say',notes:`Decoding - I do. Say: Watch me. I build ${D} + 1. I put ${dStr(D,'tens')} and 1 one.`,cap:`Decoding - I do: build ${D} + 1`});
-  S([`The ${D} is the ${dStr(D,'tens')}.`] /* v364 (Laurie): 20 + 1 shows once, under the picture */,hlPic(D+1,'tens'),{s:[D,'+',1],sOpt:{green:[],hl:[0]},resp:'say',notes:`Say: ${D} + 1. The ${D} is the ${dStr(D,'tens')}. (Point to the ten sticks, then the ${D}.)`,cap:`Decoding - I do: the ${D} is the ${dStr(D,'tens')}`});
-  S(['The 1 is the 1 one.'],hlPic(D+1,'ones'),{s:[D,'+',1],sOpt:{green:[],hl:[2]},resp:'say',notes:`Say: The 1 is the 1 one. (Point to the cube, then the 1.)`,cap:'Decoding - I do: the 1 is the 1 one'});
+  /* v379 (Laurie): the term highlights (The 20 is the 2 tens. / The 1 is the 1 one.) are cut here - they are taught on 26 just before */
   S([`${D+1} is ${dStr(D+1,'tens')}.`],BP(D+1),{s:full(1),sOpt:{green:G},resp:'say',notes:`Say: ${D+1} is ${dStr(D+1,'tens')}. Read it with me: ${D} plus 1 equals ${D+1}.`,cap:`Decoding - I do: ${full(1).join(' ')}`});
   {const N=D+1,td=String(N)[0];/* v367 (Laurie): each digit of the numeral with its part of the picture */
-   S([`The ${td} in ${N} shows ${dStr(D,'tens')}.`],hlPic(N,'tens'),{s:full(1),sOpt:{green:G,hlD:[4,0]},resp:'say',notes:`Say: The ${td} in ${N} shows ${dStr(D,'tens')}. (Point to the ten sticks, then the ${td} in ${N}.)`,cap:`Decoding - I do: the ${td} in ${N} shows ${dStr(D,'tens')}`});
-   S([`The 1 in ${N} shows 1 one.`],hlPic(N,'ones'),{s:full(1),sOpt:{green:G,hlD:[4,1]},resp:'say',notes:`Say: The 1 in ${N} shows 1 one. (Point to the cube, then the 1 in ${N}.)`,cap:`Decoding - I do: the 1 in ${N} shows 1 one`})}
+   S([`The ${td} in ${N} shows ${dStr(D,'tens')}.`,`The 1 in ${N} shows 1 one.`] /* v379 (Laurie): the two digit slides are one slide */,hlPic(N,'both'),{s:full(1),sOpt:{green:G,hlD:[[4,0],[4,1]]},resp:'say',notes:`Say: The ${td} in ${N} shows ${dStr(D,'tens')}. (Point to the ten sticks, then the ${td}.) The 1 in ${N} shows 1 one. (Point to the cube, then the 1.)`,cap:`Decoding - I do: the ${td} and the 1 in ${N}`})}
   /* decoding - We do 22, You do 23: build it, what's the number?, what is the 20? what is the 2?, the explanation */
   [[2,'We do']].forEach(([k,who])=>{const v=D+k,Y=who==='You do' /* v361 (Laurie): decoding You do (23) cut to make room for the first-bundle We do */;
    S(['Build it.'],Y?null:BP(v),{s:[D,'+',k],sOpt:{green:[]},resp:'build',notes:Y?`Decoding - You do. Students read the expression and build ${D} + ${k} on their own.`:`Decoding - We do. Students read the expression and build ${D} + ${k} on their mats while you build it on the screen.`,cap:`Decoding - ${who}: build ${D} + ${k}`});
    S(["What's the number?"],BP(v),{s:[D,'+',k,'=','___'],sOpt:{green:[]},resp:'say',notes:`Ask: What's the number? Students say it together. (${v})`,cap:`Decoding - ${who}: what's the number?`});
-   S([`How many tens does the ${D} show?`] /* v365 (Laurie): precise questions, one on each slide */,BP(v),{s:[D,'+',k,'=',v],sOpt:{green:G},resp:'say',notes:`Ask: How many tens does the ${D} show? Students say: ${T} tens.`,cap:`Decoding - ${who}: how many tens does the ${D} show?`});
-   S([`How many ones does the ${k} show?`],BP(v),{s:[D,'+',k,'=',v],sOpt:{green:G},resp:'say',notes:`Ask: How many ones does the ${k} show? Students say: ${k} ones.`,cap:`Decoding - ${who}: how many ones does the ${k} show?`});
+   /* v379 (Laurie): the How many tens / ones does it show? questions are cut - What does the 2 show? asks it */
    S([`${v} is ${dStr(v,'tens')}.`],BP(v),{s:full(k),sOpt:{green:G},resp:'say',notes:`Say: ${v} is ${dStr(v,'tens')}. Read it together: ${D} plus ${k} equals ${v}.`,cap:`Decoding - ${who}: ${full(k).join(' ')}`});
    S([`What does the ${String(v)[0]} show?`],BP(v),{s:full(k),sOpt:{green:G,hlD:[4,0]},resp:'say',notes:`Point to the highlighted ${String(v)[0]} in ${v}. Ask: What does the ${String(v)[0]} show? Students say: ${dStr(D,'tens')}.`,cap:`Decoding - ${who}: what does the ${String(v)[0]} in ${v} show?`})});
   /* the first bundle and fully bundled - taught here (I do) before Transforming asks for them */
