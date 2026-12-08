@@ -644,7 +644,7 @@ function pvBundle(d,n){const t=Math.floor(n/10),k=n-10*t,cell=.78; // v57: the s
  act('structure',d,{q:[[run(`${n} is `,R9()?38:32,true,NV),run(pvName(n),38,true,GR),run('.',R9()?38:32,true,NV)]] /* v100: one size */,force:true,pc:hcat([rodsP(),cubeFrameV(cell,k,10*t)],1.1),notes:`Say: ${n} is ${pvName(n)}. Students say it with you.`,resp:'echo',cap:`${n} is ${pvName(n)}`});
  fourWays(d,n)}
 
-function act(sec,day,o){const CUE=sec==='structure'&&lvl()==='G'&&T2()&&R9()&&o.q&&o.q.length?o.q.join(' '):null;if(CUE)o={...o,q:[]}; /* v386 (Laurie) trial: Number Structure teacher wording moves off the slide to a small grey cue in the corner; the slide keeps the pictures, numbers and equations */
+function act(sec,day,o){const CUE=sec==='structure'&&lvl()==='G'&&T2()&&R9()&&o.q&&o.q.length?o.q.join(' '):null;if(CUE)o={...o,q:[]};if(sec==='transform'&&lvl()==='G'&&T2()&&R9()&&o.q&&o.q.length){const say=o.q.join(' ');o={...o,q:[],notes:/^Say:/.test(o.notes||'')||(o.notes||'').includes(say)?o.notes:`Say: ${say} ${o.notes||''}`}} /* v387 (Laurie): Transforming is like UFLI spelling - the teacher says the prompt; the slide shows nothing until the check */ /* v386 (Laurie) trial: Number Structure teacher wording moves off the slide to a small grey cue in the corner; the slide keeps the pictures, numbers and equations */
 if(R9()&&o.resp){const r=o.resp;o={...o,resp:r==='whiteboard'?(['structure','transform'].includes(sec)?'buildwrite':'write'):['choral','echo','individual'].includes(r)?'say':r}} /* v141 (Laurie): revised response icons: say it, build it, write it, build it and write it */
  const p=chrome(sec,day);
  const qOn=o.q&&(lvl()==='G'?showQ():(o.force||showQ())); // v62: Grade 1 follows Show questions
