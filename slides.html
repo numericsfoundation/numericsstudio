@@ -667,7 +667,7 @@ const mY=qOn?Math.max(2.2,top-.16):2.2;
  if(o.pill)p.push(...pillBox(o.pill[0],o.pill[1],o.s?(G1?6.0:5.88):5.32));
  if(o.extra)p.push(...(G1&&midS?o.extra.map(e=>e.y>=4.5?{...e,y:e.y+mY-2.38}:e):o.extra)); // v62: lines under a symbol slide keep their space
  if(lvl()==='G'&&!T2()&&['structure','transform','review'].includes(sec)&&!(R9()&&sec==='transform')&&Array.isArray(o.s)&&(o.s.includes('make')||o.s.includes('is')||o.s.includes('='))&&!o.s.includes('?')){const v=+o.s[o.s.length-1];if(v>=10)p.push(...(midS?mv(pvLine(v),0,G1?mY+1.95-6.18:-1.45):pvLine(v)))} // v52: structure name under each reveal
- const RR=respOf(sec,o);o={...o,resp:RR};if(lvl()==='G'&&T2()&&R9()){p.push(Im(.45,6.58,.62,.57,'r_'+(RESP_IMG[RR]||RR)),Tx(1.12,6.62,4.2,.5,[[run(RLAB[RR]||'',15,true,NV)]],{align:'l'}))} /* v382 (Laurie): the icon says in a word how students respond */
+ const RR=respOf(sec,o);o={...o,resp:RR};if(lvl()==='G'&&T2()&&R9()){p.push(Im(.45,6.58,.62,.57,'r_'+(RESP_IMG[RR]||RR)))} /* v384 (Laurie): icon only - the word lives in the teacher notes and the guide, not on the slide */
  else p.push(Im(.45,6.58,.62,.57,'r_'+(o.resp||'choral')));
  slides.push({kind:'act',sec,day,prims:p,notes:o.notes||'',resp:o.resp||'choral',cap:o.cap||'',...(o.fresh?{fresh:1}:{}),...(o.write?{write:o.write}:{})})}
 
