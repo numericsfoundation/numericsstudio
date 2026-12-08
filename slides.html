@@ -3230,8 +3230,17 @@ function dStructure(d){const D=DLO(),t=D/10,C=.62,G=[4],ops=DOPS();
    S([`${v} ones`,'Bundle the tens. Write the equation.'],(LF?FR:LO)(v,id),{fresh:1,resp:'buildwrite',notes:`You do. Give each student ${v} cubes. Students fill their ten frames, bundle the tens, then print the equation on their whiteboards: ${D} + ${k} = ${v}. Hover. Show.`,cap:`You do: ${v} ones`});
    if(!LF)S(['Check.'],FR(v,id),{resp:'say',notes:'The cubes move into the ten frames. Students check their ten frames.',cap:`You do: check - ten frames`});
    S([nm],TN(v),{s:full(k),sOpt:{green:G},resp:'say',notes:`The full ten frames bundle into ten sticks. ${nm} ${full(k).join(' ')}. Students check their equation.`,cap:`You do: ${full(k).join(' ')}`})};
-  seq(1,'I do');seq(2,'We do');seq(3,'We do');
-  mix(upto(D+4,D+9),D*41+3+MO()).slice(0,3).forEach(v=>seq(v-D,'You do'));
+  /* v353 (Laurie): build on - the tens are bundled once (the opening builds the ten); after that students keep their ten sticks and add 1 one each time. The tens never move, only the ones change; 9 ones and 1 more fill the ten frame and bundle into the next ten. */
+  {const BP=v=>dPic(v,'tens',C,{id:'b',rid:'brod'}),T=D/10;
+   for(let k=1;k<=9;k++){const v=D+k,nm=`${v} is ${dStr(v,'tens')}.`,who=k===1?'I do':k<=3?'We do':'You do';
+    if(who==='I do'){S(['Watch me. I add 1 one.',nm],BP(v),{fresh:1,s:full(k),sOpt:{green:G},resp:'say',notes:`Say: Watch me. We have ${dStr(D,'tens')}. I add 1 one. ${nm} Read it with me: ${D} plus ${k} equals ${v}.`,cap:`I do: ${full(k).join(' ')}`});continue}
+    if(who==='We do'){S(['Add 1 one with me.',"What's the number?"],BP(v),{s:[D,'+',k,'=','___'],sOpt:{green:[]},resp:'build',notes:`Students keep their ${T} ten sticks and add 1 one with you. Ask: What's the number? (${v})`,cap:`We do: ${D} + ${k} = ___`});
+     S([nm],BP(v),{s:full(k),sOpt:{green:G},resp:'say',notes:`${nm} Read it together: ${D} plus ${k} equals ${v}.`,cap:`We do: ${full(k).join(' ')}`});continue}
+    S(['Add 1 one. Write the equation.'],BP(v-1),{s:[D,'+',k,'=','___'],sOpt:{green:[]},resp:'buildwrite',notes:`You do. Students add 1 one to their build and print the equation on their whiteboards: ${D} + ${k} = ${v}. Hover. Show.`,cap:`You do: ${D} + ${k} = ___`});
+    S([nm],BP(v),{s:full(k),sOpt:{green:G},resp:'say',notes:`${full(k).join(' ')}. ${nm} Students check.`,cap:`You do: ${full(k).join(' ')}`})}
+   const N=D+10;
+   S(['Add 1 one.','The ten frame is full.'],hcatB([dRods(T,C,0,'brod'),dFrames(1,10,C,D,'b')],C*.6),{s:[D+9,'+',1,'=','___'],sOpt:{green:[]},resp:'say',notes:`Students add 1 one. Say: The ten frame is full. 9 ones and 1 more make 10 ones.`,cap:`${D+9} + 1: the ten frame is full`});
+   S(['Bundle the ten.',`${N} is ${dStr(N,'tens')}.`],dRods(T+1,C,0,'brod'),{s:[D+9,'+',1,'=',N],sOpt:{green:[4]},resp:'build',notes:`Students bundle the full ten frame into a ten stick. Say: We bundle at every 10. ${D+9} and 1 more is ${N}, the next ten. ${N} is ${dStr(N,'tens')}.`,cap:`${D+9} + 1 = ${N}: the next ten`})}
   {const L=[...Array(9).keys()].map(i=>`${D} + ${i+1} = ${D+i+1}`),col=(arr,x)=>arr.map((s,i)=>Tx(x,2.5+i*.78,5.6,.76,[NUMR(s,32)],{align:'c'}));
    act('structure',d,{q:[NUMR('Read the pattern together.',28)],force:true,extra:[...col(L.slice(0,5),.9),...col(L.slice(5),6.8)],notes:`Read the pattern together: ${L.join(', ')}. Ask: What stays the same? (the ${D/10} tens) What changes? (the ones)`,resp:'say',cap:'Read the pattern together'})}}
  else for(let k=1;k<=9;k++){const v=D+k,op=ops[0],who=k<=1?'I do':k<=3?'We do':'You do',B=op==='build';
