@@ -644,6 +644,38 @@ function pvBundle(d,n){const t=Math.floor(n/10),k=n-10*t,cell=.78; // v57: the s
  act('structure',d,{q:[[run(`${n} is `,R9()?38:32,true,NV),run(pvName(n),38,true,GR),run('.',R9()?38:32,true,NV)]] /* v100: one size */,force:true,pc:hcat([rodsP(),cubeFrameV(cell,k,10*t)],1.1),notes:`Say: ${n} is ${pvName(n)}. Students say it with you.`,resp:'echo',cap:`${n} is ${pvName(n)}`});
  fourWays(d,n)}
 
+/* v437 (Laurie, 8 Dec 2026): the rest of the Number 11 Build deck takes the preview design - ten frames with a navy border and light grey squares, the brighter yellow,
+   the first part red and the second part gold in a sentence; counters stay in the quick drills (dots are quickest to see), cubes in Number in Context, the ten as 10 cubes. */
+function n11Style(ps,sec){const Y0='EBC34A',Y1='F2C230',Y1T='F7D766',GOLD='B8860B',GL='C9CED4',E=1e-3;
+ ps=ps.map(q=>{const z={...q};if(z.fill===Y0)z.fill=Y1;if(z.c===Y0)z.c=Y1;if(z.paras)z.paras=z.paras.map(pa=>pa.map(r=>r.c===Y0?{...r,c:Y1}:r));return z});
+ /* ten frame squares: white squares with a navy line, no id */
+ const isCell=q=>q.t==='rect'&&q.fill==='FFFFFF'&&q.line===NV&&!q.id&&!q.r&&!q.tp&&Math.abs(q.w-q.h)<.01&&q.w>.1&&q.w<1.2;
+ const cells=ps.map((q,i)=>isCell(q)?i:-1).filter(i=>i>=0),par=Object.fromEntries(cells.map(i=>[i,i])),F=i=>par[i]===i?i:(par[i]=F(par[i]));
+ const touch=(a,b)=>!(a.x>b.x+b.w+E||b.x>a.x+a.w+E||a.y>b.y+b.h+E||b.y>a.y+a.h+E);
+ cells.forEach((i,a)=>cells.slice(a+1).forEach(j=>{if(touch(ps[i],ps[j]))par[F(i)]=F(j)}));
+ const groups={};cells.forEach(i=>(groups[F(i)]=groups[F(i)]||[]).push(i));
+ const out=[],first={};Object.values(groups).forEach(g=>{first[Math.min(...g)]=g});
+ ps.forEach((q,i)=>{if(first[i]){const g=first[i],x0=Math.min(...g.map(k=>ps[k].x)),y0=Math.min(...g.map(k=>ps[k].y)),x1=Math.max(...g.map(k=>ps[k].x+ps[k].w)),y1=Math.max(...g.map(k=>ps[k].y+ps[k].h)),c=ps[g[0]].w,pad=c*.06;
+   out.push(Rc(x0-pad,y0-pad,x1-x0+2*pad,y1-y0+2*pad,{fill:'FFFFFF',line:NV,lw:Math.max(1.8,c*72*.045),r:c*.06}))}
+  if(par[i]!=null){const c=q.w,g=c*.06;out.push(Rc(q.x+g,q.y+g,c-2*g,c-2*g,{line:GL,lw:1,r:c*.05}));return}
+  /* the ten rod becomes 10 cubes snapped together in a navy outline */
+  if(q.t==='rect'&&q.fill===RD&&q.line===NV&&q.h>q.w*4.5&&q.h<q.w*10.5){const u=q.h/10,qx=q.x+q.w/2-u/2;q={...q,x:qx,w:u};for(let j=0;j<10;j++){const y=q.y+(9-j)*u;out.push({...Rc(q.x,y+u*.12,u,u*.88,{fill:RD,line:NV,lw:Math.max(1,u*72*.04),r:u*.08}),...(q.id?{id:q.id+'_c'+j}:{})},Rc(q.x+u/2-u*.18,y+u*.03,u*.36,u*.15,{fill:'D9665B',line:NV,lw:Math.max(.8,u*72*.03),r:u*.05}))}
+   out.push(Rc(q.x-u*.05,q.y+u*.08,u*1.1,u*10-u*.04,{line:NV,lw:Math.max(2,u*72*.07),r:u*.12}));return}
+  if(q.t==='line'&&q.c==='E39A91')return;
+  /* Number in Context: counters become cubes */
+  if(sec==='context'&&q.t==='ell'&&(q.fill===RD||q.fill===Y1)&&Math.abs(q.w-q.h)<1e-3){const d=q.w,cl=d/.68,x=q.x-(cl-d)/2,y=q.y-(cl-d)/2,f=q.fill,t=f===RD?'D9665B':Y1T,lw=Math.max(1,cl*72*.045);
+   out.push({...Rc(x+cl*.07,y+cl*.17,cl*.86,cl*.77,{fill:f,line:NV,lw,r:cl*.08}),...(q.id?{id:q.id}:{})},{...Rc(x+cl/2-cl*.18,y+cl*.03,cl*.36,cl*.15,{fill:t,line:NV,lw:lw*.8,r:cl*.05}),...(q.id?{id:q.id+'_n'}:{})});return}
+  out.push(q)});
+ /* a sentence: the first number red, the second number gold */
+ const num=q=>q.t==='text'&&q.paras.length===1&&q.paras[0].length===1&&/^\d+$/.test(q.paras[0][0].s.trim())&&q.paras[0][0].pt>=36;
+ const word=q=>q.t==='text'&&q.paras.length===1&&q.paras[0].length===1&&/^(and|\+|is|make)$/.test(q.paras[0][0].s.trim());
+ const rows={};out.forEach((q,i)=>{if(num(q)||word(q)){const k=Math.round((q.y+q.h/2)*5);(rows[k]=rows[k]||[]).push(i)}});
+ Object.values(rows).forEach(r=>{const ns=r.filter(i=>num(out[i])).sort((a,b)=>out[a].x-out[b].x);if(ns.length<2||!r.some(i=>word(out[i])))return;
+  [RD,GOLD].forEach((c,j)=>{const q=out[ns[j]];out[ns[j]]={...q,paras:[[{...q.paras[0][0],c}]]}})});
+ /* the same inside one text box: "12 and 8 make 20" */
+ return out.map(q=>{if(q.t!=='text')return q;return {...q,paras:q.paras.map(pa=>{const ix=pa.map((r,i)=>/^\d+$/.test(r.s.trim())&&r.pt>=30?i:-1).filter(i=>i>=0);
+  if(ix.length<2||!pa.some(r=>/\b(and|make|is)\b|\+/.test(r.s)))return pa;const k=pa.findIndex(r=>/\b(is|make)\b/.test(r.s)),bef=k<0?ix:ix.filter(i=>i<k),aft=k<0?[]:ix.filter(i=>i>k),pp=bef.length>=2?bef:aft.length>=2?aft:[]; /* the parts are coloured, the whole stays navy: 11 is 1 ten 1 one */
+  return pa.map((r,i)=>i===pp[0]?{...r,c:RD}:i===pp[1]?{...r,c:GOLD}:r)})}})}
 function act(sec,day,o){const CUE=sec==='structure'&&lvl()==='G'&&T2()&&R9()&&o.q&&o.q.length?o.q.join(' '):null;if(CUE)o={...o,q:[]};if(sec==='transform'&&lvl()==='G'&&T2()&&R9()&&o.q&&o.q.length){const say=o.q.join(' ');o={...o,q:[],notes:/^Say:/.test(o.notes||'')||(o.notes||'').includes(say)?o.notes:`Say: ${say} ${o.notes||''}`}} /* v387 (Laurie): Transforming is like UFLI spelling - the teacher says the prompt; the slide shows nothing until the check */ /* v386 (Laurie) trial: Number Structure teacher wording moves off the slide to a small grey cue in the corner; the slide keeps the pictures, numbers and equations */
 if(R9()&&o.resp){const r=o.resp;o={...o,resp:r==='whiteboard'?(['structure','transform'].includes(sec)?'buildwrite':'write'):['choral','echo','individual'].includes(r)?'say':r}} /* v141 (Laurie): revised response icons: say it, build it, write it, build it and write it */
  const p=chrome(sec,day);
@@ -672,7 +704,8 @@ const mY=qOn?Math.max(2.2,top-.16):2.2;
  const RR=respOf(sec,o);o={...o,resp:RR};if(lvl()==='G'&&T2()&&R9()){p.push(Im(.45,6.58,.62,.57,'r_'+(RESP_IMG[RR]||RR)))} /* v384 (Laurie): icon only - the word lives in the teacher notes and the guide, not on the slide */
  else p.push(Im(.45,6.58,.62,.57,'r_'+(o.resp||'choral')));
  if(lvl()==='G'&&T2()&&R9()&&['review','neighbours','context','play'].includes(sec)){const said=[];const OFF=t=>{const x=t.trim();if(!/\?$/.test(x)||x.length<4)return false;if(sec==='context')return /^(What is the number\?|How much is left\?)$/.test(x);return true};for(let j=p.length-1;j>=0;j--){const q=p[j];if(q.t!=='text'||!q.paras||!q.paras.length)continue;const t=q.paras.map(r=>r.map(x=>x.s).join('')).join(' ');if(OFF(t)){said.unshift(t.trim());p.splice(j,1)}}if(said.length){const say=said.join(' ');if(!(o.notes||'').includes(say))o={...o,notes:`Say: ${say} ${o.notes||''}`}}} /* v388 (Laurie, for today's test): questions off the slides in Structure Review, Number Neighbours, Number in Context learning problems and Number Play - the teacher asks them; story questions stay */
- slides.push({kind:'act',sec,day,prims:p,notes:o.notes||'',resp:o.resp||'choral',cap:o.cap||'',...(o.fresh?{fresh:1}:{}),...(o.write?{write:o.write}:{})})}
+ const PS=N11()&&!['structure','transform','review'].includes(sec)?n11Style(p,sec):p;
+ slides.push({kind:'act',sec,day,prims:PS,notes:o.notes||'',resp:o.resp||'choral',cap:o.cap||'',...(o.fresh?{fresh:1}:{}),...(o.write?{write:o.write}:{})})}
 
 function coverSlide(day){const n=state.n,P=lvl()==='P';
  const p=[Rc(7.9,0,5.433,7.5,{fill:PU}),
