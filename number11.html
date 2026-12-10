@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number 11 Lessons</title>
+<style>
+body{margin:0;font-family:'Century Gothic','Questrial',system-ui,sans-serif;background:#eceae5;color:#1F3A5F;height:100vh;display:flex;flex-direction:column}
+nav{display:flex;gap:10px;padding:10px 14px;flex:none}
+nav button{font:inherit;font-size:17px;font-weight:700;padding:10px 18px;border-radius:10px;border:2px solid #1F3A5F;background:#fff;color:#1F3A5F;cursor:pointer}
+nav button[aria-selected="true"]{background:#1F3A5F;color:#fff}
+iframe{flex:1;border:0;width:100%;background:#eceae5}
+</style></head><body>
+<nav><button data-f="n11-build.html" aria-selected="true">Build 11</button><button data-f="n11-break.html">Break 11</button><button data-f="n11-buildbreak.html">Build and Break 11</button></nav>
+<iframe id="f" src="n11-build.html" allow="fullscreen; autoplay" allowfullscreen title="Number 11 lesson"></iframe>
+<script>
+const f=document.getElementById('f');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));f.src=b.dataset.f});
+</script></body></html>
