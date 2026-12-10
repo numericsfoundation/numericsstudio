@@ -1382,7 +1382,7 @@ function pRetrieval(d){const n=state.n,both=state.mode==='both',ops=both?['build
   const M=B5||K5?[]:mix(P.filter(f=>f[0]>0&&f[1]>0),n*29+(op==='build'?1:2)+MDX()*7).filter((f,i)=>!(i===0&&f===P[P.length-1])).slice(0,both?4:6);
   const Q=[state.rev?"What's the number?":op==='build'?'What do they make?':'What is left?']; /* v284: review lessons ask What's the number? */
   [...P.map(f=>[f,'pattern']),...M.map(f=>[f,'mixed'])].forEach(([[a,b],ph],i)=>{const e=op==='build'?[a,'and',b]:[a,'take away',b],v=op==='build'?a+b:a-b;
-   if(B5)act('retrieval',d,{extra:place(hcat([die(a,2.2),die(b,2.2)],2.8),2.7,4.9),notes:`The dice show ${a} and ${b}. Click: the dice fade and the numerals fade in.`,cap:`Dice: ${a} and ${b}`}); /* v526 (Laurie): Build 5 Retrieval - each fact opens with 2 dice; they fade to white and the numerals fade in */
+   if(B5)act('retrieval',d,{extra:place(hcat([die(a,2.2),die(b,2.2)],2.8),2.7,4.9),notes:`The dice show ${a} and ${b}. Click: the dice fade and the numerals fade in.`,cap:`Dice: ${a} and ${b}`}); /* v527 (Laurie): Build 5 Retrieval - each fact opens with 2 dice; they fade to white and the numerals fade in */
    act('retrieval',d,{q:Q,force:true,extra:slotS(e,{size:120,wordSize:64,green:false},2.6,2.4),notes:`${i===0?`${op==='build'?'Build':'Break'} 1 to ${n}: the pattern first, then mixed. `:''}Students say it together. You confirm or correct. (${v})`,resp:'choral',cap:`${ph==='pattern'?'Pattern':'Mixed'}: ${e.join(' ')}`})})}}
 function dRetrieval(d){const ops=DOPS(),both=ops.length>1;
  /* v327 (Laurie): Grade 2 Retrieval Practice - facts within 20, one kind as a sequence, then the other: Build 9 and more, then 8 and more; Break teen numbers taking away ones only (no unbundling); Build and Break one of each */
