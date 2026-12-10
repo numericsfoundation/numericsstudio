@@ -1893,7 +1893,7 @@ function rContext2(d){const n=state.n,W=PR(),D=DEC()&&CTX_D[n]?CTX_D[n]:W?(state
    const JN=e[1]==='+',st=e[0],ch=e[2],nowN=JN?st+ch:st-ch,sz=.34,yTop=SKIND==='pond'?.5:SKIND==='field'?.48:SKIND==='park'?.42:.45;
    const panel=(x,tag)=>{const q=[],s=.3,bw=2*s*1.08,gapB=.18,gapG=.5,yB=y0+PH*.9; /* v371 (Laurie): the objects stand in vertical ten-frame groups (two columns of five, filled five-wise), side by side */
     const block=(n,bx,op)=>{for(let k=0;k<n;k++){const c=k<5?0:1,r=k%5;q.push(Tx(bx+c*s*1.08,yB-(r+1)*s*1.08,s,s,[[run(em,s*72*.82,false,NV,{emoji:1})]],op?{opacity:op}:{}))}};
-    const groups=tag==='first'?[[st]]:tag==='last'?[[nowN]]:JN?[[st],[ch]]:[[nowN],[ch,.45]];
+    const groups=tag==='first'?[[st]]:tag==='last'?[[nowN]]:[[ch]]; /* v493 (Laurie): Then shows only the change - the group that comes or the group that goes - not the first group with it */
     const tens=gs=>gs.map(([n])=>Math.ceil(n/10)),nb=tens(groups).reduce((a,b)=>a+b,0),totW=nb*bw+(nb-groups.length)*gapB+(groups.length-1)*gapG;let bx=x+(PW-totW)/2;
     groups.forEach(([n,op])=>{for(let j=0;j*10<n;j++){block(Math.min(10,n-j*10),bx,op);bx+=bw+gapB}bx+=gapG-gapB});
     return q};
