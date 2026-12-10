@@ -3680,6 +3680,9 @@ function g2ScriptBuild(sl){
  return sl}
 
 /* v473 (Laurie): in Primary, take away is read with leaves - 5 take away 2 leaves 3 (Grade 1 says is) */
+/* v474 (Laurie): Read aloud for the rest of the Primary Number 5 lessons - each slide's recorded teacher words, kept in the Studio's audio5 folder */
+const AUD5=new Set(["000c2ce8", "011ce264", "019e808b", "048e37a2", "0543107e", "0615e359", "0722382b", "0cc5e9aa", "0deeeb74", "0e4ca112", "0ff3fa7a", "14bfcf7d", "15797213", "16eb56c1", "171c1694", "17a36f2c", "17ca95a1", "1bbff78a", "1c7da3c6", "1e6ad468", "1ee924c2", "1fb465d1", "2156b392", "21570aa9", "21862074", "2312a46a", "26eb925f", "2a707401", "2c0ea695", "2cacc87e", "30036d86", "306d3f4d", "316b183c", "32bff3f2", "34127cfd", "40b18ce3", "423b6958", "437335c3", "44802155", "464cf1f6", "46906112", "4b98cf2f", "4eaabf6d", "4eaf3c9b", "50a56fbd", "51bd06df", "51fd8419", "5334bea6", "579f6352", "5a917e3c", "5d0fcbf4", "5ff67e69", "6139809d", "6403e3f5", "6681b17a", "67dda08e", "694d0112", "6e0c5a8b", "6e169067", "71ba4a46", "7575aa67", "7aee32c4", "7e50f5a9", "7ee16d1d", "824c7ec7", "8517bbef", "86ba5110", "8ac04d82", "8b503ca1", "903919b6", "92e3cb30", "93c63b5f", "95664ca9", "96855bbd", "9ab8361d", "9b14e0fd", "9cd2483a", "9f5b958a", "9f7654e6", "a03544ba", "aa8e72cc", "aea5465f", "b487c98e", "b4c18af4", "b87ac7c3", "bd97e9f9", "be847a99", "c05d2dc7", "c08c1d7c", "c5778c22", "c59c0ae6", "cad25f81", "ce2f6c47", "d03e868f", "d72a5d76", "d8f7acb8", "dbebaec3", "dea165ad", "df00cb5f", "e041cc1f", "e195f087", "e3955281", "e4dde4cc", "e57387aa", "e742540b", "e7912284", "e897b32a", "ecd2d63c", "ed07de81", "ee747e0c", "f1a21d5a", "f1c22746", "f1de2ab1", "f226df92", "f6a6b6a8", "f82aa654", "fab9afde", "fae6ad7f", "fb74cb63", "fea5d9c8"]);function vkey(s){const t=(s.sec||'')+'|'+(s.notes||'');let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+function addVoice5(){if(!T5())return;slides.forEach(s=>{if(s.aud)return;const k=vkey(s);if(AUD5.has(k))s.aud='audio5/'+k+'.mp3'})}
 function primaryLeaves(){if(lvl()!=='P')return;const fx=t=>typeof t==='string'?t.replace(/take away (\S+) is\b/g,'take away $1 leaves'):t;
  slides.forEach(s=>{s.notes=fx(s.notes);s.cap=fx(s.cap);(s.prims||[]).forEach(p=>{if(p.t!=='text'||!p.paras)return;p.paras.forEach(rs=>{const L=rs.length;for(let i=0;i<L;i++){const r=rs[i];if(!r||typeof r.s!=='string')continue;r.s=fx(r.s);if(/^\s*is\s*$/.test(r.s)&&rs.slice(Math.max(0,i-3),i).some(q=>q&&/take away/.test(q.s||'')))r.s=r.s.replace('is','leaves')}})})})}
 function build(){CUR_SEC=null;slides=[];PL_LAST=null;const days=state.day==='both'?[1,2]:[+state.day];
@@ -3691,7 +3694,7 @@ function build(){CUR_SEC=null;slides=[];PL_LAST=null;const days=state.day==='bot
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
  if(T2()&&R9()&&state.n===20&&state.mode==='build')g2ScriptBuild(slides); /* v310 (Laurie): word-for-word script, Grade 2 Build 20 - 29 */
- primaryLeaves();
+ primaryLeaves();addVoice5();
   return slides}
 
 /* ======================================================================
