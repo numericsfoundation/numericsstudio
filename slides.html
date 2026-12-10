@@ -4067,6 +4067,10 @@ $('present').addEventListener('mouseup',e=>{if(e.button===3){e.preventDefault();
 $('present').addEventListener('pointerdown',()=>{try{window.focus();$('present').focus({preventScroll:true})}catch(_){}}); /* v340 */
 $('present').onclick=e=>{if(e.target.closest('.pbar')||e.target.closest('.pnotes'))return;go(index+1)};
 
+/* Studio lesson player (Number 11 whole lessons): ?n=11&mode=build&sec=numerosity,group,visual&seed=7&embed=1 opens one part of a lesson on its own */
+(()=>{const QP=new URLSearchParams(location.search);if(!QP.get('n'))return;state.n=+QP.get('n');state.lo=1;state.rev=false;state.unit=null;state.r9=QP.get('r9')!=='0';state.mode=QP.get('mode')||'build';state.day='both';if(QP.get('sec'))state.selected=new Set(QP.get('sec').split(','));if(QP.get('seed'))state.seed=+QP.get('seed');
+ try{const v=(state.r9?'v':'')+state.n;if([...$('number').options].some(o=>o.value===v))$('number').value=v}catch(_){}
+ if(QP.get('embed')){const st=document.createElement('style');st.textContent='header.app,aside.panel,footer.nxcopy{display:none!important}.layout{display:block!important}main.viewer{max-width:none!important;width:100%!important}';document.head.appendChild(st)}})();
 drawComponents();syncQ();regenerate();
 
 </script>

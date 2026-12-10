@@ -330,6 +330,16 @@ document.getElementById('goto').addEventListener('keydown',e=>{if(e.key==='Enter
 document.getElementById('pres').onclick=()=>{const st=document.getElementById('stage');if(document.fullscreenElement)document.exitFullscreen();else st.requestFullscreen().catch(()=>{})};
 document.addEventListener('fullscreenchange',()=>{document.getElementById('pres').textContent=document.fullscreenElement?'Exit':'Present'});
 show();
+
+/* Studio lesson player: ?day=1 or ?day=2 shows only that day's slides */
+(()=>{const d=+new URLSearchParams(location.search).get('day');if(!d)return;const dy=s=>Array.isArray(s.head)?s.head[1]:s.day;
+ const idx=SL.map((s,i)=>dy(s)===d?i:-1).filter(i=>i>=0);if(!idx.length)return;const lo=idx[0],hi=idx[idx.length-1];
+ const go=n=>{n=Math.max(lo,Math.min(hi,n));if(n!==cur){cur=n;show()}};cur=lo;show();
+ const nb=document.getElementById('next'),bb=document.getElementById('back');if(nb)nb.onclick=()=>go(cur+1);if(bb)bb.onclick=()=>go(cur-1);
+ const tick=()=>{const t=document.getElementById('num');if(t)t.textContent=`Slide ${cur-lo+1} of ${hi-lo+1}`;if(nb)nb.disabled=cur>=hi;if(bb)bb.disabled=cur<=lo};
+ const sh=show;show=function(){sh.apply(this,arguments);tick()};tick();
+ document.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();go(cur-1)}},true);
+ const gt=document.getElementById('goto');if(gt){gt.replaceWith(gt.cloneNode(true));const g2=document.getElementById('goto');g2.addEventListener('keydown',e=>{if(e.key==='Enter'){const n=+e.target.value;if(n>=1)go(lo+n-1);e.target.blur()}})}})();
 </script>
 </body>
 </html>
