@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build and Break to 100 v33</title>
+<title>Build and Break to 100 v34</title>
 <meta name="claude:search" content="A Numerics teaching tool for adding and taking away within 100 on a tens and ones mat. The teacher steps through each card: add the ones and bundle a full ten into a ten rod, or check for enough ones and unbundle a ten, while a colour-coded structure name shows the tens and ones. Ten rods and ones in ten frames, navy and putty colours.">
 <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
 <style>
@@ -31,7 +31,13 @@ header .count{font-size:15px;opacity:.9}
 .ten.new{animation:pop .45s ease both}
 .embed header,.embed .teacher,.embed .games{display:none!important}
 .embed{overflow:hidden}
-.embed .stage{width:1000px;max-width:none;height:560px;box-sizing:border-box;padding:12px 20px;align-content:start;zoom:var(--fit,1);margin:var(--fitTop,0px) auto 0}
+.embed .stage{width:1000px;max-width:none;height:560px;box-sizing:border-box;padding:14px 20px;grid-template-rows:auto 1fr auto;zoom:var(--fit,1);margin:var(--fitTop,0px) auto 0} /* v34: card, then the mat fills the slide, then the button at the bottom - nothing jumps */
+.embed .card{min-height:178px;box-sizing:border-box}
+.embed .mat{min-height:0}
+.embed .ctrl{min-height:52px}
+.embed .mat:not(.vert) .col{display:flex;flex-direction:column}
+.embed .mat:not(.vert) .tens{flex:1;justify-content:center}
+.embed .mat:not(.vert) .frames{flex:1;align-content:center} /* v34: tens and ones sit in the middle of the mat */
 .preset{font-size:15px;font-weight:700;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 12px}
 .preset:empty{display:none}
 body.locked .modes,body.locked .teacher details:last-child{display:none}
@@ -156,7 +162,7 @@ const rm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ones=()=>frames.reduce((a,f)=>a+f.n-(f.x||0),0);let crossT=0;
 const anyX=()=>crossT>0||frames.some(f=>f.x);
 const SY=()=>$('words').value==='sym';
-function sizeC(){const w=$('mat').clientWidth/2-50;c=VT()?32:Math.max(22,Math.min(40,Math.floor(w/10)));document.documentElement.style.setProperty('--c',c+'px');}
+function sizeC(){const w=$('mat').clientWidth/2-50;c=VT()?32:Math.max(22,Math.min(document.body.classList.contains('embed')?46:40,Math.floor(w/10)));document.documentElement.style.setProperty('--c',c+'px');}
 function colours(){const v=$('col').value,r=document.documentElement.style;const C={ry:['#D7322E','#F8E27A','#B89400'],pv:['#F2CC0C','#F8E27A','#A88B00'],cuis:['#F28C28','#FFFFFF','#7E7563']}[v];r.setProperty('--ten',C[0]);r.setProperty('--one',C[1]);r.setProperty('--oneB',C[2]);}
 function VT(){return $('lay').value==='vert';}
 function seg(rr,i){return VT()?{left:rr.left+'px',top:rr.top+(9-i)*rr.height/10+'px',width:rr.width+'px',height:rr.height/10+'px'}:{left:rr.left+i*rr.width/10+'px',top:rr.top+'px',width:rr.width/10+'px',height:rr.height+'px'};}
@@ -195,7 +201,7 @@ function drawBond(){
 }
 function newCard(){
   cardId++;document.querySelectorAll('.fly').forEach(d=>d.remove());
-  OP=mode==='mix'?(Math.random()<.5?'add':'sub'):mode;if(QUEUE){const c=QUEUE[QI]||QUEUE[QUEUE.length-1];OP='add';[W,S]=c;}else [W,S]=OP==='add'?dealAdd():deal();lastSn='';crossT=0;building=false;bundledOnce=false;showB=false;T2=0;o2=0;fB=0;remT=Math.floor(S/10);remO=S%10;T=Math.floor(W/10);own=W%10;frames=[{n:own,src:'own'}];wb=null;sb=null;ans=null;
+  OP=mode==='mix'?(Math.random()<.5?'add':'sub'):mode;if(QUEUE){const c=QUEUE[QI]||QUEUE[QUEUE.length-1];OP=c[2]||'add';[W,S]=c;}else [W,S]=OP==='add'?dealAdd():deal();lastSn='';crossT=0;building=false;bundledOnce=false;showB=false;T2=0;o2=0;fB=0;remT=Math.floor(S/10);remO=S%10;T=Math.floor(W/10);own=W%10;frames=[{n:own,src:'own'}];wb=null;sb=null;ans=null;
   step='build';T=0;frames.forEach(f=>f.n=0);
   const cd=$('card');cd.classList.remove('flip');void cd.offsetWidth;cd.classList.add('flip');
   cd.innerHTML='<div class="row" id="row"></div><div class="sn" id="sn"></div>';setRow(OP==='add'?[]:[S]);
@@ -401,6 +407,7 @@ $('lay').addEventListener('change',()=>{draw();});
 const ro=new ResizeObserver(()=>{sizeC();drawBond();});ro.observe($('mat'));
 let PRESET=null,QUEUE=null,QI=0;
 const WHOLE={structure:[[9,2],[8,3]],transform:[[10,1],[9,2],[8,3],[7,4],[6,5]],review:[[7,4],[6,5]]};
+const BB11=[[9,2,'add'],[11,2,'sub'],[6,5,'add'],[11,5,'sub']]; /* v34: Build and Break 11, Structure Review */
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const EMBED=window.parent!==window;
 const CNAME={structure:'Number Structure',transform:'Transforming',review:'Structure Review'},ONAME={build:'Build',break:'Break',mix:'Build and Break'};
@@ -409,6 +416,7 @@ function applyHash(){
   const m=/^#(structure|transform|review)-(build|break|mix)(?:-(w?)(\d+))?$/.exec(location.hash||'');
   PRESET=m?{c:m[1],o:m[2],w:m[3]==='w'?+m[4]:0,d:m[3]!=='w'&&m[4]?+m[4]:0}:null;DEC=0;QUEUE=null;QI=0;
   if(PRESET&&PRESET.w===11&&PRESET.o==='build')QUEUE=PRESET.c==='transform'?shuf(WHOLE.transform):WHOLE[PRESET.c];
+  if(PRESET&&PRESET.w===11&&PRESET.o==='mix'&&PRESET.c==='review')QUEUE=BB11;
   document.body.classList.toggle('embed',!!(PRESET&&EMBED));
   function fitEmbed(){if(!document.body.classList.contains('embed'))return;const z=Math.min(innerWidth/1000,innerHeight/560);document.body.style.setProperty('--fit',z);document.body.style.setProperty('--fitTop',Math.max(0,(innerHeight/z-560)/2)+'px');}fitEmbed();addEventListener('resize',fitEmbed); /* v33: the tool fills the slide, centred */
   document.body.classList.toggle('locked',!!PRESET);
