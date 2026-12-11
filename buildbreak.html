@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build and Break to 100 v35</title>
+<title>Build and Break to 100</title>
 <meta name="claude:search" content="A Numerics teaching tool for adding and taking away within 100 on a tens and ones mat. The teacher steps through each card: add the ones and bundle a full ten into a ten rod, or check for enough ones and unbundle a ten, while a colour-coded structure name shows the tens and ones. Ten rods and ones in ten frames, navy and putty colours.">
 <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ header .count{font-size:15px;opacity:.9}
 .modes button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ten.new{animation:pop .45s ease both}
 .ecard{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;text-align:center}
-.lerr{font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8A6D1F;background:#FFF4D6;border:2px solid #E8C96A;border-radius:999px;padding:2px 14px}
+.lerr{font-size:18px;font-weight:700;color:var(--navy);background:#fff;border:2px solid var(--navy);border-radius:999px;padding:2px 16px} /* v37 (Laurie): the label is the question - Is this correct? */
 .eq{font-size:34px;font-weight:700;color:var(--navy);animation:fadein .5s ease both}
 .ecard .row{justify-content:center}
 .ecard .no{color:#B3261E}
@@ -416,15 +416,15 @@ const ro=new ResizeObserver(()=>{sizeC();drawBond();});ro.observe($('mat'));
 /* v35 (Laurie): Learning errors - a wrong build or break is shown, checked on the mat, then fixed. The correct version is always what is left on the screen. */
 const ERRS=[
  {k:'build',steps:[
-  {row:'<span>9</span><span class="w">and</span><span>3</span>',q:'Is this 11?',fr:[[9,0]],fb:[3,0],btn:'Check'},
+  {row:'<span>9</span><span class="w">and</span><span>3</span>',fr:[[9,0]],fb:[3,0],btn:'Check'},
   {row:'<span>9</span><span class="w">and</span><span>3</span><span class="w">is</span><span class="no">12</span>',sn:'ON(9) <span class="ta">and</span> ON(3) <span class="ta">is</span> TN(1) ON(2)',q:'12 is not 11.',fr:[[9,0]],fb:[3,0],btn:'Take 1 away'},
   {row:'<span>9</span><span class="w">and</span><span>2</span><span class="w">is</span><span>11</span>',sn:'ON(9) <span class="ta">and</span> ON(2) <span class="ta">is</span> TN(1) ON(1)',fr:[[9,0]],fb:[3,1],btn:'Next card'}]},
  {k:'pv',steps:[
-  {row:'<span>10</span><span class="w">and</span><span>1</span><span class="w">is</span><span>101</span>',q:'Is this right?',t:1,fr:[[1,0]],btn:'Check'},
+  {row:'<span>10</span><span class="w">and</span><span>1</span><span class="w">is</span><span>101</span>',t:1,fr:[[1,0]],btn:'Check'},
   {row:'<span>10</span><span class="w">and</span><span>1</span><span class="w">is</span><span class="strike">101</span>',sn:'TN(1) ON(1)',q:'1 ten and 1 one need 2 digits.',t:1,fr:[[1,0]],btn:'Fix it'},
   {row:'<span>10</span><span class="w">and</span><span>1</span><span class="w">is</span><span><span class="dT">1</span><span class="dO">1</span></span>',sn:'TN(1) ON(1)',t:1,fr:[[1,0]],btn:'Next card'}]},
  {k:'break',steps:[
-  {row:'<span>11</span><span class="w">take away</span><span>2</span>',q:'Is this right?',fr:[[10,2],[1,1]],btn:'Check'},
+  {row:'<span>11</span><span class="w">take away</span><span>2</span>',fr:[[10,2],[1,1]],btn:'Check'},
   {row:'<span>11</span><span class="w">take away</span><span class="no">3</span><span class="w">is</span><span class="no">8</span>',sn:'ON(11) <span class="ta">take away</span> ON(3) <span class="ta">is</span> ON(8)',q:'3 were taken away, not 2.',fr:[[10,2],[1,1]],btn:'Put 1 back'},
   {row:'<span>11</span><span class="w">take away</span><span>2</span><span class="w">is</span><span>9</span>',sn:'ON(11) <span class="ta">take away</span> ON(2) <span class="ta">is</span> ON(9)',fr:[[10,1],[1,1]],btn:'Next card'}]}];
 let EI=0,ES=0;
@@ -432,7 +432,7 @@ function errSn(h){return h.replace(/TN\((\d+)\)/g,(m,n)=>`<span class="tn"><b>${
 function errFrame(n,x){return '<div class="frame">'+Array.from({length:10},(_,i)=>`<div class="cell">${i<n?`<div class="cube${x&&i>=n-x?' x':''}"></div>`:''}</div>`).join('')+'</div>';}
 function errDraw(){
   sizeC();const st=ERRS[EI].steps[ES];
-  $('card').innerHTML=`<div class="ecard"><div class="lerr">Learning error</div><div class="row chg">${st.row}</div>${st.sn?`<div class="sn chg">${errSn(st.sn)}</div>`:''}${st.q?`<div class="eq">${st.q}</div>`:''}</div>`;
+  $('card').innerHTML=`<div class="ecard"><div class="lerr">Is this correct?</div><div class="row chg">${st.row}</div>${st.sn?`<div class="sn chg">${errSn(st.sn)}</div>`:''}${st.q?`<div class="eq">${st.q}</div>`:''}</div>`;
   $('tens').innerHTML=Array.from({length:st.t||0},()=>'<div class="ten"></div>').join('');
   $('frames').innerHTML=st.fr.map(f=>errFrame(f[0],f[1])).join('')+(st.fb?'<div class="divB"></div>'+errFrame(st.fb[0],st.fb[1]):'');
   $('mat').classList.remove('vert');
