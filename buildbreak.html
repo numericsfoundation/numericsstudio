@@ -256,7 +256,8 @@ function ctrls(){
   else if(step==='tens')h=st?'<button class="btn" id="tkt">Take away the tens</button>':'';
   else if(step==='remove')h='<button class="btn" id="rmv">Remove</button>';
   else if(step==='done')h='<button class="btn alt" id="nx">Next card</button>';
-  k.innerHTML=h;
+  k.innerHTML=h+backBtn();
+  if($('bk'))$('bk').onclick=goBack;
   if(step==='decide'){$('yes').onclick=e=>answer(true,e.target);$('no').onclick=e=>answer(false,e.target);}
   if(step==='showB')$('shb').onclick=()=>{setRow([S]);step='buildB';draw();};
   if(step==='buildB')$('bdb').onclick=buildB;
@@ -457,17 +458,33 @@ function errSteps(e){const st=[
   if(e.why)st.push({row:e.struck,P:e.P,T:e.T,q:e.why,...e.m1,btn:e.fix});
   st.push({row:e.fin,P:e.Pf,T:e.Tf,past:1,...e.m2,btn:'Next card'});
   return {steps:st};}
+function backBtn(){return HIST.length?'<button class="btn ghost back" id="bk" title="Go back one step">Back</button>':'';}
 function errDraw(){
   sizeC();const st=ERR.steps[ES],last=ES===ERR.steps.length-1;
   const sn=st.P?`<div class="sn"><div class="${st.past?'past':''}">${st.P}</div>${st.T?`<div class="tot${ES>0&&ERR.steps[ES-1].T?' stay':''}"><span class="ta">is</span> ${st.T}</div>`:''}</div>`:'';
   $('card').innerHTML=`<div class="ecard">${st.ask?'<div class="lerr">Is this correct?</div>':''}<div class="row">${st.row}</div>${sn}${st.q?`<div class="eq">${st.q}</div>`:''}</div>`;
   $('tens').innerHTML=st.tens;$('frames').innerHTML=st.frames;
   $('mat').classList.remove('vert');
-  $('ctrl').innerHTML=`<button class="btn${last?' alt':''}" id="enx">${st.btn}</button>`;$('enx').onclick=errNext;
+  $('ctrl').innerHTML=`<button class="btn${last?' alt':''}" id="enx">${st.btn}</button>`+backBtn();$('enx').onclick=errNext;if($('bk'))$('bk').onclick=goBack;
   $('count').textContent=errDone+(errDone===1?' card':' cards')+' done';
 }
 function errNew(){cardId++;document.querySelectorAll('.fly').forEach(d=>d.remove());ES=0;ERR=makeErr();errDraw();}
 function errNext(){if(ES<ERR.steps.length-1){ES++;errDraw();return;}errDone++;errNew();}
+/* v46 (Laurie): Back - every click can be undone, one step at a time, back through earlier cards too */
+let HIST=[],noSnap=false;
+const VARS=['OP','W','S','T','step','remT','remO','own','crossT','wb','sb','ans','lastSn','building','showB','T2','o2','fB','bundledOnce','done','QI','ES','errDone'];
+function snap(){if(noSnap)return;if(mode!=='err'&&(step==='busy'||building))return;
+  const o={mode,card:$('card').innerHTML,frames:JSON.parse(JSON.stringify(frames||[])),ERR};
+  o.v=[OP,W,S,T,step,remT,remO,own,crossT,JSON.parse(JSON.stringify(wb)),JSON.parse(JSON.stringify(sb)),ans,lastSn,building,showB,T2,o2,fB,bundledOnce,done,QI,ES,errDone];
+  HIST.push(o);if(HIST.length>300)HIST.shift();}
+function goBack(){
+  if(!HIST.length){tellParent('back');return;}
+  const o=HIST.pop();cardId++;document.querySelectorAll('.fly').forEach(d=>d.remove());
+  [OP,W,S,T,step,remT,remO,own,crossT,wb,sb,ans,lastSn,building,showB,T2,o2,fB,bundledOnce,done,QI,ES,errDone]=o.v;
+  building=false;frames=o.frames;ERR=o.ERR;newTens=0;newT2=0;newB=-1;
+  if(o.mode==='err'){errDraw();return;}
+  $('card').innerHTML=o.card;draw();drawBond();}
+document.addEventListener('click',e=>{const b=e.target.closest('#ctrl button:not(.back), .tog');if(b&&e.isTrusted)snap();},true);
 let PRESET=null,QUEUE=null,QI=0;
 const WHOLE={structure:[[9,2],[8,3]],transform:[[10,1],[9,2],[8,3],[7,4],[6,5]],review:[[7,4],[6,5]]};
 const BB11=[[9,2,'add'],[11,2,'sub'],[6,5,'add'],[11,5,'sub']]; /* v34: Build and Break 11, Structure Review */
@@ -495,17 +512,18 @@ function applyHash(){
 function nextCard(){if(QUEUE){if(QI>=QUEUE.length-1){tellParent('done');return;}QI++;}newCard();}
 function tellParent(m){try{if(EMBED)parent.postMessage({numericsTool:m},'*');}catch(_){}}
 function nextAction(){
-  if(mode==='err'){errNext();return;}
+  if(mode==='err'){snap();errNext();return;}
   if(step==='busy'||building)return;
+  snap();
   if(step==='decide'){const ok=ones()>=S%10;answer(ok,$(ok?'yes':'no'));return;}
   if(step==='bundleQ'){const full=frames.some(f=>f.n===10);bundleAns(full,$(full?'bq':'nb'));return;}
   if(step==='done'){nextCard();return;}
-  const b=document.querySelector('#ctrl button');if(b)b.click();
+  const b=document.querySelector('#ctrl button:not(.back)');if(b)b.click();
 }
-addEventListener('message',e=>{const d=e.data||{};if(d.numericsTool==='next')nextAction();});
+addEventListener('message',e=>{const d=e.data||{};if(d.numericsTool==='next')nextAction();else if(d.numericsTool==='back')goBack();});
 const NEXTK=['ArrowRight','PageDown','ArrowDown','Enter',' ','N','n','MediaTrackNext','Tab','AudioVolumeDown'],BACKK=['ArrowLeft','PageUp','ArrowUp','Backspace','P','p','MediaTrackPrevious','AudioVolumeUp'];
 document.addEventListener('keydown',e=>{if(!PRESET||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&(t.tagName==='SELECT'||t.tagName==='INPUT'))return;
-  if(NEXTK.includes(e.key)){e.preventDefault();nextAction();}else if(BACKK.includes(e.key)&&EMBED){e.preventDefault();tellParent('back');}
+  if(NEXTK.includes(e.key)){e.preventDefault();nextAction();}else if(BACKK.includes(e.key)&&EMBED){e.preventDefault();goBack();}
   else if(EMBED&&['Escape','F5','.','b','B'].includes(e.key)){e.preventDefault();tellParent('key:'+e.key);}});
 addEventListener('hashchange',applyHash);
 applyHash();

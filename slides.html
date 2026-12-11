@@ -3999,12 +3999,13 @@ function show(){const s=slides[index];
  const key=`${s.day}|${s.sec}`;for(const c of $('chips').children)c.classList.toggle('active',c.dataset.key===key);
  const a=$('thumbs').querySelector('.active');if(a){const box=$('thumbs'),br=box.getBoundingClientRect(),ar=a.getBoundingClientRect();if(ar.left<br.left||ar.right>br.right)box.scrollLeft+=ar.left-br.left-(br.width-ar.width)/2}
  if($('present').classList.contains('on'))showPresent()}
-let toolDone=false;
+let toolDone=false,toolBackOK=false;
 function go(i){if(!slides.length)return;const cs=slides[index];
  if(cs&&cs.tool&&i===index+1&&!toolDone&&$('present').classList.contains('on')){const f=document.querySelector('#pslide iframe.toolf');if(f&&f.contentWindow){f.contentWindow.postMessage({numericsTool:'next'},'*');return}} /* v570: the clicker steps the tool first */
- toolDone=false;index=Math.max(0,Math.min(slides.length-1,i));show();pvUpdate()}
+ if(cs&&cs.tool&&i===index-1&&!toolBackOK&&$('present').classList.contains('on')){const f=document.querySelector('#pslide iframe.toolf');if(f&&f.contentWindow){f.contentWindow.postMessage({numericsTool:'back'},'*');return}} /* v575 (Laurie): back steps the tool back first; at its first step it goes to the slide before */
+ toolBackOK=false;toolDone=false;index=Math.max(0,Math.min(slides.length-1,i));show();pvUpdate()}
 addEventListener('message',m=>{const t=m.data&&m.data.numericsTool;if(typeof t!=='string')return;
- if(t==='done'){toolDone=true;go(index+1)}else if(t==='back'){toolDone=false;go(index-1)}
+ if(t==='done'){toolDone=true;go(index+1)}else if(t==='back'){toolDone=false;toolBackOK=true;go(index-1)}
  else if(t.startsWith('key:'))document.dispatchEvent(new KeyboardEvent('keydown',{key:t.slice(4),bubbles:true,cancelable:true}))});
 $('prev').onclick=()=>go(index-1);$('next').onclick=()=>go(index+1);
 $('thumbs').onclick=e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)};
