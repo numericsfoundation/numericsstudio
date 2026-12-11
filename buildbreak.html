@@ -33,6 +33,7 @@ header .count{font-size:15px;opacity:.9}
 .lerr{font-size:18px;font-weight:700;color:var(--navy);background:#fff;border:2px solid var(--navy);border-radius:999px;padding:2px 16px} /* v37 (Laurie): the label is the question - Is this correct? */
 .eq{font-size:34px;font-weight:700;color:var(--navy);animation:fadein .5s ease both}
 .ecard .row{justify-content:center}
+.sn .tot.stay{animation:none}
 .ecard .no{color:#B3261E}
 .dT{color:#D7322E}.dO{color:#B89400}
 .strike{text-decoration:line-through;text-decoration-thickness:5px;text-decoration-color:#B3261E;opacity:.55}
@@ -429,44 +430,44 @@ function matBreak(W,taken){const t=Math.floor(W/10),o=W%10,st=Math.floor(taken/1
   if(so>o&&t>0)return {tens:rods(t-1,st),frames:errFrame(10,so-o)+errFrame(o,o)};
   return {tens:rods(t,st),frames:errFrame(o,so)};}
 function makeErr(){
-  const add=mode==='err'?Math.random()<.5:OP==='add';
+  const add=mode==='err'?Math.random()<.5:OP==='add',A=' <span class="ta">and</span> ',TA=' <span class="ta">take away</span> ';
   if(add){const [a,b]=dealAdd(),T=a+b,tt=Math.floor(T/10),to=T%10,kinds=['off'];
     if(T>=10&&to>0&&tt!==to)kinds.push('rev');if(T>=10&&to>0)kinds.push('cat');
     const k=kinds[Math.floor(Math.random()*kinds.length)],m=matParts(a,b);
     const wrong=k==='off'?(Math.random()<.5&&T>a+1?T-1:T+1):k==='rev'?+(''+to+tt):+(''+tt*10+to);
-    const why=k==='off'?'':k==='rev'?'The tens digit comes first.':`${pl(tt,'ten')} ${pl(to,'one')} need 2 digits.`;
-    return {steps:[
-      {row:sent([a,{w:'and'},b,{w:'is'},wrong]),...m,btn:'Check'},
-      {row:sent([a,{w:'and'},b,{w:'is'},{bad:wrong,good:T}]),sn:stH(a)+' <span class="ta">and</span> '+stH(b)+' <span class="ta">is</span> '+stH(T),q:why,...m,btn:'Fix it'},
-      {row:sent([a,{w:'and'},b,{w:'is'},T]),sn:stH(a)+' <span class="ta">and</span> '+stH(b)+' <span class="ta">is</span> '+stH(T),...m,btn:'Next card'}]};}
+    const P=stH(a)+A+stH(b);
+    return errSteps({wrong:sent([a,{w:'and'},b,{w:'is'},wrong]),struck:sent([a,{w:'and'},b,{w:'is'},{bad:wrong,good:T}]),fin:sent([a,{w:'and'},b,{w:'is'},T]),
+      P,T:stH(T),Pf:P,Tf:stH(T),why:k==='rev'?'The tens digit comes first.':k==='cat'?`${pl(tt,'ten')} ${pl(to,'one')} need 2 digits.`:'',m1:m,m2:m,fix:'Fix it'});}
   const [W,S]=deal(),R=W-S,kinds=['more','off'];if(S>1)kinds.push('less');
   const sfl=(S%10)>(W%10)&&W>=20?(Math.floor(W/10)-Math.floor(S/10))*10+((S%10)-(W%10)):null;if(sfl!==null&&sfl!==R)kinds.push('sfl','sfl');
-  const k=kinds[Math.floor(Math.random()*kinds.length)];const ok=matBreak(W,S);
-  if(k==='more'||k==='less'){const tk=k==='more'?S+1:S-1,bad=matBreak(W,tk);
-    return {steps:[
-      {row:sent([W,{w:'take away'},S,{w:'is'},W-tk]),...bad,btn:'Check'},
-      {row:sent([W,{w:'take away'},{bad:S,good:tk},{w:'is'},W-tk]),sn:stH(W)+' <span class="ta">take away</span> '+stH(tk)+' <span class="ta">is</span> '+stH(W-tk),...bad,btn:k==='more'?'Put 1 back':'Take 1 more'},
-      {row:sent([W,{w:'take away'},S,{w:'is'},R]),sn:stH(W)+' <span class="ta">take away</span> '+stH(S)+' <span class="ta">is</span> '+stH(R),...ok,btn:'Next card'}]};}
-  const wrong=k==='sfl'?sfl:(Math.random()<.5&&R>1?R-1:R+1),none=matBreak(W,0);
-  const why=k==='sfl'?`${pl(W%10,'one')}: not enough to take away ${S%10}. Unbundle a ten.`:'';
-  const first=k==='sfl'?none:ok;
-  return {steps:[
-    {row:sent([W,{w:'take away'},S,{w:'is'},wrong]),...first,btn:'Check'},
-    {row:sent([W,{w:'take away'},S,{w:'is'},{bad:wrong,good:R}]),sn:stH(W)+' <span class="ta">take away</span> '+stH(S)+' <span class="ta">is</span> '+stH(R),q:why,...first,btn:k==='sfl'?'Unbundle a ten':'Fix it'},
-    {row:sent([W,{w:'take away'},S,{w:'is'},R]),sn:stH(W)+' <span class="ta">take away</span> '+stH(S)+' <span class="ta">is</span> '+stH(R),...ok,btn:'Next card'}]};
+  const k=kinds[Math.floor(Math.random()*kinds.length)],ok=matBreak(W,S),Pf=stH(W)+TA+stH(S);
+  if(k==='more'||k==='less'){const tk=k==='more'?S+1:S-1;
+    return errSteps({wrong:sent([W,{w:'take away'},S,{w:'is'},W-tk]),struck:sent([W,{w:'take away'},{bad:S,good:tk},{w:'is'},W-tk]),fin:sent([W,{w:'take away'},S,{w:'is'},R]),
+      P:stH(W)+TA+stH(tk),T:stH(W-tk),Pf,Tf:stH(R),why:'',m1:matBreak(W,tk),m2:ok,fix:k==='more'?'Put 1 back':'Take 1 more'});}
+  const wrong=k==='sfl'?sfl:(Math.random()<.5&&R>1?R-1:R+1);
+  return errSteps({wrong:sent([W,{w:'take away'},S,{w:'is'},wrong]),struck:sent([W,{w:'take away'},S,{w:'is'},{bad:wrong,good:R}]),fin:sent([W,{w:'take away'},S,{w:'is'},R]),
+    P:Pf,T:stH(R),Pf,Tf:stH(R),why:k==='sfl'?`${pl(W%10,'one')}: not enough to take away ${S%10}. Unbundle a ten.`:'',m1:k==='sfl'?matBreak(W,0):ok,m2:ok,fix:k==='sfl'?'Unbundle a ten':'Fix it'});
 }
-function errSnH(h){if(!h)return '';const k=h.lastIndexOf(' <span class="ta">is</span> ');const P=h.slice(0,k),T=h.slice(k+1);
-  return `<div class="sn chg"><div class="${ES===2?'past':''}">${P}</div><div class="tot">${T}</div></div>`;}
+/* v45 (Laurie): one thing per click - the question, then the structure, then the total, then the check, then why, then the fix */
+function errSteps(e){const st=[
+  {ask:1,row:e.wrong,...e.m1,btn:'Show the structure'},
+  {row:e.wrong,P:e.P,...e.m1,btn:'Show the total'},
+  {row:e.wrong,P:e.P,T:e.T,...e.m1,btn:'Check the answer'},
+  {row:e.struck,P:e.P,T:e.T,...e.m1,btn:e.why?'Why?':e.fix}];
+  if(e.why)st.push({row:e.struck,P:e.P,T:e.T,q:e.why,...e.m1,btn:e.fix});
+  st.push({row:e.fin,P:e.Pf,T:e.Tf,past:1,...e.m2,btn:'Next card'});
+  return {steps:st};}
 function errDraw(){
-  sizeC();const st=ERR.steps[ES];
-  $('card').innerHTML=`<div class="ecard">${ES===0?'<div class="lerr">Is this correct?</div>':''}<div class="row chg">${st.row}</div>${errSnH(st.sn)}${st.q?`<div class="eq">${st.q}</div>`:''}</div>`; /* v43 (Laurie): no line that repeats what the structure total already shows. v42 (Laurie): the structure total sits under the structure expression, not beside it; the question shows only until Check */
+  sizeC();const st=ERR.steps[ES],last=ES===ERR.steps.length-1;
+  const sn=st.P?`<div class="sn"><div class="${st.past?'past':''}">${st.P}</div>${st.T?`<div class="tot${ES>0&&ERR.steps[ES-1].T?' stay':''}"><span class="ta">is</span> ${st.T}</div>`:''}</div>`:'';
+  $('card').innerHTML=`<div class="ecard">${st.ask?'<div class="lerr">Is this correct?</div>':''}<div class="row">${st.row}</div>${sn}${st.q?`<div class="eq">${st.q}</div>`:''}</div>`;
   $('tens').innerHTML=st.tens;$('frames').innerHTML=st.frames;
   $('mat').classList.remove('vert');
-  $('ctrl').innerHTML=`<button class="btn${ES===2?' alt':''}" id="enx">${st.btn}</button>`;$('enx').onclick=errNext;
+  $('ctrl').innerHTML=`<button class="btn${last?' alt':''}" id="enx">${st.btn}</button>`;$('enx').onclick=errNext;
   $('count').textContent=errDone+(errDone===1?' card':' cards')+' done';
 }
-function errNew(){cardId++;document.querySelectorAll('.fly').forEach(d=>d.remove());ES=0; /* v44: clear any moving pieces left from the last card */ERR=makeErr();errDraw();}
-function errNext(){if(ES<2){ES++;errDraw();return;}errDone++;errNew();}
+function errNew(){cardId++;document.querySelectorAll('.fly').forEach(d=>d.remove());ES=0;ERR=makeErr();errDraw();}
+function errNext(){if(ES<ERR.steps.length-1){ES++;errDraw();return;}errDone++;errNew();}
 let PRESET=null,QUEUE=null,QI=0;
 const WHOLE={structure:[[9,2],[8,3]],transform:[[10,1],[9,2],[8,3],[7,4],[6,5]],review:[[7,4],[6,5]]};
 const BB11=[[9,2,'add'],[11,2,'sub'],[6,5,'add'],[11,5,'sub']]; /* v34: Build and Break 11, Structure Review */
