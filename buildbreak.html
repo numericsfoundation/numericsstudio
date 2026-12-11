@@ -440,7 +440,7 @@ function errDraw(){
   $('count').textContent=(EI+1)+' of '+ERRS.length;
 }
 function errNew(){cardId++;ES=0;errDraw();}
-function errNext(){if(ES<2){ES++;errDraw();return;}if(QUEUE===null&&EI>=ERRS.length-1&&EMBED){tellParent('done');return;}EI=(EI+1)%ERRS.length;errNew();}
+function errNext(){if(ES<2){ES++;errDraw();return;}if(PRESET&&EMBED&&EI>=ERRS.length-1){tellParent('done');return;} /* v38: outside the slides, after the last error it starts again */EI=(EI+1)%ERRS.length;errNew();}
 let PRESET=null,QUEUE=null,QI=0;
 const WHOLE={structure:[[9,2],[8,3]],transform:[[10,1],[9,2],[8,3],[7,4],[6,5]],review:[[7,4],[6,5]]};
 const BB11=[[9,2,'add'],[11,2,'sub'],[6,5,'add'],[11,5,'sub']]; /* v34: Build and Break 11, Structure Review */
