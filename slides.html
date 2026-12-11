@@ -1786,9 +1786,9 @@ function bundleStory(d,op,R_){const n=(T2()&&R9())?DLO()+6:state.n /* v371 (Laur
  const pics=ph=>{const p=[...boxes(NB>1&&ph>=2?0:-1)];
   const LO=NB>1&&o>=mo /* v382 (Laurie): Grade 2 - the extra ones come from the ones not in a box */;
   if(NB>1&&o){const lo=LO&&ph>=3?o-mo:o;p.push(Tx(BX[0].x,BX[0].y+bh+.6+Math.ceil(o/5)*bc*1.12,5*bc+.3,.4,[[run(`${lo} ${one(lo)}`,16,false,NV)]],{id:'oblo'}))} /* v382: the ones not in a box sit beside the boxes, labelled */;
-  for(let j=0;j<n;j++){let x,y,sz=c;if(j<10*NB){[x,y]=inBox(j);sz=bc}else if(NB>1){const q=j-10*NB;x=BX[0].x+.15+(q%5)*bc;y=BX[0].y+bh+.55+Math.floor(q/5)*bc*1.12;sz=bc}else{const q=j-10;x=.85+(q%10)*c*.95;y=4.0}
+  for(let j=0;j<n;j++){let x,y,sz=c;if(j<10*NB){[x,y]=inBox(j);sz=bc}else if(NB>1){const q=j-10*NB;x=BX[0].x+.15+(q%5)*bc;y=BX[0].y+bh+.55+Math.floor(q/5)*bc*1.12;sz=bc}else{const q=j-10;x=BX[0].x+bw+.3+(q%3)*c*.95;y=BX[0].y+.15+Math.floor(q/3)*c*1.1} /* v568 (Laurie): the one not in the box sits beside the box, not under the question */
    if(NB>1){if(ph>=2&&j<10)[x,y]=inBox(j,13.6-BX[0].x);if(ph>=3&&(LO?(j>=10*NB+o-mo):(j>=10&&j<10+mo)))x=13.6+(j-10)*bc /* the last ones go, so the ones left stay together */}
-   else{if(ph>=2&&j>=10)x=13.6+(j-10)*c;if(ph>=3&&j<10&&j>=10-mo)x=13.6+(j-(10-mo))*c}
+   else{if(ph>=2&&j>=10)continue;if(ph>=3&&j<10&&j>=10-mo)continue} /* v568 (Laurie): the ones given away fade where they are - nothing slides off the page */
    p.push(item(j,x,y,sz))}return p};
  const A=(k,ph,extra,cap,notes,resp='say')=>act('context',d,{force:true,extra:[...HL(k),...ST(k),...(BK?pics(ph):picsB(ph)),...extra],notes,resp,cap});
  const T=(tx,y,sz)=>Tx(0,y,13.33,.7,[NUMR(tx,sz)]);
