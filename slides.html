@@ -1904,8 +1904,8 @@ function rContext2(d){const n=state.n,W=PR(),D=DEC()&&CTX_D[n]?CTX_D[n]:W?(state
    /* v371 (Laurie): bigger pictures - the objects sit in the scene in rows of ten; Then shows the change (the new group comes in from the side, or the group that leaves moves away and fades); Now shows how it is now; the Now caption is left to the answer banner */
    const JN=e[1]==='+',st=e[0],ch=e[2],nowN=JN?st+ch:st-ch,sz=.34,yTop=SKIND==='pond'?.5:SKIND==='field'?.48:SKIND==='park'?.42:.45;
    const panelG1=(x,tag)=>{const q=[],s=.34,g=s*1.25,yM=y0+PH*.66; /* v555 (Laurie): Grade 1 - the ducks float on the pond in rows of 5, as in the story; Now shows the 9 and the 2 that came, side by side */
-    const grp=(n,bx)=>{const rows=Math.ceil(n/5);for(let k=0;k<n;k++){const r=Math.floor(k/5),c=k%5;q.push(Tx(bx+c*g,yM-rows*g/2+r*g,s,s,[[run(em,s*72*.82,false,NV,{emoji:1})]]))}return Math.min(n,5)*g};
-    const gs=tag==='first'?[st]:tag==='last'?(JN?[st,ch]:[nowN]):[ch],ws=gs.map(n=>Math.min(n,5)*g),tot=ws.reduce((a,b)=>a+b,0)+(gs.length-1)*.35;let bx=x+(PW-tot)/2;
+    const grp=(n,bx)=>{const rows=2 /* every group starts on the top row */;for(let k=0;k<n;k++){const r=Math.floor(k/5),c=k%5;q.push(Tx(bx+c*g,yM-rows*g/2+r*g,s,s,[[run(em,s*72*.82,false,NV,{emoji:1})]]))}return Math.min(n,5)*g};
+    const gs=tag==='first'?[st]:tag==='last'?(nowN>10?[10,nowN-10]:[nowN]) /* v556 (Laurie): Now is a ten frame arrangement and the ones more */:[ch],ws=gs.map(n=>Math.min(n,5)*g),tot=ws.reduce((a,b)=>a+b,0)+(gs.length-1)*.35;let bx=x+(PW-tot)/2;
     gs.forEach((n,k)=>{grp(n,bx);bx+=ws[k]+.35});return q};
    const panel=(x,tag)=>{const q=[],s=.3,bw=2*s*1.08,gapB=.18,gapG=.5,yB=y0+PH*.9; /* v371 (Laurie): the objects stand in vertical ten-frame groups (two columns of five, filled five-wise), side by side */
     const block=(n,bx,op)=>{for(let k=0;k<n;k++){const c=k<5?0:1,r=k%5;q.push(Tx(bx+c*s*1.08,yB-(r+1)*s*1.08,s,s,[[run(em,s*72*.82,false,NV,{emoji:1})]],op?{opacity:op}:{}))}};
