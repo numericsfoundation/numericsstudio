@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build and Break to 100 v32</title>
+<title>Build and Break to 100 v33</title>
 <meta name="claude:search" content="A Numerics teaching tool for adding and taking away within 100 on a tens and ones mat. The teacher steps through each card: add the ones and bundle a full ten into a ten rod, or check for enough ones and unbundle a ten, while a colour-coded structure name shows the tens and ones. Ten rods and ones in ten frames, navy and putty colours.">
 <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,8 @@ header .count{font-size:15px;opacity:.9}
 .modes button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ten.new{animation:pop .45s ease both}
 .embed header,.embed .teacher,.embed .games{display:none!important}
-.embed .stage{padding-top:12px}
+.embed{overflow:hidden}
+.embed .stage{width:1000px;max-width:none;height:560px;box-sizing:border-box;padding:12px 20px;align-content:start;zoom:var(--fit,1);margin:var(--fitTop,0px) auto 0}
 .preset{font-size:15px;font-weight:700;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 12px}
 .preset:empty{display:none}
 body.locked .modes,body.locked .teacher details:last-child{display:none}
@@ -205,7 +206,7 @@ function setRow(subs,whole){const op=OP==='add'?(SY()?'+':'and'):(SY()?'−':'ta
 function draw(){
   sizeC();
   const o=ones(),tp=n=>`<span class="tn"><b>${n}</b> ${n===1?'ten':'tens'}</span>`,op=n=>`<span class="on"><b>${n}</b> ${n===1?'one':'ones'}</span>`;
-  const part=step==='s1'||step==='s2';const stS=Math.floor(S/10),soS=S%10;const fin=step==='done'||ans!==null;const snh=OP==='add'?`<span class="${fin?'past':''}">`+tp(Math.floor(W/10))+' '+op(W%10)+` <span class="ta">and</span> `+(stS?tp(stS)+' '+op(soS):op(soS))+'</span>'+(fin?`<div class="tot"><span class="ta">is</span> `+tp(T)+' '+op(ones())+'</div>':''):tp(T)+' '+op(frames.reduce((a,f)=>a+f.n,0))+(ans===null?` <span class="ta">take away</span> `+(stS?tp(stS)+' ':'')+(soS||!stS?op(soS):''):'');if($('sn')&&(step==='intro'||step==='build'||building||step==='showB'||step==='buildB'||step==='structAll')){$('sn').innerHTML='';lastSn='';}
+  const part=step==='s1'||step==='s2';const stS=Math.floor(S/10),soS=S%10;const fin=step==='done'||ans!==null;const snh=OP==='add'?`<span class="${fin?'past':''}">`+(W>=10?tp(Math.floor(W/10))+' ':'')+op(W%10)+` <span class="ta">and</span> `+(stS?tp(stS)+' '+op(soS):op(soS))+'</span>'+(fin?`<div class="tot"><span class="ta">is</span> `+(T?tp(T)+' ':'')+op(ones())+'</div>':''):tp(T)+' '+op(frames.reduce((a,f)=>a+f.n,0))+(ans===null?` <span class="ta">take away</span> `+(stS?tp(stS)+' ':'')+(soS||!stS?op(soS):''):'');if($('sn')&&(step==='intro'||step==='build'||building||step==='showB'||step==='buildB'||step==='structAll')){$('sn').innerHTML='';lastSn='';}
   else if($('sn')&&snh!==lastSn){$('sn').innerHTML=snh;$('sn').classList.remove('chg');void $('sn').offsetWidth;$('sn').classList.add('chg');lastSn=snh;}
   $('tens').innerHTML=(T?Array.from({length:T},(_,i)=>`<div class="ten${i>=T-newTens?' new':''}${i>=T-crossT?' x':''}" style="animation-delay:${(i-(T-newTens))*120}ms"></div>`).join(''):'')+(showB?'<div class="divB"></div>'+Array.from({length:T2},(_,i)=>`<div class="ten tB${i>=T2-newT2?' new':''}"></div>`).join(''):'');
   const fs=frames;
@@ -409,6 +410,7 @@ function applyHash(){
   PRESET=m?{c:m[1],o:m[2],w:m[3]==='w'?+m[4]:0,d:m[3]!=='w'&&m[4]?+m[4]:0}:null;DEC=0;QUEUE=null;QI=0;
   if(PRESET&&PRESET.w===11&&PRESET.o==='build')QUEUE=PRESET.c==='transform'?shuf(WHOLE.transform):WHOLE[PRESET.c];
   document.body.classList.toggle('embed',!!(PRESET&&EMBED));
+  function fitEmbed(){if(!document.body.classList.contains('embed'))return;const z=Math.min(innerWidth/1000,innerHeight/560);document.body.style.setProperty('--fit',z);document.body.style.setProperty('--fitTop',Math.max(0,(innerHeight/z-560)/2)+'px');}fitEmbed();addEventListener('resize',fitEmbed); /* v33: the tool fills the slide, centred */
   document.body.classList.toggle('locked',!!PRESET);
   if(PRESET){
     mode={build:'add',break:'sub',mix:'mix'}[PRESET.o];DEC=PRESET.d>=10&&PRESET.d<=90?PRESET.d:0;
