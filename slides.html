@@ -3714,7 +3714,7 @@ function toolSlide(sec,d,tool,notes,label){const RS={structure:'watch',transform
   Tx(1.2,2.7,10.93,.8,[[run(label,30,true,NV)]]),
   Tx(1.2,4.0,10.93,.7,[[run('Opens when you present. The clicker steps through it.',22,false,TP)]])]})}
 /* v573 (Laurie): the tool lives in Build and Break 11, Structure Review, Day 2. It takes the place of the 9 and 2 and 6 and 5 build and break slides. */
-const BB11_TOOL={from:3,to:30,ins:(sec,d)=>toolSlide(sec,d,'review-mix-w11','Build and Break: 9 and 2, then 11 take away 2, then 6 and 5, then 11 take away 5.\nFor each card: students print the number sentence on their whiteboard first. Hover.\nThen each click checks it on the mat. Students check and fix what they printed.\nAfter the last card the next click moves on.','9 and 2  ·  11 take away 2  ·  6 and 5  ·  11 take away 5')};
+const BB11_TOOL={from:0,to:999, /* v574 (Laurie): Structure Review in Build and Break 11 is the tool only */ins:(sec,d)=>toolSlide(sec,d,'review-mix-w11','Build and Break: 9 and 2, then 11 take away 2, then 6 and 5, then 11 take away 5.\nFor each card: students print the number sentence on their whiteboard first. Hover.\nThen each click checks it on the mat. Students check and fix what they printed.\nAfter the last card the next click moves on.','9 and 2  ·  11 take away 2  ·  6 and 5  ·  11 take away 5')};
 function build(){CUR_SEC=null;slides=[];PL_LAST=null;const days=state.day==='both'?[1,2]:[+state.day];
  titleSlide();
  for(const d of days){coverSlide(d);const chosen=DAYS[d].filter(k=>state.selected.has(k));
