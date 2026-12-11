@@ -30,6 +30,9 @@ button{font:inherit;cursor:pointer}
 </head>
 <body>
 <style>
+.embed header,.embed .games,.embed .teacher{display:none!important}
+.embed{overflow:hidden}
+.embed .stage{width:1000px;max-width:none;box-sizing:border-box;zoom:var(--fit,1);margin:var(--fitTop,0px) auto 0;padding-top:16px}
 header{background:var(--navy);color:#fff;padding:12px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:20px;font-weight:700;flex:1}
 header .left{font-size:15px;opacity:.9}
@@ -382,6 +385,33 @@ document.querySelectorAll('.games button[data-g]').forEach(b=>b.onclick=()=>{gam
 document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x===b));start();});
 $('again').onclick=start;
 const ro=new ResizeObserver(()=>{const o=sq;sizeSq();if(o!==sq)render();});ro.observe(document.querySelector('.pathzone'));
+
+/* v19 (Laurie): Rod Builder inside the Primary lesson slides. #rb-build-5, #rb-break-10, #rb-mixed-10 ... sets the lesson's mode and amounts, regular play, exchange first every time.
+   The teacher taps the rods the child chose; the clicker steps: exchange, put the rods in the cup, and after the last card it moves to the next slide. */
+const EMBED=window.parent!==window;let PRESET=null;
+function tellParent(m){try{if(EMBED)parent.postMessage({numericsTool:m},'*');}catch(_){}}
+let fitZ=1;function fitEmbed(){if(!document.body.classList.contains('embed'))return;const st=document.querySelector('.stage'),h=st.getBoundingClientRect().height/fitZ,H=Math.max(600,Math.ceil(h)+8),z=Math.min(innerWidth/1000,innerHeight/H);if(Math.abs(z-fitZ)<.005&&document.body.style.getPropertyValue('--fit'))return;fitZ=z;document.body.style.setProperty('--fit',z);document.body.style.setProperty('--fitTop',Math.max(0,(innerHeight/z-H)/2)+'px');}
+function applyHash(){const m=/^#rb-(build|break|mixed)-(5|10|20)$/.exec(location.hash||'');PRESET=m?{m:m[1],r:m[2]}:null;
+  document.body.classList.toggle('embed',!!(PRESET&&EMBED));
+  if(PRESET){mode=PRESET.m;$('range').value=PRESET.r;game='regular';$('optEx').checked=true;exOnce=false;found=new Set();syncEx();
+    document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));
+    document.querySelectorAll('.games button[data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g==='regular'));}
+  fitEmbed();}
+addEventListener('resize',fitEmbed);new ResizeObserver(()=>fitEmbed()).observe(document.querySelector('.stage')); /* the whole stage always fits the slide, even during the exchange */
+function nextAction(){
+  if($('end').classList.contains('show')){tellParent('done');return;}
+  if(pend){$('card').click();return;}
+  if(phase==='ex'){if(used()===target)doExchange();else nudge();return;}
+  if(phase==='build'){if(!$('cupBtn').disabled)$('cupBtn').click();else nudge();}
+}
+function nudge(){const b=$('box');b.animate([{outline:'4px solid #F2CC0C'},{outline:'4px solid transparent'}],{duration:700});}
+addEventListener('message',e=>{const d=e.data||{};if(d.numericsTool==='next')nextAction();else if(d.numericsTool==='back')tellParent('back');});
+const NEXTK=['ArrowRight','PageDown','ArrowDown','Enter',' ','N','n','MediaTrackNext','Tab','AudioVolumeDown'],BACKK=['ArrowLeft','PageUp','ArrowUp','Backspace','P','p','MediaTrackPrevious','AudioVolumeUp'];
+document.addEventListener('keydown',e=>{if(!PRESET||!EMBED||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&(t.tagName==='SELECT'||t.tagName==='INPUT'))return;
+  if(NEXTK.includes(e.key)){e.preventDefault();e.stopPropagation();nextAction();}else if(BACKK.includes(e.key)){e.preventDefault();tellParent('back');}
+  else if(['Escape','F5','.','b','B'].includes(e.key)){e.preventDefault();tellParent('key:'+e.key);}},true);
+addEventListener('hashchange',()=>{applyHash();start();});
+applyHash();
 start();
 }
 </script>
