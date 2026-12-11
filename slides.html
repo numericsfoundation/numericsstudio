@@ -3715,8 +3715,8 @@ function toolSlide(sec,d,tool,notes,label){const RS={structure:'watch',transform
   Tx(1.2,4.0,10.93,.7,[[run('Opens when you present. The clicker steps through it.',22,false,TP)]])]})}
 /* v573 (Laurie): the tool lives in Build and Break 11, Structure Review, Day 2. It takes the place of the 9 and 2 and 6 and 5 build and break slides. */
 /* v576 (Laurie): Structure Review in Build 11 and Break 11 is the tool too, with one Is this correct? card. Build 11 keeps its 101 learning error after the tool. */
-/* v577 (Laurie): Primary Structure Review is Rod Builder, from Number 5 to 10. Exchange first every time, then that lesson's cards. The teacher taps the rods the warm-called child chose; the clicker steps it. */
-const RB=()=>PR()&&!state.rev&&!state.unit&&state.n>=5&&state.n<=10;
+/* v577 (Laurie): Primary Structure Review is Rod Builder, from Number 1 to 10. Exchange first every time, then that lesson's cards. The teacher taps the rods the warm-called child chose; the clicker steps it. */
+const RB=()=>PR()&&!state.rev&&!state.unit&&state.n>=1&&state.n<=10; /* v578 (Laurie): Rod Builder from Number 1 */
 function rbSlide(d){const m={build:'build',break:'break',both:'mixed'}[state.mode]||'build',r=state.n<=5?5:10;
  slides.push({kind:'act',sec:'review',day:d,tool:'rb-'+m+'-'+r,toolFile:'rod-builder.html',toolName:'Rod Builder',resp:'watch',cap:'Rod Builder',
   notes:'Rod Builder. First the exchange: tap ones onto the path to match each rod, then click to exchange.\nThen each card: every child shows the two parts on their hands. Warm call one engaged child and tap the rods they chose. Click to put the rods in the cup.\nAfter the last card the next click moves on.',
