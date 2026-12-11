@@ -30,6 +30,10 @@ button{font:inherit;cursor:pointer}
 </head>
 <body>
 <style>
+.rbset{display:none}
+.embed .rbset{display:flex;gap:8px;justify-content:flex-end;margin-bottom:-6px}
+.rbset button{font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:4px 12px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.rbset button[aria-pressed=true]{background:var(--navy);color:#fff}
 .embed header,.embed .games,.embed .teacher{display:none!important}
 .embed{overflow:hidden}
 .embed .stage{width:1000px;max-width:none;box-sizing:border-box;zoom:var(--fit,1);margin:var(--fitTop,0px) auto 0;padding-top:16px}
@@ -126,6 +130,7 @@ ol.log b{color:var(--navy)}
 
 <nav class="games" role="group" aria-label="Game"><button data-g="regular" aria-pressed="true">Regular play</button><button data-g="ways" aria-pressed="false">Find all the ways</button><button data-g="predict" aria-pressed="false">Predict the last card</button><button data-g="noleft" aria-pressed="false">No rod left behind</button><button id="exBtn" class="extog" aria-pressed="true">Exchange ones: on</button></nav>
 <main class="stage">
+  <div class="rbset" role="group" aria-label="Rod options"><button type="button" id="setNums">Numerals on rods</button><button type="button" id="setUnits">Lines on rods</button></div>
   <div class="top">
     <div class="card" id="card" aria-live="polite"></div>
     <div class="cupwrap">
@@ -412,6 +417,13 @@ document.addEventListener('keydown',e=>{if(!PRESET||!EMBED||e.altKey||e.ctrlKey|
   else if(['Escape','F5','.','b','B'].includes(e.key)){e.preventDefault();tellParent('key:'+e.key);}},true);
 addEventListener('hashchange',()=>{applyHash();start();});
 applyHash();
+
+/* v20 (Laurie): in the lessons the teacher can still turn numerals and lines on the rods on or off; the choice is remembered on this computer */
+function rodPrefs(){try{const v=JSON.parse(localStorage.getItem('rbRodPrefs')||'null');if(v){$('optNumerals').checked=!!v.nums;$('optUnits').checked=!!v.units;}}catch(_){}syncRodBtns();}
+function syncRodBtns(){$('setNums').setAttribute('aria-pressed',$('optNumerals').checked);$('setUnits').setAttribute('aria-pressed',$('optUnits').checked);}
+function setRodPref(id){$(id).checked=!$(id).checked;try{localStorage.setItem('rbRodPrefs',JSON.stringify({nums:$('optNumerals').checked,units:$('optUnits').checked}));}catch(_){}syncRodBtns();render();if(phase==='ex'){drawExCard();}}
+$('setNums').onclick=()=>setRodPref('optNumerals');$('setUnits').onclick=()=>setRodPref('optUnits');
+rodPrefs();
 start();
 }
 </script>
