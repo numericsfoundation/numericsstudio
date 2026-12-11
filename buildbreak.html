@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build and Break to 100 v34</title>
+<title>Build and Break to 100 v35</title>
 <meta name="claude:search" content="A Numerics teaching tool for adding and taking away within 100 on a tens and ones mat. The teacher steps through each card: add the ones and bundle a full ten into a ten rod, or check for enough ones and unbundle a ten, while a colour-coded structure name shows the tens and ones. Ten rods and ones in ten frames, navy and putty colours.">
 <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,13 @@ header .count{font-size:15px;opacity:.9}
 .modes button[aria-pressed=true]{background:#fff;color:var(--navy);font-weight:700}
 .modes button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ten.new{animation:pop .45s ease both}
+.ecard{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;text-align:center}
+.lerr{font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8A6D1F;background:#FFF4D6;border:2px solid #E8C96A;border-radius:999px;padding:2px 14px}
+.eq{font-size:34px;font-weight:700;color:var(--navy);animation:fadein .5s ease both}
+.ecard .row{justify-content:center}
+.ecard .no{color:#B3261E}
+.dT{color:#D7322E}.dO{color:#B89400}
+.strike{text-decoration:line-through;text-decoration-thickness:5px;text-decoration-color:#B3261E;opacity:.55}
 .embed header,.embed .teacher,.embed .games{display:none!important}
 .embed{overflow:hidden}
 .embed .stage{width:1000px;max-width:none;height:560px;box-sizing:border-box;padding:14px 20px;grid-template-rows:auto 1fr auto;zoom:var(--fit,1);margin:var(--fitTop,0px) auto 0} /* v34: card, then the mat fills the slide, then the button at the bottom - nothing jumps */
@@ -128,7 +135,7 @@ ol.log{margin:8px 0 0;padding-left:22px;line-height:1.7}
 .note{font-size:13px;color:#6b7280;margin:8px 0 0}
 @media(max-width:600px){.mat{grid-template-columns:1fr}.card{font-size:48px}}
 </style>
-<header><h1>Build and Break to 100</h1><div class="modes" role="group" aria-label="Cards"><button data-m="add" aria-pressed="false">Build</button><button data-m="sub" aria-pressed="true">Break</button><button data-m="mix" aria-pressed="false">Build and Break</button></div><div class="preset" id="preset"></div><div class="count" id="count"></div></header>
+<header><h1>Build and Break to 100</h1><div class="modes" role="group" aria-label="Cards"><button data-m="add" aria-pressed="false">Build</button><button data-m="sub" aria-pressed="true">Break</button><button data-m="mix" aria-pressed="false">Build and Break</button><button data-m="err" aria-pressed="false">Learning errors</button></div><div class="preset" id="preset"></div><div class="count" id="count"></div></header>
 <main class="stage">
   <div class="card" id="card" aria-live="polite"></div>
   <div class="mat" id="mat">
@@ -200,6 +207,7 @@ function drawBond(){
   if(!a){a=document.createElement('span');a.className='ans';a.innerHTML=`<span class="w">${SY()?'=':'is'}</span> <span>${ans}</span>`;r.appendChild(a);}
 }
 function newCard(){
+  if(mode==='err'){errNew();return;}
   cardId++;document.querySelectorAll('.fly').forEach(d=>d.remove());
   OP=mode==='mix'?(Math.random()<.5?'add':'sub'):mode;if(QUEUE){const c=QUEUE[QI]||QUEUE[QUEUE.length-1];OP=c[2]||'add';[W,S]=c;}else [W,S]=OP==='add'?dealAdd():deal();lastSn='';crossT=0;building=false;bundledOnce=false;showB=false;T2=0;o2=0;fB=0;remT=Math.floor(S/10);remO=S%10;T=Math.floor(W/10);own=W%10;frames=[{n:own,src:'own'}];wb=null;sb=null;ans=null;
   step='build';T=0;frames.forEach(f=>f.n=0);
@@ -405,6 +413,34 @@ document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{mode=b.data
 $('col').addEventListener('change',()=>{colours();draw();});
 $('lay').addEventListener('change',()=>{draw();});
 const ro=new ResizeObserver(()=>{sizeC();drawBond();});ro.observe($('mat'));
+/* v35 (Laurie): Learning errors - a wrong build or break is shown, checked on the mat, then fixed. The correct version is always what is left on the screen. */
+const ERRS=[
+ {k:'build',steps:[
+  {row:'<span>9</span><span class="w">and</span><span>3</span>',q:'Is this 11?',fr:[[9,0]],fb:[3,0],btn:'Check'},
+  {row:'<span>9</span><span class="w">and</span><span>3</span><span class="w">is</span><span class="no">12</span>',sn:'ON(9) <span class="ta">and</span> ON(3) <span class="ta">is</span> TN(1) ON(2)',q:'12 is not 11.',fr:[[9,0]],fb:[3,0],btn:'Take 1 away'},
+  {row:'<span>9</span><span class="w">and</span><span>2</span><span class="w">is</span><span>11</span>',sn:'ON(9) <span class="ta">and</span> ON(2) <span class="ta">is</span> TN(1) ON(1)',fr:[[9,0]],fb:[3,1],btn:'Next card'}]},
+ {k:'pv',steps:[
+  {row:'<span>10</span><span class="w">and</span><span>1</span><span class="w">is</span><span>101</span>',q:'Is this right?',t:1,fr:[[1,0]],btn:'Check'},
+  {row:'<span>10</span><span class="w">and</span><span>1</span><span class="w">is</span><span class="strike">101</span>',sn:'TN(1) ON(1)',q:'1 ten and 1 one need 2 digits.',t:1,fr:[[1,0]],btn:'Fix it'},
+  {row:'<span>10</span><span class="w">and</span><span>1</span><span class="w">is</span><span><span class="dT">1</span><span class="dO">1</span></span>',sn:'TN(1) ON(1)',t:1,fr:[[1,0]],btn:'Next card'}]},
+ {k:'break',steps:[
+  {row:'<span>11</span><span class="w">take away</span><span>2</span>',q:'Is this right?',fr:[[10,2],[1,1]],btn:'Check'},
+  {row:'<span>11</span><span class="w">take away</span><span class="no">3</span><span class="w">is</span><span class="no">8</span>',sn:'ON(11) <span class="ta">take away</span> ON(3) <span class="ta">is</span> ON(8)',q:'3 were taken away, not 2.',fr:[[10,2],[1,1]],btn:'Put 1 back'},
+  {row:'<span>11</span><span class="w">take away</span><span>2</span><span class="w">is</span><span>9</span>',sn:'ON(11) <span class="ta">take away</span> ON(2) <span class="ta">is</span> ON(9)',fr:[[10,1],[1,1]],btn:'Next card'}]}];
+let EI=0,ES=0;
+function errSn(h){return h.replace(/TN\((\d+)\)/g,(m,n)=>`<span class="tn"><b>${n}</b> ${n==1?'ten':'tens'}</span>`).replace(/ON\((\d+)\)/g,(m,n)=>`<span class="on"><b>${n}</b> ${n==1?'one':'ones'}</span>`);}
+function errFrame(n,x){return '<div class="frame">'+Array.from({length:10},(_,i)=>`<div class="cell">${i<n?`<div class="cube${x&&i>=n-x?' x':''}"></div>`:''}</div>`).join('')+'</div>';}
+function errDraw(){
+  sizeC();const st=ERRS[EI].steps[ES];
+  $('card').innerHTML=`<div class="ecard"><div class="lerr">Learning error</div><div class="row chg">${st.row}</div>${st.sn?`<div class="sn chg">${errSn(st.sn)}</div>`:''}${st.q?`<div class="eq">${st.q}</div>`:''}</div>`;
+  $('tens').innerHTML=Array.from({length:st.t||0},()=>'<div class="ten"></div>').join('');
+  $('frames').innerHTML=st.fr.map(f=>errFrame(f[0],f[1])).join('')+(st.fb?'<div class="divB"></div>'+errFrame(st.fb[0],st.fb[1]):'');
+  $('mat').classList.remove('vert');
+  $('ctrl').innerHTML=`<button class="btn${ES===2?' alt':''}" id="enx">${st.btn}</button>`;$('enx').onclick=errNext;
+  $('count').textContent=(EI+1)+' of '+ERRS.length;
+}
+function errNew(){cardId++;ES=0;errDraw();}
+function errNext(){if(ES<2){ES++;errDraw();return;}if(QUEUE===null&&EI>=ERRS.length-1&&EMBED){tellParent('done');return;}EI=(EI+1)%ERRS.length;errNew();}
 let PRESET=null,QUEUE=null,QI=0;
 const WHOLE={structure:[[9,2],[8,3]],transform:[[10,1],[9,2],[8,3],[7,4],[6,5]],review:[[7,4],[6,5]]};
 const BB11=[[9,2,'add'],[11,2,'sub'],[6,5,'add'],[11,5,'sub']]; /* v34: Build and Break 11, Structure Review */
@@ -432,6 +468,7 @@ function applyHash(){
 function nextCard(){if(QUEUE){if(QI>=QUEUE.length-1){tellParent('done');return;}QI++;}newCard();}
 function tellParent(m){try{if(EMBED)parent.postMessage({numericsTool:m},'*');}catch(_){}}
 function nextAction(){
+  if(mode==='err'){errNext();return;}
   if(step==='busy'||building)return;
   if(step==='decide'){const ok=ones()>=S%10;answer(ok,$(ok?'yes':'no'));return;}
   if(step==='bundleQ'){const full=frames.some(f=>f.n===10);bundleAns(full,$(full?'bq':'nb'));return;}
