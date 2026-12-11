@@ -165,7 +165,7 @@ ol.log{margin:8px 0 0;padding-left:22px;line-height:1.7}
 <script>
 {
 const $=id=>document.getElementById(id);
-let CLAIM=null,HIST=[],noSnap=false,DEC=0,OP='sub',mode='sub',remT=0,remO=0,W,S,T,frames,step,done=0,log=[],c=34,wb=null,sb=null,ans=null,own=0;
+let CLAIM=null,revealed=false,HIST=[],noSnap=false,DEC=0,OP='sub',mode='sub',remT=0,remO=0,W,S,T,frames,step,done=0,log=[],c=34,wb=null,sb=null,ans=null,own=0;
 const rm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ones=()=>frames.reduce((a,f)=>a+f.n-(f.x||0),0);let crossT=0;
 const anyX=()=>crossT>0||frames.some(f=>f.x);
@@ -205,6 +205,7 @@ function deal(){
 function drawBond(){
   const r=$('row');if(!r)return;let a=r.querySelector('.ans');
   if(ans===null){if(a)a.remove();return;}
+  if(CLAIM!==null&&!revealed)return; /* v48 (Laurie): the structure first, then a click for the number sentence */
   r.querySelectorAll('.cl').forEach(x=>x.remove());const ch=$('card').querySelector('.lerr');if(ch)ch.remove();
   if(!a){a=document.createElement('span');a.className='ans';a.innerHTML=`<span class="w">${SY()?'=':'is'}</span> <span>${ans}</span>`;r.appendChild(a);}
 }
@@ -213,7 +214,7 @@ function newCard(){
   OP=mode==='mix'||mode==='err'?(Math.random()<.5?'add':'sub'):mode;if(QUEUE){const c=QUEUE[QI]||QUEUE[QUEUE.length-1];OP=c[2]||'add';[W,S]=c;}else [W,S]=OP==='add'?dealAdd():deal();lastSn='';crossT=0;building=false;bundledOnce=false;showB=false;T2=0;o2=0;fB=0;remT=Math.floor(S/10);remO=S%10;T=Math.floor(W/10);own=W%10;frames=[{n:own,src:'own'}];wb=null;sb=null;ans=null;
   step='build';T=0;frames.forEach(f=>f.n=0);
   const cd=$('card');cd.classList.remove('flip');void cd.offsetWidth;cd.classList.add('flip');
-  CLAIM=mode==='err'?makeClaim():null;cd.innerHTML=(CLAIM!==null?'<div class="lerr">Is this correct?</div>':'')+'<div class="row" id="row"></div><div class="sn" id="sn"></div>';setRow(OP==='add'&&CLAIM===null?[]:[S]);
+  CLAIM=mode==='err'?makeClaim():null;revealed=false;cd.innerHTML=(CLAIM!==null?'<div class="lerr">Is this correct?</div>':'')+'<div class="row" id="row"></div><div class="sn" id="sn"></div>';setRow(OP==='add'&&CLAIM===null?[]:[S]);
   draw();drawBond();
 }
 let lastSn='',newTens=0,building=false,showB=false,T2=0,o2=0,fB=0,newT2=0,newB=-1;
@@ -256,6 +257,7 @@ function ctrls(){
   else if(step==='ones')h='<button class="btn" id="tko">Take away the ones</button>';
   else if(step==='tens')h=st?'<button class="btn" id="tkt">Take away the tens</button>':'';
   else if(step==='remove')h='<button class="btn" id="rmv">Remove</button>';
+  else if(step==='done'&&CLAIM!==null&&!revealed)h='<button class="btn" id="rv">Check the answer</button>';
   else if(step==='done')h='<button class="btn alt" id="nx">Next card</button>';
   k.innerHTML=h+backBtn();
   if($('bk'))$('bk').onclick=goBack;
@@ -276,7 +278,8 @@ function ctrls(){
   if(step==='ones')$('tko').onclick=()=>{const of=frames.find(f=>f.src==='own'),hasTen=frames.some(f=>f.src==='ten'),on=of?of.n-(of.x||0):0;if(hasTen&&on>0&&remO>on){takeN(on,'ones');}else takeN(remO,'tens');};
   if(step==='tens'){if(st)$('tkt').onclick=takeTens;else finish();}
   if(step==='remove')$('rmv').onclick=removeAll;
-  if(step==='done')$('nx').onclick=nextCard;
+  if($('rv'))$('rv').onclick=reveal;
+  else if(step==='done')$('nx').onclick=nextCard;
 }
 async function buildFill(){
   building=true;
@@ -404,6 +407,7 @@ function removeAll(){
   document.querySelectorAll('.cube.x,#tens .ten.x').forEach(q=>q.classList.add('gone'));step='busy';$('ctrl').innerHTML='';
   later(()=>{frames.forEach(f=>{f.n-=(f.x||0);f.x=0;});T-=crossT;crossT=0;finish();},rm()?0:600);
 }
+function reveal(){revealed=true;drawBond();draw();}
 function finish(){
   if(showB&&!T2&&!o2)showB=false;
   const L=T*10+ones();ans=L;const two=frames.length>1;step=two?'busy':'done';done++;log.push({op:OP,w:W,s:S,l:L,u:OP==='sub'&&frames.some(f=>f.src==='ten'),b:OP==='add'&&(W%10)+(S%10)>=10});
@@ -427,12 +431,12 @@ function makeClaim(){const R=OP==='add'?W+S:W-S,k=[];
 /* v46 (Laurie): Back - every click can be undone, one step at a time, back through earlier cards too */
 function snap(){if(noSnap)return;if(step==='busy'||building)return;
   const o={card:$('card').innerHTML,frames:JSON.parse(JSON.stringify(frames||[])),CLAIM};
-  o.v=[OP,W,S,T,step,remT,remO,own,crossT,JSON.parse(JSON.stringify(wb)),JSON.parse(JSON.stringify(sb)),ans,lastSn,building,showB,T2,o2,fB,bundledOnce,done,QI];
+  o.v=[OP,W,S,T,step,remT,remO,own,crossT,JSON.parse(JSON.stringify(wb)),JSON.parse(JSON.stringify(sb)),ans,lastSn,building,showB,T2,o2,fB,bundledOnce,done,QI,revealed];
   HIST.push(o);if(HIST.length>300)HIST.shift();}
 function goBack(){
   if(!HIST.length){tellParent('back');return;}
   const o=HIST.pop();cardId++;document.querySelectorAll('.fly').forEach(d=>d.remove());
-  [OP,W,S,T,step,remT,remO,own,crossT,wb,sb,ans,lastSn,building,showB,T2,o2,fB,bundledOnce,done,QI]=o.v;CLAIM=o.CLAIM;
+  [OP,W,S,T,step,remT,remO,own,crossT,wb,sb,ans,lastSn,building,showB,T2,o2,fB,bundledOnce,done,QI,revealed]=o.v;CLAIM=o.CLAIM;
   building=false;frames=o.frames;newTens=0;newT2=0;newB=-1;
   $('card').innerHTML=o.card;draw();drawBond();}
 document.addEventListener('click',e=>{const b=e.target.closest('#ctrl button:not(.back), .tog');if(b&&e.isTrusted)snap();},true);
@@ -467,6 +471,7 @@ function nextAction(){
   snap();
   if(step==='decide'){const ok=ones()>=S%10;answer(ok,$(ok?'yes':'no'));return;}
   if(step==='bundleQ'){const full=frames.some(f=>f.n===10);bundleAns(full,$(full?'bq':'nb'));return;}
+  if(step==='done'&&CLAIM!==null&&!revealed){reveal();return;}
   if(step==='done'){nextCard();return;}
   const b=document.querySelector('#ctrl button:not(.back)');if(b)b.click();
 }
