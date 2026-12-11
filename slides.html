@@ -3722,7 +3722,7 @@ function build(){CUR_SEC=null;slides=[];PL_LAST=null;const days=state.day==='bot
   if(!chosen.length)continue;
   pathSlide(d,DAYS[d].indexOf(chosen[0]));
   chosen.forEach((sec,ci)=>{CUR_SEC=sec;sectionSlide(sec,d,tagFor(sec));if(N11()&&N11DATA[sec])n11Sec(sec,d);else if(N11B()&&N11BDATA[sec])n11Sec(sec,d,N11BDATA);else if(N11BB()&&N11BBDATA[sec])n11Sec(sec,d,N11BBDATA);else if(N5()&&N5DATA[sec])n11Sec(sec,d,N5DATA);else if(N5B()&&N5BDATA[sec])n11Sec(sec,d,N5BDATA);else if(N5BB()&&N5BBDATA[sec])n11Sec(sec,d,N5BBDATA);else if(PR()&&state.rev)PREV[sec](d); /* v284: Primary review units */else if(DEC()&&DEC_D[sec])DEC_D[sec](d); /* v319: Grade 2 decade units */else if(R9()&&!PR()&&REV[sec])REV[sec](d);else if(R9()&&!PR()&&!T2()&&REV_G1[sec])REV_G1[sec](d); /* v163: Primary revised keeps its own Primary drills and Transforming (within 5, five path, no symbols) */else if(T2())CONTENT_T[sec](d);else if(state.unit)CONTENT_X[sec](d);else if(state.rev&&sec==='retrieval')cRetrievalRev(d);else if(state.rev&&MIXREV.includes(sec))mixReview(sec,d);else CONTENT[sec](d);
-   if(N11()&&['structure','transform','review'].includes(sec))toolSlide(sec,d); /* v570 (Laurie): Build 11 - the Build and Break tool in the slides, run by the clicker */
+   if(N11()&&['transform','review'].includes(sec))toolSlide(sec,d); /* v571 (Laurie): not in Number Structure, it is the introduction. v570 (Laurie): Build 11 - the Build and Break tool in the slides, run by the clicker */
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
  if(T2()&&R9()&&state.n===20&&state.mode==='build')g2ScriptBuild(slides); /* v310 (Laurie): word-for-word script, Grade 2 Build 20 - 29 */
