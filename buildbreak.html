@@ -217,7 +217,7 @@ function newCard(){
   OP=mode==='mix'||mode==='err'?(Math.random()<.5?'add':'sub'):mode;if(QUEUE){const c=QUEUE[QI]||QUEUE[QUEUE.length-1];OP=c[2]||'add';[W,S]=c;}else [W,S]=OP==='add'?dealAdd():deal();lastSn='';crossT=0;building=false;bundledOnce=false;showB=false;T2=0;o2=0;fB=0;remT=Math.floor(S/10);remO=S%10;T=Math.floor(W/10);own=W%10;frames=[{n:own,src:'own'}];wb=null;sb=null;ans=null;
   step='build';T=0;frames.forEach(f=>f.n=0);
   const cd=$('card');cd.classList.remove('flip');void cd.offsetWidth;cd.classList.add('flip');
-  CLAIM=mode==='err'?makeClaim():null;revealed=false;cd.innerHTML=(CLAIM!==null?'<div class="lerr">Is this correct?</div>':'')+'<div class="row" id="row"></div><div class="sn" id="sn"></div>';setRow(OP==='add'&&CLAIM===null?[]:[S]);
+  CLAIM=QUEUE?((QUEUE[QI]||[])[3]??null):mode==='err'?makeClaim():null;revealed=false;cd.innerHTML=(CLAIM!==null?'<div class="lerr">Is this correct?</div>':'')+'<div class="row" id="row"></div><div class="sn" id="sn"></div>';setRow(OP==='add'&&CLAIM===null?[]:[S]);
   draw();drawBond();
 }
 let lastSn='',newTens=0,building=false,showB=false,T2=0,o2=0,fB=0,newT2=0,newB=-1;
@@ -465,7 +465,8 @@ function goBack(){
 document.addEventListener('click',e=>{const b=e.target.closest('#ctrl button:not(.back), .tog');if(b&&e.isTrusted)snap();},true);
 let PRESET=null,QUEUE=null,QI=0;
 const WHOLE={structure:[[9,2],[8,3]],transform:[[10,1],[9,2],[8,3],[7,4],[6,5]],review:[[7,4],[6,5]]};
-const BB11=[[9,2,'add'],[11,2,'sub'],[6,5,'add'],[11,5,'sub']]; /* v34: Build and Break 11, Structure Review */
+/* v51 (Laurie): Number 11 Structure Review cards. A fourth number is a claimed answer - an Is this correct? card. */
+const REV11={build:[[9,2,'add'],[6,5,'add'],[9,3,'add',11]],break:[[11,2,'sub'],[11,4,'sub'],[11,3,'sub',9]],mix:[[9,2,'add'],[11,2,'sub'],[6,5,'add'],[11,5,'sub'],[8,4,'add',11]]};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const EMBED=window.parent!==window;
 const CNAME={structure:'Number Structure',transform:'Transforming',review:'Structure Review'},ONAME={build:'Build',break:'Break',mix:'Build and Break'};
@@ -474,7 +475,7 @@ function applyHash(){
   const m=/^#(structure|transform|review)-(build|break|mix)(?:-(w?)(\d+))?$/.exec(location.hash||'');
   PRESET=m?{c:m[1],o:m[2],w:m[3]==='w'?+m[4]:0,d:m[3]!=='w'&&m[4]?+m[4]:0}:null;DEC=0;QUEUE=null;QI=0;
   if(PRESET&&PRESET.w===11&&PRESET.o==='build')QUEUE=PRESET.c==='transform'?shuf(WHOLE.transform):WHOLE[PRESET.c];
-  if(PRESET&&PRESET.w===11&&PRESET.o==='mix'&&PRESET.c==='review')QUEUE=BB11;
+  if(PRESET&&PRESET.w===11&&PRESET.c==='review')QUEUE=REV11[PRESET.o];
   document.body.classList.toggle('embed',!!(PRESET&&EMBED));
   function fitEmbed(){if(!document.body.classList.contains('embed'))return;const z=Math.min(innerWidth/1000,innerHeight/560);document.body.style.setProperty('--fit',z);document.body.style.setProperty('--fitTop',Math.max(0,(innerHeight/z-560)/2)+'px');}fitEmbed();addEventListener('resize',fitEmbed); /* v33: the tool fills the slide, centred */
   document.body.classList.toggle('locked',!!PRESET);
