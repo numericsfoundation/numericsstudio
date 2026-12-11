@@ -455,9 +455,11 @@ function makeErr(){
     {row:sent([W,{w:'take away'},S,{w:'is'},{bad:wrong,good:R}]),sn:stH(W)+' <span class="ta">take away</span> '+stH(S)+' <span class="ta">is</span> '+stH(R),q:why,...first,btn:k==='sfl'?'Unbundle a ten':'Fix it'},
     {row:sent([W,{w:'take away'},S,{w:'is'},R]),sn:stH(W)+' <span class="ta">take away</span> '+stH(S)+' <span class="ta">is</span> '+stH(R),...ok,btn:'Next card'}]};
 }
+function errSnH(h){if(!h)return '';const k=h.lastIndexOf(' <span class="ta">is</span> ');const P=h.slice(0,k),T=h.slice(k+1);
+  return `<div class="sn chg"><div class="${ES===2?'past':''}">${P}</div><div class="tot">${T}</div></div>`;}
 function errDraw(){
   sizeC();const st=ERR.steps[ES];
-  $('card').innerHTML=`<div class="ecard"><div class="lerr">Is this correct?</div><div class="row chg">${st.row}</div>${st.sn?`<div class="sn chg">${st.sn}</div>`:''}${st.q?`<div class="eq">${st.q}</div>`:''}</div>`;
+  $('card').innerHTML=`<div class="ecard">${ES===0?'<div class="lerr">Is this correct?</div>':''}<div class="row chg">${st.row}</div>${errSnH(st.sn)}${st.q?`<div class="eq">${st.q}</div>`:''}</div>`; /* v42 (Laurie): the structure total sits under the structure expression, not beside it; the question shows only until Check */
   $('tens').innerHTML=st.tens;$('frames').innerHTML=st.frames;
   $('mat').classList.remove('vert');
   $('ctrl').innerHTML=`<button class="btn${ES===2?' alt':''}" id="enx">${st.btn}</button>`;$('enx').onclick=errNext;
