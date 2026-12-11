@@ -411,9 +411,9 @@ function removeAll(){
   later(()=>{frames.forEach(f=>{f.n-=(f.x||0);f.x=0;});T-=crossT;crossT=0;finish();},rm()?0:600);
 }
 /* v49 (Laurie): Check the answer erases the claimed number, then prints the correct one in the same place, stroke by stroke, with the Lesson Slides pen strokes */
-const DIGP={0:'M.3 0C.05 0 0 .3 0 .5C0 .72 .06 1 .3 1C.55 1 .6 .72 .6 .5C.6 .3 .55 0 .3 0',1:'M.12 .22L.32 0L.32 1',2:'M.04 .24C.06 .02 .55-.04 .56 .28C.57 .55 .1 .78 0 1L.6 1',3:'M.04 .12C.28-.08 .6 .04 .52 .3C.46 .46 .26 .48 .2 .48C.52 .48 .66 .66 .55 .86C.44 1.04 .1 1 0 .88',4:'M.44 1L.44 0L0 .66L.6 .66',5:'M.56 0L.1 0L.05 .44C.3 .34 .6 .44 .58 .7C.55 1 .14 1.02 0 .88',6:'M.5 .04C.2 .1 0 .45 .02 .7C.05 .96 .5 1.04 .57 .72C.6 .46 .2 .4 .03 .65',7:'M0 0L.6 0L.2 1',8:'M.3 .48C0 .4 .02 .02 .3 0C.58 .02 .6 .4 .3 .48C-.02 .55 0 1 .3 1C.6 1 .62 .55 .3 .48',9:'M.57 .3C.55 0 .05 0 .05 .28C.05 .55 .5 .55 .57 .3L.5 1'};
+const DIGP={0:'M.3 0C.05 0 0 .3 0 .5C0 .72 .06 1 .3 1C.55 1 .6 .72 .6 .5C.6 .3 .55 0 .3 0',1:'M.12 .22L.32 0L.32 1',2:'M.06 .2C.16 .02 .46-.02 .53 .18C.6 .38 .44 .55 .02 1L.6 1',3:'M.04 .12C.28-.08 .6 .04 .52 .3C.46 .46 .26 .48 .2 .48C.52 .48 .66 .66 .55 .86C.44 1.04 .1 1 0 .88',4:'M.44 1L.44 0L0 .66L.6 .66',5:'M.56 0L.1 0L.05 .44C.3 .34 .6 .44 .58 .7C.55 1 .14 1.02 0 .88',6:'M.5 .04C.2 .1 0 .45 .02 .7C.05 .96 .5 1.04 .57 .72C.6 .46 .2 .4 .03 .65',7:'M0 0L.6 0L.2 1',8:'M.3 .48C0 .4 .02 .02 .3 0C.58 .02 .6 .4 .3 .48C-.02 .55 0 1 .3 1C.6 1 .62 .55 .3 .48',9:'M.57 .3C.55 0 .05 0 .05 .28C.05 .55 .5 .55 .57 .3L.5 1'};
 function penSvg(v,drawn){const d=String(v).split(''),w=d.length*.78-.18;
-  return `<svg class="pn" viewBox="-.1 -.1 ${w+.2} 1.2" style="height:.8em;width:${(w+.2)/1.2*.8}em;vertical-align:-.06em;overflow:visible" aria-label="${v}">`+d.map((ch,i)=>`<path d="${DIGP[ch]}" transform="translate(${i*.78} 0)" pathLength="1" fill="none" stroke="currentColor" stroke-width=".16" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:1;stroke-dashoffset:${drawn?0:1}"/>`).join('')+'</svg>';}
+  return `<svg class="pn" viewBox="-.1 -.1 ${w+.2} 1.2" style="height:.8em;width:${(w+.2)/1.2*.8}em;vertical-align:-.06em;overflow:visible" aria-label="${v}">`+d.map((ch,i)=>`<path d="${DIGP[ch]}" transform="translate(${i*.78} 0)" pathLength="1" fill="none" stroke="currentColor" stroke-width=".2" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:1;stroke-dashoffset:${drawn?0:1}"/>`).join('')+'</svg>';}
 let revealing=false;
 function reveal(){
   if(revealing||revealed)return;
@@ -422,14 +422,14 @@ function reveal(){
     r.querySelectorAll('.cl').forEach(x=>x.classList.remove('cl'));if(num)num.classList.add('ans');draw();};
   if(!num){revealed=true;drawBond();draw();return;}
   revealing=true;$('ctrl').innerHTML='';
-  if(rm()){num.innerHTML=penSvg(ans,true);finish2();return;}
+  if(rm()){num.innerHTML=String(ans);finish2();return;}
   num.style.position='relative';num.style.display='inline-block';
   const er=document.createElement('div');er.className='eraser';num.appendChild(er);
   num.animate([{clipPath:'inset(-10% -10% -10% -10%)'},{clipPath:'inset(-10% -10% -10% 105%)'}],{duration:700,easing:'ease-in-out',fill:'forwards'});
   later(()=>{num.getAnimations().forEach(a=>a.cancel());num.style.clipPath='';num.innerHTML=penSvg(ans,false);
     const ps=[...num.querySelectorAll('path')];let t=0;
     ps.forEach(p=>{const len=ch=>500;p.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:550,delay:t,easing:'ease-in-out',fill:'forwards'});t+=600;});
-    later(()=>{ps.forEach(p=>{p.getAnimations().forEach(a=>a.finish());p.style.strokeDashoffset=0;});finish2();},t+100);},800);
+    later(()=>{num.innerHTML=String(ans);num.animate([{opacity:.4},{opacity:1}],{duration:250});finish2();},t+150);},800); /* v50: once printed, the number turns into the same lettering as the rest of the sentence */
 }
 function finish(){
   if(showB&&!T2&&!o2)showB=false;
