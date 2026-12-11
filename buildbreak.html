@@ -165,7 +165,7 @@ ol.log{margin:8px 0 0;padding-left:22px;line-height:1.7}
 <script>
 {
 const $=id=>document.getElementById(id);
-let DEC=0,OP='sub',mode='sub',remT=0,remO=0,W,S,T,frames,step,done=0,log=[],c=34,wb=null,sb=null,ans=null,own=0;
+let CLAIM=null,HIST=[],noSnap=false,DEC=0,OP='sub',mode='sub',remT=0,remO=0,W,S,T,frames,step,done=0,log=[],c=34,wb=null,sb=null,ans=null,own=0;
 const rm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ones=()=>frames.reduce((a,f)=>a+f.n-(f.x||0),0);let crossT=0;
 const anyX=()=>crossT>0||frames.some(f=>f.x);
@@ -205,20 +205,21 @@ function deal(){
 function drawBond(){
   const r=$('row');if(!r)return;let a=r.querySelector('.ans');
   if(ans===null){if(a)a.remove();return;}
+  r.querySelectorAll('.cl').forEach(x=>x.remove());const ch=$('card').querySelector('.lerr');if(ch)ch.remove();
   if(!a){a=document.createElement('span');a.className='ans';a.innerHTML=`<span class="w">${SY()?'=':'is'}</span> <span>${ans}</span>`;r.appendChild(a);}
 }
 function newCard(){
-  if(mode==='err'){errNew();return;}
   cardId++;document.querySelectorAll('.fly').forEach(d=>d.remove());
-  OP=mode==='mix'?(Math.random()<.5?'add':'sub'):mode;if(QUEUE){const c=QUEUE[QI]||QUEUE[QUEUE.length-1];OP=c[2]||'add';[W,S]=c;}else [W,S]=OP==='add'?dealAdd():deal();lastSn='';crossT=0;building=false;bundledOnce=false;showB=false;T2=0;o2=0;fB=0;remT=Math.floor(S/10);remO=S%10;T=Math.floor(W/10);own=W%10;frames=[{n:own,src:'own'}];wb=null;sb=null;ans=null;
+  OP=mode==='mix'||mode==='err'?(Math.random()<.5?'add':'sub'):mode;if(QUEUE){const c=QUEUE[QI]||QUEUE[QUEUE.length-1];OP=c[2]||'add';[W,S]=c;}else [W,S]=OP==='add'?dealAdd():deal();lastSn='';crossT=0;building=false;bundledOnce=false;showB=false;T2=0;o2=0;fB=0;remT=Math.floor(S/10);remO=S%10;T=Math.floor(W/10);own=W%10;frames=[{n:own,src:'own'}];wb=null;sb=null;ans=null;
   step='build';T=0;frames.forEach(f=>f.n=0);
   const cd=$('card');cd.classList.remove('flip');void cd.offsetWidth;cd.classList.add('flip');
-  cd.innerHTML='<div class="row" id="row"></div><div class="sn" id="sn"></div>';setRow(OP==='add'?[]:[S]);
+  CLAIM=mode==='err'?makeClaim():null;cd.innerHTML=(CLAIM!==null?'<div class="lerr">Is this correct?</div>':'')+'<div class="row" id="row"></div><div class="sn" id="sn"></div>';setRow(OP==='add'&&CLAIM===null?[]:[S]);
   draw();drawBond();
 }
 let lastSn='',newTens=0,building=false,showB=false,T2=0,o2=0,fB=0,newT2=0,newB=-1;
-function setRow(subs,whole){const op=OP==='add'?(SY()?'+':'and'):(SY()?'−':'take away');const r=$('row');r.innerHTML=(whole||`<span>${W}</span>`)+subs.map(x=>`<span class="w">${op}</span><span>${x}</span>`).join('');r.classList.remove('chg');void r.offsetWidth;r.classList.add('chg');}
+function setRow(subs,whole){const op=OP==='add'?(SY()?'+':'and'):(SY()?'−':'take away');const r=$('row');r.innerHTML=(whole||`<span>${W}</span>`)+subs.map(x=>`<span class="w">${op}</span><span>${x}</span>`).join('');if(CLAIM!==null&&ans===null)r.insertAdjacentHTML('beforeend',`<span class="w cl">${SY()?'=':'is'}</span><span class="cl">${CLAIM}</span>`);r.classList.remove('chg');void r.offsetWidth;r.classList.add('chg');}
 function draw(){
+  if(CLAIM!==null&&step==='showB')step='buildB'; /* v47: the sentence already shows both parts */
   sizeC();
   const o=ones(),tp=n=>`<span class="tn"><b>${n}</b> ${n===1?'ten':'tens'}</span>`,op=n=>`<span class="on"><b>${n}</b> ${n===1?'one':'ones'}</span>`;
   const part=step==='s1'||step==='s2';const stS=Math.floor(S/10),soS=S%10;const fin=step==='done'||ans!==null;const snh=OP==='add'?`<span class="${fin?'past':''}">`+(W>=10?tp(Math.floor(W/10))+' ':'')+op(W%10)+` <span class="ta">and</span> `+(stS?tp(stS)+' '+op(soS):op(soS))+'</span>'+(fin?`<div class="tot"><span class="ta">is</span> `+(T?tp(T)+' ':'')+op(ones())+'</div>':''):tp(T)+' '+op(frames.reduce((a,f)=>a+f.n,0))+(ans===null?` <span class="ta">take away</span> `+(stS?tp(stS)+' ':'')+(soS||!stS?op(soS):''):'');if($('sn')&&(step==='intro'||step==='build'||building||step==='showB'||step==='buildB'||step==='structAll')){$('sn').innerHTML='';lastSn='';}
@@ -415,74 +416,24 @@ document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{mode=b.data
 $('col').addEventListener('change',()=>{colours();draw();});
 $('lay').addEventListener('change',()=>{draw();});
 const ro=new ResizeObserver(()=>{sizeC();drawBond();});ro.observe($('mat'));
-/* v40 (Laurie): learning errors are made by the program from each card, not built one by one.
-   Build: the sum is off by one, the digits are reversed, or ten and ones are written side by side (101 for 11).
-   Break: one too many or one too few taken away, the sum is off by one, or the smaller ones taken from the larger (23 take away 8 is 25).
-   Each error: the whole wrong sentence and the mat show first, then Check, then the fix. The correct sentence is what is left on the screen. */
-let ERR=null,ES=0,errDone=0;
-const pl=(n,w)=>n+' '+(n===1?w:w+'s');
-const TNh=n=>`<span class="tn"><b>${n}</b> ${n===1?'ten':'tens'}</span>`,ONh=n=>`<span class="on"><b>${n}</b> ${n===1?'one':'ones'}</span>`;
-const stH=n=>(n>=10?TNh(Math.floor(n/10))+' ':'')+ONh(n%10);
-function sent(items){return items.map(t=>typeof t==='number'?`<span>${t}</span>`:t.w?`<span class="w">${t.w}</span>`:t.bad!==undefined?`<span class="strike">${t.bad}</span><span class="no">${t.good}</span>`:`<span${t.c?` class="${t.c}"`:''}>${t.n}</span>`).join('');}
-function errFrame(n,x){return '<div class="frame">'+Array.from({length:10},(_,i)=>`<div class="cell">${i<n?`<div class="cube${x&&i>=n-x?' x':''}"></div>`:''}</div>`).join('')+'</div>';}
-const rods=(n,x)=>Array.from({length:n},(_,i)=>`<div class="ten${x&&i>=n-x?' x':''}"></div>`).join('');
-function matParts(a,b){return {tens:rods(Math.floor(a/10))+'<div class="divB"></div>'+rods(Math.floor(b/10)),frames:errFrame(a%10)+'<div class="divB"></div>'+errFrame(b%10)};}
-function matBreak(W,taken){const t=Math.floor(W/10),o=W%10,st=Math.floor(taken/10),so=taken%10;
-  if(so>o&&t>0)return {tens:rods(t-1,st),frames:errFrame(10,so-o)+errFrame(o,o)};
-  return {tens:rods(t,st),frames:errFrame(o,so)};}
-function makeErr(){
-  const add=mode==='err'?Math.random()<.5:OP==='add',A=' <span class="ta">and</span> ',TA=' <span class="ta">take away</span> ';
-  if(add){const [a,b]=dealAdd(),T=a+b,tt=Math.floor(T/10),to=T%10,kinds=['off'];
-    if(T>=10&&to>0&&tt!==to)kinds.push('rev');if(T>=10&&to>0)kinds.push('cat');
-    const k=kinds[Math.floor(Math.random()*kinds.length)],m=matParts(a,b);
-    const wrong=k==='off'?(Math.random()<.5&&T>a+1?T-1:T+1):k==='rev'?+(''+to+tt):+(''+tt*10+to);
-    const P=stH(a)+A+stH(b);
-    return errSteps({wrong:sent([a,{w:'and'},b,{w:'is'},wrong]),struck:sent([a,{w:'and'},b,{w:'is'},{bad:wrong,good:T}]),fin:sent([a,{w:'and'},b,{w:'is'},T]),
-      P,T:stH(T),Pf:P,Tf:stH(T),why:k==='rev'?'The tens digit comes first.':k==='cat'?`${pl(tt,'ten')} ${pl(to,'one')} need 2 digits.`:'',m1:m,m2:m,fix:'Fix it'});}
-  const [W,S]=deal(),R=W-S,kinds=['more','off'];if(S>1)kinds.push('less');
-  const sfl=(S%10)>(W%10)&&W>=20?(Math.floor(W/10)-Math.floor(S/10))*10+((S%10)-(W%10)):null;if(sfl!==null&&sfl!==R)kinds.push('sfl','sfl');
-  const k=kinds[Math.floor(Math.random()*kinds.length)],ok=matBreak(W,S),Pf=stH(W)+TA+stH(S);
-  if(k==='more'||k==='less'){const tk=k==='more'?S+1:S-1;
-    return errSteps({wrong:sent([W,{w:'take away'},S,{w:'is'},W-tk]),struck:sent([W,{w:'take away'},{bad:S,good:tk},{w:'is'},W-tk]),fin:sent([W,{w:'take away'},S,{w:'is'},R]),
-      P:stH(W)+TA+stH(tk),T:stH(W-tk),Pf,Tf:stH(R),why:'',m1:matBreak(W,tk),m2:ok,fix:k==='more'?'Put 1 back':'Take 1 more'});}
-  const wrong=k==='sfl'?sfl:(Math.random()<.5&&R>1?R-1:R+1);
-  return errSteps({wrong:sent([W,{w:'take away'},S,{w:'is'},wrong]),struck:sent([W,{w:'take away'},S,{w:'is'},{bad:wrong,good:R}]),fin:sent([W,{w:'take away'},S,{w:'is'},R]),
-    P:Pf,T:stH(R),Pf,Tf:stH(R),why:k==='sfl'?`${pl(W%10,'one')}: not enough to take away ${S%10}. Unbundle a ten.`:'',m1:k==='sfl'?matBreak(W,0):ok,m2:ok,fix:k==='sfl'?'Unbundle a ten':'Fix it'});
-}
-/* v45 (Laurie): one thing per click - the question, then the structure, then the total, then the check, then why, then the fix */
-function errSteps(e){const st=[
-  {ask:1,row:e.wrong,...e.m1,btn:'Show the structure'},
-  {row:e.wrong,P:e.P,...e.m1,btn:'Show the total'},
-  {row:e.wrong,P:e.P,T:e.T,...e.m1,btn:'Check the answer'},
-  {row:e.struck,P:e.P,T:e.T,...e.m1,btn:e.why?'Why?':e.fix}];
-  if(e.why)st.push({row:e.struck,P:e.P,T:e.T,q:e.why,...e.m1,btn:e.fix});
-  st.push({row:e.fin,P:e.Pf,T:e.Tf,past:1,...e.m2,btn:'Next card'});
-  return {steps:st};}
+/* v47 (Laurie): Learning errors are normal cards with a claimed answer. "Is this correct?" The usual clicks build or break it on the mat; at the end the answer the mat shows replaces the claim.
+   The program makes the claim from each card: off by one, the bundled ten forgotten (38 and 6 is 34), or the smaller ones taken from the larger (23 take away 8 is 25). */
 function backBtn(){return HIST.length?'<button class="btn ghost back" id="bk" title="Go back one step">Back</button>':'';}
-function errDraw(){
-  sizeC();const st=ERR.steps[ES],last=ES===ERR.steps.length-1;
-  const sn=st.P?`<div class="sn"><div class="${st.past?'past':''}">${st.P}</div>${st.T?`<div class="tot${ES>0&&ERR.steps[ES-1].T?' stay':''}"><span class="ta">is</span> ${st.T}</div>`:''}</div>`:'';
-  $('card').innerHTML=`<div class="ecard">${st.ask?'<div class="lerr">Is this correct?</div>':''}<div class="row">${st.row}</div>${sn}${st.q?`<div class="eq">${st.q}</div>`:''}</div>`;
-  $('tens').innerHTML=st.tens;$('frames').innerHTML=st.frames;
-  $('mat').classList.remove('vert');
-  $('ctrl').innerHTML=`<button class="btn${last?' alt':''}" id="enx">${st.btn}</button>`+backBtn();$('enx').onclick=errNext;if($('bk'))$('bk').onclick=goBack;
-  $('count').textContent=errDone+(errDone===1?' card':' cards')+' done';
-}
-function errNew(){cardId++;document.querySelectorAll('.fly').forEach(d=>d.remove());ES=0;ERR=makeErr();errDraw();}
-function errNext(){if(ES<ERR.steps.length-1){ES++;errDraw();return;}errDone++;errNew();}
+function makeClaim(){const R=OP==='add'?W+S:W-S,k=[];
+  k.push(R+1);if(R>1)k.push(R-1);
+  if(OP==='add'&&(W%10)+(S%10)>=10&&R-10>0)k.push(R-10,R-10);
+  if(OP==='sub'&&(S%10)>(W%10)){const f=(Math.floor(W/10)-Math.floor(S/10))*10+((S%10)-(W%10));if(f!==R&&f>0)k.push(f,f);}
+  return k[Math.floor(Math.random()*k.length)];}
 /* v46 (Laurie): Back - every click can be undone, one step at a time, back through earlier cards too */
-let HIST=[],noSnap=false;
-const VARS=['OP','W','S','T','step','remT','remO','own','crossT','wb','sb','ans','lastSn','building','showB','T2','o2','fB','bundledOnce','done','QI','ES','errDone'];
-function snap(){if(noSnap)return;if(mode!=='err'&&(step==='busy'||building))return;
-  const o={mode,card:$('card').innerHTML,frames:JSON.parse(JSON.stringify(frames||[])),ERR};
-  o.v=[OP,W,S,T,step,remT,remO,own,crossT,JSON.parse(JSON.stringify(wb)),JSON.parse(JSON.stringify(sb)),ans,lastSn,building,showB,T2,o2,fB,bundledOnce,done,QI,ES,errDone];
+function snap(){if(noSnap)return;if(step==='busy'||building)return;
+  const o={card:$('card').innerHTML,frames:JSON.parse(JSON.stringify(frames||[])),CLAIM};
+  o.v=[OP,W,S,T,step,remT,remO,own,crossT,JSON.parse(JSON.stringify(wb)),JSON.parse(JSON.stringify(sb)),ans,lastSn,building,showB,T2,o2,fB,bundledOnce,done,QI];
   HIST.push(o);if(HIST.length>300)HIST.shift();}
 function goBack(){
   if(!HIST.length){tellParent('back');return;}
   const o=HIST.pop();cardId++;document.querySelectorAll('.fly').forEach(d=>d.remove());
-  [OP,W,S,T,step,remT,remO,own,crossT,wb,sb,ans,lastSn,building,showB,T2,o2,fB,bundledOnce,done,QI,ES,errDone]=o.v;
-  building=false;frames=o.frames;ERR=o.ERR;newTens=0;newT2=0;newB=-1;
-  if(o.mode==='err'){errDraw();return;}
+  [OP,W,S,T,step,remT,remO,own,crossT,wb,sb,ans,lastSn,building,showB,T2,o2,fB,bundledOnce,done,QI]=o.v;CLAIM=o.CLAIM;
+  building=false;frames=o.frames;newTens=0;newT2=0;newB=-1;
   $('card').innerHTML=o.card;draw();drawBond();}
 document.addEventListener('click',e=>{const b=e.target.closest('#ctrl button:not(.back), .tog');if(b&&e.isTrusted)snap();},true);
 let PRESET=null,QUEUE=null,QI=0;
@@ -512,7 +463,6 @@ function applyHash(){
 function nextCard(){if(QUEUE){if(QI>=QUEUE.length-1){tellParent('done');return;}QI++;}newCard();}
 function tellParent(m){try{if(EMBED)parent.postMessage({numericsTool:m},'*');}catch(_){}}
 function nextAction(){
-  if(mode==='err'){snap();errNext();return;}
   if(step==='busy'||building)return;
   snap();
   if(step==='decide'){const ok=ones()>=S%10;answer(ok,$(ok?'yes':'no'));return;}
