@@ -465,7 +465,7 @@ function errDraw(){
   $('ctrl').innerHTML=`<button class="btn${ES===2?' alt':''}" id="enx">${st.btn}</button>`;$('enx').onclick=errNext;
   $('count').textContent=errDone+(errDone===1?' card':' cards')+' done';
 }
-function errNew(){cardId++;ES=0;ERR=makeErr();errDraw();}
+function errNew(){cardId++;document.querySelectorAll('.fly').forEach(d=>d.remove());ES=0; /* v44: clear any moving pieces left from the last card */ERR=makeErr();errDraw();}
 function errNext(){if(ES<2){ES++;errDraw();return;}errDone++;errNew();}
 let PRESET=null,QUEUE=null,QI=0;
 const WHOLE={structure:[[9,2],[8,3]],transform:[[10,1],[9,2],[8,3],[7,4],[6,5]],review:[[7,4],[6,5]]};
