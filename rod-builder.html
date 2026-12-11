@@ -173,7 +173,7 @@ ol.log b{color:var(--navy)}
 const S_COL = {1:['#F7F5EE','#E2DED2'],2:['#D7322E','#E8807D'],3:['#8CC63F','#B9DD8A'],4:['#9B3D8F','#C78ABF'],5:['#F2CC0C','#F8E27A'],6:['#2E7D3A','#6FAF78'],7:['#2B2B2B','#6E6E6E'],8:['#8B5A2B','#B98A5E'],9:['#2F6FC0','#7FA8DD'],10:['#F28C28','#F7B977']};
 const SET20 = {1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1,10:4};
 const big=()=>opts().max===20, rodMax=()=>big()?10:5, W=(a,b)=>big()?a:b;
-const SET = {1:4,2:2,3:2,4:2,5:2}; /* v21 (Laurie): 4 ones, so every rod can find a partner */
+const SET = {1:4,2:2,3:2,4:2,5:2}; /* v22: build cards keep pairs possible. v21 (Laurie): 4 ones, so every rod can find a partner */
 const $ = id => document.getElementById(id);
 let box, onPath, cup, target, last, builds, sq, lastType, phase='build', exQ=[], exDone=0, mode='build', kind='build', brk=null, taken=false, fresh=false, plan=null, exOnce=false, pred=null, predMsg='', game='regular', found=new Set(), deck=null, pend=null;
 const EXQ=[2,2,3,3,4,4,5,5],EXQ20=[10,10,10,10];let exTot=8;
@@ -235,6 +235,8 @@ function breakPairs(){const max=opts().max,out=[];
 function nextTarget(){
   const rods=[];for(const n in box)for(let k=0;k<box[n];k++)rods.push(+n);
   const sum=rods.reduce((a,b)=>a+b,0);if(!sum)return 0;const max=opts().max;
+  /* v22 (Laurie): build cards are chosen so the rods left can still pair up - as many two-part builds as possible */
+  {const pl=makePlan(),pr=pl.filter(x=>x.t),pick=(pr.filter(x=>x.w!==last).length?pr.filter(x=>x.w!==last):pr);if(pick.length)return pick[Math.floor(Math.random()*pick.length)].w;const sg=pl.filter(x=>!x.t);if(sg.length)return sg[0].w;}
   if(sum<=max&&rods.length<=2)return sum;
   let c=[];for(let t=1;t<=max;t++)if(canMake2(t)&&t!==last)c.push(t);
   if(!c.length)c=[Math.max(...rods)];
