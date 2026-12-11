@@ -434,7 +434,7 @@ function makeErr(){
     if(T>=10&&to>0&&tt!==to)kinds.push('rev');if(T>=10&&to>0)kinds.push('cat');
     const k=kinds[Math.floor(Math.random()*kinds.length)],m=matParts(a,b);
     const wrong=k==='off'?(Math.random()<.5&&T>a+1?T-1:T+1):k==='rev'?+(''+to+tt):+(''+tt*10+to);
-    const why=k==='off'?`The mat shows ${T}, not ${wrong}.`:k==='rev'?'The tens digit comes first.':`${pl(tt,'ten')} ${pl(to,'one')} need 2 digits.`;
+    const why=k==='off'?'':k==='rev'?'The tens digit comes first.':`${pl(tt,'ten')} ${pl(to,'one')} need 2 digits.`;
     return {steps:[
       {row:sent([a,{w:'and'},b,{w:'is'},wrong]),...m,btn:'Check'},
       {row:sent([a,{w:'and'},b,{w:'is'},{bad:wrong,good:T}]),sn:stH(a)+' <span class="ta">and</span> '+stH(b)+' <span class="ta">is</span> '+stH(T),q:why,...m,btn:'Fix it'},
@@ -445,10 +445,10 @@ function makeErr(){
   if(k==='more'||k==='less'){const tk=k==='more'?S+1:S-1,bad=matBreak(W,tk);
     return {steps:[
       {row:sent([W,{w:'take away'},S,{w:'is'},W-tk]),...bad,btn:'Check'},
-      {row:sent([W,{w:'take away'},{bad:S,good:tk},{w:'is'},W-tk]),sn:stH(W)+' <span class="ta">take away</span> '+stH(tk)+' <span class="ta">is</span> '+stH(W-tk),q:`${tk} ${tk===1?'was':'were'} taken away, not ${S}.`,...bad,btn:k==='more'?'Put 1 back':'Take 1 more'},
+      {row:sent([W,{w:'take away'},{bad:S,good:tk},{w:'is'},W-tk]),sn:stH(W)+' <span class="ta">take away</span> '+stH(tk)+' <span class="ta">is</span> '+stH(W-tk),...bad,btn:k==='more'?'Put 1 back':'Take 1 more'},
       {row:sent([W,{w:'take away'},S,{w:'is'},R]),sn:stH(W)+' <span class="ta">take away</span> '+stH(S)+' <span class="ta">is</span> '+stH(R),...ok,btn:'Next card'}]};}
   const wrong=k==='sfl'?sfl:(Math.random()<.5&&R>1?R-1:R+1),none=matBreak(W,0);
-  const why=k==='sfl'?`${pl(W%10,'one')}: not enough to take away ${S%10}. Unbundle a ten.`:`The mat shows ${R}, not ${wrong}.`;
+  const why=k==='sfl'?`${pl(W%10,'one')}: not enough to take away ${S%10}. Unbundle a ten.`:'';
   const first=k==='sfl'?none:ok;
   return {steps:[
     {row:sent([W,{w:'take away'},S,{w:'is'},wrong]),...first,btn:'Check'},
@@ -459,7 +459,7 @@ function errSnH(h){if(!h)return '';const k=h.lastIndexOf(' <span class="ta">is</
   return `<div class="sn chg"><div class="${ES===2?'past':''}">${P}</div><div class="tot">${T}</div></div>`;}
 function errDraw(){
   sizeC();const st=ERR.steps[ES];
-  $('card').innerHTML=`<div class="ecard">${ES===0?'<div class="lerr">Is this correct?</div>':''}<div class="row chg">${st.row}</div>${errSnH(st.sn)}${st.q?`<div class="eq">${st.q}</div>`:''}</div>`; /* v42 (Laurie): the structure total sits under the structure expression, not beside it; the question shows only until Check */
+  $('card').innerHTML=`<div class="ecard">${ES===0?'<div class="lerr">Is this correct?</div>':''}<div class="row chg">${st.row}</div>${errSnH(st.sn)}${st.q?`<div class="eq">${st.q}</div>`:''}</div>`; /* v43 (Laurie): no line that repeats what the structure total already shows. v42 (Laurie): the structure total sits under the structure expression, not beside it; the question shows only until Check */
   $('tens').innerHTML=st.tens;$('frames').innerHTML=st.frames;
   $('mat').classList.remove('vert');
   $('ctrl').innerHTML=`<button class="btn${ES===2?' alt':''}" id="enx">${st.btn}</button>`;$('enx').onclick=errNext;
