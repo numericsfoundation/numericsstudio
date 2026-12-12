@@ -476,6 +476,7 @@ function applyHash(){
   PRESET=m?{c:m[1],o:m[2],w:m[3]==='w'?+m[4]:0,d:m[3]!=='w'&&m[4]?+m[4]:0}:null;DEC=0;QUEUE=null;QI=0;
   if(PRESET&&PRESET.w===11&&PRESET.o==='build')QUEUE=PRESET.c==='transform'?shuf(WHOLE.transform):WHOLE[PRESET.c];
   if(PRESET&&PRESET.w===11&&PRESET.c==='review')QUEUE=REV11[PRESET.o];
+  else if(PRESET&&PRESET.w>11&&PRESET.c==='review'){const w=PRESET.w;QUEUE={build:[[9,w-9,'add'],[7,w-7,'add'],[9,w-8,'add',w]],break:[[w,w-9,'sub'],[w,w-7,'sub'],[w,w-8,'sub',9]],mix:[[9,w-9,'add'],[w,w-9,'sub'],[7,w-7,'add'],[w,w-7,'sub'],[9,w-8,'add',w]]}[PRESET.o];} /* v52 (Laurie): Structure Review cards for 12 to 19: the lesson's number, with one Is this correct? card */
   document.body.classList.toggle('embed',!!(PRESET&&EMBED));
   function fitEmbed(){if(!document.body.classList.contains('embed'))return;const z=Math.min(innerWidth/1000,innerHeight/560);document.body.style.setProperty('--fit',z);document.body.style.setProperty('--fitTop',Math.max(0,(innerHeight/z-560)/2)+'px');}fitEmbed();addEventListener('resize',fitEmbed); /* v33: the tool fills the slide, centred */
   document.body.classList.toggle('locked',!!PRESET);
