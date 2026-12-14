@@ -25,7 +25,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Century Gothic','Questrial',system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
 button{font:inherit;cursor:pointer}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -304,7 +304,7 @@ $('cupBtn').onclick=()=>{
   const cr=$('cup').getBoundingClientRect();
   document.querySelectorAll('#path .rod').forEach((e,i)=>{const r=e.getBoundingClientRect();
     e.style.transitionDelay=i*80+'ms';e.style.transform=`translate(${cr.left+50-r.left}px,${cr.top+60-r.top}px) scale(.25)`;e.style.opacity=0;});
-  const wait=matchMedia('(prefers-reduced-motion:reduce)').matches?0:500+onPath.length*80;
+  const wait=false?0:500+onPath.length*80;
   $('cupBtn').disabled=true;
   setTimeout(()=>{cup.push(...onPath);if(kind==='break'&&brk.t)cup.push(brk.t);onPath=[];drawLog();next();},wait);
 };
@@ -316,7 +316,7 @@ function takeAway(i,e){
   if(brk.t===0){taken=true;render();return;}
   if(onPath[i]!==brk.t){shakeEl(e);return;}
   e.style.transform='translateY(-90px)';e.style.opacity=0;
-  const wait=matchMedia('(prefers-reduced-motion:reduce)').matches?0:450;
+  const wait=false?0:450;
   setTimeout(()=>{onPath.splice(i,1);taken=true;render();},wait);
 }
 function drawLog(){
@@ -327,7 +327,7 @@ function doExchange(){
   if(phase!=='ex'||used()!==target)return;
   const cr=$('card').getBoundingClientRect();
   document.querySelectorAll('#path .rod').forEach((e,i)=>{const r=e.getBoundingClientRect();e.style.transitionDelay=i*60+'ms';e.style.transform=`translate(${cr.left+cr.width/2-r.left}px,${cr.top+cr.height/2-r.top}px) scale(.3)`;e.style.opacity=0;});
-  const wait=matchMedia('(prefers-reduced-motion:reduce)').matches?0:500+onPath.length*60;
+  const wait=false?0:500+onPath.length*60;
   $('card').classList.remove('ready');phase='busy';
   setTimeout(()=>{box[target]++;onPath=[];exDone++;phase='ex';nextEx();},wait);
 }
