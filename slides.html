@@ -4049,59 +4049,75 @@ const put=sec=>{const idx=slides.map((s,i)=>[s,i]).filter(([s])=>s.kind==='act'&
 put('transform');put('structure');slides.forEach((x,i)=>{if(x.kind==='section'&&x.sec==='transform'&&x.day==1)slides[i]=Object.assign({},x,{notes:'Transforming is changing how we show a number. Students watch the exchange, then write the equation on their whiteboard.'})})}
 /* v605 (Laurie, 15 Dec 2026): Grade 2 Break 21 to 29 - Number Structure and Transforming in the new design, as approved in Grade 2 Break 21 to 29 preview v3. Take away the tens: 2 tens, then exchange a bundle for 10 ones and take away 1 ten. */
 const G2BHS=[{"t": "img", "x": 0.4, "y": 0.23, "w": 0.71, "h": 0.71, "k": "ic_structure"}, {"t": "text", "x": 1.2, "y": 0.28, "w": 7, "h": 0.62, "paras": [[{"s": "Number Structure", "pt": 17, "b": true, "c": "1F3A5F"}, {"s": "   Day 1", "pt": 17, "b": false, "c": "66717C"}]], "align": "l", "valign": "m"}, {"t": "rect", "x": 10.18, "y": 0.34, "w": 2.7, "h": 0.5, "fill": "A59782", "r": 0.25, "tp": 60}, {"t": "text", "x": 10.18, "y": 0.34, "w": 2.7, "h": 0.5, "paras": [[{"s": "20 - 29  \u00b7  Break", "pt": 13, "b": false, "c": "1F3A5F"}]], "align": "c", "valign": "m"}, {"t": "line", "x1": 0.45, "y1": 1.08, "x2": 12.88, "y2": 1.08, "c": "E9EBED", "lw": 1.5}],G2BHT=[{"t": "img", "x": 0.4, "y": 0.23, "w": 0.71, "h": 0.71, "k": "ic_transform"}, {"t": "text", "x": 1.2, "y": 0.28, "w": 7, "h": 0.62, "paras": [[{"s": "Transforming Skill", "pt": 17, "b": true, "c": "1F3A5F"}, {"s": "   Day 1", "pt": 17, "b": false, "c": "66717C"}]], "align": "l", "valign": "m"}, {"t": "rect", "x": 10.18, "y": 0.34, "w": 2.7, "h": 0.5, "fill": "A59782", "r": 0.25, "tp": 60}, {"t": "text", "x": 10.18, "y": 0.34, "w": 2.7, "h": 0.5, "paras": [[{"s": "20 - 29  \u00b7  Break", "pt": 13, "b": false, "c": "1F3A5F"}]], "align": "c", "valign": "m"}];
-function g2Break(){if(!(state.unit==='tens'&&state.lo===20&&state.r9&&state.mode==='break'))return;
-const HS=JSON.parse(JSON.stringify(G2BHS)),HT=JSON.parse(JSON.stringify(G2BHT));
+function g2Break(){if(!(state.unit==='tens'&&state.lo>=20&&state.lo<=90&&state.r9&&state.mode==='break'))return;const DEC=state.lo;
+/* v613 (Laurie, 16 Dec 2026): Grade 2 Break, every decade 20 to 90 - take away within the ones, the tens stay whole; frames only, X'd cubes stay; opening instruction; I do then We do with cubes; Transforming uses the numbers not in Number Structure, record then check */
+const hdr=sec=>{const x=slides.find(s=>s.kind==='act'&&s.sec===sec&&s.day==1);return x?x.prims.filter(o=>o.t==='line'?o.y1<1.15:o.y<1.15):[]};const HS=hdr('structure'),HT=hdr('transform');
 const RD='C2483D',RDt='D9665B',YL='F2C230',YLt='F7D766',NV='1F3A5F',GD='B8860B';
 const S=0.4,P=0.07,FW=2*S+2*P,FH=5*S+2*P;
 const cube=(cx,cy,s,col,id)=>{const top=col===RD?RDt:YLt;return [{t:'rect',x:cx+0.07*s,y:cy+0.17*s,w:0.86*s,h:0.77*s,fill:col,line:NV,lw:s>0.5?2.4:1.7,r:0.06*s,id:id+'_0'},{t:'rect',x:cx+0.32*s,y:cy+0.03*s,w:0.36*s,h:0.15*s,fill:top,line:NV,lw:s>0.5?1.9:1.3,r:0.04*s,id:id+'_1'}]};
-const cellPos=(fx,fy,k)=>{const col=k<5?0:1,row=4-(k%5);return [fx+P+col*S,fy+P+row*S]};
-const frame=(fx,fy)=>{const o=[{t:'rect',x:fx,y:fy,w:FW,h:FH,fill:'FFFFFF',line:NV,lw:2.3,r:0.05}];for(let k=0;k<10;k++){const [x,y]=cellPos(fx,fy,k);o.push({t:'rect',x:x+0.02,y:y+0.02,w:S-0.04,h:S-0.04,line:'C9CED4',lw:1.1,r:0.03})}return o};
-const RY=1.30;const rodPos=(rx,k)=>[rx,RY+(9-k)*S];
-const rodBox=(rx,id)=>({t:'rect',x:rx-0.04,y:RY-0.04,w:S+0.08,h:10*S+0.08,line:NV,lw:2.4,r:0.05,id});
-/* Break picture (Laurie, 15 Dec 2026): take away the tens. tens = bundles still there (slot list), ex = slot 1 is a full ten frame of ones (after the exchange). Taken-away bundles slide away (tk ids); the exchanged bundle slides up and a full ten frame slides down (xf / nowm ids). */
-function picK(N,tens,ex,ox,idp,enter,xs){xs=xs||[];const out=[];const GAP=0.3,x0=ox-(3*FW+2*GAP)/2,FX=[0,1,2].map(f=>x0+f*(FW+GAP)),FY=RY+5*S-P;const RXF=f=>FX[f]+(FW-S)/2;
- const nid=(f,q)=>'nowm_'+(N*100+f*30+q)+'_0_-6_d450'+idp;
- const rod=(f,pre)=>{for(let j=0;j<10;j++){const [x,y]=rodPos(RXF(f),j);out.push(...cube(x,y,S,RD,pre+idp+'r'+f+'_'+j))}out.push(rodBox(RXF(f),pre+idp+'rb'+f));if(xs.includes(f))for(let j=0;j<10;j++){const [x,y]=rodPos(RXF(f),j),b={x:x+0.07*S,y:y+0.17*S,w:0.86*S,h:0.77*S},m=0.06;out.push({t:'line',x1:b.x+m,y1:b.y+m,x2:b.x+b.w-m,y2:b.y+b.h-m,c:'FFFFFF',lw:3},{t:'line',x1:b.x+b.w-m,y1:b.y+m,x2:b.x+m,y2:b.y+b.h-m,c:'FFFFFF',lw:3})}};
- if(tens.includes(0))rod(0,'tk');
- if(ex){out.push(...frame(FX[1],FY).map((o,q)=>Object.assign({},o,{id:enter?nid(1,q+12):'ef'+idp+'_'+q})));for(let j=0;j<10;j++){const [x,y]=cellPos(FX[1],FY,j);out.push(...cube(x,y,S,YL,enter?nid(1,j):'oe'+idp+'_'+j))}}
- else if(tens.includes(1))rod(1,ex===false&&tens.includes(0)&&idp.endsWith('b')?'xf':'tk');
- out.push(...frame(FX[2],FY).map((o,q)=>Object.assign({},o,{id:'pf'+idp+'_'+q})));for(let j=0;j<N-20;j++){const [x,y]=cellPos(FX[2],FY,j);out.push(...cube(x,y,S,YL,'oc'+idp+'_'+j))}
+
+/* Grade 2 Break, Make 10 strategy, frames only (Laurie, 16 Dec 2026): no bundles, no exchange.
+   Full ten frames are tens (red), the last frame holds the ones (gold). Taken cubes get an X and stay. */
+const FY=2.75,GAP=0.3,OX=6.667;
+let HLF=false;
+function pic(N,xo,xt,ox,idp,maxW,cy){const nb=Math.floor(N/10),o=N-10*nb,nf=nb+1,out=[];
+ const cols=Math.min(nf,5),rows=Math.ceil(nf/5),w0=cols*FW+(cols-1)*GAP,sc=rows>1?0.58:(maxW&&w0>maxW?maxW/w0:1),s=S*sc,p=P*sc,fw=FW*sc,fh=FH*sc,gp=GAP*sc,gh=rows*fh+(rows-1)*gp,fy0=(cy||(rows>1?3.92:FY+FH/2))-gh/2,x0=ox-(cols*fw+(cols-1)*gp)/2;
+ /* frames sit like a ten frame (Laurie, 16 Dec 2026): 5 across the top, the rest below */
+ 
+ const X=(x,y,c)=>{const b={x:x+0.07*s,y:y+0.17*s,w:0.86*s,h:0.77*s},m=0.06*sc;return [{t:'line',x1:b.x+m,y1:b.y+m,x2:b.x+b.w-m,y2:b.y+b.h-m,c,lw:3*sc},{t:'line',x1:b.x+b.w-m,y1:b.y+m,x2:b.x+m,y2:b.y+b.h-m,c,lw:3*sc}]};
+ for(let f=0;f<nf;f++){const fx=x0+(f%5)*(fw+gp),fy=fy0+Math.floor(f/5)*(fh+gp);
+  out.push(Object.assign({t:'rect',x:fx,y:fy,w:fw,h:fh,fill:'FFFFFF',line:NV,lw:2.3*Math.max(sc,0.7),r:0.05*sc,id:'fr'+idp+f+'_b'}));
+  const cp=(k)=>{const col=k<5?0:1,row=4-(k%5);return [fx+p+col*s,fy+p+row*s]};
+  for(let k=0;k<10;k++){const [x,y]=cp(k);out.push({t:'rect',x:x+0.02*sc,y:y+0.02*sc,w:s-0.04*sc,h:s-0.04*sc,line:'C9CED4',lw:1.1,r:0.03*sc,id:'fr'+idp+f+'_'+k})}
+  if(HLF&&f===nb)out.push({t:'rect',x:fx-0.09,y:fy-0.09,w:fw+0.18,h:fh+0.18,line:GD,lw:4.5,r:0.08});
+  const n=f<nb?10:o,col=f<nb?RD:YL;
+  for(let k=0;k<n;k++){const [x,y]=cp(k);out.push(...cube(x,y,s,col,'c'+idp+f+'_'+k));
+   if(f===nb&&k>=o-xo)out.push(...X(x,y,NV));
+   if(f===nb-1&&k>=10-xt)out.push(...X(x,y,'FFFFFF'))}}
  return out}
 const T=(runs,y,pt)=>({t:'text',x:0.9,y:y||5.6,w:11.533,h:0.7,align:'c',valign:'m',paras:[runs.map(([s,c,b])=>({s,pt:pt||36,b:!!b,c:c||NV}))]});
-/* each part sits under its own picture (Laurie, 15 Dec 2026): the tens value under the bundles, the ones value under the ten frames */
-const eq=(N,b)=>{const t=b*10,o=N-t,nf=(Math.floor(N/10)+1),GAP=0.3,x0=OX-(nf*FW+(nf-1)*GAP)/2,C=f=>x0+f*(FW+GAP)+FW/2;
- const tc=b===1?C(0):(C(0)+C(1))/2,oc=b===1?(C(1)+C(2))/2:C(2),y=5.6,h=0.7,w=1.2;
- const box=(cx,runs)=>({t:'text',x:cx-w/2,y,w,h,align:'c',valign:'m',paras:[runs.map(([s,c,bb])=>({s,pt:40,b:!!bb,c:c||NV}))]});
- return [box(tc,[[String(t),RD,1]]),box((tc+oc)/2,[['+']]),box(oc,[[String(o),GD,1]]),box(oc+(oc-tc)/2,[['=']]),box(oc+(oc-tc),[[String(N),NV,1]])]};
 const ico=k=>({t:'img',x:0.45,y:6.58,w:0.62,h:0.57,k});
 const D=[];const add=(sec,prims,notes,resp)=>D.push({kind:'act',sec,day:1,prims,notes,resp,cap:'',rs:true});
-const OX=6.667;
+const on=o=>o===1?'one':'ones';
+const name=N=>{const nb=Math.floor(N/10),o=N-10*nb;return T([[String(N),NV,1],[' is '],[String(nb),RD,1],[' tens and '],[String(o),GD,1],[' '+on(o)+'.']])};
+const eqn=(N,k,a)=>T([[String(N),NV,1],[' − '],[String(k),NV,1],[' = '],[a?String(N-k):'____',NV,1]],1.55,40);
+/* Number Structure: students move the cubes. Two kinds of take away (Laurie, 16 Dec 2026): enough ones - take them, the ten stays whole; not enough ones - take the ones to make 20, then the rest from a ten */
+const steps=(N,k,id,role,again,skip)=>{const o=N-DEC,nb=Math.floor(N/10),ic=role==='i'?'r_teacher':'r_build',r1=role==='i'?'teacher':'build';
+ const lead=role==='i'?'':'We do.\n';
+ if(!skip)add('structure',HS.concat(pic(N,0,0,OX,id,12.2),[name(N),ico(ic)]),lead+`Say: ${again?N+' again':role==='i'?'This is '+N:'Show '+N}. ${N} is ${nb} tens and ${o} ${on(o)}.`+(role!=='i'?`\nStudents show ${N} with cubes in their ten frames.`:''),r1);
+ add('structure',HS.concat(pic(N,0,0,OX,id,12.2),[eqn(N,k),T([['Take away '],[String(k),NV,1],['.']]),ico(ic)]),(skip?'Say: Watch me.\n':'')+`Say: Take away ${k}.`+(k<=o?` There are ${o} ones.`:` There are only ${o} ${on(o)}. First, take away ${o} to make 20.`),r1);
+ if(k<=o){
+  add('structure',HS.concat(pic(N,k,0,OX,id,12.2),[eqn(N,k),T([['Take away '],[String(k),NV,1],['.']]),ico(ic)]),`On the screen: ${k} ${on(k)} X'd. The tens stay whole.\nSay: Take away ${k} ${on(k)}.`+(role!=='i'?`\nStudents take away ${k} ${on(k)} from their frames.`:''),r1);
+  add('structure',HS.concat(pic(N,k,0,OX,id,12.2),[eqn(N,k,1),ico('r_say')]),`Say: ${N} take away ${k} is ${N-k}. ${N} \u2212 ${k} = ${N-k}.`,'say');return}
+ const more=k-o;
+ add('structure',HS.concat(pic(N,o,0,OX,id),[eqn(N,k),T([['Take away '],[String(o),NV,1],[' to make '+DEC+'.']]),ico(ic)]),`On the screen: ${o} ${on(o)} X'd.\nSay: ${N} take away ${o} is ${DEC}.`+(role!=='i'?`\nStudents take away ${o} ${on(o)} from their frames.`:''),r1);
+ add('structure',HS.concat(pic(N,o,more,OX,id),[eqn(N,k),T([['Take away '],[String(more),NV,1],[' more.']]),ico(ic)]),`On the screen: ${more} more X'd in a ten.\nSay: Take away ${more} more. ${DEC} take away ${more} is ${DEC-more}.`+(role!=='i'?`\nStudents take away ${more} more from a ten.`:''),r1);
+ add('structure',HS.concat(pic(N,o,more,OX,id),[eqn(N,k,1),ico('r_say')]),`Say: ${N} take away ${k} is ${N-k}. ${N} \u2212 ${k} = ${N-k}.`,'say')};
+const PATS=[[[3,2],[4,4],[5,3],[6,5],[8,8]],[[2,1],[4,3],[5,5],[7,4],[9,6]],[[3,3],[4,2],[6,4],[7,7],[9,5]]];
+const MV=PATS[(DEC/10-2)%3].map(([u,k],q)=>[DEC+u,k,q?'we':'i']);
+/* Opening (Laurie, 16 Dec 2026): explicit instruction before the I do - connect, name the idea, the rule, point to the ones */
+{const N=MV[0][0],o=N-DEC,nb=Math.floor(N/10),id='s0',R=(...r)=>T(r.map(x=>typeof x==='string'?[x]:x));
+ add('structure',HS.concat(pic(N,0,0,OX,id,12.2),[R('We built ',[String(N),NV,1],'. ',[String(N),NV,1],' is ',[String(nb),RD,1],' tens and ',[String(o),GD,1],' '+on(o)+'.'),ico('r_teacher')]),`Number Structure. I do.\nSay: We built ${N}. ${N} is ${nb} tens and ${o} ${on(o)}.`,'teacher');
+ add('structure',HS.concat(pic(N,0,0,OX,id,12.2),[R('Today we break. Break means take away.'),ico('r_teacher')]),'Say: Today we break. Break means take away.','teacher');
+ add('structure',HS.concat(pic(N,0,0,OX,id,12.2),[R('We take away from the ones. The tens stay whole.'),ico('r_teacher')]),'Say: We take away from the ones. The tens stay whole.','teacher');
+ HLF=true;const hp=pic(N,0,0,OX,id,12.2);HLF=false;
+ add('structure',HS.concat(hp,[R('There are ',[String(o),GD,1],' '+on(o)+'. We can take away up to ',[String(o),GD,1],'.'),ico('r_teacher')]),`On the screen: the ones are outlined.\nSay: There are ${o} ${on(o)}. We can take away up to ${o}.`,'teacher');}
+MV.forEach(([N,k,r,a],q)=>steps(N,k,'s'+q,r,a,q===0));
+/* Transforming (Laurie, 16 Dec 2026): not the same breaks as Number Structure - every number in the decade, mixed order, a different take away within the ones; students watch, record, then check */
+const WIDE=false,RX=7.55,RY2=2.95;
+const rec=f=>[{t:'rect',x:RX,y:RY2,w:4.9,h:1.15,fill:'F6F1E4',r:0.15},{t:'text',x:RX,y:RY2,w:4.9,h:1.15,align:'c',valign:'m',paras:[[{s:f?String(f[0]):'____',pt:36,b:true,c:NV},{s:' \u2212 ',pt:36,b:false,c:NV},{s:f?String(f[1]):'____',pt:36,b:true,c:NV},{s:' = ',pt:36,b:false,c:NV},{s:f?String(f[2]):'____',pt:36,b:true,c:NV}]]}];
+const KT={0:0,1:1,2:1,3:3,4:2,5:4,6:3,7:5,8:6,9:7},SK={};MV.forEach(([N,k])=>SK[N]=k);
+/* Transforming uses the numbers not in Number Structure, in order, decade number left out (Laurie: Structure 92, 94, 95, 97, 99 - Transforming 91, 93, 96, 98) */
+const TR=[1,2,3,4,5,6,7,8,9].map(u=>DEC+u).filter(N=>!(N in SK)).map(N=>[N,KT[N-DEC]]);
+TR.forEach(([N,k],i)=>{const id='m'+i;
+ add('transform',HT.concat(pic(N,0,0,3.9,id,6.6),rec(),[T([[String(N),NV,1],[' take away '],[String(k),NV,1],['.']]),ico('r_teacher')]),(i===0?'Transforming. Students watch each break, record it, then check.\n':'')+`Say: ${N} take away ${k}.`,'teacher');
+ add('transform',HT.concat(pic(N,k,0,3.9,id,6.6),rec(),[T([[String(N),NV,1],[' take away '],[String(k),NV,1],['. Record your break.']]),ico('r_whiteboard')]),`On the screen: ${k} ${on(k)} X'd.`+(k?'':' Nothing is taken.')+`\nSay: Record your break.\nStudents print the equation on their whiteboard. Hover.\nSay: Show me.`,'whiteboard');
+ add('transform',HT.concat(pic(N,k,0,3.9,id+'c',6.6),rec([N,k,N-k]),[T([['Check your break.']]),ico('r_say')]),`Say: Check your break. ${N} \u2212 ${k} = ${N-k}.\nStudents check their board and fix it. Then erase.`,'say')});
+const LT=TR.map(([N,k],r)=>({t:'text',x:3.67,y:2.2+r*0.7,w:6,h:0.6,align:'c',valign:'m',paras:[[{s:String(N),pt:32,b:true,c:NV},{s:' \u2212 ',pt:32,c:NV},{s:String(k),pt:32,b:true,c:NV},{s:' = ',pt:32,c:NV},{s:String(N-k),pt:32,b:true,c:NV}]]}));
+add('transform',HT.concat(LT,[ico('r_choral')]),'The breaks we recorded. Read them together.\nAsk: What do you notice?','choral');
 
-
-const sub=(N,t,r)=>T([[String(N),NV,1],[' \u2212 '],[String(t),RD,1],[' = '],[String(r),GD,1]],5.6,40);
-/* Number Structure: take away the tens - 2 tens from 2 bundles; then exchange a bundle for 10 ones and take away 1 ten */
-const steps=(N,id,role)=>{const o=N-20,on=o===1?'one':'ones',ico1=role==='i'?'r_teacher':'r_build',r1=role==='i'?'teacher':'build';
- const lead=role==='i'?'I do. Say: Watch me.\n':role==='we'?'We do. Say: Do it with me.\n':'You do. ';
- add('structure',HS.concat(picK(N,[0,1],false,OX,id+'a'),[T([[String(N),NV,1],[' is '],['2',RD,1],[' tens and '],[String(o),GD,1],[' '+on+'.']]),ico(ico1)]),lead+`Say: ${role==='i'?'This is':role==='we'?'Show with me.':'Show'} ${N}. ${N} is 2 tens and ${o} ${on}.`+(role==='you'?'\nStudents show '+N+' with 2 bundles and '+o+' '+on+'. You check.':''),r1);
- add('structure',HS.concat(picK(N,[0,1],false,OX,id+'a'),[T([['Take away '],['2',NV,1],[' tens.']]),ico(ico1)]),`Say: Take away 2 tens.`+(role==='you'?'\nStudents put their 2 bundles in the bank. You check.':''),r1);
- add('structure',HS.concat(picK(N,[0,1],false,OX,id+'a',false,[0,1]),[T([['Take away '],['2',NV,1],[' tens.']]),ico(ico1)]),'On the screen: The 2 bundles are X\'d out.',r1);
- add('structure',HS.concat(picK(N,[0,1],false,OX,id+'a',false,[0,1]),[sub(N,20,o),ico('r_say')]),(role==='you'?'You confirm. ':'')+`Say: ${N} take away 20 is ${o}. ${N} \u2212 20 = ${o}.`,'say');
- add('structure',HS.concat(picK(N,[0,1],false,OX,id+'b'),[T([[String(N),NV,1],[' is '],['2',RD,1],[' tens and '],[String(o),GD,1],[' '+on+'.']]),ico(ico1)]),`Say: ${role==='i'?'This is':role==='we'?'Show with me.':'Show'} ${N}. ${N} is 2 tens and ${o} ${on}.`+(role==='you'?'\nStudents show '+N+' with 2 bundles and '+o+' '+on+'. You check.':''),r1);
- add('structure',HS.concat(picK(N,[0,1],false,OX,id+'b'),[T([['Exchange a bundle for 10 ones.']]),ico(ico1)]),`Say: ${role==='i'?'Watch me exchange a bundle for 10 ones.':role==='we'?'Exchange a bundle for 10 ones with me.':'Exchange a bundle for 10 ones.\nStudents put a bundle in the bank and take 10 ones.'}`,r1);
- add('structure',HS.concat(picK(N,[0],true,OX,id+'b',true),[T([['Exchange a bundle for 10 ones.']]),ico(ico1)]),'On the screen: The bundle slides up and away. A full ten frame of 10 ones slides down into its place.'+(role==='you'?'\nStudents check their ten frames.':''),r1);
- add('structure',HS.concat(picK(N,[0],true,OX,id+'b'),[T([['Take away '],['1',NV,1],[' ten.']]),ico(ico1)]),`Say: 1 ten and ${N-10} ones. Take away 1 ten.`+(role==='you'?'\nStudents put their bundle in the bank. You check.':''),r1);
- add('structure',HS.concat(picK(N,[0],true,OX,id+'b',false,[0]),[T([['Take away '],['1',NV,1],[' ten.']]),ico(ico1)]),'On the screen: The bundle is X\'d out.',r1);
- add('structure',HS.concat(picK(N,[0],true,OX,id+'b',false,[0]),[sub(N,10,N-10),ico('r_say')]),(role==='you'?'You confirm. ':'')+`Say: ${N} take away 10 is ${N-10}. ${N} \u2212 10 = ${N-10}.`,'say')};
-steps(21,'g21','i');steps(22,'g22','we');[26,23,28].forEach(N=>steps(N,'y'+N,'you'));
-/* Transforming: mixed order; the tens slide away; students write the equation */
-const rec=()=>[{t:'rect',x:7.55,y:2.7,w:4.9,h:1.15,fill:'F6F1E4',r:0.15},{t:'text',x:7.55,y:2.7,w:4.9,h:1.15,align:'c',valign:'m',paras:[[{s:'____',pt:36,b:true,c:NV},{s:' \u2212 ',pt:36,b:false,c:NV},{s:'____',pt:36,b:true,c:RD},{s:' = ',pt:36,b:false,c:NV},{s:'____',pt:36,b:true,c:GD}]]}];
-[24,27,21,29,25,20,22,28,23,26].forEach((N,i)=>{const id='m'+N,two=i%2===0;
- add('transform',HT.concat(two?picK(N,[0,1],false,3.9,id):picK(N,[0],true,3.9,id),rec(),[T([[String(N),NV,1]]),ico('r_teacher')]),(i===0?'Transforming. Students watch the tens taken away with an X, then write the equation.\n':'')+(two?`Say: ${N}. 2 tens and ${N-20} ones. Watch.`:`Say: ${N}. 1 ten and ${N-10} ones. Watch.`),'teacher');
- add('transform',HT.concat(two?picK(N,[0,1],false,3.9,id,false,[0,1]):picK(N,[0],true,3.9,id,false,[0]),rec(),[T(two?[['Take away '],['2',NV,1],[' tens. Write the equation.']]:[['Take away '],['1',NV,1],[' ten. Write the equation.']]),ico('r_whiteboard')]),`On the screen: The ${two?'2 bundles are':'bundle is'} X'd out.\nSay: Take away ${two?'2 tens':'1 ten'}. Write the equation.\nStudents print the equation on their whiteboard. Hover.\nSay: Show me.\nThen: Erase your board.`,'whiteboard')});
-const LT=[];for(let N=20;N<=29;N++){const r=N-20;[[20,N-20],[10,N-10]].forEach(([t,o],c)=>LT.push({t:'text',x:1.4+c*5.6,y:1.3+r*0.56,w:5,h:0.52,align:'c',valign:'m',paras:[[{s:String(N),pt:26,b:true,c:NV},{s:' − ',pt:26,b:false,c:NV},{s:String(t),pt:26,b:true,c:RD},{s:' = ',pt:26,b:false,c:NV},{s:String(o),pt:26,b:true,c:GD}]]}))}
-add('transform',HT.concat(LT,[ico('r_choral')]),'Every number from 20 to 29, taking away 2 tens and taking away 1 ten. Read them together.\nAsk: What do you notice?','choral');
 const put=sec=>{const idx=slides.map((s,i)=>[s,i]).filter(([s])=>s.kind==='act'&&s.sec===sec&&s.day==1).map(([,i])=>i);if(!idx.length)return;const nw=D.filter(s=>s.sec===sec);slides.splice(idx[0],idx[idx.length-1]-idx[0]+1,...nw)};
-put('transform');put('structure');slides.forEach((x,i)=>{if(x.kind==='section'&&x.sec==='transform'&&x.day==1)slides[i]=Object.assign({},x,{notes:'Transforming is changing how we show a number. Students watch the tens taken away with an X, then write the equation on their whiteboard.'})})}
+put('transform');put('structure');slides.forEach((x,i)=>{if(x.kind==='section'&&x.sec==='transform'&&x.day==1)slides[i]=Object.assign({},x,{notes:'Transforming is changing how we show a number. Students watch each break, record it on their whiteboard, then check it.'})})}
 
 /* v606 (Laurie, 15 Dec 2026): Grade 1 Build Transforming 11 to 19 - after each Record your build, a click fills in the record so every student checks their own board. */
 
