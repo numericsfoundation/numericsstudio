@@ -4123,9 +4123,9 @@ put('transform');put('structure');slides.forEach((x,i)=>{if(x.kind==='section'&&
 
 
 /* v611 (Laurie, 16 Dec 2026): Break 11 Number Structure - after the ways to break 10, compare taking from 10 and from 11 (10 take away 1 is 9, 11 take away 1 is 10 ... to 10 take away 5 and 11 take away 5); then a chart: if 11 take away 5 is 6, what is 11 take away 6? ... to 11 take away 11; then the moves of every cube */
-function g1FadeTaken(){if(state.unit||state.mode!=='break'||state.n!==11)return; /* v615 (Laurie, 16 Dec 2026): Break 11 - taken cubes fade out with a navy X in the breaking-10 run and the 10 and 11 comparison too */
- slides.forEach((x,si)=>{if(x.kind!=='act'||x.sec!=='structure'||x.day!==1)return;const gone=new Set();x.prims.forEach(o=>{const m=o.id&&o.id.match(/^(k?b1[01][cw][0-9y]+)_x[12]$/);if(m)gone.add(m[1])});if(!gone.size)return;
-  slides[si]=Object.assign({},x,{prims:x.prims.map(o=>{if(!o.id)return o;const m=o.id.match(/^(k?b1[01][cw][0-9y]+)_(0|1|x1|x2)$/);if(!m||!gone.has(m[1]))return o;return /x/.test(m[2])?Object.assign({},o,{c:'1F3A5F'}):Object.assign({},o,{tp:68,line:'AEB6C0'})})})})}
+function g1FadeTaken(){if(state.unit||state.mode!=='break'||!(state.n>=11&&state.n<=19))return; /* v616: all teens */ /* v615 (Laurie, 16 Dec 2026): Break 11 - taken cubes fade out with a navy X in the breaking-10 run and the 10 and 11 comparison too */
+ slides.forEach((x,si)=>{if(x.kind!=='act'||x.sec!=='structure'||x.day!==1)return;const gone=new Set();x.prims.forEach(o=>{const m=o.id&&o.id.match(/^(k?b1\d[cw][0-9y]+)_x[12]$/);if(m)gone.add(m[1])});if(!gone.size)return;
+  slides[si]=Object.assign({},x,{prims:x.prims.map(o=>{if(!o.id)return o;const m=o.id.match(/^(k?b1\d[cw][0-9y]+)_(0|1|x1|x2)$/);if(!m||!gone.has(m[1]))return o;return /x/.test(m[2])?Object.assign({},o,{c:'1F3A5F'}):Object.assign({},o,{tp:68,line:'AEB6C0'})})})})}
 /* v615 (Laurie, 16 Dec 2026): one look for every list of breaks - numerals larger than the words, an en space around the words, the same size on every page */
 function brkList(N,rows){const NV='1F3A5F',GD='B8860B',RD='C2483D',h=Math.min(0.75,4.9/rows.length),f=h/0.75,BIG=Math.round(32*f),SM=Math.round(22*f);
  /* v615 preview (Laurie, 16 Dec 2026): each part in its own column so the numerals line up; each partner pair on one soft band */
@@ -4237,10 +4237,58 @@ function g1BreakChain(){if(state.unit||state.mode!=='break'||!(state.n>10&&state
  /* Transforming */
  /* v615 (Laurie, 16 Dec 2026): more space between the frames and the sentence; on Check your break the numbers are printed into the blanks */
  const rec=()=>[{t:'rect',x:3.15,y:3.95,w:7.05,h:1.15,fill:'F6F1E4',r:0.15},{t:'text',x:3.15,y:3.95,w:7.05,h:1.15,align:'c',valign:'m',paras:[[{s:String(N),pt:56,b:true,c:NV},{s:'\u2002 take away\u2003',pt:34,b:false,c:NV},{s:'___',pt:34,b:true,c:GD},{s:'\u2003is\u2003',pt:34,b:false,c:NV},{s:'___',pt:34,b:true,c:RD}]]}];
+ const F1=G1BPG.frames.filter(o=>o.fill==='FFFFFF')[0],F2=G1BPG.frames.filter(o=>o.fill==='FFFFFF')[1];
+ /* draw the number with W = frame width at (x,y); the second frame to the right (gap as in Break 11) or below */
+ const DR=(ones,rm,ys,W,x,y,below,idp,lwk)=>{const sc=W/F1.w,lk=lwk||1,out=[],gx=below?0:W*1.0729,gy=below?F1.h*sc+0.2:0;
+  const tr=(o,dx,dy,F)=>Object.assign({},o,{x:x+dx+(o.x-F.x)*sc,y:y+dy+(o.y-F.y)*sc,w:o.w*sc,h:o.h*sc,r:o.r?o.r*sc:o.r,lw:o.lw?o.lw*lk:o.lw});
+  G1BPG.frames.forEach(o=>{const second=o.x>=F2.x-0.01;if(second&&ones===0)return;out.push(second?tr(o,gx,gy,F2):tr(o,0,0,F1))});
+  const put=(pgN,c,parts)=>{const key=pgN+'_'+c,isY=ys.has(key),gone=rm.has(key),F=pgN===2?F2:F1,dx=pgN===2?gx:0,dy=pgN===2?gy:0;
+   parts.forEach((o,q)=>out.push(Object.assign(tr(o,dx,dy,F),{fill:isY?(q?YLt:YL):(q?RDt:RD),id:idp+'_'+key+'_'+q},gone?{tp:68,line:'AEB6C0'}:{})));
+   if(gone){const b=tr(parts[0],dx,dy,F),m=0.12*sc;out.push({t:'line',x1:b.x+m,y1:b.y+m,x2:b.x+b.w-m,y2:b.y+b.h-m,c:NV,lw:4.2*Math.max(0.6,sc)*lk},{t:'line',x1:b.x+b.w-m,y1:b.y+m,x2:b.x+m,y2:b.y+b.h-m,c:NV,lw:4.2*Math.max(0.6,sc)*lk})}};
+  G1BPG.p1.forEach((parts,c)=>put(1,c,parts));for(let c=0;c<ones;c++)put(2,c,G1BPG.p2[c]);return out};
+ const ordK=ones=>{const r=[];for(let c=ones-1;c>=0;c--)r.push('2_'+c);for(let c=9;c>=0;c--)r.push('1_'+c);return r};
+ const onesY=ones=>{const r=new Set();for(let c=0;c<ones;c++)r.add('2_'+c);return r};
+ /* v616 (Laurie, 16 Dec 2026): Break 12 to 19 get the so slides of Break 11 - N as two parts in red and yellow, the part taken X'd and faded; N take away k is m, so N take away m is ___; then the list of every break */
+ const redPart=j=>{const allK=order.map(x=>x.join('_'));return new Set(j===5&&O<5?['1_0','1_1','1_2','1_3','1_4']:allK.slice(0,j))};
+ if(N!==11){const SO=[],HLc='E2ECD3',BP=38,SP=27,CXs=6.667,yT=1.45;
+  const lnS=(k,r,x,al)=>({t:'text',x,y:yT,w:5.2,h:0.7,align:al,valign:'m',paras:[[{s:String(N),pt:BP,b:true,c:NV},{s:' take away ',pt:SP,b:false,c:NV},{s:String(k),pt:BP,b:true,c:GD},{s:' is ',pt:SP,b:false,c:NV},r==null?{s:'___',pt:SP,b:false,c:GD}:{s:String(r),pt:BP,b:true,c:RD}]]});
+  const soT={t:'text',x:CXs-0.45,y:yT,w:0.9,h:0.7,align:'c',valign:'m',paras:[[{s:'so',pt:SP,b:false,c:NV}]]};
+  const L=CXs-0.95-5.2,R=CXs+0.95;
+  for(let k=0;2*k<N;k++){const m=N-k,Rs=redPart(k),allS=new Set(order.map(x=>x.join('_'))),Ys=new Set([...allS].filter(x=>!Rs.has(x)));
+   const P=rm=>DR(O,rm,Ys,5.376,1.095,2.948,false,'ppb'+N+'c',1.3);
+   SO.push(mk('structure',HS,P(Rs).concat([lnS(k,m,L,'r'),soT,{t:'rect',x:R-0.14,y:yT-0.03,w:m>9?5.0:4.75,h:0.76,fill:HLc,r:0.08},lnS(m,null,R,'l'),ico('r_say')]),(k===0?'Use what we know.\n':'')+`On the screen: ${N} as ${k} red and ${m} yellow. The red part is X'd - ${m} are left.\nSay: ${N} take away ${k} is ${m}, so ${N} take away ${m} is what?\nStudents think and say it together.`,'say'));
+   SO.push(mk('structure',HS,P(Ys).concat([lnS(k,m,L,'r'),soT,lnS(m,k,R,'l'),ico('r_say')]),`On the screen: the X's move from the red part to the yellow part - now ${m} are taken and ${k} are left. The whole is still ${N}.\nSay: ${N} take away ${k} is ${m}, so ${N} take away ${m} is ${k}.`,'say'))}
+  const rowsL=[];for(let k=0;2*k<N;k++)rowsL.push([k,N-k]);if(N%2===0)rowsL.push([N/2,null]);
+  SO.push(mk('structure',HS,brkList(N,rowsL).concat([ico('r_choral')]),`All the breaks of ${N}, each with its partner. Read them together.\nAsk: What do you notice?`,'choral'));
+  S.unshift(...SO)}
+ /* v617 (Laurie, 16 Dec 2026): Break 12 to 19 are exactly the same as Break 11 except for the quantities - same frame sizes, positions, text, colours and clicks as Break 11 */
+ if(N!==11){const P=N-1,OP=O-1,HLc='E2ECD3',OPN=[];
+  const txt=(w,k,r,x,y,W,H,b,sm)=>({t:'text',x,y,w:W,h:H,align:'l',valign:'m',paras:[[{s:String(w),pt:b,b:true,c:NV},{s:' take away ',pt:sm,b:false,c:NV},{s:String(k),pt:b,b:true,c:GD},{s:' is ',pt:sm,b:false,c:NV},r==null?{s:'___',pt:sm,b:false,c:GD}:{s:String(r),pt:b,b:true,c:RD}]]});
+  /* the ways to break the number before - Break 11 sizes; the second frame sits under the first */
+  const RB=32.48308305905132,RS=23.387819802516944,first={1:2.278,2:2.266,3:2.252,4:1.888,5:1.523};
+  const Tb={t:'text',x:0.9,y:5.6,w:11.533,h:0.6,align:'c',valign:'m',paras:[[{s:'We know the ways to break ',pt:34,b:false,c:NV},{s:String(P),pt:34,b:true,c:NV},{s:'.',pt:34,b:false,c:NV}]]};
+  for(let k=1;k<=5;k++){const L=[],y0=first[k];for(let j=1;j<=k;j++){const y=y0+(j-1)*0.728;if(j===k)L.push({t:'rect',x:7.682,y:y-0.0234,w:4.228,h:0.564,fill:HLc,r:0.07});L.push(txt(P,j,j===k?'Q':P-j,7.8,y,4.933,0.532,RB,RS))}
+   const pic=DR(OP,new Set(ordK(OP).slice(0,k)),onesY(OP),4.51,0.6,1.35,true,'b'+P+'w');
+   const Lq=L.map(o=>o.paras&&o.paras[0][4]&&o.paras[0][4].s==='Q'?Object.assign({},o,{paras:[o.paras[0].slice(0,4).concat([{s:'___',pt:RS,b:false,c:GD}])]}):o);
+   const La=L.map(o=>o.paras&&o.paras[0][4]&&o.paras[0][4].s==='Q'?Object.assign({},o,{paras:[o.paras[0].slice(0,4).concat([{s:String(P-k),pt:RB,b:true,c:RD}])]}):o);
+   OPN.push(mk('structure',HS,pic.concat(Lq,[Tb,ico('r_say')]),`1 more cube is taken away. Ask: ${P} take away ${k} is what? Students say it.`,'say'));
+   OPN.push(mk('structure',HS,pic.concat(La,[Tb,ico('r_say')]),`You confirm.\nSay: ${P} take away ${k} is ${P-k}.`,'say'))}
+  /* the number before on top, the new number below - Break 11 sizes and places */
+  const CB=27.656,CS=19.912,Yt=k=>1.24+(k-1)*0.48,Yb=k=>4.19+(k-1)*0.48,div={t:'line',x1:1.033,y1:3.971,x2:12.3,y2:3.971,c:'D5D9DE',lw:1.844};
+  const top=t=>DR(OP,new Set(ordK(OP).slice(0,t)),onesY(OP),2.688,1.03,1.441,false,'kb'+P+'c');
+  const bot=b=>DR(O,new Set(ordK(O).slice(0,b)),onesY(O),2.688,1.03,4.391,false,'kb'+N+'c');
+  const rows=(t,b,q)=>{const o=[];for(let k=1;k<=t;k++)o.push(txt(P,k,P-k,7.43,Yt(k),4.2,0.453,CB,CS));for(let k=1;k<=b;k++){if(k===b&&q)o.push({t:'rect',x:7.33,y:Yb(k)-0.02,w:3.6,h:0.48,fill:HLc,r:0.06},txt(N,k,null,7.43,Yb(k),4.2,0.453,CB,CS));else o.push(txt(N,k,N-k,7.43,Yb(k),4.2,0.453,CB,CS))}return o};
+  OPN.push(mk('structure',HS,top(0).concat([ico('r_say')]),`I do. Here is ${P} on top.\nSay: ${P} is 10 and ${OP}.`,'say'));
+  OPN.push(mk('structure',HS,top(0).concat(bot(0),[div,ico('r_say')]),`I do. Here is ${N} below.\nSay: ${N} is 10 and ${O}. It is ${P} and 1 more.`,'say'));
+  for(let k=1;k<=5;k++){
+   OPN.push(mk('structure',HS,top(k).concat(bot(k-1),[div],rows(k,k-1),[ico(k===1?'r_teacher':'r_say')]),(k===1?'I do. ':'')+`1 more cube is taken away on top.\nStudents watch the screen.\nSay: ${P} take away ${k} is ${P-k}.`,'say'));
+   OPN.push(mk('structure',HS,top(k).concat(bot(k),[div],rows(k,k,true),[ico('r_build')]),(k===1?`I do. Now ${N} below. Say: I took away 1 from ${N}. The ${O===1?'1 goes':'ones go'} first. `:`Now ${N} below. `)+`You take away 1 more from ${N}.\nStudents take it away with their cubes.\nAsk: ${N} take away ${k} is what?`,'build'));
+   OPN.push(mk('structure',HS,top(k).concat(bot(k),[div],rows(k,k),[ico('r_say')]),`Say: ${N} take away ${k} is ${N-k}.`,'say'))}
+  S.unshift(...OPN)}
  /* v615 (Laurie, 16 Dec 2026): record each break next to its partner: 0 and 11, 1 and 10, 2 and 9 ... */
  const TO=[];for(let k=0;2*k<=N;k++){TO.push(k);if(N-k!==k)TO.push(N-k)}
  /* v615 (Laurie, 16 Dec 2026): Transforming uses the same pictures as the so slides in Number Structure - the number as two parts in red and yellow, the part taken X'd - students only print */
- const tp=k=>{const j=Math.min(k,N-k),all=order.map(x=>x.join('_'));const Rs=new Set(j===5?['1_0','1_1','1_2','1_3','1_4']:all.slice(0,j)),Ys=new Set(all.filter(x=>!Rs.has(x)));return [k===j?Rs:Ys,Ys]}; /* 5 is the top row of the ten (Laurie, 16 Dec 2026) */
+ const tp=k=>{const j=Math.min(k,N-k),all=order.map(x=>x.join('_'));const Rs=redPart(j),Ys=new Set(all.filter(x=>!Rs.has(x)));return [k===j?Rs:Ys,Ys]}; /* 5 is the top row of the ten (Laurie, 16 Dec 2026) */
  const Tr=[];for(const k of TO){const [RM,YS]=tp(k);
   Tr.push(mk('transform',HT,pic(0,0,'t'+k,0,RM,YS).concat(rec(),[T([['Record your break.']]),ico('r_whiteboard')]),(k===0?`Transforming. Students look at the picture and record each break.\nSay: Print ${N} take away ___ is ___ on your whiteboard. Look at the picture. Print the parts.`:'Say: Erase the parts. Look at the picture. Print the new parts.')+'\nHover.\nSay: Show me.','whiteboard'));
   Tr.push(Object.assign(mk('transform',HT,pic(0,0,'c'+k,0,RM,YS).concat(rec(),[T([['Check your break.']]),ico('r_say')]),`On the screen: ${k} and ${N-k} are printed into the blanks.\nSay: Check your break. ${N} take away ${k} is ${N-k}.\nStudents check their board and fix it.`,'say'),{write:[k,N-k],wa:[true,true],wc:[GD,RD]}))}
@@ -4249,7 +4297,7 @@ function g1BreakChain(){if(state.unit||state.mode!=='break'||!(state.n>10&&state
  Tr.push(mk('transform',HT,LT.concat([ico('r_choral')]),`Every break of ${N}. Read them together.\nAsk: What do you notice?`,'choral'));
  /* put them in: Transforming first so the structure indexes stay right */
  slides.splice(tIdx[0],tIdx[tIdx.length-1]-tIdx[0]+1,...Tr);
- const from=sIdx.find(i=>/^Say: Show \d+ with your cubes/.test(slides[i].notes||''));const a0=from!=null?from:sIdx[0];
+ const from=sIdx.find(i=>/^Say: Show \d+ with your cubes/.test(slides[i].notes||''));const a0=N!==11&&sIdx.length>1?sIdx[1]:(from!=null?from:sIdx[0]); /* v617: 12 to 19 replace the old opening too */
  slides.splice(a0,sIdx[sIdx.length-1]-a0+1,...S);
  slides.forEach((x,i)=>{if(x.kind==='section'&&x.sec==='transform'&&x.day==1)slides[i]=Object.assign({},x,{notes:'Transforming is changing how we show a number. Students look at each picture and record the break on their whiteboard, then check it.'})})}
 function looseFix(){slides.forEach(s=>{if(!(s.rs&&s.sec==='structure'&&/^Show the loose cubes/.test(s.notes||'')))return;
