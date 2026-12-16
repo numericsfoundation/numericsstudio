@@ -3813,22 +3813,32 @@ function rsMorph(box,html,go){const prevSvg=box.innerHTML;box.innerHTML=html;con
  const els=[...svg.querySelectorAll('g[data-k]')];
  let oldMap={};
  {const tmp=document.createElement('div');tmp.style.cssText='position:absolute;left:-9999px;width:1100px;height:619px';tmp.innerHTML=prevSvg;document.body.appendChild(tmp);
-  tmp.querySelectorAll('g[data-k]').forEach(g=>{const k=g.getAttribute('data-k');if(k.startsWith('!!id_')){try{oldMap[k]=g.getBBox()}catch(e){}}});tmp.remove();}
+  const oldFill={};tmp.querySelectorAll('g[data-k]').forEach(g=>{const k=g.getAttribute('data-k');if(k.startsWith('!!id_')){try{oldMap[k]=g.getBBox()}catch(e){}const sh=g.querySelector('rect,ellipse,path');if(sh)oldFill[k]=sh.getAttribute('fill')}});tmp.remove();window.__oldFill=oldFill;}
  {const tmp2=document.createElement('div');tmp2.innerHTML=prevSvg;const have=new Set(els.map(g=>g.getAttribute('data-k')));const stillOb=[...have].some(k=>/^!!id_ob\d/.test(k));window._obGone=false;
   tmp2.querySelectorAll('g[data-k]').forEach(g=>{const k=g.getAttribute('data-k');if(stillOb&&/^!!id_ob/.test(k)&&!have.has(k)){window._obGone=true;const c=g.cloneNode(true);c.removeAttribute('data-k');svg.appendChild(c);
    c.animate([{transform:'translate(0px,0px)',opacity:1},{transform:'translate(0px,0.6px)',opacity:0}],{duration:1000,easing:'ease-in',fill:'forwards'})}})}
+ /* v604 (Laurie, 15 Dec 2026): exchange - when a bundled ten comes in, the ten frame of ones it replaces slides up and away */
+ svg.style.overflow='hidden';{const tx=document.createElement('div');tx.innerHTML=prevSvg;const have=new Set(els.map(g=>g.getAttribute('data-k')));const was=new Set([...tx.querySelectorAll('g[data-k]')].map(g=>g.getAttribute('data-k')));
+  if([...have].some(k=>/^!!id_nowm/.test(k)&&!was.has(k)))tx.querySelectorAll('g[data-k]').forEach(g=>{const k=g.getAttribute('data-k');if(/^!!id_xf/.test(k)&&!have.has(k)){const c=g.cloneNode(true);c.removeAttribute('data-k');svg.appendChild(c);c.animate([{transform:'translate(0px,0px)',opacity:1},{transform:'translate(0px,-4px)',opacity:0}],{duration:450,easing:'ease-in',fill:'forwards'})}})}
+ /* v605 (Laurie, 15 Dec 2026): take away - the tens taken away slide away */
+ {const ty=document.createElement('div');ty.innerHTML=prevSvg;const have2=new Set(els.map(g=>g.getAttribute('data-k')));ty.querySelectorAll('g[data-k]').forEach(g=>{const k=g.getAttribute('data-k');if(/^!!id_tk/.test(k)&&!have2.has(k)){const c=g.cloneNode(true);c.removeAttribute('data-k');svg.appendChild(c);c.animate([{transform:'translate(0px,0px)',opacity:1},{transform:'translate(-1.5px,0px)',opacity:0}],{duration:900,easing:'ease-in',fill:'forwards'})}})}
  els.forEach(g=>{const k=g.getAttribute('data-k');if(/^!!id_lv/.test(k))g.animate([{transform:'translate(0px,0px)',opacity:1},{transform:'translate(0px,1.2px)',opacity:0}],{duration:1100,delay:500,easing:'ease-in',fill:'forwards'})});
  const PLAN=[];els.forEach(g=>{const k=g.getAttribute('data-k');if(!k.startsWith('!!id_'))return;PLAN.push({g,k,dx:null,dy:0,dl:0});const P=PLAN[PLAN.length-1];
-  let dx=null,dy=0,dl=0;const m=k.match(/^!!id_nowm_\d+_(-?[\d.]+)_(-?[\d.]+)(?:_g(\d))?/);if(m&&m[3])dl=900*(+m[3]);
+  let dx=null,dy=0,dl=0;const m=k.match(/^!!id_nowm_\d+_(-?[\d.]+)_(-?[\d.]+)(?:_g(\d))?/);if(m&&m[3])dl=900*(+m[3]);{const dd=k.match(/^!!id_nowm_\d+_-?[\d.]+_-?[\d.]+_d(\d+)/);if(dd)dl=+dd[1]}
   if(m&&!oldMap[k]){dx=+m[1];dy=+m[2]}
   else if(/^!!id_swim/.test(k)&&!oldMap[k]){dx=4;dy=0}
-  else if(oldMap[k]){if(!/^!!id_o[bp]\d/.test(k)&&g.querySelector('text,ellipse,line'))return;let b;try{b=g.getBBox()}catch(e){return}const o=oldMap[k];if(Math.abs(o.width-b.width)>.05||Math.abs(o.height-b.height)>.05)return;dx=(o.x+o.width/2)-(b.x+b.width/2);dy=(o.y+o.height/2)-(b.y+b.height/2);if(Math.abs(dx)<.01&&Math.abs(dy)<.01)return;if(Math.hypot(dx,dy)>4&&!/^!!id_o[bp]\d/.test(k))return;const gm=k.match(/_g(\d)$/);if(gm)dl=900*(+gm[1]);if(window._obGone&&/^!!id_ob\d/.test(k))dl=1100}
+  else if(oldMap[k]){if(!/^!!id_o[bp]\d/.test(k)&&g.querySelector('text,ellipse,line'))return;let b;try{b=g.getBBox()}catch(e){return}const o=oldMap[k];const sz=Math.abs(o.width-b.width)>.05||Math.abs(o.height-b.height)>.05;if(sz&&!(b.width>0&&b.height>0))return;if(sz){P.sx=o.width/b.width;P.sy=o.height/b.height}dx=(o.x+o.width/2)-(b.x+b.width/2);dy=(o.y+o.height/2)-(b.y+b.height/2);if(!sz&&Math.abs(dx)<.01&&Math.abs(dy)<.01)return;if(Math.hypot(dx,dy)>(sz?9:4)&&!/^!!id_o[bp]\d/.test(k))return;const gm=k.match(/_g(\d)$/);if(gm)dl=900*(+gm[1]);if(window._obGone&&/^!!id_ob\d/.test(k))dl=1100}
   if(dx===null)return;
   P.dx=dx;P.dy=dy;P.dl=dl});
  /* v600 (Laurie, 14 Dec 2026): a cube and its top move together or not at all - no tops flying on their own */
  const GR={};PLAN.forEach(P=>{const m=P.k.match(/^(!!id_.*?[a-z]+\d+)(?:_(?:\d+|n))?$/);if(m&&!/^!!id_(nowm|swim|sym|ob|op|lv)/.test(P.k))(GR[m[1]]=GR[m[1]]||[]).push(P)});
- Object.values(GR).forEach(L=>{if(L.length<2)return;const a=L[0];if(L.some(P=>(P.dx===null)!==(a.dx===null)||(P.dx!==null&&(Math.abs(P.dx-a.dx)>.02||Math.abs(P.dy-a.dy)>.02))))L.forEach(P=>P.dx=null)});
- PLAN.forEach(({g,dx,dy,dl})=>{if(dx===null)return;
+ Object.values(GR).forEach(L=>{if(L.length<2)return;const a=L[0];if(L.some(P=>(P.dx===null)!==(a.dx===null)||(P.dx!==null&&!P.sx&&!a.sx&&(Math.abs(P.dx-a.dx)>.02||Math.abs(P.dy-a.dy)>.02))))L.forEach(P=>P.dx=null)});
+ /* v602 (Laurie, 15 Dec 2026): cubes that change size as they move (loose cubes into the ten frame, ten cubes stacking into a ten, the ten moving under its label) now slide and resize instead of jumping */
+ PLAN.forEach(({g,k,dx,dy,dl})=>{if(dx===null)return;const sh=g.querySelector('rect,ellipse,path'),of=(window.__oldFill||{})[k];
+  /* v602 (Laurie, 15 Dec 2026): a cube that moves from the first part to the second changes from red to yellow as it moves (and back) */
+  if(sh&&of&&of!==sh.getAttribute('fill')){sh.animate([{fill:of},{fill:sh.getAttribute('fill')}],{duration:900,delay:dl,easing:'ease-in-out',fill:'both'})}});
+ PLAN.forEach(({g,dx,dy,dl,sx,sy})=>{if(dx===null)return;
+  if(sx){g.style.transformBox='fill-box';g.style.transformOrigin='center';g.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transform:'translate(0px,0px) scale(1,1)'}],{duration:900,delay:dl,easing:'ease-in-out',fill:'both'});return}
   g.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0px,0px)'}],{duration:900,delay:dl,easing:'ease-in-out',fill:'both'})});
  return 0}
 const rsCont=i=>i>0&&slides[i]&&slides[i-1]&&slides[i].rs&&slides[i-1].rs&&slides[i-1].sec===slides[i].sec;
@@ -3902,9 +3912,366 @@ function structQs(){const txt=o=>o.t==='text'&&o.paras?o.paras.map(p=>p.map(r=>r
 /* v601 (Laurie, 14 Dec 2026): Build Transforming is all navy, like Numerosity - the cubes, the record line and the handwriting - the whole stays the same while cubes move between the parts. */
 function navyTransform(){if(state.mode!=='build')return;const M={C2483D:'1F3A5F',D9665B:'3D5A80',F2C230:'1F3A5F',F7D766:'3D5A80'},TC={C2483D:'1F3A5F',B8860B:'1F3A5F'};
  slides.forEach(s=>{if(!(s.rs&&s.kind==='act'&&s.sec==='transform'))return;
-  s.prims=s.prims.map(o=>{if(o.t==='rect'&&M[o.fill])return Object.assign({},o,{fill:M[o.fill]});if(o.t==='text'&&o.paras)return Object.assign({},o,{paras:o.paras.map(p=>p.map(r=>TC[r.c]?Object.assign({},r,{c:TC[r.c]}):r))});return o});
-  if(s.write)s.wc=s.write.map(()=>'1F3A5F')})}
+  s.prims=s.prims.map(o=>{if(o.t==='rect'&&M[o.fill])return Object.assign({},o,{fill:M[o.fill]});return o})})}
 
+/* v602 (Laurie, 15 Dec 2026): Grade 1 Build Transforming is one chain - 10 and 1, 9 and 2 ... until the second part is 10 (1 and 10 for 11), moving 1 cube from the ten frame each time. Students watch each cube move on the screen and record it - no student cubes in Transforming (they move cubes at their desks in Structure). No moving back, no mixed-order part. */
+function chainTransform(){if(state.mode!=='build')return;
+ const i0=slides.findIndex(s=>s.rs&&s.kind==='act'&&s.sec==='transform');if(i0<0)return;
+ let j=i0;while(j<slides.length&&slides[j].sec==='transform'&&slides[j].kind==='act')j++;const run=slides.slice(i0,j);
+ const k1=run.findIndex(s=>/Move (\d+) cubes? to show (\d+) and (\d+)/.test(s.notes||''));if(k1<4)return;
+ const top=run.slice(0,k1),pr=run[k1],ck=run[k1+1],rc=run[k1+2],rk=run[k1+3];
+ const tw=(top.find(x=>x.write)||{}).write||[];const A0=tw[0],B0=tw[1],N=tw[2];if(!(A0===10&&N>10&&N<20))return;
+ const isBottom=o=>(o.t==='text'&&o.y>5)||(o.t==='img'&&o.k&&o.k.startsWith('r_'));
+ const cre=new RegExp('^p'+N+'t_b(\\d+)_(\\d)$');const isCube=o=>o.id&&cre.test(o.id);
+ /* bottom cells, row-major, frame 1 then frame 2 */
+ const cells=rk.prims.filter(o=>o.t==='rect'&&o.line==='C9CED4'&&o.y>3);const xs=[...new Set(cells.map(c=>+c.x.toFixed(3)))].sort((a,b)=>a-b);
+ const mid=(Math.min(...cells.map(c=>c.x))+Math.max(...cells.map(c=>c.x+c.w)))/2;const rowY=[...new Set(cells.map(c=>+c.y.toFixed(3)))].sort((a,b)=>a-b);
+ const F=f=>{const L=cells.filter(c=>(f===0?c.x<mid:c.x>mid));return L.sort((a,b)=>(a.y-b.y)||(a.x-b.x))};const F1=F(0),F2=F(1);
+ const body=rk.prims.find(o=>isCube(o)&&o.id.endsWith('_0')),tp=rk.prims.find(o=>isCube(o)&&o.id===body.id.replace(/_0$/,'_1'));
+ const home=cells.find(c=>body.x+body.w/2>c.x&&body.x+body.w/2<c.x+c.w&&body.y+body.h/2>c.y&&body.y+body.h/2<c.y+c.h);
+ const dB={x:body.x-home.x,y:body.y-home.y},dT={x:tp.x-home.x,y:tp.y-home.y};
+ const cubes=a=>{const P=[];for(let k=0;k<N;k++){const c=k<a?F1[k]:F2[N-1-k],f1=k<a;P.push(Object.assign({},body,{id:`p${N}t_b${k}_0`,x:c.x+dB.x,y:c.y+dB.y,fill:f1?'C2483D':'F2C230'}),Object.assign({},tp,{id:`p${N}t_b${k}_1`,x:c.x+dT.x,y:c.y+dT.y,fill:f1?'D9665B':'F7D766'}))}return P};
+ const withCubes=(x,a)=>{const keep=x.prims.filter(o=>!isCube(o));const at=x.prims.findIndex(isCube);const P=cubes(a);return at<0?keep.concat(P):keep.slice(0,at).concat(P,keep.slice(at))};
+ const fmt=(x,a,b)=>x.prims.map(o=>{if(o.t!=='text'||o.y<=5)return o;let n=0;return Object.assign({},o,{paras:o.paras.map(pa=>pa.map(r=>/^\d+$/.test(r.s)?Object.assign({},r,{s:String(n++===0?a:b)}):r))})});
+ const wr=(x,vals,wa)=>x.write?{write:tw.slice(0,3).concat(vals),wa:x.write.map((v,i)=>i<3?0:wa)}:{};
+ const out=[];const ico=(x,k)=>x.map(o=>o.t==='img'&&o.k&&o.k.startsWith('r_')?Object.assign({},o,{k}):o);
+ const t0=top[0],c0=top[1],r0=top[2],k0=top[3];
+ /* step 1: the teacher shows 10 and B0 - cubes appear on screen, students watch */
+ out.push(Object.assign({},c0,{resp:'teacher',prims:ico(c0.prims.filter(o=>!isBottom(o)).concat(t0.prims.filter(isBottom)),'r_teacher'),notes:`Transforming. Students watch.\nSay: Here is 10 and ${B0}. Watch the cubes.`}));
+ out.push(r0,k0);
+ for(let a=A0-1;a>=N-10;a--){const b=N-a;
+  out.push(Object.assign({},ck,{resp:'teacher',prims:ico(withCubes({prims:fmt(pr,a,b)},a).filter(o=>true),'r_teacher'),notes:`Students watch.\nSay: It is still ${N}. Watch. 1 cube moves from the ten frame. Now it shows ${a} and ${b}.`},wr(ck,[null,null,null],0)));
+  out.push(Object.assign({},rc,{resp:'whiteboard',prims:ico(withCubes(rc,a),'r_whiteboard')},wr(rc,[null,null,null],0)));
+  out.push(Object.assign({},rk,{prims:withCubes(rk,a),notes:`Check. Say: ${a} and ${b} is ${N}.`},wr(rk,[a,b,N],1)))}
+ /* first Record slide too */
+ out.forEach((x,i)=>{if(/^Say: Record your build/.test(x.notes||'')){out[i]=Object.assign({},x,{resp:'whiteboard',prims:x.prims.map(o=>o.t==='img'&&o.k==='r_say'?Object.assign({},o,{k:'r_whiteboard'}):o)})}});
+ /* final slide: every combination together */
+ const RW=[];for(let a=A0;a>=Math.ceil(N/2);a--)RW.push(N-a!==a&&N-a>=N-10?[`${a} + ${N-a} is ${N}`,`${N-a} + ${a} is ${N}`]:[`${a} + ${N-a} is ${N}`]);const L=[];RW.forEach((r,ri)=>r.forEach((t,ci)=>L.push({t,ri,ci})));const rows=RW.length;
+ const hdr=rk.prims.filter(o=>o.y<1.15||(o.t==='img'&&o.k==='ic_transform'));
+ const T=L.map(({t,ri,ci})=>{const col=ci,row=ri;return {t:'text',x:0.95+col*6.3,y:1.35+row*Math.min(0.98,4.9/rows),w:5.9,h:0.8,align:'c',valign:'m',paras:[(()=>{let n=0;return t.split(/(\d+)/).filter(x=>x).map(x=>{const d=/^\d+$/.test(x);const c=d?['C2483D','B8860B','1F3A5F'][n++]||'1F3A5F':'1F3A5F';return {s:x,pt:34,b:d,c}})})()]}});
+ const ic=rk.prims.filter(o=>o.t==='img'&&o.k&&o.k.startsWith('r_')).map(o=>Object.assign({},o,{k:'r_choral'}));
+ out.push(Object.assign({},rk,{prims:hdr.concat(T,ic),resp:'choral',write:null,wa:null,wc:null,notes:`We recorded every build of ${N}. Each row shows a pair that swaps the parts. Read them together.\nAsk: What do you notice?\nStudents: One part gets 1 less and the other part gets 1 more. It is always ${N}.`}));
+ if(true){const SC=1.25,fr1=rk.prims.find(o=>o.t==='rect'&&o.lw>1.5&&o.y>3);const cellsF=F1.map(c=>({dx:(c.x-fr1.x)*SC,dy:(c.y-fr1.y)*SC,w:c.w*SC,h:c.h*SC,o:c}));
+  const FW=fr1.w*SC,FH=fr1.h*SC,PX=[0.75,4.05],PY=[1.75,1.75+FH+0.3];const PC=[];
+  const frameAt=(x,y)=>[Object.assign({},fr1,{x,y,w:FW,h:FH,r:(fr1.r||0)*SC})].concat(cellsF.map(c=>Object.assign({},c.o,{x:x+c.dx,y:y+c.dy,w:c.w,h:c.h})));
+  const pages=[];for(let p=0;p<2;p++){const cs=[];for(let f=0;f<2;f++){pages.push(...frameAt(PX[p],PY[f]));cellsF.forEach(c=>cs.push({x:PX[p]+c.dx,y:PY[f]+c.dy,w:c.w,h:c.h}))}PC.push(cs)}
+  const cB={dx:dB.x*SC,dy:dB.y*SC,w:body.w*SC,h:body.h*SC},cT={dx:dT.x*SC,dy:dT.y*SC,w:tp.w*SC,h:tp.h*SC};
+  const cubesP=a=>{const P=[];for(let k=0;k<N;k++){const c=k<a?PC[0][k]:PC[1][N-1-k];P.push(Object.assign({},body,{id:`p${N}t_b${k}_0`,x:c.x+cB.dx,y:c.y+cB.dy,w:cB.w,h:cB.h,r:(body.r||0)*SC}),Object.assign({},tp,{id:`p${N}t_b${k}_1`,x:c.x+cT.dx,y:c.y+cT.dy,w:cT.w,h:cT.h,r:(tp.r||0)*SC}))}return P};
+  const hdr=rk.prims.filter(o=>o.y<1.15);const recR=rk.prims.find(o=>o.t==='rect'&&o.fill==='F6F1E4'&&o.y<2);const recT=rk.prims.find(o=>isTplP(o)&&o.y<2.2);
+  function isTplP(o){return o.t==='text'&&o.paras&&o.paras.length===1&&o.paras[0].length===5&&/^_{3,}$/.test(o.paras[0][0].s)}
+  const ry=PY[0]+FH+0.15-0.56;const rec=[Object.assign({},recR,{y:ry}),Object.assign({},recT,{y:ry+(recT.y-recR.y)})];
+  const bot=(x,a,b)=>fmt(x,a,b).filter(isBottom);
+  const mk=(base,a,extra,bottomFrom,icon)=>Object.assign({},base,{prims:hdr.concat(pages,cubesP(a),rec,ico(bottomFrom,icon))},extra);
+  const out2=[];const cubesS=(a,tag)=>cubesP(a).map(o=>Object.assign({},o,{id:o.id.replace('t_b','t_s'+tag+'_b')}));
+  const mk2=(base,a,extra,bottomFrom,icon)=>Object.assign({},base,{prims:hdr.concat(pages,cubesS(a,a),rec,ico(bottomFrom,icon))},extra);
+  for(let a=N;a>=0;a--){const b=N-a;
+   out2.push(mk2(rc,a,{resp:'whiteboard',write:[null,null,null],wa:[0,0,0],wc:null,notes:a===N?`Transforming. Students record each build from Number Structure.\nSay: Print ${N} is ___ and ___ on your whiteboard. Look at the picture. Print the parts.\nHover.\nSay: Show me.`:`Say: Erase the parts. Look at the picture. Print the new parts.\nHover.\nSay: Show me.`},rc.prims.filter(isBottom),'r_whiteboard'));
+   /* v602 (Laurie, 15 Dec 2026): Transforming is just writing - no check slide */}
+  const RW=[];for(let a=N;a>=Math.ceil(N/2);a--)RW.push(a!==N-a?[`${a} + ${N-a} is ${N}`,`${N-a} + ${a} is ${N}`]:[`${a} + ${N-a} is ${N}`]);const LL=[];RW.forEach((r,ri)=>r.forEach((t,ci)=>LL.push({t,ri,ci})));const rows=RW.length;
+  const TT=LL.map(({t,ri,ci})=>({t:'text',x:0.95+ci*6.3,y:1.3+ri*Math.min(0.98,4.9/rows),w:5.9,h:Math.min(0.8,4.9/rows),align:'c',valign:'m',paras:[(()=>{let n=0;return t.split(/(\d+)/).filter(x=>x).map(x=>{const d=/^\d+$/.test(x);return {s:x,pt:Math.min(34,4.9/rows*44),b:d,c:d?['C2483D','B8860B','1F3A5F'][n++]:'1F3A5F'}})})()]}));
+  out2.push(Object.assign({},rk,{prims:hdr.concat(TT,ico(rk.prims.filter(o=>o.t==='img'&&o.k&&o.k.startsWith('r_')),'r_choral')),resp:'choral',write:null,wa:null,wc:null,notes:`We recorded every build of ${N}. Each row shows a pair that swaps the parts. Read them together.\nAsk: What do you notice?`}));
+  out.length=0;out2.forEach(x=>out.push(x))}
+ /* v602 (Laurie, 15 Dec 2026): Transforming records whole first - 11 is 10 and 1 */
+ const isTpl=o=>o.t==='text'&&o.paras&&o.paras.length===1&&o.paras[0].length===5&&/^_{3,}$/.test(o.paras[0][0].s)&&(o.paras[0][1].s.trim()==='+'||o.paras[0][1].s.trim()==='and')&&o.paras[0][3].s.trim()==='is';
+ const perm=v=>{if(!v)return v;const r=v.slice();for(let i=0;i+2<v.length;i+=3){r[i]=v[i+2];r[i+1]=v[i];r[i+2]=v[i+1]}return r};
+ out.forEach((x,i)=>{if(!x.prims.some(isTpl))return;const p=x.prims.map(o=>{if(!isTpl(o))return o;const R=o.paras[0];return Object.assign({},o,{paras:[[R[4],Object.assign({},R[3],{s:' is '}),R[0],Object.assign({},R[1],{s:' and '}),R[2]]]})});
+  out[i]=Object.assign({},x,{prims:p,write:perm(x.write),wa:perm(x.wa),wc:perm(x.wc)})});
+ /* v602 (Laurie, 15 Dec 2026): the whole is already printed - students write only the two parts */
+ if(true)out.forEach((x,i)=>{if(x.resp!=='whiteboard')return;out[i]=Object.assign({},x,{prims:x.prims.map(o=>{if(!(o.t==='text'&&o.paras&&o.paras.length===1&&o.paras[0].length===5&&/^_{3,}$/.test(o.paras[0][0].s)&&o.paras[0][1].s.trim()==='is'))return o;const R=o.paras[0];return Object.assign({},o,{paras:[[Object.assign({},R[0],{s:String(N),c:'1F3A5F',b:true}),R[1],R[2],R[3],R[4]]]})})})});
+ const lst=out[out.length-1];out[out.length-1]=Object.assign({},lst,{prims:lst.prims.map(o=>{if(o.t!=='text'||!o.paras||!/^\d+ \+ \d+ is \d+$/.test(o.paras[0].map(r=>r.s).join('')))return o;const nums=o.paras[0].filter(r=>/^\d+$/.test(r.s));const r0=o.paras[0].find(r=>!/^\d+$/.test(r.s));
+  return Object.assign({},o,{paras:[[nums[2],Object.assign({},r0,{s:' is '}),nums[0],Object.assign({},r0,{s:' and '}),nums[1]]]})}),notes:lst.notes});
+ out.forEach((x,i)=>{if(/^Check\. Say: \d+ and \d+ is \d+\./.test(x.notes||'')){out[i]=Object.assign({},x,{notes:x.notes.replace(/^Check\. Say: (\d+) and (\d+) is (\d+)\./,'Check. Say: $3 is $1 and $2.')})}});
+ slides.splice(i0,run.length,...out)}
+
+/* v602 (Laurie, 15 Dec 2026): Number Structure - no "Say: 11." slide after students have already said the number. */
+/* v602 (Laurie, 15 Dec 2026): loose cubes never sit on top of each other - any cube that touches another moves to the nearest free spot; cubes that don't touch stay where they are. */
+/* v604 (Laurie, 15 Dec 2026): Grade 2 Build 21 to 29 - Number Structure and Transforming in the new design, as approved in Grade 2 Build 21 to 29 preview v8. Students build with ones and exchange 10 ones for a bundle. */
+const G2HS=[{"t": "img", "x": 0.4, "y": 0.23, "w": 0.71, "h": 0.71, "k": "ic_structure"}, {"t": "text", "x": 1.2, "y": 0.28, "w": 7, "h": 0.62, "paras": [[{"s": "Number Structure", "pt": 17, "b": true, "c": "1F3A5F"}, {"s": "   Day 1", "pt": 17, "b": false, "c": "66717C"}]], "align": "l", "valign": "m"}, {"t": "rect", "x": 10.18, "y": 0.34, "w": 2.7, "h": 0.5, "fill": "A59782", "r": 0.25, "tp": 60}, {"t": "text", "x": 10.18, "y": 0.34, "w": 2.7, "h": 0.5, "paras": [[{"s": "20 - 29  \u00b7  Build", "pt": 13, "b": false, "c": "1F3A5F"}]], "align": "c", "valign": "m"}, {"t": "line", "x1": 0.45, "y1": 1.08, "x2": 12.88, "y2": 1.08, "c": "E9EBED", "lw": 1.5}],G2HT=[{"t": "img", "x": 0.4, "y": 0.23, "w": 0.71, "h": 0.71, "k": "ic_transform"}, {"t": "text", "x": 1.2, "y": 0.28, "w": 7, "h": 0.62, "paras": [[{"s": "Transforming Skill", "pt": 17, "b": true, "c": "1F3A5F"}, {"s": "   Day 1", "pt": 17, "b": false, "c": "66717C"}]], "align": "l", "valign": "m"}, {"t": "rect", "x": 10.18, "y": 0.34, "w": 2.7, "h": 0.5, "fill": "A59782", "r": 0.25, "tp": 60}, {"t": "text", "x": 10.18, "y": 0.34, "w": 2.7, "h": 0.5, "paras": [[{"s": "20 - 29  \u00b7  Build", "pt": 13, "b": false, "c": "1F3A5F"}]], "align": "c", "valign": "m"}];
+function g2Exchange(){if(!(state.unit==='tens'&&state.lo===20&&state.r9&&state.mode==='build'))return;
+const HS=JSON.parse(JSON.stringify(G2HS)),HT=JSON.parse(JSON.stringify(G2HT));
+const RD='C2483D',RDt='D9665B',YL='F2C230',YLt='F7D766',NV='1F3A5F',GD='B8860B';
+const S=0.4,P=0.07,FW=2*S+2*P,FH=5*S+2*P;
+const cube=(cx,cy,s,col,id)=>{const top=col===RD?RDt:YLt;return [{t:'rect',x:cx+0.07*s,y:cy+0.17*s,w:0.86*s,h:0.77*s,fill:col,line:NV,lw:s>0.5?2.4:1.7,r:0.06*s,id:id+'_0'},{t:'rect',x:cx+0.32*s,y:cy+0.03*s,w:0.36*s,h:0.15*s,fill:top,line:NV,lw:s>0.5?1.9:1.3,r:0.04*s,id:id+'_1'}]};
+const cellPos=(fx,fy,k)=>{const col=k<5?0:1,row=4-(k%5);return [fx+P+col*S,fy+P+row*S]};
+const frame=(fx,fy)=>{const o=[{t:'rect',x:fx,y:fy,w:FW,h:FH,fill:'FFFFFF',line:NV,lw:2.3,r:0.05}];for(let k=0;k<10;k++){const [x,y]=cellPos(fx,fy,k);o.push({t:'rect',x:x+0.02,y:y+0.02,w:S-0.04,h:S-0.04,line:'C9CED4',lw:1.1,r:0.03})}return o};
+const RY=1.30;const rodPos=(rx,k)=>[rx,RY+(9-k)*S];
+const rodBox=(rx,id)=>({t:'rect',x:rx-0.04,y:RY-0.04,w:S+0.08,h:10*S+0.08,line:NV,lw:2.4,r:0.05,id});
+/* picture of N with b bundles. mode: 'loose' | 'frames' (b bundles, rest in frames) | 'empty' (empty frames) */
+function pic(N,b,mode,ox,idp,pb){if(pb===undefined)pb=b;const nf=(Math.floor(N/10)+1);const out=[];const GAP=0.3,x0=ox-(nf*FW+(nf-1)*GAP)/2,FX=[0,1,2].map(f=>x0+f*(FW+GAP)),FY=RY+5*S-P;/* the bottom of a rod lines up with the bottom of the ten frames */
+ if(mode==='loose'){let seed=N*37+11;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};const LS=0.6,cols=Math.min(10,Math.ceil(N/3)),rows=Math.ceil(N/cols);
+  const cw=(11.6-0.9)/cols,rh=(5.15-1.35)/rows;const cells=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([0.9+c*cw+(cw-LS)*(0.15+0.7*rnd()),1.35+r*rh+(rh-LS)*(0.15+0.7*rnd())]);
+  for(let k=0;k<N;k++){const [x,y]=cells[k];out.push(...cube(x,y,LS,YL,'xf'+idp+'c'+k))}return out}
+ /* exchange (Laurie, 15 Dec 2026): the full ten frame slides up and away (rsMorph, xf ids), the bundled ten slides down into its place - the ten is never snapped or broken apart */
+ const RXF=f=>FX[f]+(FW-S)/2;
+ const rodId=(f,j)=>'nowm_'+(N*100+f*20+j)+'_0_-6_d450'+idp;
+ for(let f=b;f<nf;f++)out.push(...frame(FX[f],FY).map((o,q)=>Object.assign({},o,{id:'xfF'+idp+'_'+f+'_'+q})));
+ for(let k=0;k<N;k++){const f=Math.floor(k/10),j=k%10;
+  if(mode==='empty')continue;
+  if(f<b){const [x,y]=rodPos(RXF(f),j);out.push(...cube(x,y,S,RD,rodId(f,j)));}
+  else{const [x,y]=cellPos(FX[f],FY,j);out.push(...cube(x,y,S,YL,'xf'+idp+'c'+k))}}
+ for(let f=0;f<b;f++)out.push(rodBox(RXF(f),rodId(f,15)));
+ return out}
+const T=(runs,y,pt)=>({t:'text',x:0.9,y:y||5.6,w:11.533,h:0.7,align:'c',valign:'m',paras:[runs.map(([s,c,b])=>({s,pt:pt||36,b:!!b,c:c||NV}))]});
+/* each part sits under its own picture (Laurie, 15 Dec 2026): the tens value under the bundles, the ones value under the ten frames */
+const eq=(N,b)=>{const t=b*10,o=N-t,nf=(Math.floor(N/10)+1),GAP=0.3,x0=OX-(nf*FW+(nf-1)*GAP)/2,C=f=>x0+f*(FW+GAP)+FW/2;
+ const tc=b===1?C(0):(C(0)+C(1))/2,oc=b===1?(C(1)+C(2))/2:C(2),y=5.6,h=0.7,w=1.2;
+ const box=(cx,runs)=>({t:'text',x:cx-w/2,y,w,h,align:'c',valign:'m',paras:[runs.map(([s,c,bb])=>({s,pt:40,b:!!bb,c:c||NV}))]});
+ return [box(tc,[[String(t),RD,1]]),box((tc+oc)/2,[['+']]),box(oc,[[String(o),GD,1]]),box(oc+(oc-tc)/2,[['=']]),box(oc+(oc-tc),[[String(N),NV,1]])]};
+const ico=k=>({t:'img',x:0.45,y:6.58,w:0.62,h:0.57,k});
+const D=[];const add=(sec,prims,notes,resp)=>D.push({kind:'act',sec,day:1,prims,notes,resp,cap:'',rs:true});
+const OX=6.667;
+/* each exchange clicks through (Laurie, 15 Dec 2026): the prompt with the ones still in the frames, then the exchange, then the equation */
+const xSteps=(N,b,id,role)=>{const pr=b===1?'Exchange 10 ones for a bundle.':'Exchange another 10 ones for a bundle.';const lo=pr.replace(/\.$/,'').toLowerCase();
+ const say=role==='i'?`Say: Watch me ${lo}.`:role==='we'?`Say: ${pr.replace(/\.$/,'')} with me.`:`Say: ${pr}\nStudents put 10 ones in the bank and take a bundle.`;
+ add('structure',HS.concat(pic(N,b-1,'frames',OX,id),[T([[pr]]),ico(role==='i'?'r_teacher':'r_build')]),say,role==='i'?'teacher':'build');
+ add('structure',HS.concat(pic(N,b,'frames',OX,id,b-1),[T([[pr]]),ico(role==='i'?'r_teacher':'r_build')]),`On the screen: The ${b===1?'first':'second'} full ten frame slides up and away. A bundled ten slides down into its place.`+(role==='you'?'\nStudents check their bundle.':''),role==='i'?'teacher':'build');
+ add('structure',HS.concat(pic(N,b,'frames',OX,id),eq(N,b).concat([ico('r_say')])),(role==='you'?'You confirm. ':'')+(b===1?`Say: 1 ten and ${N-10} ones. 10 + ${N-10} = ${N}.`:`Say: 2 tens and ${N-20} ${N-20===1?'one':'ones'}. 20 + ${N-20} = ${N}.`),'say')};
+/* I do 21, We do 22 */
+const iDo=(N,we)=>{const id='g'+N;
+ add('structure',HS.concat(pic(N,0,'loose',OX,id),[T([['How many?']]),ico(we?'r_build':'r_say')]),we?`We do. Say: Build it with me. Show ${N} ones.\nAsk: How many?`:`I do. Say: Watch me.\nShow the loose cubes. Ask: How many? We can fill ten frames to find out.`,we?'build':'say');
+ add('structure',HS.concat(pic(N,0,'frames',OX,id),[T([['We used '],[String(N),NV,1],[' ones.']]),ico(we?'r_build':'r_say')]),`On the screen: The cubes move into the ten frames.${we?'\nSay: Fill your ten frames with me.':''}\nSay: ${Math.floor(N/10)} full ten frames and ${N%10} more. We used ${N} ones.`,we?'build':'say');
+ xSteps(N,1,id,we?'we':'i');xSteps(N,2,id,we?'we':'i')};
+iDo(21,false);iDo(22,true);
+/* You do */
+[26,23,28].forEach(N=>{const id='y'+N;
+ add('structure',HS.concat(pic(N,0,'empty',OX,id),[T([['Show '],[String(N),NV,1],[' ones in your ten frames.']]),ico('r_build')]),`You do. Say: Show ${N} ones in your ten frames.\nStudents build. You check the boards.`,'build');
+ add('structure',HS.concat(pic(N,0,'frames',OX,id),[T([['We used '],[String(N),NV,1],[' ones.']]),ico('r_say')]),`You confirm. Say: ${Math.floor(N/10)} full ten frames and ${N%10} more. We used ${N} ones.`,'say');
+ xSteps(N,1,id,'you');xSteps(N,2,id,'you')});
+/* Transforming: mixed order, each starts as ones, the bundle morphs, students write the equation */
+const rec=()=>[{t:'rect',x:7.55,y:2.7,w:4.9,h:1.15,fill:'F6F1E4',r:0.15},{t:'text',x:7.55,y:2.7,w:4.9,h:1.15,align:'c',valign:'m',paras:[[{s:'____',pt:36,b:true,c:RD},{s:' + ',pt:36,b:false,c:NV},{s:'____',pt:36,b:true,c:GD},{s:' = ',pt:36,b:false,c:NV},{s:'____',pt:36,b:true,c:NV}]]}];
+const ORD=[24,27,21,29,25,20,22,28,23,26];
+ORD.forEach((N,i)=>{const b=i%2===0?1:2,id='m'+N;
+ add('transform',HT.concat(pic(N,0,'frames',3.9,id),rec(),[T([[String(N),NV,1],[' ones']]),ico('r_teacher')]),(i===0?'Transforming. Students watch the exchange, then write the equation.\n':'')+`Say: ${N} ones. Watch.`,'teacher');
+ add('transform',HT.concat(pic(N,b,'frames',3.9,id,0),rec(),[T(b===1?[['Write '],[String(N),NV,1],[' after the first bundle.']]:[['Write '],[String(N),NV,1],[' after the second bundle.']]),ico('r_whiteboard')]),`On the screen: ${b===1?'The first full ten frame slides up and a bundled ten slides down into its place.':'Both full ten frames slide up and bundled tens slide down into their places.'}\nSay: Write ${N} ${b===1?'after the first bundle':'after the second bundle'}.\nStudents print the equation on their whiteboard. Hover.\nSay: Show me.\nThen: Erase your board.`,'whiteboard')});
+const LT=[];for(let N=20;N<=29;N++){const r=N-20;[[10,N-10],[20,N-20]].forEach(([t,o],c)=>LT.push({t:'text',x:1.4+c*5.6,y:1.3+r*0.56,w:5,h:0.52,align:'c',valign:'m',paras:[[{s:String(t),pt:26,b:true,c:RD},{s:' + ',pt:26,b:false,c:NV},{s:String(o),pt:26,b:true,c:GD},{s:' = ',pt:26,b:false,c:NV},{s:String(N),pt:26,b:true,c:NV}]]}))}
+add('transform',HT.concat(LT,[ico('r_choral')]),'Every number from 20 to 29, after the first bundle and after the second bundle. Read them together.\nAsk: What do you notice?','choral');
+const put=sec=>{const idx=slides.map((s,i)=>[s,i]).filter(([s])=>s.kind==='act'&&s.sec===sec&&s.day==1).map(([,i])=>i);if(!idx.length)return;const nw=D.filter(s=>s.sec===sec);slides.splice(idx[0],idx[idx.length-1]-idx[0]+1,...nw)};
+put('transform');put('structure');slides.forEach((x,i)=>{if(x.kind==='section'&&x.sec==='transform'&&x.day==1)slides[i]=Object.assign({},x,{notes:'Transforming is changing how we show a number. Students watch the exchange, then write the equation on their whiteboard.'})})}
+/* v605 (Laurie, 15 Dec 2026): Grade 2 Break 21 to 29 - Number Structure and Transforming in the new design, as approved in Grade 2 Break 21 to 29 preview v3. Take away the tens: 2 tens, then exchange a bundle for 10 ones and take away 1 ten. */
+const G2BHS=[{"t": "img", "x": 0.4, "y": 0.23, "w": 0.71, "h": 0.71, "k": "ic_structure"}, {"t": "text", "x": 1.2, "y": 0.28, "w": 7, "h": 0.62, "paras": [[{"s": "Number Structure", "pt": 17, "b": true, "c": "1F3A5F"}, {"s": "   Day 1", "pt": 17, "b": false, "c": "66717C"}]], "align": "l", "valign": "m"}, {"t": "rect", "x": 10.18, "y": 0.34, "w": 2.7, "h": 0.5, "fill": "A59782", "r": 0.25, "tp": 60}, {"t": "text", "x": 10.18, "y": 0.34, "w": 2.7, "h": 0.5, "paras": [[{"s": "20 - 29  \u00b7  Break", "pt": 13, "b": false, "c": "1F3A5F"}]], "align": "c", "valign": "m"}, {"t": "line", "x1": 0.45, "y1": 1.08, "x2": 12.88, "y2": 1.08, "c": "E9EBED", "lw": 1.5}],G2BHT=[{"t": "img", "x": 0.4, "y": 0.23, "w": 0.71, "h": 0.71, "k": "ic_transform"}, {"t": "text", "x": 1.2, "y": 0.28, "w": 7, "h": 0.62, "paras": [[{"s": "Transforming Skill", "pt": 17, "b": true, "c": "1F3A5F"}, {"s": "   Day 1", "pt": 17, "b": false, "c": "66717C"}]], "align": "l", "valign": "m"}, {"t": "rect", "x": 10.18, "y": 0.34, "w": 2.7, "h": 0.5, "fill": "A59782", "r": 0.25, "tp": 60}, {"t": "text", "x": 10.18, "y": 0.34, "w": 2.7, "h": 0.5, "paras": [[{"s": "20 - 29  \u00b7  Break", "pt": 13, "b": false, "c": "1F3A5F"}]], "align": "c", "valign": "m"}];
+function g2Break(){if(!(state.unit==='tens'&&state.lo===20&&state.r9&&state.mode==='break'))return;
+const HS=JSON.parse(JSON.stringify(G2BHS)),HT=JSON.parse(JSON.stringify(G2BHT));
+const RD='C2483D',RDt='D9665B',YL='F2C230',YLt='F7D766',NV='1F3A5F',GD='B8860B';
+const S=0.4,P=0.07,FW=2*S+2*P,FH=5*S+2*P;
+const cube=(cx,cy,s,col,id)=>{const top=col===RD?RDt:YLt;return [{t:'rect',x:cx+0.07*s,y:cy+0.17*s,w:0.86*s,h:0.77*s,fill:col,line:NV,lw:s>0.5?2.4:1.7,r:0.06*s,id:id+'_0'},{t:'rect',x:cx+0.32*s,y:cy+0.03*s,w:0.36*s,h:0.15*s,fill:top,line:NV,lw:s>0.5?1.9:1.3,r:0.04*s,id:id+'_1'}]};
+const cellPos=(fx,fy,k)=>{const col=k<5?0:1,row=4-(k%5);return [fx+P+col*S,fy+P+row*S]};
+const frame=(fx,fy)=>{const o=[{t:'rect',x:fx,y:fy,w:FW,h:FH,fill:'FFFFFF',line:NV,lw:2.3,r:0.05}];for(let k=0;k<10;k++){const [x,y]=cellPos(fx,fy,k);o.push({t:'rect',x:x+0.02,y:y+0.02,w:S-0.04,h:S-0.04,line:'C9CED4',lw:1.1,r:0.03})}return o};
+const RY=1.30;const rodPos=(rx,k)=>[rx,RY+(9-k)*S];
+const rodBox=(rx,id)=>({t:'rect',x:rx-0.04,y:RY-0.04,w:S+0.08,h:10*S+0.08,line:NV,lw:2.4,r:0.05,id});
+/* Break picture (Laurie, 15 Dec 2026): take away the tens. tens = bundles still there (slot list), ex = slot 1 is a full ten frame of ones (after the exchange). Taken-away bundles slide away (tk ids); the exchanged bundle slides up and a full ten frame slides down (xf / nowm ids). */
+function picK(N,tens,ex,ox,idp,enter,xs){xs=xs||[];const out=[];const GAP=0.3,x0=ox-(3*FW+2*GAP)/2,FX=[0,1,2].map(f=>x0+f*(FW+GAP)),FY=RY+5*S-P;const RXF=f=>FX[f]+(FW-S)/2;
+ const nid=(f,q)=>'nowm_'+(N*100+f*30+q)+'_0_-6_d450'+idp;
+ const rod=(f,pre)=>{for(let j=0;j<10;j++){const [x,y]=rodPos(RXF(f),j);out.push(...cube(x,y,S,RD,pre+idp+'r'+f+'_'+j))}out.push(rodBox(RXF(f),pre+idp+'rb'+f));if(xs.includes(f))for(let j=0;j<10;j++){const [x,y]=rodPos(RXF(f),j),b={x:x+0.07*S,y:y+0.17*S,w:0.86*S,h:0.77*S},m=0.06;out.push({t:'line',x1:b.x+m,y1:b.y+m,x2:b.x+b.w-m,y2:b.y+b.h-m,c:'FFFFFF',lw:3},{t:'line',x1:b.x+b.w-m,y1:b.y+m,x2:b.x+m,y2:b.y+b.h-m,c:'FFFFFF',lw:3})}};
+ if(tens.includes(0))rod(0,'tk');
+ if(ex){out.push(...frame(FX[1],FY).map((o,q)=>Object.assign({},o,{id:enter?nid(1,q+12):'ef'+idp+'_'+q})));for(let j=0;j<10;j++){const [x,y]=cellPos(FX[1],FY,j);out.push(...cube(x,y,S,YL,enter?nid(1,j):'oe'+idp+'_'+j))}}
+ else if(tens.includes(1))rod(1,ex===false&&tens.includes(0)&&idp.endsWith('b')?'xf':'tk');
+ out.push(...frame(FX[2],FY).map((o,q)=>Object.assign({},o,{id:'pf'+idp+'_'+q})));for(let j=0;j<N-20;j++){const [x,y]=cellPos(FX[2],FY,j);out.push(...cube(x,y,S,YL,'oc'+idp+'_'+j))}
+ return out}
+const T=(runs,y,pt)=>({t:'text',x:0.9,y:y||5.6,w:11.533,h:0.7,align:'c',valign:'m',paras:[runs.map(([s,c,b])=>({s,pt:pt||36,b:!!b,c:c||NV}))]});
+/* each part sits under its own picture (Laurie, 15 Dec 2026): the tens value under the bundles, the ones value under the ten frames */
+const eq=(N,b)=>{const t=b*10,o=N-t,nf=(Math.floor(N/10)+1),GAP=0.3,x0=OX-(nf*FW+(nf-1)*GAP)/2,C=f=>x0+f*(FW+GAP)+FW/2;
+ const tc=b===1?C(0):(C(0)+C(1))/2,oc=b===1?(C(1)+C(2))/2:C(2),y=5.6,h=0.7,w=1.2;
+ const box=(cx,runs)=>({t:'text',x:cx-w/2,y,w,h,align:'c',valign:'m',paras:[runs.map(([s,c,bb])=>({s,pt:40,b:!!bb,c:c||NV}))]});
+ return [box(tc,[[String(t),RD,1]]),box((tc+oc)/2,[['+']]),box(oc,[[String(o),GD,1]]),box(oc+(oc-tc)/2,[['=']]),box(oc+(oc-tc),[[String(N),NV,1]])]};
+const ico=k=>({t:'img',x:0.45,y:6.58,w:0.62,h:0.57,k});
+const D=[];const add=(sec,prims,notes,resp)=>D.push({kind:'act',sec,day:1,prims,notes,resp,cap:'',rs:true});
+const OX=6.667;
+
+
+const sub=(N,t,r)=>T([[String(N),NV,1],[' \u2212 '],[String(t),RD,1],[' = '],[String(r),GD,1]],5.6,40);
+/* Number Structure: take away the tens - 2 tens from 2 bundles; then exchange a bundle for 10 ones and take away 1 ten */
+const steps=(N,id,role)=>{const o=N-20,on=o===1?'one':'ones',ico1=role==='i'?'r_teacher':'r_build',r1=role==='i'?'teacher':'build';
+ const lead=role==='i'?'I do. Say: Watch me.\n':role==='we'?'We do. Say: Do it with me.\n':'You do. ';
+ add('structure',HS.concat(picK(N,[0,1],false,OX,id+'a'),[T([[String(N),NV,1],[' is '],['2',RD,1],[' tens and '],[String(o),GD,1],[' '+on+'.']]),ico(ico1)]),lead+`Say: ${role==='i'?'This is':role==='we'?'Show with me.':'Show'} ${N}. ${N} is 2 tens and ${o} ${on}.`+(role==='you'?'\nStudents show '+N+' with 2 bundles and '+o+' '+on+'. You check.':''),r1);
+ add('structure',HS.concat(picK(N,[0,1],false,OX,id+'a'),[T([['Take away '],['2',NV,1],[' tens.']]),ico(ico1)]),`Say: Take away 2 tens.`+(role==='you'?'\nStudents put their 2 bundles in the bank. You check.':''),r1);
+ add('structure',HS.concat(picK(N,[0,1],false,OX,id+'a',false,[0,1]),[T([['Take away '],['2',NV,1],[' tens.']]),ico(ico1)]),'On the screen: The 2 bundles are X\'d out.',r1);
+ add('structure',HS.concat(picK(N,[0,1],false,OX,id+'a',false,[0,1]),[sub(N,20,o),ico('r_say')]),(role==='you'?'You confirm. ':'')+`Say: ${N} take away 20 is ${o}. ${N} \u2212 20 = ${o}.`,'say');
+ add('structure',HS.concat(picK(N,[0,1],false,OX,id+'b'),[T([[String(N),NV,1],[' is '],['2',RD,1],[' tens and '],[String(o),GD,1],[' '+on+'.']]),ico(ico1)]),`Say: ${role==='i'?'This is':role==='we'?'Show with me.':'Show'} ${N}. ${N} is 2 tens and ${o} ${on}.`+(role==='you'?'\nStudents show '+N+' with 2 bundles and '+o+' '+on+'. You check.':''),r1);
+ add('structure',HS.concat(picK(N,[0,1],false,OX,id+'b'),[T([['Exchange a bundle for 10 ones.']]),ico(ico1)]),`Say: ${role==='i'?'Watch me exchange a bundle for 10 ones.':role==='we'?'Exchange a bundle for 10 ones with me.':'Exchange a bundle for 10 ones.\nStudents put a bundle in the bank and take 10 ones.'}`,r1);
+ add('structure',HS.concat(picK(N,[0],true,OX,id+'b',true),[T([['Exchange a bundle for 10 ones.']]),ico(ico1)]),'On the screen: The bundle slides up and away. A full ten frame of 10 ones slides down into its place.'+(role==='you'?'\nStudents check their ten frames.':''),r1);
+ add('structure',HS.concat(picK(N,[0],true,OX,id+'b'),[T([['Take away '],['1',NV,1],[' ten.']]),ico(ico1)]),`Say: 1 ten and ${N-10} ones. Take away 1 ten.`+(role==='you'?'\nStudents put their bundle in the bank. You check.':''),r1);
+ add('structure',HS.concat(picK(N,[0],true,OX,id+'b',false,[0]),[T([['Take away '],['1',NV,1],[' ten.']]),ico(ico1)]),'On the screen: The bundle is X\'d out.',r1);
+ add('structure',HS.concat(picK(N,[0],true,OX,id+'b',false,[0]),[sub(N,10,N-10),ico('r_say')]),(role==='you'?'You confirm. ':'')+`Say: ${N} take away 10 is ${N-10}. ${N} \u2212 10 = ${N-10}.`,'say')};
+steps(21,'g21','i');steps(22,'g22','we');[26,23,28].forEach(N=>steps(N,'y'+N,'you'));
+/* Transforming: mixed order; the tens slide away; students write the equation */
+const rec=()=>[{t:'rect',x:7.55,y:2.7,w:4.9,h:1.15,fill:'F6F1E4',r:0.15},{t:'text',x:7.55,y:2.7,w:4.9,h:1.15,align:'c',valign:'m',paras:[[{s:'____',pt:36,b:true,c:NV},{s:' \u2212 ',pt:36,b:false,c:NV},{s:'____',pt:36,b:true,c:RD},{s:' = ',pt:36,b:false,c:NV},{s:'____',pt:36,b:true,c:GD}]]}];
+[24,27,21,29,25,20,22,28,23,26].forEach((N,i)=>{const id='m'+N,two=i%2===0;
+ add('transform',HT.concat(two?picK(N,[0,1],false,3.9,id):picK(N,[0],true,3.9,id),rec(),[T([[String(N),NV,1]]),ico('r_teacher')]),(i===0?'Transforming. Students watch the tens taken away with an X, then write the equation.\n':'')+(two?`Say: ${N}. 2 tens and ${N-20} ones. Watch.`:`Say: ${N}. 1 ten and ${N-10} ones. Watch.`),'teacher');
+ add('transform',HT.concat(two?picK(N,[0,1],false,3.9,id,false,[0,1]):picK(N,[0],true,3.9,id,false,[0]),rec(),[T(two?[['Take away '],['2',NV,1],[' tens. Write the equation.']]:[['Take away '],['1',NV,1],[' ten. Write the equation.']]),ico('r_whiteboard')]),`On the screen: The ${two?'2 bundles are':'bundle is'} X'd out.\nSay: Take away ${two?'2 tens':'1 ten'}. Write the equation.\nStudents print the equation on their whiteboard. Hover.\nSay: Show me.\nThen: Erase your board.`,'whiteboard')});
+const LT=[];for(let N=20;N<=29;N++){const r=N-20;[[20,N-20],[10,N-10]].forEach(([t,o],c)=>LT.push({t:'text',x:1.4+c*5.6,y:1.3+r*0.56,w:5,h:0.52,align:'c',valign:'m',paras:[[{s:String(N),pt:26,b:true,c:NV},{s:' − ',pt:26,b:false,c:NV},{s:String(t),pt:26,b:true,c:RD},{s:' = ',pt:26,b:false,c:NV},{s:String(o),pt:26,b:true,c:GD}]]}))}
+add('transform',HT.concat(LT,[ico('r_choral')]),'Every number from 20 to 29, taking away 2 tens and taking away 1 ten. Read them together.\nAsk: What do you notice?','choral');
+const put=sec=>{const idx=slides.map((s,i)=>[s,i]).filter(([s])=>s.kind==='act'&&s.sec===sec&&s.day==1).map(([,i])=>i);if(!idx.length)return;const nw=D.filter(s=>s.sec===sec);slides.splice(idx[0],idx[idx.length-1]-idx[0]+1,...nw)};
+put('transform');put('structure');slides.forEach((x,i)=>{if(x.kind==='section'&&x.sec==='transform'&&x.day==1)slides[i]=Object.assign({},x,{notes:'Transforming is changing how we show a number. Students watch the tens taken away with an X, then write the equation on their whiteboard.'})})}
+
+/* v606 (Laurie, 15 Dec 2026): Grade 1 Build Transforming 11 to 19 - after each Record your build, a click fills in the record so every student checks their own board. */
+function g1BuildCheck(){if(state.unit||state.mode!=='build'||!(state.n>10&&state.n<20))return;const N=state.n;
+ const idx=slides.map((s,i)=>[s,i]).filter(([s])=>s.kind==='act'&&s.sec==='transform'&&s.day==1&&s.resp==='whiteboard').map(([,i])=>i);
+ for(let q=idx.length-1;q>=0;q--){const i=idx[q],s=slides[i],a=N-q,b=N-a;
+  const prims=s.prims.map(o=>{if(o.t==='text'&&o.paras&&o.paras.length===1&&o.paras[0].length===5&&o.paras[0][1].s.trim()==='is'&&/_{3,}/.test(o.paras[0][2].s)){const R=o.paras[0];return Object.assign({},o,{paras:[[R[0],R[1],Object.assign({},R[2],{s:String(a)}),R[3],Object.assign({},R[4],{s:String(b)})]]})}
+   if(o.t==='text'&&o.paras&&o.y>5&&/Record your build/.test(o.paras.map(p=>p.map(r=>r.s).join('')).join('')))return Object.assign({},o,{paras:[[Object.assign({},o.paras[0][0],{s:'Check your build.'})]]});
+   if(o.t==='img'&&o.k==='r_whiteboard')return Object.assign({},o,{k:'r_say'});return o}).map(o=>o.id?Object.assign({},o,{id:'ck'+o.id}):o);
+  slides.splice(i+1,0,Object.assign({},s,{prims,resp:'say',write:null,wa:null,wc:null,notes:`Say: Check your build. ${N} is ${a} and ${b}.\nStudents check their board and fix it.`}))}
+ slides.forEach((x,i)=>{if(x.kind==='section'&&x.sec==='transform'&&x.day==1)slides[i]=Object.assign({},x,{notes:'Transforming is changing how we show a number. Students look at each picture and record the build on their whiteboard, then check it.'})})}
+/* v606 (Laurie, 15 Dec 2026): Grade 1 Break 11 to 19, as approved in Grade 1 Break 16 preview v10.
+   Number Structure keeps its opening (Connect, the ways to break, I do / We do comparing); from Show N with your cubes it is one chain on the two top ten frames:
+   students never put cubes back - the next cube turns yellow (Take away 1 more.), then it gets its X (What did you take? What is left?). The ones go first, then the 10.
+   Transforming: still pictures, N take away ___ is ___ with the whole printed, Record your break. then Check your break., take away 0 to N, then the list with reciprocal breaks on one row. */
+const G1BPG={"frames": [{"t": "rect", "x": 0.85, "y": 1.3, "w": 4.6, "h": 1.8860119822870536, "fill": "FFFFFF", "line": "1F3A5F", "lw": 2.305, "r": 0.045532690804897094}, {"t": "rect", "x": 0.92668663714509, "y": 1.37668663714509, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 1.8313493097160716, "y": 1.37668663714509, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 2.736011982287054, "y": 1.37668663714509, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 3.6406746548580355, "y": 1.37668663714509, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 4.545337327429017, "y": 1.37668663714509, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 0.92668663714509, "y": 2.2813493097160715, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 1.8313493097160716, "y": 2.2813493097160715, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 2.736011982287054, "y": 2.2813493097160715, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 3.6406746548580355, "y": 2.2813493097160715, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 4.545337327429017, "y": 2.2813493097160715, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 7.88, "y": 1.3, "w": 4.6, "h": 1.8860119822870536, "fill": "FFFFFF", "line": "1F3A5F", "lw": 2.305, "r": 0.045532690804897094}, {"t": "rect", "x": 7.95668663714509, "y": 1.37668663714509, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 8.861349309716072, "y": 1.37668663714509, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 9.766011982287054, "y": 1.37668663714509, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 10.670674654858036, "y": 1.37668663714509, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 11.575337327429017, "y": 1.37668663714509, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 7.95668663714509, "y": 2.2813493097160715, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 8.861349309716072, "y": 2.2813493097160715, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 9.766011982287054, "y": 2.2813493097160715, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 10.670674654858036, "y": 2.2813493097160715, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}, {"t": "rect", "x": 11.575337327429017, "y": 2.2813493097160715, "w": 0.8279760354258919, "h": 0.8279760354258919, "line": "C9CED4", "lw": 1.106, "r": 0.03963538132931273}], "p1": [[{"t": "rect", "x": 0.9842016150039072, "y": 1.518077624381349, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 1.1926934097421205, "y": 1.4018494399583226, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 1.8888642875748887, "y": 1.518077624381349, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 2.0973560823131017, "y": 1.4018494399583226, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 2.793526960145871, "y": 1.518077624381349, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 3.002018754884084, "y": 1.4018494399583226, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 3.698189632716853, "y": 1.518077624381349, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 3.906681427455066, "y": 1.4018494399583226, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 4.6028523052878345, "y": 1.518077624381349, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 4.811344100026048, "y": 1.4018494399583226, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 0.9842016150039072, "y": 2.4227402969523304, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 1.1926934097421205, "y": 2.3065121125293038, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 1.8888642875748887, "y": 2.4227402969523304, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 2.0973560823131017, "y": 2.3065121125293038, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 2.793526960145871, "y": 2.4227402969523304, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 3.002018754884084, "y": 2.3065121125293038, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 3.698189632716853, "y": 2.4227402969523304, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 3.906681427455066, "y": 2.3065121125293038, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 4.6028523052878345, "y": 2.4227402969523304, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 4.811344100026048, "y": 2.3065121125293038, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}]], "p2": [[{"t": "rect", "x": 8.014201615003907, "y": 1.518077624381349, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 8.22269340974212, "y": 1.4018494399583226, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 8.91886428757489, "y": 1.518077624381349, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 9.127356082313103, "y": 1.4018494399583226, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 9.823526960145871, "y": 1.518077624381349, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 10.032018754884085, "y": 1.4018494399583226, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 10.728189632716854, "y": 1.518077624381349, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 10.936681427455067, "y": 1.4018494399583226, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 11.632852305287834, "y": 1.518077624381349, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 11.841344100026047, "y": 1.4018494399583226, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 8.014201615003907, "y": 2.4227402969523304, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 8.22269340974212, "y": 2.3065121125293038, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 8.91886428757489, "y": 2.4227402969523304, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 9.127356082313103, "y": 2.3065121125293038, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 9.823526960145871, "y": 2.4227402969523304, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 10.032018754884085, "y": 2.3065121125293038, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}], [{"t": "rect", "x": 10.728189632716854, "y": 2.4227402969523304, "w": 0.7117478510028652, "h": 0.6374576712685595, "line": "1F3A5F", "lw": 2.238, "r": 0.05792863425053399}, {"t": "rect", "x": 10.936681427455067, "y": 2.3065121125293038, "w": 0.2983589476426152, "h": 0.124615785360771, "line": "1F3A5F", "lw": 1.742, "r": 0.03963538132931273}]]};
+function g1BreakChain(){if(state.unit||state.mode!=='break'||!(state.n>10&&state.n<20))return;const N=state.n,O=N-10;
+ const NV='1F3A5F',RD='C2483D',RDt='D9665B',YL='F2C230',YLt='F7D766',GD='B8860B';
+ const order=[];for(let c=O-1;c>=0;c--)order.push([2,c]);for(let c=9;c>=0;c--)order.push([1,c]);
+ const pic=(k,yl,idp,dy)=>{const out=G1BPG.frames.map(o=>Object.assign({},o,{y:o.y+dy}));const rm=new Set(order.slice(0,k).map(x=>x.join('_'))),ys=new Set(order.slice(0,yl).map(x=>x.join('_')));
+  const put=(pg,c,parts)=>{const key=pg+'_'+c,isY=ys.has(key);parts.forEach((o,p)=>out.push(Object.assign({},o,{y:o.y+dy,fill:isY?(p?YLt:YL):(p?RDt:RD),id:idp+'_'+key+'_'+p})));
+   if(rm.has(key)){const b=parts[0],m=0.12,y0=b.y+dy;out.push({t:'line',x1:b.x+m,y1:y0+m,x2:b.x+b.w-m,y2:y0+b.h-m,c:NV,lw:4},{t:'line',x1:b.x+b.w-m,y1:y0+m,x2:b.x+m,y2:y0+b.h-m,c:NV,lw:4})}};
+  G1BPG.p1.forEach((parts,c)=>put(1,c,parts));for(let c=0;c<O;c++)put(2,c,G1BPG.p2[c]);return out};
+ const T=(runs)=>({t:'text',x:0.9,y:5.6,w:11.533,h:0.7,align:'c',valign:'m',paras:[runs.map(([s,b])=>({s,pt:36,b:!!b,c:NV}))]});
+ const ico=k=>({t:'img',x:0.45,y:6.58,w:0.62,h:0.57,k});
+ const sIdx=slides.map((s,i)=>[s,i]).filter(([s])=>s.kind==='act'&&s.sec==='structure'&&s.day==1).map(([,i])=>i);
+ const tIdx=slides.map((s,i)=>[s,i]).filter(([s])=>s.kind==='act'&&s.sec==='transform'&&s.day==1).map(([,i])=>i);
+ if(!sIdx.length||!tIdx.length)return;
+ const hd=s=>s.prims.filter(o=>o.t==='line'?o.y1<1.15:o.y<1.15);const HS=hd(slides[sIdx[0]]),HT=hd(slides[tIdx[0]]);
+ const mk=(sec,H,prims,notes,resp)=>({kind:'act',sec,day:1,prims:H.concat(prims),notes,resp,cap:'',rs:1});
+ /* Number Structure chain */
+ const S=[];S.push(mk('structure',HS,pic(0,0,'ch',1.0).concat([T([['Show '],[String(N),1],[' with your cubes.']]),ico('r_build')]),`Say: Show ${N} with your cubes. 10 on the first page and ${O} on the second.\nStudents build. You check.\nSay: ${N} take away 0 is ${N}.`,'build'));
+ for(let k=1;k<=N;k++){const role=k===1?'i':k===2?'we':'you',ic=role==='i'?'r_teacher':'r_build',rs=role==='i'?'teacher':'build';
+  const lead={i:'I do. Say: Watch me.\n',we:'We do. Say: Do it with me.\n',you:'You do. '}[role];
+  S.push(mk('structure',HS,pic(k-1,k,'ch',1.0).concat([T(k===1?[['Take away '],['1',1],['.']]:[['Take away '],['1',1],[' more.']]),ico(ic)]),lead+(k===1?'Say: Take away 1.':'Say: Take away 1 more.')+(k===O+1?'\nThe ones are gone. Now we take from the 10.':'')+(role!=='i'?'\nStudents take 1 cube away.':''),rs));
+  S.push(mk('structure',HS,pic(k,k,'ch',1.0).concat([T(k===1?[['What is left?']]:[['What did you take? What is left?']]),ico('r_say')]),'On the screen: The yellow cube gets its X.\n'+(k===1?`Ask: What is left? Students: ${N-k} is left.`:`Ask: What did you take? What is left? Students: We took ${k}. ${N-k} is left.`)+`\nSay: ${N} take away ${k} is ${N-k}.`,'say'))}
+ /* Transforming */
+ const rec=(a,b)=>[{t:'rect',x:3.9,y:3.55,w:5.55,h:1.15,fill:'F6F1E4',r:0.15},{t:'text',x:3.9,y:3.55,w:5.55,h:1.15,align:'c',valign:'m',paras:[[{s:String(N),pt:34,b:true,c:NV},{s:' take away ',pt:34,b:false,c:NV},{s:a==null?'___':String(a),pt:34,b:true,c:GD},{s:' is ',pt:34,b:false,c:NV},{s:b==null?'___':String(b),pt:34,b:true,c:RD}]]}];
+ const Tr=[];for(let k=0;k<=N;k++){
+  Tr.push(mk('transform',HT,pic(k,k,'t'+k,0).concat(rec(),[T([['Record your break.']]),ico('r_whiteboard')]),(k===0?`Transforming. Students look at the picture and record each break.\nSay: Print ${N} take away ___ is ___ on your whiteboard. Look at the picture. Print the parts.`:'Say: Erase the parts. Look at the picture. Print the new parts.')+'\nHover.\nSay: Show me.','whiteboard'));
+  Tr.push(mk('transform',HT,pic(k,k,'c'+k,0).concat(rec(k,N-k),[T([['Check your break.']]),ico('r_say')]),`Say: Check your break. ${N} take away ${k} is ${N-k}.\nStudents check their board and fix it.`,'say'))}
+ const rows=[[0,N]];for(let k=1;2*k<N;k++)rows.push([k,N-k]);if(N%2===0)rows.push([N/2,null]);const h=Math.min(0.56,4.9/rows.length),LT=[];
+ const line=(k,x,y)=>({t:'text',x,y,w:5.2,h,align:'c',valign:'m',paras:[[{s:String(N),pt:24,b:true,c:NV},{s:' take away ',pt:24,b:false,c:NV},{s:String(k),pt:24,b:true,c:GD},{s:' is ',pt:24,b:false,c:NV},{s:String(N-k),pt:24,b:true,c:RD}]]});
+ rows.forEach(([a,b],r)=>{const y=1.3+r*h;if(b==null)LT.push(line(a,4.07,y));else LT.push(line(a,1.2,y),line(b,7.0,y))});
+ Tr.push(mk('transform',HT,LT.concat([ico('r_choral')]),`Every break of ${N}. Read them together.\nAsk: What do you notice?`,'choral'));
+ /* put them in: Transforming first so the structure indexes stay right */
+ slides.splice(tIdx[0],tIdx[tIdx.length-1]-tIdx[0]+1,...Tr);
+ const from=sIdx.find(i=>/^Say: Show \d+ with your cubes/.test(slides[i].notes||''));const a0=from!=null?from:sIdx[0];
+ slides.splice(a0,sIdx[sIdx.length-1]-a0+1,...S);
+ slides.forEach((x,i)=>{if(x.kind==='section'&&x.sec==='transform'&&x.day==1)slides[i]=Object.assign({},x,{notes:'Transforming is changing how we show a number. Students look at each picture and record the break on their whiteboard, then check it.'})})}
+function looseFix(){slides.forEach(s=>{if(!(s.rs&&s.sec==='structure'&&/^Show the loose cubes/.test(s.notes||'')))return;
+ const B=s.prims.filter(o=>o.t==='rect'&&o.id&&/_0$/.test(o.id));if(B.length<2)return;
+ const T=o=>s.prims.find(q=>q.id===o.id.replace(/_0$/,'_1'));const G=0.14,box=o=>({x:o.x-G,y:o.y-0.16-G,w:o.w+2*G,h:o.h+0.16+2*G});
+ const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+ let x0=Math.min(...B.map(o=>o.x)),x1=Math.max(...B.map(o=>o.x)),y0=Math.min(...B.map(o=>o.y)),y1=Math.max(...B.map(o=>o.y));
+ const placed=[];B.forEach(o=>{const t=T(o);const ok=(x,y)=>placed.every(p=>!hit(box(Object.assign({},o,{x,y})),box(p)));
+  if(!ok(o.x,o.y)){let best=null,bd=1e9;for(let x=x0;x<=x1+1e-6;x+=0.05)for(let y=y0;y<=y1+1e-6;y+=0.05){const d=(x-o.x)**2+(y-o.y)**2;if(d<bd&&ok(x,y)){bd=d;best=[x,y]}}
+   if(best){const dx=best[0]-o.x,dy=best[1]-o.y;o.x+=dx;o.y+=dy;if(t){t.x+=dx;t.y+=dy}}}
+  placed.push(o)})})}
+function dropSayNumber(){for(let i=slides.length-1;i>0;i--){const s=slides[i],p=slides[i-1];if(s.rs&&s.sec==='structure'&&/^Say: \d+\.$/.test((s.notes||'').trim())&&/What number is this\?/.test(p.notes||''))slides.splice(i,1)}}
+
+/* v602 (Laurie, 15 Dec 2026): Build Number Structure - navy cubes in the You do builds; red and yellow by place (first frame red, second frame yellow, changing colour as a cube moves) in the comparing-to-10 display, the ways to build 10 and bundling; part numerals red and gold everywhere, where colour shows the parts and the ten and the one. */
+function navyStructure(){if(state.mode!=='build')return;const M={C2483D:'1F3A5F',D9665B:'3D5A80',F2C230:'1F3A5F',F7D766:'3D5A80'},TC={C2483D:'1F3A5F',B8860B:'1F3A5F'};
+ let on=false;slides.forEach(s=>{if(!(s.rs&&s.sec==='structure'&&s.day==1)){on=false;return}if(/^Say: Show \d+ with your cubes/.test(s.notes||''))on=true;if(!on||s.kind!=='act')return;
+  s.prims=s.prims.map(o=>{if((o.t==='rect'||o.t==='ell')&&M[o.fill])return Object.assign({},o,{fill:M[o.fill]});return o})})}
+
+/* v602 (Laurie, 15 Dec 2026): Build Number Structure You do goes all the way - students keep moving 1 cube at a time until the second part is 10 (11: down to 1 and 10). The comparing-to-10 display still stops at the halfway point. */
+function extendYouDo(){if(state.mode!=='build')return;
+ let last=-1;slides.forEach((s,i)=>{if(s.rs&&s.sec==='structure'&&s.day==1&&s.kind==='act')last=i});if(last<1)return;
+ const cf=slides[last],bd=slides[last-1];const m=(cf.notes||'').match(/We built (\d+) with (\d+) and (\d+)\./);if(!m||!/^Say: Move/.test(bd.notes||''))return;
+ const N=+m[1];let a0=+m[2];if(N<=10||N>16)return;
+ const cre=new RegExp('^p'+N+'mv_r?(\\d+)_(\\d)$');const isCube=o=>o.id&&cre.test(o.id);
+ const cells=cf.prims.filter(o=>o.t==='rect'&&o.line==='C9CED4');if(cells.length<20)return;
+ const mid=(Math.min(...cells.map(c=>c.x))+Math.max(...cells.map(c=>c.x+c.w)))/2;
+ const F=f=>cells.filter(c=>f===0?c.x+c.w/2<mid:c.x+c.w/2>mid).sort((p,q)=>(p.y-q.y)||(p.x-q.x));const F1=F(0),F2=F(1);
+ const body=cf.prims.find(o=>isCube(o)&&o.id.endsWith('_0')&&o.fill==='C2483D');if(!body)return;const tp=cf.prims.find(o=>o.id===body.id.replace(/_0$/,'_1'));if(!tp)return;
+ const home=cells.find(c=>body.x+body.w/2>c.x&&body.x+body.w/2<c.x+c.w&&body.y+body.h/2>c.y&&body.y+body.h/2<c.y+c.h);if(!home)return;
+ const dB={x:body.x-home.x,y:body.y-home.y},dT={x:tp.x-home.x,y:tp.y-home.y};
+ const cubes=a=>{const P=[];for(let k=0;k<N;k++){const c=k<a?F1[k]:F2[N-1-k],f1=k<a;P.push(Object.assign({},body,{id:body.id.replace(/\d+_0$/,k+'_0'),x:c.x+dB.x,y:c.y+dB.y,fill:f1?'C2483D':'F2C230'}),Object.assign({},tp,{id:body.id.replace(/\d+_0$/,k+'_1'),x:c.x+dT.x,y:c.y+dT.y,fill:f1?'D9665B':'F7D766'}))}return P};
+ const withCubes=(x,a)=>{const keep=x.prims.filter(o=>!isCube(o));const at=x.prims.findIndex(isCube);const P=cubes(a);return at<0?keep.concat(P):keep.slice(0,at).concat(P,keep.slice(at))};
+ const fmt=(prims,vals)=>prims.map(o=>{if(o.t!=='text'||o.y<=5)return o;let n=0;return Object.assign({},o,{paras:o.paras.map(pa=>pa.map(r=>/^\d+$/.test(r.s)?Object.assign({},r,{s:String(vals[n++])}):r))})});
+ const add=[];for(let a=a0-1;a>=N-10;a--){const b=N-a;
+  add.push(Object.assign({},bd,{prims:withCubes(bd,a),notes:`Say: Move a cube.\nStudents move 1 cube with the screen.\nAsk: Is this still ${N}?\nStudents: Yes.\nAsk: How did we build it?`}));
+  add.push(Object.assign({},cf,{prims:fmt(withCubes(cf,a),[N,a,b]),notes:`You confirm. Say: We built ${N} with ${a} and ${b}.`}))}
+ slides.splice(last+1,0,...add)}
+
+/* v600 preview (Laurie, 14 Dec 2026): in the current design - stars in the header for Retrieval Practice (10, Think. Print. Show me. on whiteboards), Numerosity (10, every number 11 to 20 when the lesson has fewer), Groupitizing (5) and Visualizing (5) that light up as each one is done. Groupitizing: both questions on one slide. Visualizing: We're building N. This is the first part. / What is the other part? then the show slide. Nothing else changes. */
+function starPass(){const out=[];const GOLD='F2C230',GREY='DAD4C8';
+ const starRow=(n,done,cur)=>{const w=0.4,x0=9.95-n*w,P=[];for(let i=0;i<n;i++){const lit=i<done,c=i===cur&&!lit;P.push({t:'text',x:x0+i*w,y:0.31,w:w,h:0.56,align:'c',valign:'m',nowrap:true,paras:[[{s:c?'☆':'★',pt:24,b:false,c:lit||c?GOLD:GREY}]]})}return P};
+ const txt=o=>o.t==='text'&&o.paras?o.paras.map(p=>p.map(r=>r.s).join('')).join('|'):'';
+ const isItem=(s,sec)=>s.kind==='act'&&s.sec===sec&&s.rs;
+ const add=(x,P,extra)=>Object.assign({},x,extra||{},{prims:(P||x.prims).concat(arguments[3]||[])});
+ let i=0;while(i<slides.length){const s=slides[i];
+  if(isItem(s,'retrieval')||isItem(s,'numerosity')||isItem(s,'group')||isItem(s,'visual')){const sec=s.sec;let j=i;const run=[];while(j<slides.length&&isItem(slides[j],sec)){run.push(slides[j]);j++}
+   const keep=[];
+   if(sec==='retrieval'){const sy=(x,i)=>{const o=x.prims.find(o=>o.id==='sym'+i);return o?txt(o):''};
+     const F=x=>({a:+sy(x,0),op:sy(x,1),b:+sy(x,2)});const sum=x=>{const f=F(x);return f.op==='+'?f.a+f.b:f.a-f.b};
+     const uq=L=>{const seen=new Set();return L.filter(x=>{const f=F(x),k=f.a+f.op+f.b;if(seen.has(k))return false;seen.add(k);return true})};const C=uq(run.filter(x=>F(x).op==='+'&&sum(x)>10)),T=uq(run.filter(x=>F(x).op==='+'&&sum(x)===10)),O=run.filter(x=>!C.includes(x)&&!T.includes(x));
+     const sup=C.slice(0,5),restC=C.slice(5),fill=[];const spread=(L,m)=>{const r=[];for(let k=0;k<m&&k<L.length;k++)r.push(L[m>1&&L.length>1?Math.round(k*(L.length-1)/(m-1)):0]);return r};
+     const need=10-sup.length-restC.length;const pool=uq(T.concat(O));const ext=need>0?spread(pool,Math.min(need,pool.length)):[];
+     const tail=[];const R=restC.slice(0,10-sup.length);let ti=0;R.forEach((x,k)=>{tail.push(x);if(ti<ext.length&&k%2===0)tail.push(ext[ti++])});while(ti<ext.length&&tail.length<10-sup.length)tail.push(ext[ti++]);
+     const pick=sup.concat(tail).slice(0,10);for(let k=0;pick.length<10&&k<run.length;k++)if(!pick.includes(run[k]))pick.push(run[k]);const N=pick.length;
+     const RED='C2483D',YEL='F2C230';
+     const frames=(a,b,moved)=>{const P=[];const fx=[4.859,6.859],cx=[[4.951,5.712],[6.95,7.712]],cy=r=>1.391+0.762*r;
+       fx.forEach(x=>P.push({t:'rect',x,y:1.3,w:1.615,h:3.9,fill:'FFFFFF',line:'1F3A5F',lw:2.428,r:0.046}));
+       for(let f=0;f<2;f++)for(let r=0;r<5;r++)for(let c=0;c<2;c++)P.push({t:'rect',x:cx[f][c],y:cy(r),w:0.67,h:0.67,line:'C9CED4',lw:1,r:0.038});
+       const cell=(f,i)=>{const r=4-Math.floor(i/2),c=i%2;return {x:cx[f][c]+0.076,y:cy(r)+0.076}};const D=(p,fill,id)=>Object.assign({t:'ell',w:0.518,h:0.518,fill,line:null,lw:0},p,id?{id}:{});
+       for(let i=0;i<a;i++)P.push(D(cell(0,i),RED));const gap=10-a,mv=Math.min(gap,b);
+       for(let i=0;i<b-mv;i++)P.push(D(cell(1,i),YEL));
+       for(let j=0;j<mv;j++){const from=cell(1,b-mv+j),to=cell(0,a+j);P.push(D(to,YEL,`nowm_${j}_${(from.x-to.x).toFixed(2)}_${(from.y-to.y).toFixed(2)}_g1`))}
+       return P};
+     pick.forEach((x,k)=>{const f=F(x),ans=sum(x),ex=`${f.a} ${f.op} ${f.b}`,S=k<sup.length;
+       const p=[];x.prims.forEach(o=>{const t=txt(o);if(/^What is the (whole amount|whole|number|part)\??/.test(t)&&o.y>5){p.push(o)}else if(o.t==='img'&&o.k==='r_say')p.push(Object.assign({},o,{k:'r_write'}));else p.push(o)});
+       const say=ans>10?`${ex} is the same as 1 ten ${ans-10} one${ans-10>1?'s':''}. ${ans}.`:ans===10?`${ex} is the same as 1 ten. 10.`:`${ex} is ${ans}.`;
+       const head=(k===0&&/^Build|^\d+ and more/.test(x.notes||''))?(x.notes.split('Students say')[0]):'';
+       const base=`${head}Think. Students look at ${ex} and remember ${f.op==='+'?'the whole amount':'the answer'}. Markers down, no talking.\nPrint. Students print the whole amount on their whiteboard.\nHover.\nSay: Show me. Everyone shows their board at the same time.`;
+       keep.push(Object.assign({},x,{resp:'write',prims:p.concat(S?starRow(N,k,k):starRow(N,k+1,-1)),notes:S?base:base+`\nSay: ${say}`}));
+       if(S){const hdr=x.prims.filter(o=>o.y<1.2&&!(o.t==='text'&&o.id));const r0=Object.assign({},(x.prims.find(o=>/^What is/.test(txt(o)))||{paras:[[{pt:34,b:false,c:'1F3A5F'}]]}).paras[0][0]);
+         const run_=(s,c,b)=>Object.assign({},r0,{s,c:c||'1F3A5F',b:!!b});
+         const line={t:'text',x:0.9,y:5.6,w:11.53,h:0.6,align:'c',valign:'m',paras:[[run_(String(f.a),RED,true),run_(' + '),run_(String(f.b),'B8860B',true),run_(' = '),run_('10',null,true),run_(' + '),run_(String(ans-10),null,true)]]};
+         const ic=x.prims.filter(o=>o.t==='img'&&o.k&&o.k.startsWith('r_')).map(o=>Object.assign({},o,{k:'r_say'}));
+         keep.push(Object.assign({},x,{resp:'say',prims:hdr.concat(frames(f.a,f.b)).concat([line]).concat(ic).concat(starRow(N,k+1,-1)),
+           notes:`Watch. ${f.b<=10-f.a?'':''}${10-f.a} of the ${f.b} move over to fill the ten.\nSay: ${say}`}))}});}
+   else if(sec==='numerosity'){const seenV=new Set();const Q=run.filter(x=>{const v=+(((x.notes||'').match(/\((\d+)\)\s*$/)||[])[1]||0);if(!v)return true;if(seenV.has(v))return false;seenV.add(v);return true}).slice(0,10);const val=x=>+(((x.notes||'').match(/\((\d+)\)\s*$/)||[])[1]||0);
+     const have=new Set(Q.map(val)),lo=Math.min(...Q.map(val)),hi=Math.max(...Q.map(val));
+     for(let v=11;v<=20&&Q.length<10;v++){if(have.has(v)||v<11)continue;const src=Q[1]||Q[0];const fr=src.prims.filter(o=>o.t==='rect'&&o.lw>2);if(fr.length<2)break;
+       const F=fr[fr.length-1],cells=src.prims.filter(o=>o.t==='rect'&&o.line==='C9CED4'&&o.x>F.x&&o.x<F.x+F.w).sort((a,b)=>b.y-a.y||a.x-b.x);
+       const dot=src.prims.find(o=>o.t==='ell');const keep=src.prims.filter(o=>!(o.t==='ell'&&o.x>F.x&&o.x<F.x+F.w));
+       const add=cells.slice(0,v-10).map(c=>Object.assign({},dot,{x:c.x+(c.w-dot.w)/2,y:c.y+(c.h-dot.h)/2}));
+       const n=(src.notes||'').replace(/\((\d+)\)\s*$/,`(${v})`);
+       Q.splice(Math.min(Q.length,[3,7,5][(Q.length-8)%3]||Q.length),0,Object.assign({},src,{notes:n,prims:keep.concat(add)}));have.add(v)}
+     Q.forEach((x,k)=>keep.push(Object.assign({},x,{prims:x.prims.concat(starRow(Q.length,k+1,-1))})))}
+   else if(sec==='group'){const P=[];for(let k=0;k+1<run.length;k+=2)P.push(run[k]);const Q=P.slice(0,5);
+     Q.forEach((x,k)=>{const p=[];x.prims.forEach(o=>{if(txt(o)==='What are the parts?'){p.push(Object.assign({},o,{y:5.3,h:0.6}));p.push(Object.assign({},o,{y:5.95,h:0.6,paras:[[Object.assign({},o.paras[0][0],{s:"What's the number?"})]]}))}else p.push(o)});
+       keep.push(Object.assign({},x,{prims:p.concat(starRow(Q.length,k+1,-1))}))})}
+   else{const T=[];for(let k=0;k+2<run.length;k+=3)T.push([run[k],run[k+2]]);const Q=T.slice(0,5);
+     Q.forEach(([q,a],k)=>{let B='';q.prims.forEach(o=>{const m=txt(o).match(/^We're building (\d+)\.$/);if(m)B=m[1]});
+       const p=[];q.prims.forEach(o=>{const t=txt(o);if(/^We're building \d+\.$/.test(t))p.push(Object.assign({},o,{paras:[[Object.assign({},o.paras[0][0],{s:`We're building ${B}. This is the first part.`})]]}));else if(t==='Think. What is this first part?')p.push(Object.assign({},o,{paras:[[Object.assign({},o.paras[0][0],{s:'What is the other part?'})]]}));else p.push(o)});
+       const m=(q.notes||'').match(/Students say: (\d+)\. Ask: We're building (\d+)\. What is the other part\? Students picture it and say: (\d+)/);
+       keep.push(Object.assign({},q,{prims:p.concat(starRow(Q.length,k,k)),notes:m?`Say: We're building ${m[2]}. This is the first part. Ask: What is the other part? Students picture it and say: ${m[3]}.`:q.notes}));
+       keep.push(Object.assign({},a,{prims:a.prims.concat(starRow(Q.length,k+1,-1))}))})}
+   out.push(...keep);i=j;continue}
+  out.push(s);i++}
+ slides.length=0;out.forEach(x=>slides.push(x))}
+
+
+/* preview (Laurie, 15 Dec 2026): Number Structure You do on two pages of double ten frames - students move every combination at their desks */
+function pagesYouDo(){if(!true||state.mode!=='build')return;
+ const st=slides.findIndex(s=>s.rs&&s.sec==='structure'&&s.day==1&&/^Say: Show \d+ with your cubes/.test(s.notes||''));if(st<0)return;
+ let en=st;while(en+1<slides.length&&slides[en+1].sec==='structure'&&slides[en+1].day==1&&slides[en+1].kind==='act')en++;
+ const sh=slides[st],bd=slides.slice(st,en+1).find(x=>/^Say: Move/.test(x.notes||'')),cf=slides.slice(st,en+1).find(x=>/^You confirm\. Say: We built/.test(x.notes||''));if(!bd||!cf)return;
+ const m=cf.notes.match(/We built (\d+)/);const N=+m[1];if(!(N>10&&N<20))return;
+ const cubeRe=/mv_r?(\d+)_(\d)$/;const isCube=o=>o.id&&cubeRe.test(o.id);
+ const cells=cf.prims.filter(o=>o.t==='rect'&&o.line==='C9CED4');const fr=cf.prims.filter(o=>o.t==='rect'&&o.lw>1.5).sort((p,q)=>p.x-q.x)[0];
+ const c1=cells.filter(c=>c.x>=fr.x-0.01&&c.x+c.w<=fr.x+fr.w+0.01);
+ const body=cf.prims.find(o=>isCube(o)&&o.id.endsWith('_0')),tp=cf.prims.find(o=>o.id===body.id.replace(/_0$/,'_1'));
+ const home=cells.find(c=>body.x+body.w/2>c.x&&body.x+body.w/2<c.x+c.w&&body.y+body.h/2>c.y&&body.y+body.h/2<c.y+c.h);
+ const FW=4.6,SC=FW/fr.w,FH=fr.h*SC,PX=[0.85,7.88],PY=[1.3,1.3+FH+0.25];
+ const cs=c1.map(c=>({dx:(c.x-fr.x)*SC,dy:(c.y-fr.y)*SC,w:c.w*SC,h:c.h*SC,o:c})).sort((p,q)=>(p.dy-q.dy)||(p.dx-q.dx));
+ const pages=[],PC=[[],[]];for(let p=0;p<2;p++)for(let f=0;f<2;f++){pages.push(Object.assign({},fr,{x:PX[p],y:PY[f],w:FW,h:FH,r:(fr.r||0)*SC}));cs.forEach(c=>{pages.push(Object.assign({},c.o,{x:PX[p]+c.dx,y:PY[f]+c.dy,w:c.w,h:c.h}));PC[p].push({x:PX[p]+c.dx,y:PY[f]+c.dy})})}
+ const dB={x:(body.x-home.x)*SC,y:(body.y-home.y)*SC},dT={x:(tp.x-home.x)*SC,y:(tp.y-home.y)*SC};
+ const cubes=a=>{const P=[];for(let k=0;k<N;k++){const c=k<a?PC[0][k]:PC[1][N-1-k];P.push(Object.assign({},body,{id:`p${N}pg_${k}_0`,x:c.x+dB.x,y:c.y+dB.y,w:body.w*SC,h:body.h*SC,fill:'1F3A5F'}),Object.assign({},tp,{id:`p${N}pg_${k}_1`,x:c.x+dT.x,y:c.y+dT.y,w:tp.w*SC,h:tp.h*SC,fill:'3D5A80'}))}return P};
+ const keep=x=>x.prims.filter(o=>!(o.t==='rect'&&(o.line==='C9CED4'||o.lw>1.5))&&!isCube(o));
+ const txt=(x,parts)=>keep(x).map(o=>{if(o.t!=='text'||o.y<=5)return o;let n=0;return Object.assign({},o,{paras:o.paras.map(pa=>pa.map(r=>/^\d+$/.test(r.s)?Object.assign({},r,{s:String(parts[n++])}):r))})});
+ const out=[];
+ out.push(Object.assign({},sh,{prims:keep(sh).concat(pages),notes:`Say: Show ${N} with your cubes.\nStudents fill the first page: a full ten frame on top and the rest below. You check the boards.`}));
+ out.push(Object.assign({},cf,{prims:txt(cf,[N,N,0]).concat(pages,cubes(N)),notes:`You confirm. Say: We built ${N} with ${N} and 0.`}));
+ for(let a=N-1;a>=0;a--){const b=N-a;
+  out.push(Object.assign({},bd,{prims:keep(bd).concat(pages,cubes(a)),notes:`Say: Move a cube to the next spot on the second page.\nStudents move 1 cube with the screen.\nAsk: Is this still ${N}?\nStudents: Yes.\nAsk: How did we build it?`}));
+  out.push(Object.assign({},cf,{prims:txt(cf,[N,a,b]).concat(pages,cubes(a)),notes:`You confirm. Say: We built ${N} with ${a} and ${b}.`}))}
+ slides.splice(st,en-st+1,...out)}
 function build(){CUR_SEC=null;slides=[];PL_LAST=null;const days=state.day==='both'?[1,2]:[+state.day];
  titleSlide();
  for(const d of days){coverSlide(d);const chosen=DAYS[d].filter(k=>state.selected.has(k));
@@ -3914,7 +4281,7 @@ function build(){CUR_SEC=null;slides=[];PL_LAST=null;const days=state.day==='bot
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
  if(T2()&&R9()&&state.n===20&&state.mode==='build')g2ScriptBuild(slides); /* v310 (Laurie): word-for-word script, Grade 2 Build 20 - 29 */
- primaryLeaves();prRiddleAll();prRetrievalQ();structQs();navyTransform();addVoice5();
+ primaryLeaves();prRiddleAll();prRetrievalQ();structQs();looseFix();dropSayNumber();starPass();chainTransform();navyTransform();extendYouDo();pagesYouDo();navyStructure();addVoice5();g2Exchange();g2Break();g1BuildCheck();g1BreakChain();
   return slides}
 
 /* ======================================================================
