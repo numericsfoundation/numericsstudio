@@ -4104,6 +4104,46 @@ const put=sec=>{const idx=slides.map((s,i)=>[s,i]).filter(([s])=>s.kind==='act'&
 put('transform');put('structure');slides.forEach((x,i)=>{if(x.kind==='section'&&x.sec==='transform'&&x.day==1)slides[i]=Object.assign({},x,{notes:'Transforming is changing how we show a number. Students watch the tens taken away with an X, then write the equation on their whiteboard.'})})}
 
 /* v606 (Laurie, 15 Dec 2026): Grade 1 Build Transforming 11 to 19 - after each Record your build, a click fills in the record so every student checks their own board. */
+
+
+/* v611 (Laurie, 16 Dec 2026): Break 11 Number Structure - after the ways to break 10, compare taking from 10 and from 11 (10 take away 1 is 9, 11 take away 1 is 10 ... to 10 take away 5 and 11 take away 5); then a chart: if 11 take away 5 is 6, what is 11 take away 6? ... to 11 take away 11; then the moves of every cube */
+function g1Break11Compare(){if(state.unit||state.mode!=='break'||state.n!==11)return;
+ const a=slides.findIndex(x=>x.sec==='structure'&&/^I do\. Here is 11 below\./.test(x.notes||''));const b=slides.findIndex(x=>x.sec==='structure'&&/^Say: Show 11 with your cubes/.test(x.notes||''));
+ if(a<0||b<0||b<=a)return;const base=slides.slice(a,b).find(x=>x.prims.some(o=>o.id==='b10c9_x1'));if(!base)return;
+ const NV='1F3A5F',GD='B8860B',RD='C2483D',HL='E2ECD3';
+ const strip=base.prims.filter(o=>!(o.id&&/_x[12]$/.test(o.id))&&!(o.t==='text'&&o.x>7&&o.y>1.15)&&!(o.t==='rect'&&o.fill===HL)&&!(o.t==='img'&&o.y>6));
+ const L1=base.prims.find(o=>o.id==='b10c9_x1'),L2=base.prims.find(o=>o.id==='b10c9_x2'),B9=base.prims.find(o=>o.id==='b10c9_0');
+ const X=id=>{const bd=base.prims.find(o=>o.id===id+'_0');const dx=bd.x-B9.x,dy=bd.y-B9.y;return [Object.assign({},L1,{id:id+'_x1',x1:L1.x1+dx,x2:L1.x2+dx,y1:L1.y1+dy,y2:L1.y2+dy}),Object.assign({},L2,{id:id+'_x2',x1:L2.x1+dx,x2:L2.x2+dx,y1:L2.y1+dy,y2:L2.y2+dy})]};
+ const T10=['b10c9','b10c8','b10c7','b10c6','b10c5'],T11=['b11cy','b11c9','b11c8','b11c7','b11c6'];
+ const tx=base.prims.find(o=>o.t==='text'&&o.x>7&&o.y>1.15&&o.y<2);const big=27.656,sm=19.912;
+ const line=(w,k,r,y,x,ww)=>Object.assign({},tx,{x:x||tx.x,y,w:ww||tx.w,paras:[[{s:String(w),pt:big,b:true,c:NV},{s:' take away ',pt:sm,b:false,c:NV},{s:String(k),pt:big,b:true,c:GD},{s:' is ',pt:sm,b:false,c:NV},r==null?{s:'___',pt:sm,b:false,c:GD}:{s:String(r),pt:big,b:true,c:RD}]]});
+ const hl=(x,y,w)=>({t:'rect',x:x-0.1,y:y-0.02,w,h:0.48,fill:HL,r:0.06});
+ const ico=k=>({t:'img',x:0.45,y:6.58,w:0.62,h:0.57,k});const H=base.prims.filter(o=>o.t==='line'?o.y1<1.15:o.y<1.15);
+ const mk=(prims,notes,resp,icn)=>({kind:'act',sec:'structure',day:base.day,prims:prims.concat([ico(icn)]),notes,resp,cap:'',rs:base.rs});
+ const pic=(t,b)=>strip.concat(...T10.slice(0,t).map(X),...T11.slice(0,b).map(X));
+ const Y10=k=>1.24+(k-1)*0.48,Y11=k=>4.19+(k-1)*0.48;
+ const rows=(t,b,last)=>{const o=[];for(let k=1;k<=t;k++)o.push(line(10,k,10-k,Y10(k)));for(let k=1;k<=b;k++){if(k===b&&last==='q')o.push(hl(tx.x,Y11(k),3.6),line(11,k,null,Y11(k)));else o.push(line(11,k,11-k,Y11(k)))}return o};
+ const S=[];for(let k=1;k<=5;k++){
+  S.push(mk(pic(k,k-1).concat(rows(k,k-1)),(k===1?'I do. ':'')+`1 more cube is taken away on top.\nStudents watch the screen.\nSay: 10 take away ${k} is ${10-k}.`,'say',k===1?'r_teacher':'r_say'));
+  S.push(mk(pic(k,k).concat(rows(k,k,'q')),(k===1?'I do. Now 11 below. Say: I took away 1 from 11. The 1 goes first. ':'Now 11 below. ')+`You take away 1 more from 11.\nStudents take it away with their cubes.\nAsk: 11 take away ${k} is what?`,'build','r_build'));
+  S.push(mk(pic(k,k).concat(rows(k,k)),`Say: 11 take away ${k} is ${11-k}.`,'say','r_say'))}
+ /* the chart: use what we know */
+ const CY=r=>1.45+r*0.62,LX=1.3,RX=7.0,W=5.2;
+ const Tq=s=>({t:'text',x:0.9,y:5.75,w:11.533,h:0.7,align:'c',valign:'m',paras:[s]});const run=(s,b)=>({s,pt:30,b:!!b,c:NV});
+ const chart=(r,ans)=>{const o=[];for(let j=0;j<=r;j++){const k=5-j,m=6+j;o.push(line(11,k,11-k,CY(j),LX,W));if(j<r||ans)o.push(line(11,m,11-m,CY(j),RX,W));else o.push(hl(RX,CY(j),3.6),line(11,m,null,CY(j),RX,W))}return o};
+ for(let r=0;r<=5;r++){const k=5-r,m=6+r;
+  S.push(mk(H.concat(chart(r,false),[Tq([run('If '),run('11',1),run(' take away '),run(String(k),1),run(' is '),run(String(m),1),run(', what is '),run('11',1),run(' take away '),run(String(m),1),run('?')])]),(r===0?'Use what we know.\n':'')+`Ask: If 11 take away ${k} is ${m}, what is 11 take away ${m}?\nStudents think and say it together.`,'say','r_say'));
+  S.push(mk(H.concat(chart(r,true)),`Say: 11 take away ${k} is ${m}, so 11 take away ${m} is ${k}.`,'say','r_say'))}
+ slides.splice(a+1,b-a-1,...S)}
+/* v611 (Laurie, 16 Dec 2026): Number Neighbours - the expression is centred in the space left of the panel, clear of it */
+function nbGap(){slides.forEach((x,i)=>{if(!(x.kind==='act'&&x.sec==='neighbours'&&x.prims))return;
+ const pan=x.prims.filter(o=>o.t==='rect'&&o.x>6&&o.w>3&&o.h>1);if(!pan.length)return;const PX=Math.min(...pan.map(o=>o.x));
+ const ex=x.prims.filter(o=>(o.t==='text'&&o.paras&&o.y>2.2&&o.y<4.6&&o.x>0.95&&o.x+o.w<=PX+0.05&&o.w<3)||(o.t==='ell'&&o.y>2.2&&o.y<4.6&&o.x<PX));if(!ex.length)return;
+ const L=Math.min(...ex.map(o=>o.x)),R=Math.max(...ex.map(o=>o.x+o.w)),nx=Math.max(0.6,(PX-(R-L))/2),d=nx-L;if(Math.abs(d)<0.05)return;
+ slides[i]=Object.assign({},x,{prims:x.prims.map(o=>ex.includes(o)?Object.assign({},o,{x:o.x+d}):o)})})}
+/* v611 (Laurie, 16 Dec 2026): Number in Context box problem - drop the slides that only add one question, the next one adds the second, and the counters-move slide; the questions come together on one slide */
+function ctxTrim(){const drop=/^(What do we need to find\?|Two things: full boxes|The 10 counters in the full ten frame move together)/;
+ for(let i=slides.length-1;i>=0;i--){const x=slides[i];if(x.kind==='act'&&x.sec==='context'&&!state.unit&&drop.test(x.notes||''))slides.splice(i,1)}}
 function g1BuildCheck(){if(state.unit||state.mode!=='build'||!(state.n>10&&state.n<20))return;const N=state.n;
  const idx=slides.map((s,i)=>[s,i]).filter(([s])=>s.kind==='act'&&s.sec==='transform'&&s.day==1&&s.resp==='whiteboard').map(([,i])=>i);
  for(let q=idx.length-1;q>=0;q--){const i=idx[q],s=slides[i],a=N-q,b=N-a;
@@ -4133,7 +4173,11 @@ function g1BreakChain(){if(state.unit||state.mode!=='break'||!(state.n>10&&state
  const mk=(sec,H,prims,notes,resp)=>({kind:'act',sec,day:1,prims:H.concat(prims),notes,resp,cap:'',rs:1});
  /* Number Structure chain */
  const S=[];S.push(mk('structure',HS,pic(0,0,'ch',1.0).concat([T([['Show '],[String(N),1],[' with your cubes.']]),ico('r_build')]),`Say: Show ${N} with your cubes. 10 on the first page and ${O} on the second.\nStudents build. You check.\nSay: ${N} take away 0 is ${N}.`,'build'));
- for(let k=1;k<=N;k++){const role=k===1?'i':k===2?'we':'you',ic=role==='i'?'r_teacher':'r_build',rs=role==='i'?'teacher':'build';
+ const HALF=N; /* v611 (Laurie, 16 Dec 2026): Break 11 - the chain goes to 11 take away 6, then each step uses the fact we know: 11 take away 4 is 7. What is 11 take away 7? */
+ for(let k=1;k<=N;k++){if(k>HALF){const kn=N-k;
+   S.push(mk('structure',HS,pic(k-1,k,'ch',1.0).concat([T([[String(N),1],[' take away '],[String(kn),1],[' is '],[String(k),1],['. What is '],[String(N),1],[' take away '],[String(k),1],['?']]),ico('r_build')]),`Say: ${N} take away ${kn} is ${k}. What is ${N} take away ${k}?\nStudents take 1 more cube away and think.`,'build'));
+   S.push(mk('structure',HS,pic(k,k,'ch',1.0).concat([T([[String(N),1],[' take away '],[String(k),1],[' is '],[String(kn),1],['.']]),ico('r_say')]),`On the screen: The yellow cube gets its X.\nStudents: ${N} take away ${k} is ${kn}.\nSay: ${N} take away ${kn} is ${k}, so ${N} take away ${k} is ${kn}.`,'say'));continue}
+  const role=k===1?'i':k===2?'we':'you',ic=role==='i'?'r_teacher':'r_build',rs=role==='i'?'teacher':'build';
   const lead={i:'I do. Say: Watch me.\n',we:'We do. Say: Do it with me.\n',you:'You do. '}[role];
   S.push(mk('structure',HS,pic(k-1,k,'ch',1.0).concat([T(k===1?[['Take away '],['1',1],['.']]:[['Take away '],['1',1],[' more.']]),ico(ic)]),lead+(k===1?'Say: Take away 1.':'Say: Take away 1 more.')+(k===O+1?'\nThe ones are gone. Now we take from the 10.':'')+(role!=='i'?'\nStudents take 1 cube away.':''),rs));
   S.push(mk('structure',HS,pic(k,k,'ch',1.0).concat([T(k===1?[['What is left?']]:[['What did you take? What is left?']]),ico('r_say')]),'On the screen: The yellow cube gets its X.\n'+(k===1?`Ask: What is left? Students: ${N-k} is left.`:`Ask: What did you take? What is left? Students: We took ${k}. ${N-k} is left.`)+`\nSay: ${N} take away ${k} is ${N-k}.`,'say'))}
@@ -4200,7 +4244,7 @@ function starPass(){const out=[];const GOLD='F2C230',GREY='DAD4C8';
      const F=x=>({a:+sy(x,0),op:sy(x,1),b:+sy(x,2)});const sum=x=>{const f=F(x);return f.op==='+'?f.a+f.b:f.a-f.b};
      const uq=L=>{const seen=new Set();return L.filter(x=>{const f=F(x),k=f.a+f.op+f.b;if(seen.has(k))return false;seen.add(k);return true})};const C=uq(run.filter(x=>F(x).op==='+'&&sum(x)>10)),T=uq(run.filter(x=>F(x).op==='+'&&sum(x)===10)),O=run.filter(x=>!C.includes(x)&&!T.includes(x));
      const sup=C.slice(0,5),restC=C.slice(5),fill=[];const spread=(L,m)=>{const r=[];for(let k=0;k<m&&k<L.length;k++)r.push(L[m>1&&L.length>1?Math.round(k*(L.length-1)/(m-1)):0]);return r};
-     const need=10-sup.length-restC.length;const pool=uq(T.concat(O));const ext=need>0?spread(pool,Math.min(need,pool.length)):[];
+     const need=10-sup.length-restC.length;const pool=uq((()=>{const r=[],Tq=uq(T),Oq=uq(O);for(let k=0;k<Math.max(Tq.length,Oq.length);k++){if(k<Tq.length)r.push(Tq[k]);if(k<Oq.length)r.push(Oq[k])}return r})()); /* v611 (Laurie): no run of make-10 facts - they take turns with the other facts */const ext=need>0?spread(pool,Math.min(need,pool.length)):[];
      const tail=[];const R=restC.slice(0,10-sup.length);let ti=0;R.forEach((x,k)=>{tail.push(x);if(ti<ext.length&&k%2===0)tail.push(ext[ti++])});while(ti<ext.length&&tail.length<10-sup.length)tail.push(ext[ti++]);
      const pick=sup.concat(tail).slice(0,10);for(let k=0;pick.length<10&&k<run.length;k++)if(!pick.includes(run[k]))pick.push(run[k]);const N=pick.length;
      const RED='C2483D',YEL='F2C230';
@@ -4281,7 +4325,7 @@ function build(){CUR_SEC=null;slides=[];PL_LAST=null;const days=state.day==='bot
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
  if(T2()&&R9()&&state.n===20&&state.mode==='build')g2ScriptBuild(slides); /* v310 (Laurie): word-for-word script, Grade 2 Build 20 - 29 */
- primaryLeaves();prRiddleAll();prRetrievalQ();structQs();looseFix();dropSayNumber();starPass();chainTransform();navyTransform();extendYouDo();pagesYouDo();navyStructure();addVoice5();g2Exchange();g2Break();g1BuildCheck();g1BreakChain();
+ primaryLeaves();prRiddleAll();prRetrievalQ();structQs();looseFix();dropSayNumber();starPass();chainTransform();navyTransform();extendYouDo();pagesYouDo();navyStructure();addVoice5();g2Exchange();g2Break();g1BuildCheck();g1BreakChain();g1Break11Compare();nbGap();ctxTrim();
   return slides}
 
 /* ======================================================================
