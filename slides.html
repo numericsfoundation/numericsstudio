@@ -4123,6 +4123,15 @@ put('transform');put('structure');slides.forEach((x,i)=>{if(x.kind==='section'&&
 
 
 /* v611 (Laurie, 16 Dec 2026): Break 11 Number Structure - after the ways to break 10, compare taking from 10 and from 11 (10 take away 1 is 9, 11 take away 1 is 10 ... to 10 take away 5 and 11 take away 5); then a chart: if 11 take away 5 is 6, what is 11 take away 6? ... to 11 take away 11; then the moves of every cube */
+function g1FadeTaken(){if(state.unit||state.mode!=='break'||state.n!==11)return; /* v615 (Laurie, 16 Dec 2026): Break 11 - taken cubes fade out with a navy X in the breaking-10 run and the 10 and 11 comparison too */
+ slides.forEach((x,si)=>{if(x.kind!=='act'||x.sec!=='structure'||x.day!==1)return;const gone=new Set();x.prims.forEach(o=>{const m=o.id&&o.id.match(/^(k?b1[01][cw][0-9y]+)_x[12]$/);if(m)gone.add(m[1])});if(!gone.size)return;
+  slides[si]=Object.assign({},x,{prims:x.prims.map(o=>{if(!o.id)return o;const m=o.id.match(/^(k?b1[01][cw][0-9y]+)_(0|1|x1|x2)$/);if(!m||!gone.has(m[1]))return o;return /x/.test(m[2])?Object.assign({},o,{c:'1F3A5F'}):Object.assign({},o,{tp:68,line:'AEB6C0'})})})})}
+/* v615 (Laurie, 16 Dec 2026): one look for every list of breaks - numerals larger than the words, an en space around the words, the same size on every page */
+function brkList(N,rows){const NV='1F3A5F',GD='B8860B',RD='C2483D',h=Math.min(0.75,4.9/rows.length),f=h/0.75,BIG=Math.round(32*f),SM=Math.round(22*f);
+ /* v615 preview (Laurie, 16 Dec 2026): each part in its own column so the numerals line up; each partner pair on one soft band */
+ const tb=(x,y,w,al,s,pt,b,c)=>({t:'text',x,y,w,h,align:al,valign:'m',paras:[[{s,pt,b,c}]]});
+ const ln=(k,x,y)=>[tb(x,y,0.62,'r',String(N),BIG,true,NV),tb(x+0.74,y,1.7,'l','take away',SM,false,NV),tb(x+2.3,y,0.62,'r',String(k),BIG,true,GD),tb(x+3.0,y,0.42,'c','is',SM,false,NV),tb(x+3.5,y,0.62,'r',String(N-k),BIG,true,RD)];
+ const out=[];rows.forEach(([a,b],r)=>{const y=1.4+r*h;out.push({t:'rect',x:1.3,y:y+h*0.08,w:10.73,h:h*0.84,fill:'F6F1E4',r:0.12});if(b==null)out.push(...ln(a,4.6,y));else out.push(...ln(a,1.95,y),...ln(b,7.25,y))});return out}
 function g1Break11Compare(){if(state.unit||state.mode!=='break'||state.n!==11)return;
  const a=slides.findIndex(x=>x.sec==='structure'&&/^I do\. Here is 11 below\./.test(x.notes||''));const b=slides.findIndex(x=>x.sec==='structure'&&/^Say: Show 11 with your cubes/.test(x.notes||''));
  if(a<0||b<0||b<=a)return;const base=slides.slice(a,b).find(x=>x.prims.some(o=>o.id==='b10c9_x1'));if(!base)return;
@@ -4143,14 +4152,34 @@ function g1Break11Compare(){if(state.unit||state.mode!=='break'||state.n!==11)re
   S.push(mk(pic(k,k-1).concat(rows(k,k-1)),(k===1?'I do. ':'')+`1 more cube is taken away on top.\nStudents watch the screen.\nSay: 10 take away ${k} is ${10-k}.`,'say',k===1?'r_teacher':'r_say'));
   S.push(mk(pic(k,k).concat(rows(k,k,'q')),(k===1?'I do. Now 11 below. Say: I took away 1 from 11. The 1 goes first. ':'Now 11 below. ')+`You take away 1 more from 11.\nStudents take it away with their cubes.\nAsk: 11 take away ${k} is what?`,'build','r_build'));
   S.push(mk(pic(k,k).concat(rows(k,k)),`Say: 11 take away ${k} is ${11-k}.`,'say','r_say'))}
- /* the chart: use what we know */
- const CY=r=>1.45+r*0.62,LX=1.3,RX=7.0,W=5.2;
+ /* the chart: use what we know - the picture of 11 sits on the left; on the answer click the X's move to the other part (the parts trade places, the whole stays 11) */
+ const ALL11=['b11cy','b11c9','b11c8','b11c7','b11c6','b11c5','b11c4','b11c3','b11c2','b11c1','b11c0'],DY=-2.05;
+ const low=strip.filter(o=>!(o.t==='line'&&o.y1<1.15)&&!(o.t!=='line'&&o.y<1.15)).filter(o=>(o.t==='line'?o.y1:o.y)>3.9&&!(o.t==='line'&&!o.id));
+ /* one pair per screen, so the picture is larger (Laurie, 16 Dec 2026): scaled up and centred */
+ const bx=low.filter(o=>o.t!=='line'),X0=Math.min(...bx.map(o=>o.x)),X1=Math.max(...bx.map(o=>o.x+o.w)),Y0=Math.min(...bx.map(o=>o.y)),Y1=Math.max(...bx.map(o=>o.y+o.h)),SC=2.0,CX0=6.667-(X1-X0)*SC/2,CY0=4.05-(Y1-Y0)*SC/2;
+ const tx_=x=>CX0+(x-X0)*SC,ty_=y=>CY0+(y-Y0)*SC;
+ const sh=o=>o.t==='line'?Object.assign({},o,{x1:tx_(o.x1),x2:tx_(o.x2),y1:ty_(o.y1),y2:ty_(o.y2),lw:(o.lw||2)*1.3}):Object.assign({},o,{x:tx_(o.x),y:ty_(o.y),w:o.w*SC,h:o.h*SC,lw:o.lw?o.lw*1.3:o.lw,r:o.r?o.r*SC:o.r});
+ /* parts in colour (Laurie, 16 Dec 2026): red part first, yellow part last, each a block; blacking out a part shows taking it away */
+ const ORD=['b11c0','b11c1','b11c2','b11c3','b11c4','b11c5','b11c6','b11c7','b11c8','b11c9','b11cy'],BK='4A4A4A',BKt='6E6E6E';
+ const pic11=(y,out)=>{const o2=[];low.forEach(o=>{if(!(o.id&&/^b11c/.test(o.id))){o2.push(sh(o));return}const base=o.id.replace(/_[01]$/,''),top=/_1$/.test(o.id),i=ORD.indexOf(base),isY=(11-y===5)?i>=5:i<y; /* v615 (Laurie, 16 Dec 2026): the red part is taken from the end - the cube on the second frame first, then the end of the ten */
+   const gone=(out==='y'&&isY)||(out==='r'&&!isY);o2.push(sh(Object.assign({},o,{id:'pp'+o.id,fill:isY?(top?'F7D766':'F2C230'):(top?'D9665B':'C2483D')},gone?{tp:68,line:'AEB6C0'}:{}))); /* so slides: taken cubes fade too (Laurie, 16 Dec 2026) */
+   if(!top&&gone){const c='1F3A5F',m=0.07;o2.push(sh({t:'line',x1:o.x+m,y1:o.y+m,x2:o.x+o.w-m,y2:o.y+o.h-m,c,lw:3.5,id:'pp'+base+'_x1'}),sh({t:'line',x1:o.x+o.w-m,y1:o.y+m,x2:o.x+m,y2:o.y+o.h-m,c,lw:3.5,id:'pp'+base+'_x2'}))}});return o2}; /* taken part X'd - white X on red, black X on yellow; colours stay */
+ const CY=r=>1.45+r*0.62,LX=6.85,RX=9.95,W=3.1;const sl=(w,k,r,y,x)=>{const o=line(w,k,r,y,x,W);return Object.assign({},o,{paras:[o.paras[0].map(q=>Object.assign({},q,{pt:q.pt>25?22:16}))]})};
  const Tq=s=>({t:'text',x:0.9,y:5.75,w:11.533,h:0.7,align:'c',valign:'m',paras:[s]});const run=(s,b)=>({s,pt:30,b:!!b,c:NV});
- const chart=(r,ans)=>{const o=[];for(let j=0;j<=r;j++){const k=5-j,m=6+j;o.push(line(11,k,11-k,CY(j),LX,W));if(j<r||ans)o.push(line(11,m,11-m,CY(j),RX,W));else o.push(hl(RX,CY(j),3.6),line(11,m,null,CY(j),RX,W))}return o};
- for(let r=0;r<=5;r++){const k=5-r,m=6+r;
-  S.push(mk(H.concat(chart(r,false),[Tq([run('If '),run('11',1),run(' take away '),run(String(k),1),run(' is '),run(String(m),1),run(', what is '),run('11',1),run(' take away '),run(String(m),1),run('?')])]),(r===0?'Use what we know.\n':'')+`Ask: If 11 take away ${k} is ${m}, what is 11 take away ${m}?\nStudents think and say it together.`,'say','r_say'));
-  S.push(mk(H.concat(chart(r,true)),`Say: 11 take away ${k} is ${m}, so 11 take away ${m} is ${k}.`,'say','r_say'))}
- slides.splice(a+1,b-a-1,...S)}
+ /* one pair per screen (Laurie, 16 Dec 2026); all of them together on one full screen at the end */
+ /* one line at the top (Laurie, 16 Dec 2026): 11 take away 4 is 7  so  11 take away 7 is ___ */
+ const BP=38,SP=27,lnB=(k,r,y,x,al)=>Object.assign({},tx,{x,y,w:5.2,h:0.7,align:al||'l',paras:[[{s:'11',pt:BP,b:true,c:NV},{s:' take away ',pt:SP,b:false,c:NV},{s:String(k),pt:BP,b:true,c:GD},{s:' is ',pt:SP,b:false,c:NV},r==null?{s:'___',pt:SP,b:false,c:GD}:{s:String(r),pt:BP,b:true,c:RD}]]});
+ /* centred on the slide: left sentence ends just before 'so', right sentence starts just after it (Laurie, 16 Dec 2026) */
+ const CXs=6.667,soT=y=>Object.assign({},tx,{x:CXs-0.45,y,w:0.9,h:0.7,align:'c',paras:[[{s:'so',pt:SP,b:false,c:NV}]]});
+ const chart=(r,ans)=>{const k=r,m=11-r,y=1.45,L=CXs-0.95-5.2,R=CXs+0.95;return ans?[lnB(k,11-k,y,L,'r'),soT(y),lnB(m,11-m,y,R)]:[lnB(k,11-k,y,L,'r'),soT(y),{t:'rect',x:R-0.14,y:y-0.03,w:m>9?5.0:4.75,h:0.76,fill:HL,r:0.08},lnB(m,null,y,R)]};
+ for(let r=0;r<=5;r++){const k=r,m=11-r; /* v615 (Laurie, 16 Dec 2026): start with 11 take away 0 and 11 take away 11 */
+  S.push(mk(H.concat(pic11(m,'r'),chart(r,false),[]),(r===0?'Use what we know.\n':'')+`On the screen: 11 as ${k} red and ${m} yellow. The red part is X'd - ${m} are left.\nSay: 11 take away ${k} is ${m}, so 11 take away ${m} is what?\nStudents think and say it together.`,'say','r_say'));
+  S.push(mk(H.concat(pic11(m,'y'),chart(r,true)),`On the screen: the X's move from the red part to the yellow part - now ${m} are taken and ${k} are left. The whole is still 11.\nSay: 11 take away ${k} is ${m}, so 11 take away ${m} is ${k}.`,'say','r_say'))}
+ {const all=brkList(11,[0,1,2,3,4,5].map(j=>[j,11-j]));
+  S.push(mk(H.concat(all),'All the breaks of 11, each with its partner. Read them together.\nAsk: What do you notice?','choral','r_choral'))}
+ slides.splice(a+1,b-a-1,...S);
+ /* v614 (Laurie, 16 Dec 2026): the compare display starts fresh - no morph from the big ten frame of the ways to break 10 */
+ const re=/^(b10c|b11c)/,a0=Math.max(0,a-1);for(let q=a0;q<=a+S.length;q++){const x=slides[q];if(!x||!x.prims)continue;slides[q]=Object.assign({},x,{prims:x.prims.map(o=>o.id&&re.test(o.id)?Object.assign({},o,{id:'k'+o.id}):o)})}}
 /* v611 (Laurie, 16 Dec 2026): Number Neighbours - the expression is centred in the space left of the panel, clear of it */
 function nbGap(){slides.forEach((x,i)=>{if(!(x.kind==='act'&&x.sec==='neighbours'&&x.prims))return;
  const pan=x.prims.filter(o=>o.t==='rect'&&o.x>6&&o.w>3&&o.h>1);if(!pan.length)return;const PX=Math.min(...pan.map(o=>o.x));
@@ -4176,9 +4205,9 @@ const G1BPG={"frames": [{"t": "rect", "x": 0.85, "y": 1.3, "w": 4.6, "h": 1.8860
 function g1BreakChain(){if(state.unit||state.mode!=='break'||!(state.n>10&&state.n<20))return;const N=state.n,O=N-10;
  const NV='1F3A5F',RD='C2483D',RDt='D9665B',YL='F2C230',YLt='F7D766',GD='B8860B';
  const order=[];for(let c=O-1;c>=0;c--)order.push([2,c]);for(let c=9;c>=0;c--)order.push([1,c]);
- const pic=(k,yl,idp,dy)=>{const out=G1BPG.frames.map(o=>Object.assign({},o,{y:o.y+dy}));const rm=new Set(order.slice(0,k).map(x=>x.join('_'))),ys=new Set(order.slice(0,yl).map(x=>x.join('_')));
-  const put=(pg,c,parts)=>{const key=pg+'_'+c,isY=ys.has(key);parts.forEach((o,p)=>out.push(Object.assign({},o,{y:o.y+dy,fill:isY?(p?YLt:YL):(p?RDt:RD),id:idp+'_'+key+'_'+p})));
-   if(rm.has(key)){const b=parts[0],m=0.12,y0=b.y+dy;out.push({t:'line',x1:b.x+m,y1:y0+m,x2:b.x+b.w-m,y2:y0+b.h-m,c:NV,lw:4},{t:'line',x1:b.x+b.w-m,y1:y0+m,x2:b.x+m,y2:y0+b.h-m,c:NV,lw:4})}};
+ const pic=(k,yl,idp,dy,rmS,ysS,nf)=>{const out=G1BPG.frames.map(o=>Object.assign({},o,{y:o.y+dy}));const rm=rmS||new Set(order.slice(0,k).map(x=>x.join('_'))),ys=ysS||new Set(order.slice(0,yl).map(x=>x.join('_')));
+  const put=(pg,c,parts)=>{const key=pg+'_'+c,isY=ys.has(key),gone=rm.has(key);parts.forEach((o,p)=>out.push(Object.assign({},o,{y:o.y+dy,fill:isY?(p?YLt:YL):(p?RDt:RD),id:idp+'_'+key+'_'+p},gone&&!nf?{tp:68,line:'AEB6C0'}:{}))); /* v614 (Laurie, 16 Dec 2026): taken cubes fade out */
+   if(rm.has(key)){const b=parts[0],m=0.12,y0=b.y+dy;const xc=nf?(isY?NV:'FFFFFF'):NV; /* faded cubes get a navy X so it shows (Laurie, 16 Dec 2026: fade in Transforming too) */out.push({t:'line',x1:b.x+m,y1:y0+m,x2:b.x+b.w-m,y2:y0+b.h-m,c:xc,lw:4},{t:'line',x1:b.x+b.w-m,y1:y0+m,x2:b.x+m,y2:y0+b.h-m,c:xc,lw:4})}};
   G1BPG.p1.forEach((parts,c)=>put(1,c,parts));for(let c=0;c<O;c++)put(2,c,G1BPG.p2[c]);return out};
  const T=(runs)=>({t:'text',x:0.9,y:5.6,w:11.533,h:0.7,align:'c',valign:'m',paras:[runs.map(([s,b])=>({s,pt:36,b:!!b,c:NV}))]});
  const ico=k=>({t:'img',x:0.45,y:6.58,w:0.62,h:0.57,k});
@@ -4189,22 +4218,34 @@ function g1BreakChain(){if(state.unit||state.mode!=='break'||!(state.n>10&&state
  const mk=(sec,H,prims,notes,resp)=>({kind:'act',sec,day:1,prims:H.concat(prims),notes,resp,cap:'',rs:1});
  /* Number Structure chain */
  const S=[];S.push(mk('structure',HS,pic(0,0,'ch',1.0).concat([T([['Show '],[String(N),1],[' with your cubes.']]),ico('r_build')]),`Say: Show ${N} with your cubes. 10 on the first page and ${O} on the second.\nStudents build. You check.\nSay: ${N} take away 0 is ${N}.`,'build'));
- const HALF=N; /* v611 (Laurie, 16 Dec 2026): Break 11 - the chain goes to 11 take away 6, then each step uses the fact we know: 11 take away 4 is 7. What is 11 take away 7? */
- for(let k=1;k<=N;k++){if(k>HALF){const kn=N-k;
-   S.push(mk('structure',HS,pic(k-1,k,'ch',1.0).concat([T([[String(N),1],[' take away '],[String(kn),1],[' is '],[String(k),1],['. What is '],[String(N),1],[' take away '],[String(k),1],['?']]),ico('r_build')]),`Say: ${N} take away ${kn} is ${k}. What is ${N} take away ${k}?\nStudents take 1 more cube away and think.`,'build'));
-   S.push(mk('structure',HS,pic(k,k,'ch',1.0).concat([T([[String(N),1],[' take away '],[String(k),1],[' is '],[String(kn),1],['.']]),ico('r_say')]),`On the screen: The yellow cube gets its X.\nStudents: ${N} take away ${k} is ${kn}.\nSay: ${N} take away ${kn} is ${k}, so ${N} take away ${k} is ${kn}.`,'say'));continue}
-  const role=k===1?'i':k===2?'we':'you',ic=role==='i'?'r_teacher':'r_build',rs=role==='i'?'teacher':'build';
-  const lead={i:'I do. Say: Watch me.\n',we:'We do. Say: Do it with me.\n',you:'You do. '}[role];
-  S.push(mk('structure',HS,pic(k-1,k,'ch',1.0).concat([T(k===1?[['Take away '],['1',1],['.']]:[['Take away '],['1',1],[' more.']]),ico(ic)]),lead+(k===1?'Say: Take away 1.':'Say: Take away 1 more.')+(k===O+1?'\nThe ones are gone. Now we take from the 10.':'')+(role!=='i'?'\nStudents take 1 cube away.':''),rs));
-  S.push(mk('structure',HS,pic(k,k,'ch',1.0).concat([T(k===1?[['What is left?']]:[['What did you take? What is left?']]),ico('r_say')]),'On the screen: The yellow cube gets its X.\n'+(k===1?`Ask: What is left? Students: ${N-k} is left.`:`Ask: What did you take? What is left? Students: We took ${k}. ${N-k} is left.`)+`\nSay: ${N} take away ${k} is ${N-k}.`,'say'))}
+ /* v615 (Laurie, 16 Dec 2026): build the teen from each pair of parts (10 and 1, 9 and 2 ...). Take the smaller part: what is left? Put it back. Take the bigger part: what is left? Parts in red and yellow; taken cubes X'd and faded. Replaces the take-1-more chain. */
+ const keys=n=>new Set(order.slice(0,n).map(x=>x.join('_'))),all=new Set(order.map(x=>x.join('_')));
+ const S0=S[0];S.length=0;let first=true;
+ for(let b=0;2*b<=N;b=b?b+1:O){const a=N-b,Y=new Set(),R=new Set();if(b===0){for(let c=0;c<10;c++)R.add('1_'+c);for(let c=0;c<O;c++)R.add('2_'+c)}else{for(let c=0;c<a;c++)R.add('1_'+c);for(let c=0;c<b;c++)Y.add('2_'+c)}
+  /* the bigger part on the first frame, the smaller part on the second frame (Laurie, 16 Dec 2026) */
+  const pp=rmS=>{const out=G1BPG.frames.map(o=>Object.assign({},o,{y:o.y+1.0}));
+   const put=(pg,c,parts)=>{const key=pg+'_'+c,isY=Y.has(key),gone=rmS.has(key);parts.forEach((o,q)=>out.push(Object.assign({},o,{y:o.y+1.0,fill:isY?(q?YLt:YL):(q?RDt:RD),id:'ch_'+key+'_'+q},gone?{tp:68,line:'AEB6C0'}:{})));
+    if(gone){const bx=parts[0],m=0.12,y0=bx.y+1.0;out.push({t:'line',x1:bx.x+m,y1:y0+m,x2:bx.x+bx.w-m,y2:y0+bx.h-m,c:NV,lw:4},{t:'line',x1:bx.x+bx.w-m,y1:y0+m,x2:bx.x+m,y2:y0+bx.h-m,c:NV,lw:4})}};
+   if(b===0){for(let c=0;c<10;c++)put(1,c,G1BPG.p1[c]);for(let c=0;c<O;c++)put(2,c,G1BPG.p2[c])}else{for(let c=0;c<a;c++)put(1,c,G1BPG.p1[c]);for(let c=0;c<b;c++)put(2,c,G1BPG.p2[c])}return out},role=first?'i':'we',ic=first?'r_teacher':'r_build',rs=first?'teacher':'build';
+  const lead=first?'I do. Say: Watch me.\n':'We do. Say: Do it with me.\n',cub=n=>n===1?'1 cube':n+' cubes';
+  S.push(mk('structure',HS,pp(new Set()).concat([T(b===0?[['Show '],[String(N),1],['.']]:[['Show '],[String(N),1],[' as '],[String(a),1],[' and '],[String(b),1],['.']]),ico(first?'r_teacher':'r_build')]),(first?`Say: Show ${N} with your cubes. 10 on the first page and ${O} on the second.\nStudents build. You check.\nI do. Say: Watch me. `:'We do. ')+(b===0?`Say: Show ${N}. ${N} is ${N} and 0.\nOn the screen: all ${N} cubes red.`:`Say: Show ${N} as ${a} and ${b}.\n`+(first?'':'Students build. You check.\n')+`On the screen: ${a} red on the first frame and ${b} yellow on the second frame.`),first?'teacher':'build'));
+  S.push(mk('structure',HS,pp(new Set()).concat([T(b===0?[['Take away '],['0',1],['.']]:[['Take away the '],[String(b),1],['.']]),ico(ic)]),lead+(b===0?'Say: Take away 0. We take nothing.':`Say: Take away the ${b}.`+(first?'':`\nStudents take ${cub(b)} away.`)),rs));
+  S.push(mk('structure',HS,pp(Y).concat([T([['What is left?']]),ico('r_say')]),(b===0?'On the screen: Nothing is taken.\n':`On the screen: The ${b} yellow ${b===1?'cube gets its X and fades':'cubes get their X\'s and fade'}.\n`)+`Ask: What is left? Students: ${a} is left.\nSay: ${N} take away ${b} is ${a}.`,'say'));
+  S.push(mk('structure',HS,pp(new Set()).concat([T([['Take away the '],[String(a),1],['.']]),ico(ic)]),lead+(b===0?'':`Say: Put the ${b} back. Show ${N} again.\n`)+`Say: Take away the ${a}.`+(first?'':`\nStudents take ${cub(a)} away.`),rs));
+  S.push(mk('structure',HS,pp(R).concat([T([['What is left?']]),ico('r_say')]),`On the screen: The ${a} red cubes get their X's and fade.\nAsk: What is left? Students: ${b} is left.\nSay: ${N} take away ${a} is ${b}.`,'say'));
+  first=false}
  /* Transforming */
- const rec=(a,b)=>[{t:'rect',x:3.9,y:3.55,w:5.55,h:1.15,fill:'F6F1E4',r:0.15},{t:'text',x:3.9,y:3.55,w:5.55,h:1.15,align:'c',valign:'m',paras:[[{s:String(N),pt:34,b:true,c:NV},{s:' take away ',pt:34,b:false,c:NV},{s:a==null?'___':String(a),pt:34,b:true,c:GD},{s:' is ',pt:34,b:false,c:NV},{s:b==null?'___':String(b),pt:34,b:true,c:RD}]]}];
- const Tr=[];for(let k=0;k<=N;k++){
-  Tr.push(mk('transform',HT,pic(k,k,'t'+k,0).concat(rec(),[T([['Record your break.']]),ico('r_whiteboard')]),(k===0?`Transforming. Students look at the picture and record each break.\nSay: Print ${N} take away ___ is ___ on your whiteboard. Look at the picture. Print the parts.`:'Say: Erase the parts. Look at the picture. Print the new parts.')+'\nHover.\nSay: Show me.','whiteboard'));
-  Tr.push(mk('transform',HT,pic(k,k,'c'+k,0).concat(rec(k,N-k),[T([['Check your break.']]),ico('r_say')]),`Say: Check your break. ${N} take away ${k} is ${N-k}.\nStudents check their board and fix it.`,'say'))}
+ /* v615 (Laurie, 16 Dec 2026): more space between the frames and the sentence; on Check your break the numbers are printed into the blanks */
+ const rec=()=>[{t:'rect',x:3.15,y:3.95,w:7.05,h:1.15,fill:'F6F1E4',r:0.15},{t:'text',x:3.15,y:3.95,w:7.05,h:1.15,align:'c',valign:'m',paras:[[{s:String(N),pt:56,b:true,c:NV},{s:'\u2002 take away\u2003',pt:34,b:false,c:NV},{s:'___',pt:34,b:true,c:GD},{s:'\u2003is\u2003',pt:34,b:false,c:NV},{s:'___',pt:34,b:true,c:RD}]]}];
+ /* v615 (Laurie, 16 Dec 2026): record each break next to its partner: 0 and 11, 1 and 10, 2 and 9 ... */
+ const TO=[];for(let k=0;2*k<=N;k++){TO.push(k);if(N-k!==k)TO.push(N-k)}
+ /* v615 (Laurie, 16 Dec 2026): Transforming uses the same pictures as the so slides in Number Structure - the number as two parts in red and yellow, the part taken X'd - students only print */
+ const tp=k=>{const j=Math.min(k,N-k),all=order.map(x=>x.join('_'));const Rs=new Set(j===5?['1_0','1_1','1_2','1_3','1_4']:all.slice(0,j)),Ys=new Set(all.filter(x=>!Rs.has(x)));return [k===j?Rs:Ys,Ys]}; /* 5 is the top row of the ten (Laurie, 16 Dec 2026) */
+ const Tr=[];for(const k of TO){const [RM,YS]=tp(k);
+  Tr.push(mk('transform',HT,pic(0,0,'t'+k,0,RM,YS).concat(rec(),[T([['Record your break.']]),ico('r_whiteboard')]),(k===0?`Transforming. Students look at the picture and record each break.\nSay: Print ${N} take away ___ is ___ on your whiteboard. Look at the picture. Print the parts.`:'Say: Erase the parts. Look at the picture. Print the new parts.')+'\nHover.\nSay: Show me.','whiteboard'));
+  Tr.push(Object.assign(mk('transform',HT,pic(0,0,'c'+k,0,RM,YS).concat(rec(),[T([['Check your break.']]),ico('r_say')]),`On the screen: ${k} and ${N-k} are printed into the blanks.\nSay: Check your break. ${N} take away ${k} is ${N-k}.\nStudents check their board and fix it.`,'say'),{write:[k,N-k],wa:[true,true],wc:[GD,RD]}))}
  const rows=[[0,N]];for(let k=1;2*k<N;k++)rows.push([k,N-k]);if(N%2===0)rows.push([N/2,null]);const h=Math.min(0.56,4.9/rows.length),LT=[];
- const line=(k,x,y)=>({t:'text',x,y,w:5.2,h,align:'c',valign:'m',paras:[[{s:String(N),pt:24,b:true,c:NV},{s:' take away ',pt:24,b:false,c:NV},{s:String(k),pt:24,b:true,c:GD},{s:' is ',pt:24,b:false,c:NV},{s:String(N-k),pt:24,b:true,c:RD}]]});
- rows.forEach(([a,b],r)=>{const y=1.3+r*h;if(b==null)LT.push(line(a,4.07,y));else LT.push(line(a,1.2,y),line(b,7.0,y))});
+ LT.push(...brkList(N,rows));
  Tr.push(mk('transform',HT,LT.concat([ico('r_choral')]),`Every break of ${N}. Read them together.\nAsk: What do you notice?`,'choral'));
  /* put them in: Transforming first so the structure indexes stay right */
  slides.splice(tIdx[0],tIdx[tIdx.length-1]-tIdx[0]+1,...Tr);
@@ -4341,7 +4382,7 @@ function build(){CUR_SEC=null;slides=[];PL_LAST=null;const days=state.day==='bot
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
  if(T2()&&R9()&&state.n===20&&state.mode==='build')g2ScriptBuild(slides); /* v310 (Laurie): word-for-word script, Grade 2 Build 20 - 29 */
- primaryLeaves();prRiddleAll();prRetrievalQ();structQs();looseFix();dropSayNumber();starPass();chainTransform();navyTransform();extendYouDo();pagesYouDo();navyStructure();addVoice5();g2Exchange();g2Break();g1BuildCheck();g1BreakChain();g1Break11Compare();nbGap();ctxTrim();
+ primaryLeaves();prRiddleAll();prRetrievalQ();structQs();looseFix();dropSayNumber();starPass();chainTransform();navyTransform();extendYouDo();pagesYouDo();navyStructure();addVoice5();g2Exchange();g2Break();g1BuildCheck();g1BreakChain();g1Break11Compare();g1FadeTaken();nbGap();ctxTrim();
   return slides}
 
 /* ======================================================================
