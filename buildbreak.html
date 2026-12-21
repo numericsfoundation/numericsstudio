@@ -484,9 +484,10 @@ function applyHash(){
   else if(PRESET&&PRESET.d>=10&&PRESET.d<=90&&PRESET.c==='review'){const D=PRESET.d,k=D/10,[x,y,z]=[[7,4,5],[3,8,2],[6,1,9],[2,5,8],[9,3,6],[4,7,1],[8,2,5],[1,6,3],[5,9,4]][k-1];
    const u=y>=3?y:x,bb=Math.min(9,Math.max(11-u,z)),u2=z>=3?z:x,b2=Math.min(9,Math.max(11-u2,y>2?y:7));
    const r=y%5+1,tb=Math.min(9,r+z%4+2);let r2=x%4+1,tb2=Math.min(9,r2+y%3+2);for(let o=1;o<4&&r2===r&&tb2===tb;o++){r2=(x+o)%4+1;tb2=Math.min(9,r2+y%3+2)}
+   const t=k%3,ew=k%2?D+1:D-10;
    QUEUE={build:[[D,x,'add'],[D-10+u,bb,'add'],[D-10+u2,b2,'add',D-10+u2+b2-10]],
-    break:[[D+x,x,'sub'],[D+r,tb,'sub'],[D+r2,tb2,'sub',D+tb2-r2]],
-    mix:[[D,x,'add'],[D+r,tb,'sub'],[D-10+u,bb,'add'],[D+r2,tb2,'sub',D+tb2-r2]]}[PRESET.o];} /* v55 (Laurie): each decade has its own numbers. Build has a card that bundles a ten, Break a card that unbundles a ten, and the Is this correct? card is the error children make there - the bundled ten forgotten, or the smaller ones taken from the larger */ /* v54 (Laurie): Grade 2 Structure Review cards for each decade, with one Is this correct? card */
+    break:[[D+y,y,'sub'],[D+r,tb,'sub'],[D+r2,tb2,'sub',D+tb2-r2]],
+    mix:[[D,x,'add'],[D+y,y,'sub'],[D-10+u,bb,'add'],[D+r,tb,'sub'],[D+r2,tb2,'sub',D+tb2-r2]]}[PRESET.o];} /* v56 (Laurie): in every lesson, first within the ten (add ones to the ten, take the ones back off), then beyond the ten (build into the next ten, break back into the ten before). Each decade its own numbers; the Is this correct? card is the error children make beyond the ten */ /* v54 (Laurie): Grade 2 Structure Review cards for each decade, with one Is this correct? card */
   document.body.classList.toggle('embed',!!(PRESET&&EMBED));
   function fitEmbed(){if(!document.body.classList.contains('embed'))return;const z=Math.min(innerWidth/1000,innerHeight/560);document.body.style.setProperty('--fit',z);document.body.style.setProperty('--fitTop',Math.max(0,(innerHeight/z-560)/2)+'px');document.body.style.setProperty('--fitL',Math.max(0,(innerWidth-1000*z)/2)+'px');document.body.style.setProperty('--fitT',Math.max(0,(innerHeight-560*z)/2)+'px');}fitEmbed();addEventListener('resize',fitEmbed); /* v33: the tool fills the slide, centred */
   document.body.classList.toggle('locked',!!PRESET);
