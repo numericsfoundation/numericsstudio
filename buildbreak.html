@@ -17,6 +17,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Century Gothic','Questrial',system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}
 
+#ctrl .btn.pick{box-shadow:0 0 0 4px #fff,0 0 0 8px #E5B41F;transform:scale(1.06);transition:transform .2s,box-shadow .2s}
 </style>
 </head>
 <body>
@@ -463,6 +464,7 @@ function snap(){if(noSnap)return;if(step==='busy'||building)return;
   o.v=[OP,W,S,T,step,remT,remO,own,crossT,JSON.parse(JSON.stringify(wb)),JSON.parse(JSON.stringify(sb)),ans,lastSn,building,showB,T2,o2,fB,bundledOnce,done,QI,revealed];
   HIST.push(o);if(HIST.length>300)HIST.shift();}
 function goBack(){
+  {const pk=document.querySelector('#ctrl .pick');if(pk){pk.classList.remove('pick');return;}} /* v60: up hides the shown answer first */
   if(!HIST.length){tellParent('back');return;}
   const o=HIST.pop();cardId++;document.querySelectorAll('.fly').forEach(d=>d.remove());
   [OP,W,S,T,step,remT,remO,own,crossT,wb,sb,ans,lastSn,building,showB,T2,o2,fB,bundledOnce,done,QI,revealed]=o.v;CLAIM=o.CLAIM;
@@ -491,7 +493,8 @@ function applyHash(){
    for(let o=1;o<9;o++){const P=parts(TB[(k-1+o)%9]),sc=[D+P.x,D+P.y,D-10+P.u,D+P.r,D+P.r2].filter(v=>used.includes(v)).length;if(sc<bs){bs=sc;B=P}}
    QUEUE={build:[[D,A.x,'add'],[D-10+A.u,A.bb,'add'],[D-10+A.u2,A.b2,'add',D-10+A.u2+A.b2-10]],
     break:[[D+A.y,A.y,'sub'],[D+A.r,A.tb,'sub'],[D+A.r2,A.tb2,'sub',D+A.tb2-A.r2]],
-    mix:[[D,B.x,'add'],[D+B.y,B.y,'sub'],[D-10+B.u,B.bb,'add'],[D+B.r,B.tb,'sub'],[D+B.r2,B.tb2,'sub',D+B.tb2-B.r2]]}[PRESET.o];} /* v56 (Laurie): in every lesson, first within the ten, then beyond the ten. v58 (Laurie): Build and Break uses different numbers from the Build and the Break lessons */ /* v54 (Laurie): Grade 2 Structure Review cards for each decade, with one Is this correct? card */
+    mix:[[D,B.x,'add'],[D+B.y,B.y,'sub'],[D-10+B.u,B.bb,'add'],[D+B.r,B.tb,'sub'],[D+B.r2,B.tb2,'sub',D+B.tb2-B.r2]]}[PRESET.o];
+   const SEEN=[];QUEUE=QUEUE.map(q=>{if(q.length<4){SEEN.push(q[0]);return q;}let [w,t,o,c]=q;if(o==='sub'&&SEEN.includes(w)){for(const d of [-1,1,-2,2,-3,3]){const v=w+d;if(v%10>=1&&v%10<t&&Math.floor(v/10)===Math.floor(w/10)&&!SEEN.includes(v)){w=v;c=D+t-w%10;break;}}}SEEN.push(w);const tru=o==='add'?w+t:w-t;if(o==='add'&&c<10)c=tru+1;if(o==='sub'&&(c===w||c===tru))c=tru+10;return [w,t,o,c];});} /* v60 (Laurie): no odd claims - 5 + 6 = 1 becomes 5 + 6 = 12; a claim never repeats the start number */ /* v56 (Laurie): in every lesson, first within the ten, then beyond the ten. v58 (Laurie): Build and Break uses different numbers from the Build and the Break lessons */ /* v54 (Laurie): Grade 2 Structure Review cards for each decade, with one Is this correct? card */
   document.body.classList.toggle('embed',!!(PRESET&&EMBED));
   function fitEmbed(){if(!document.body.classList.contains('embed'))return;const z=Math.min(innerWidth/1000,innerHeight/560);document.body.style.setProperty('--fit',z);document.body.style.setProperty('--fitTop',Math.max(0,(innerHeight/z-560)/2)+'px');document.body.style.setProperty('--fitL',Math.max(0,(innerWidth-1000*z)/2)+'px');document.body.style.setProperty('--fitT',Math.max(0,(innerHeight-560*z)/2)+'px');}fitEmbed();addEventListener('resize',fitEmbed); /* v33: the tool fills the slide, centred */
   document.body.classList.toggle('locked',!!PRESET);
@@ -509,8 +512,9 @@ function tellParent(m){try{if(EMBED)parent.postMessage({numericsTool:m},'*');}ca
 function nextAction(){
   if(step==='busy'||building)return;
   snap();
-  if(step==='decide'){const ok=ones()>=S%10;answer(ok,$(ok?'yes':'no'));return;}
-  if(step==='bundleQ'){const full=frames.some(f=>f.n===10);bundleAns(full,$(full?'bq':'nb'));return;}
+  if(step==='decide'||step==='bundleQ'){const ok=step==='decide'?ones()>=S%10:frames.some(f=>f.n===10),el=$(step==='decide'?(ok?'yes':'no'):(ok?'bq':'nb'));
+    if(el&&!el.classList.contains('pick')){HIST.pop();el.classList.add('pick');return;} /* v60 (Laurie): clicker - first down shows the answer, second down does it */
+    if(step==='decide')answer(ok,el);else bundleAns(ok,el);return;}
   if(step==='done'&&CLAIM!==null&&!revealed){reveal();return;}
   if(step==='done'){nextCard();return;}
   const b=document.querySelector('#ctrl button:not(.back)');if(b)b.click();

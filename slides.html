@@ -5272,7 +5272,7 @@ function show(){const s=slides[index];
  const key=`${s.day}|${s.sec}`;for(const c of $('chips').children)c.classList.toggle('active',c.dataset.key===key);
  const a=$('thumbs').querySelector('.active');if(a){const box=$('thumbs'),br=box.getBoundingClientRect(),ar=a.getBoundingClientRect();if(ar.left<br.left||ar.right>br.right)box.scrollLeft+=ar.left-br.left-(br.width-ar.width)/2}
  if($('present').classList.contains('on'))showPresent()}
-let toolDone=false,toolBackOK=false;const TOOLV='bb59-rb27'; /* v698 (Laurie): the tools always load their newest version, never an old copy the browser kept */
+let toolDone=false,toolBackOK=false;const TOOLV='bb60-rb27'; /* v698 (Laurie): the tools always load their newest version, never an old copy the browser kept */
 function go(i){if(!slides.length)return;const cs=slides[index];
  if(cs&&cs.tool&&i===index+1&&!toolDone){const f=document.querySelector($('present').classList.contains('on')?'#pslide iframe.toolf':'#slide iframe.toolf');if(f&&f.contentWindow){f.contentWindow.postMessage({numericsTool:'next'},'*');return}} /* v570: the clicker steps the tool first */
  if(cs&&cs.tool&&i===index-1&&!toolBackOK){const f=document.querySelector($('present').classList.contains('on')?'#pslide iframe.toolf':'#slide iframe.toolf');if(f&&f.contentWindow){f.contentWindow.postMessage({numericsTool:'back'},'*');return}} /* v575 (Laurie): back steps the tool back first; at its first step it goes to the slide before */
