@@ -5035,6 +5035,8 @@ function pptSlide(pptx,s,page){const sl=pptx.addSlide();sl.background={color:'FF
   else if(p.t==='text'){const runs=[];p.paras.forEach((pa,i)=>pa.forEach((r,j)=>runs.push({text:r.s,options:{fontSize:+r.pt.toFixed(1),bold:!!r.b,color:r.c,fontFace:r.emoji?'Segoe UI Emoji':'Century Gothic',breakLine:j===pa.length-1&&i<p.paras.length-1}})));
    sl.addText(runs,{x:p.x,y:p.y,w:p.w,h:p.h,align:p.align==='l'?'left':p.align==='r'?'right':'center',valign:p.valign==='t'?'top':'middle',margin:0,fontFace:'Century Gothic',objectName,...(p.ls?{lineSpacingMultiple:p.ls}:{}),...(p.nowrap?{wrap:false}:{})})}
  }
+ if(s.tool){const nm=s.toolName||'Build and Break',url='https://numericsfoundation.github.io/numericsstudio/'+(s.toolFile||'buildbreak.html')+'#'+s.tool;
+  sl.addText([{text:'Open '+nm,options:{hyperlink:{url,tooltip:'Opens '+nm+' in the browser'},color:'FFFFFF',bold:true,fontSize:16,fontFace:'Century Gothic'}}],{x:9.1,y:6.6,w:3.6,h:.5,shape:ST.roundRect,rectRadius:.12,fill:{color:'355E3B'},align:'center',valign:'middle',margin:0,objectName:'tool_link'})} /* v704 (Laurie): in PowerPoint the tool can't run on the slide, so a button opens it in the browser at this lesson's setting */
  const notes=(s.notes||'')+(s.resp&&RESP[s.resp]&&!/(^|\n)Students: /.test(s.notes||'') /* v313 (Laurie): no Response label when the script already says what students do */?`\nResponse: ${RESP[s.resp]}.`:'');
  if(notes.trim())sl.addNotes(notes);
 }
