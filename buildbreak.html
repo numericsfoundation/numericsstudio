@@ -498,7 +498,7 @@ function applyHash(){
   if(PRESET){
     mode={build:'add',break:'sub',mix:'mix'}[PRESET.o];DEC=PRESET.d>=10&&PRESET.d<=90?PRESET.d:0;
     setSel('range','100');setSel('sub','mixed');setSel('kind','mixed');setSel('strat','unb');setSel('words',PRESET.d?'sym':'words');setSel('lay','horiz');setSel('col','ry');
-    setSel('bmode',PRESET.c==='structure'?'fill':'quick');
+    setSel('bmode',PRESET.c==='transform'?'quick':'fill'); /* v59 (Laurie): Structure Review builds from ones too - fill a ten frame, bundle, repeat */
     $('preset').textContent=CNAME[PRESET.c]+' · '+ONAME[PRESET.o]+(PRESET.w?' · '+PRESET.w:DEC?' · '+DEC+' to '+(DEC+9):'');
   }else $('preset').textContent='';
   document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));
