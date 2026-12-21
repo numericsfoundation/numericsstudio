@@ -4901,6 +4901,15 @@ function extendYouDo(){if(state.mode!=='build')return;
   add.push(Object.assign({},cf,{prims:fmt(withCubes(cf,a),[N,a,b]),notes:`You confirm. Say: We built ${N} with ${a} and ${b}.`}))}
  slides.splice(last+1,0,...add)}
 
+/* v706 (Laurie, 21 Dec 2026): every Numerosity, Groupitizing and Visualizing gets the progress stars - the Grade 2 decades (and any set the star pass missed) had none */
+function anyStars(){const GOLD='F2C230',GREY='DAD4C8';
+ const starRow=(n,done,cur)=>{const w=0.4,x0=9.95-n*w,P=[];for(let i=0;i<n;i++){const lit=i<done,c=i===cur&&!lit;P.push({t:'text',x:x0+i*w,y:0.31,w:w,h:0.56,align:'c',valign:'m',nowrap:true,paras:[[{s:c?'\u2606':'\u2605',pt:24,b:false,c:lit||c?GOLD:GREY}]]})}return P};
+ const has=x=>(x.prims||[]).some(o=>o.t==='text'&&o.paras&&o.paras.some(p=>p.some(r=>r.s==='\u2605'||r.s==='\u2606')));
+ ['numerosity','group','visual'].forEach(sec=>{const A=slides.map((x,i)=>[x,i]).filter(([x])=>x.sec===sec&&x.kind==='act'&&!x.pb&&x.prims&&x.prims.length);
+  if(!A.length||A.some(([x])=>has(x)))return;
+  const pair=sec==='visual'&&A.length%2===0&&A.every(([x],k)=>k%2===0||!/first part/.test(x.cap||''));
+  if(pair){const N=A.length/2;A.forEach(([x,i],k)=>{const it=k>>1;slides[i]=Object.assign({},x,{prims:x.prims.concat(k%2?starRow(N,it+1,-1):starRow(N,it,it))})})}
+  else{const N=A.length;A.forEach(([x,i],k)=>{slides[i]=Object.assign({},x,{prims:x.prims.concat(starRow(N,k+1,-1))})})}})}
 /* v600 preview (Laurie, 14 Dec 2026): in the current design - stars in the header for Retrieval Practice (10, Think. Print. Show me. on whiteboards), Numerosity (10, every number 11 to 20 when the lesson has fewer), Groupitizing (5) and Visualizing (5) that light up as each one is done. Groupitizing: both questions on one slide. Visualizing: We're building N. This is the first part. / What is the other part? then the show slide. Nothing else changes. */
 function starPass(){const out=[];const GOLD='F2C230',GREY='DAD4C8';
  const starRow=(n,done,cur)=>{const w=0.4,x0=9.95-n*w,P=[];for(let i=0;i<n;i++){const lit=i<done,c=i===cur&&!lit;P.push({t:'text',x:x0+i*w,y:0.31,w:w,h:0.56,align:'c',valign:'m',nowrap:true,paras:[[{s:c?'☆':'★',pt:24,b:false,c:lit||c?GOLD:GREY}]]})}return P};
@@ -4995,7 +5004,7 @@ function build(){CUR_SEC=null;slides=[];PL_LAST=null;const days=state.day==='bot
    const nextIdx=ci+1<chosen.length?DAYS[d].indexOf(chosen[ci+1]):-1;
    if(nextIdx>=0)pathSlide(d,nextIdx);else pathSlide(d,5,true)})}
  if(T2()&&R9()&&state.n===20&&state.mode==='build')g2ScriptBuild(slides); /* v310 (Laurie): word-for-word script, Grade 2 Build 20 - 29 */
- primaryLeaves();prRiddleAll();prRetrievalQ();structQs();looseFix();dropSayNumber();starPass();chainTransform();navyTransform();extendYouDo();pagesYouDo();navyStructure();addVoice5();g2Exchange();g2Break();g1BuildCheck();g1BreakChain();g1Break11Compare();g1FadeTaken();nbGap();ctxTrim();mixMake10();g2BuildBreak();g1Build20Compare();g1Build20YouDo();g1WaysStill();digitsIntro();g1RodGap();g1BuildRecipT();g1RecordThe();g1BuildNavyFirst();g1BuildListBands();g1SleeveNotes();g1PrintWhole();g1FrameIds();g1OneMoreLine();ctxNoEmptyHl();g1TransformSpace();playRiddleCentre();
+ primaryLeaves();prRiddleAll();prRetrievalQ();structQs();looseFix();dropSayNumber();starPass();chainTransform();navyTransform();extendYouDo();pagesYouDo();navyStructure();addVoice5();g2Exchange();g2Break();g1BuildCheck();g1BreakChain();g1Break11Compare();g1FadeTaken();nbGap();ctxTrim();mixMake10();g2BuildBreak();g1Build20Compare();g1Build20YouDo();g1WaysStill();digitsIntro();g1RodGap();g1BuildRecipT();g1RecordThe();g1BuildNavyFirst();g1BuildListBands();g1SleeveNotes();g1PrintWhole();g1FrameIds();g1OneMoreLine();ctxNoEmptyHl();g1TransformSpace();playRiddleCentre();anyStars();
   return slides}
 
 /* ======================================================================
