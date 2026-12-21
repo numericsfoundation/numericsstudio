@@ -43,11 +43,11 @@ header .count{font-size:15px;opacity:.9}
 .embed header,.embed .teacher,.embed .games{display:none!important}
 .embed{overflow:hidden}
 .embed .stage{width:1000px;max-width:none;height:560px;box-sizing:border-box;padding:14px 20px;grid-template-rows:auto 1fr auto;transform:scale(var(--fit,1));transform-origin:0 0;margin:0;position:absolute;left:var(--fitL,0px);top:var(--fitT,0px)} /* v55 (Laurie): scale with transform, not zoom, so the ones fly into the ten rod in the right place */ /* v34: card, then the mat fills the slide, then the button at the bottom - nothing jumps */
-.embed .card{min-height:178px;box-sizing:border-box}
+.embed .card{min-height:192px;height:192px;box-sizing:border-box} /* v58 (Laurie): the card keeps one height, so the mat and the rods never change size */
 .embed .mat{min-height:0}
 .embed .ctrl{min-height:52px}
 .embed .mat:not(.vert) .col{display:flex;flex-direction:column}
-.embed .mat:not(.vert) .tens{flex:1;justify-content:center}
+.embed .mat:not(.vert) .tens{flex:1;justify-content:flex-start;padding-top:4px} /* v58 (Laurie): tens sit just under the label, with room below */
 .embed .mat:not(.vert) .frames{flex:1;align-content:center} /* v34: tens and ones sit in the middle of the mat */
 .preset{font-size:15px;font-weight:700;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 12px}
 .preset:empty{display:none}
@@ -174,7 +174,7 @@ const ones=()=>frames.reduce((a,f)=>a+f.n-(f.x||0),0);let crossT=0;
 const anyX=()=>crossT>0||frames.some(f=>f.x);
 const SY=()=>$('words').value==='sym';
 let SZ={k:''};
-function sizeC(){const w=$('mat').clientWidth/2-50;c=VT()?32:Math.max(22,Math.min(document.body.classList.contains('embed')?46:40,Math.floor(w/10)));if(!VT()&&document.body.classList.contains('embed')){if(SZ.k!==location.hash+innerWidth+'x'+innerHeight){const mh=$('mat').clientHeight-20-40-36;SZ={k:location.hash+innerWidth+'x'+innerHeight,c:mh>100?Math.max(18,Math.min(c,Math.floor((mh-28)/6))):c,th:null}}c=Math.min(c,SZ.c)} /* v57 (Laurie): in the lesson, three ten frames always fit on the mat */document.documentElement.style.setProperty('--c',c+'px');}
+function sizeC(){const w=$('mat').clientWidth/2-50;c=VT()?32:Math.max(22,Math.min(document.body.classList.contains('embed')?46:40,Math.floor(w/10)));if(!VT()&&document.body.classList.contains('embed')){if(SZ.k!==location.hash+innerWidth+'x'+innerHeight){const mh=$('mat').clientHeight-20-40-14;SZ={k:location.hash+innerWidth+'x'+innerHeight,c:mh>100?Math.max(18,Math.min(c,Math.floor((mh-28)/6))):c,th:null}}c=Math.min(c,SZ.c)} /* v57 (Laurie): in the lesson, three ten frames always fit on the mat */document.documentElement.style.setProperty('--c',c+'px');}
 function colours(){const v=$('col').value,r=document.documentElement.style;const C={ry:['#D7322E','#F8E27A','#B89400'],pv:['#F2CC0C','#F8E27A','#A88B00'],cuis:['#F28C28','#FFFFFF','#7E7563']}[v];r.setProperty('--ten',C[0]);r.setProperty('--one',C[1]);r.setProperty('--oneB',C[2]);}
 function VT(){return $('lay').value==='vert';}
 function seg(rr,i){return VT()?{left:rr.left+'px',top:rr.top+(9-i)*rr.height/10+'px',width:rr.width+'px',height:rr.height/10+'px'}:{left:rr.left+i*rr.width/10+'px',top:rr.top+'px',width:rr.width/10+'px',height:rr.height+'px'};}
@@ -244,8 +244,8 @@ function draw(){
 /* v55 (Laurie): in the lesson, many tens get thinner so they always stay on the mat */
 function maxRods(){if(!QUEUE)return [10,1];let m=0,d=0;QUEUE.forEach(([w,x,op])=>{const t=Math.floor(w/10);if(op==='sub')m=Math.max(m,t);else{d=1;m=Math.max(m,t+Math.floor(x/10),Math.floor((w+x)/10))}});return [m,d]}
 function fitTens(){const tl=$('tens');if(!tl)return;tl.style.removeProperty('--th');tl.style.removeProperty('gap');if(VT()||!document.body.classList.contains('embed'))return;
- const [mr,md]=maxRods(),mh=$('mat').clientHeight-20-40-36,n=mr,dv=md;if(!n||mh<100)return; /* v57 (Laurie): the ten rods keep one size for the whole lesson, sized for the most tens any card needs */
- let g=8;if(n*c+(n+dv-1)*g+dv*8>mh)g=4;const need=n*c+(n+dv-1)*g+dv*8;if(SZ.th==null)SZ.th=[g,need>mh?Math.max(6,(mh-(n+dv-1)*g-dv*8)/n):c];tl.style.gap=SZ.th[0]+'px';tl.style.setProperty('--th',SZ.th[1]+'px')}
+ const [mr,md]=maxRods(),mh=tl.parentElement.clientHeight-tl.offsetTop-16,n=mr,dv=md;if(!n||mh<100)return; /* v57 (Laurie): the ten rods keep one size for the whole lesson, sized for the most tens any card needs */
+ let g=8;if(n*c+(n+dv-1)*g+dv*8>mh)g=4;const need=n*c+(n+dv-1)*g+dv*8;tl.style.gap=g+'px';tl.style.setProperty('--th',(need>mh?Math.max(6,(mh-(n+dv-1)*g-dv*8)/n):c)+'px')}
 function ctrls(){
   const st=Math.floor(S/10),k=$('ctrl');let h='';
   const tf=$('strat').value==='tenfirst',so=S%10,cur=ones();
@@ -483,13 +483,15 @@ function applyHash(){
   if(PRESET&&PRESET.w===11&&PRESET.o==='build')QUEUE=PRESET.c==='transform'?shuf(WHOLE.transform):WHOLE[PRESET.c];
   if(PRESET&&PRESET.w===11&&PRESET.c==='review')QUEUE=REV11[PRESET.o];
   else if(PRESET&&PRESET.w>11&&PRESET.c==='review'){const w=PRESET.w;QUEUE={build:[[9,w-9,'add'],[7,w-7,'add'],[9,w-8,'add',w]],break:[[w,w-9,'sub'],[w,w-7,'sub'],[w,w-8,'sub',9]],mix:[[9,w-9,'add'],[w,w-9,'sub'],[7,w-7,'add'],[w,w-7,'sub'],[9,w-8,'add',w]]}[PRESET.o];} /* v52 (Laurie): Structure Review cards for 12 to 19: the lesson's number, with one Is this correct? card */
-  else if(PRESET&&PRESET.d>=10&&PRESET.d<=90&&PRESET.c==='review'){const D=PRESET.d,k=D/10,[x,y,z]=[[7,4,5],[3,8,2],[6,1,9],[2,5,8],[9,3,6],[4,7,1],[8,2,5],[1,6,3],[5,9,4]][k-1];
-   const u=y>=3?y:x,bb=Math.min(9,Math.max(11-u,z)),u2=z>=3?z:x,b2=Math.min(9,Math.max(11-u2,y>2?y:7));
-   const r=y%5+1,tb=Math.min(9,r+z%4+2);let r2=x%4+1,tb2=Math.min(9,r2+y%3+2);for(let o=1;o<4&&r2===r&&tb2===tb;o++){r2=(x+o)%4+1;tb2=Math.min(9,r2+y%3+2)}
-   const t=k%3,ew=k%2?D+1:D-10;
-   QUEUE={build:[[D,x,'add'],[D-10+u,bb,'add'],[D-10+u2,b2,'add',D-10+u2+b2-10]],
-    break:[[D+y,y,'sub'],[D+r,tb,'sub'],[D+r2,tb2,'sub',D+tb2-r2]],
-    mix:[[D,x,'add'],[D+y,y,'sub'],[D-10+u,bb,'add'],[D+r,tb,'sub'],[D+r2,tb2,'sub',D+tb2-r2]]}[PRESET.o];} /* v56 (Laurie): in every lesson, first within the ten (add ones to the ten, take the ones back off), then beyond the ten (build into the next ten, break back into the ten before). Each decade its own numbers; the Is this correct? card is the error children make beyond the ten */ /* v54 (Laurie): Grade 2 Structure Review cards for each decade, with one Is this correct? card */
+  else if(PRESET&&PRESET.d>=10&&PRESET.d<=90&&PRESET.c==='review'){const D=PRESET.d,k=D/10,TB=[[7,4,5],[3,8,2],[6,1,9],[2,5,8],[9,3,6],[4,7,1],[8,2,5],[1,6,3],[5,9,4]];
+   const parts=([x,y,z])=>{const u=y>=3?y:x,bb=Math.min(9,Math.max(11-u,z)),u2=z>=3?z:x,b2=Math.min(9,Math.max(11-u2,y>2?y:7));
+    const r=y%5+1,tb=Math.min(9,r+z%4+2);let r2=x%4+1,tb2=Math.min(9,r2+y%3+2);for(let o=1;o<4&&r2===r&&tb2===tb;o++){r2=(x+o)%4+1;tb2=Math.min(9,r2+y%3+2)}
+    return {x,y,u,bb,u2,b2,r,tb,r2,tb2}};
+   const A=parts(TB[k-1]),used=[D+A.x,D+A.y,D-10+A.u,D-10+A.u2,D+A.r,D+A.r2];let B=null,bs=99;
+   for(let o=1;o<9;o++){const P=parts(TB[(k-1+o)%9]),sc=[D+P.x,D+P.y,D-10+P.u,D+P.r,D+P.r2].filter(v=>used.includes(v)).length;if(sc<bs){bs=sc;B=P}}
+   QUEUE={build:[[D,A.x,'add'],[D-10+A.u,A.bb,'add'],[D-10+A.u2,A.b2,'add',D-10+A.u2+A.b2-10]],
+    break:[[D+A.y,A.y,'sub'],[D+A.r,A.tb,'sub'],[D+A.r2,A.tb2,'sub',D+A.tb2-A.r2]],
+    mix:[[D,B.x,'add'],[D+B.y,B.y,'sub'],[D-10+B.u,B.bb,'add'],[D+B.r,B.tb,'sub'],[D+B.r2,B.tb2,'sub',D+B.tb2-B.r2]]}[PRESET.o];} /* v56 (Laurie): in every lesson, first within the ten, then beyond the ten. v58 (Laurie): Build and Break uses different numbers from the Build and the Break lessons */ /* v54 (Laurie): Grade 2 Structure Review cards for each decade, with one Is this correct? card */
   document.body.classList.toggle('embed',!!(PRESET&&EMBED));
   function fitEmbed(){if(!document.body.classList.contains('embed'))return;const z=Math.min(innerWidth/1000,innerHeight/560);document.body.style.setProperty('--fit',z);document.body.style.setProperty('--fitTop',Math.max(0,(innerHeight/z-560)/2)+'px');document.body.style.setProperty('--fitL',Math.max(0,(innerWidth-1000*z)/2)+'px');document.body.style.setProperty('--fitT',Math.max(0,(innerHeight-560*z)/2)+'px');}fitEmbed();addEventListener('resize',fitEmbed); /* v33: the tool fills the slide, centred */
   document.body.classList.toggle('locked',!!PRESET);
