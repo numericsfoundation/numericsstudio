@@ -36,7 +36,7 @@ button{font:inherit;cursor:pointer}
 .rbset button[aria-pressed=true]{background:var(--navy);color:#fff}
 .embed header,.embed .games,.embed .teacher{display:none!important}
 .embed{overflow:hidden}
-.embed .stage{width:1000px;max-width:none;box-sizing:border-box;zoom:var(--fit,1);margin:var(--fitTop,0px) auto 0;padding-top:16px}
+.embed .stage{width:1000px;max-width:none;box-sizing:border-box;transform:scale(var(--fit,1));transform-origin:0 0;margin:0;position:absolute;left:var(--fitL,0px);top:var(--fitT,0px);padding-top:16px} /* v27 (Laurie): scale with transform, not zoom, so rods fly to the cup in the right place */
 header{background:var(--navy);color:#fff;padding:12px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:20px;font-weight:700;flex:1}
 header .left{font-size:15px;opacity:.9}
@@ -399,7 +399,7 @@ const ro=new ResizeObserver(()=>{const o=sq;sizeSq();if(o!==sq)render();});ro.ob
    The teacher taps the rods the child chose; the clicker steps: exchange, put the rods in the cup, and after the last card it moves to the next slide. */
 const EMBED=window.parent!==window;let PRESET=null;
 function tellParent(m){try{if(EMBED)parent.postMessage({numericsTool:m},'*');}catch(_){}}
-let fitZ=1;function fitEmbed(){if(!document.body.classList.contains('embed'))return;const st=document.querySelector('.stage'),h=st.getBoundingClientRect().height/fitZ,H=Math.max(600,Math.ceil(h)+8),z=Math.min(innerWidth/1000,innerHeight/H);if(Math.abs(z-fitZ)<.005&&document.body.style.getPropertyValue('--fit'))return;fitZ=z;document.body.style.setProperty('--fit',z);document.body.style.setProperty('--fitTop',Math.max(0,(innerHeight/z-H)/2)+'px');}
+let fitZ=1;function fitEmbed(){if(!document.body.classList.contains('embed'))return;const st=document.querySelector('.stage'),h=st.getBoundingClientRect().height/fitZ,H=Math.max(600,Math.ceil(h)+8),z=Math.min(innerWidth/1000,innerHeight/H);if(Math.abs(z-fitZ)<.005&&document.body.style.getPropertyValue('--fit'))return;fitZ=z;document.body.style.setProperty('--fit',z);document.body.style.setProperty('--fitTop',Math.max(0,(innerHeight/z-H)/2)+'px');document.body.style.setProperty('--fitL',Math.max(0,(innerWidth-1000*z)/2)+'px');document.body.style.setProperty('--fitT',Math.max(0,(innerHeight-H*z)/2)+'px');}
 function applyHash(){const m=/^#rb-(build|break|mixed)-([1-9]|10|20)$/.exec(location.hash||'');PRESET=m?{m:m[1],r:m[2]}:null;
   document.body.classList.toggle('embed',!!(PRESET&&EMBED));
   if(PRESET){mode=PRESET.m;$('range').value=PRESET.r;game='regular';$('optEx').checked=PRESET.m!=='mixed';exOnce=false; /* v26 (Laurie): exchange in Build and in Break, not in Build and Break */found=new Set();syncEx();
