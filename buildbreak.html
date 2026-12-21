@@ -79,7 +79,7 @@ body.locked .modes,body.locked .teacher details:last-child{display:none}
 .col{background:#fff;border-radius:12px;padding:8px 12px 12px;min-height:150px;position:relative}
 .col h2{margin:0 0 6px;font-size:18px;color:var(--navy);text-align:center}
 .tens{display:flex;flex-direction:column;gap:8px;align-items:center}
-.ten{height:var(--th,var(--c));width:calc(var(--c)*10);max-width:100%;border-radius:5px;background:var(--ten);border:2px solid rgba(0,0,0,.25);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.35);position:relative;transition:transform .5s ease,opacity .5s ease;display:flex;align-items:center;justify-content:center;font-weight:700;color:#24303f}
+.ten{height:var(--th,var(--c));flex-shrink:0;width:calc(var(--c)*10);max-width:100%;border-radius:5px;background:var(--ten);border:2px solid rgba(0,0,0,.25);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.35);position:relative;transition:transform .5s ease,opacity .5s ease;display:flex;align-items:center;justify-content:center;font-weight:700;color:#24303f}
 .ten.pick{cursor:pointer;outline:4px solid var(--green);outline-offset:3px;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.03)}}
 .frames{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -173,7 +173,8 @@ const rm=()=>false;
 const ones=()=>frames.reduce((a,f)=>a+f.n-(f.x||0),0);let crossT=0;
 const anyX=()=>crossT>0||frames.some(f=>f.x);
 const SY=()=>$('words').value==='sym';
-function sizeC(){const w=$('mat').clientWidth/2-50;c=VT()?32:Math.max(22,Math.min(document.body.classList.contains('embed')?46:40,Math.floor(w/10)));document.documentElement.style.setProperty('--c',c+'px');}
+let SZ={k:''};
+function sizeC(){const w=$('mat').clientWidth/2-50;c=VT()?32:Math.max(22,Math.min(document.body.classList.contains('embed')?46:40,Math.floor(w/10)));if(!VT()&&document.body.classList.contains('embed')){if(SZ.k!==location.hash+innerWidth+'x'+innerHeight){const mh=$('mat').clientHeight-20-40-36;SZ={k:location.hash+innerWidth+'x'+innerHeight,c:mh>100?Math.max(18,Math.min(c,Math.floor((mh-28)/6))):c,th:null}}c=Math.min(c,SZ.c)} /* v57 (Laurie): in the lesson, three ten frames always fit on the mat */document.documentElement.style.setProperty('--c',c+'px');}
 function colours(){const v=$('col').value,r=document.documentElement.style;const C={ry:['#D7322E','#F8E27A','#B89400'],pv:['#F2CC0C','#F8E27A','#A88B00'],cuis:['#F28C28','#FFFFFF','#7E7563']}[v];r.setProperty('--ten',C[0]);r.setProperty('--one',C[1]);r.setProperty('--oneB',C[2]);}
 function VT(){return $('lay').value==='vert';}
 function seg(rr,i){return VT()?{left:rr.left+'px',top:rr.top+(9-i)*rr.height/10+'px',width:rr.width+'px',height:rr.height/10+'px'}:{left:rr.left+i*rr.width/10+'px',top:rr.top+'px',width:rr.width/10+'px',height:rr.height+'px'};}
@@ -241,9 +242,10 @@ function draw(){
   ctrls();
 }
 /* v55 (Laurie): in the lesson, many tens get thinner so they always stay on the mat */
+function maxRods(){if(!QUEUE)return [10,1];let m=0,d=0;QUEUE.forEach(([w,x,op])=>{const t=Math.floor(w/10);if(op==='sub')m=Math.max(m,t);else{d=1;m=Math.max(m,t+Math.floor(x/10),Math.floor((w+x)/10))}});return [m,d]}
 function fitTens(){const tl=$('tens');if(!tl)return;tl.style.removeProperty('--th');tl.style.removeProperty('gap');if(VT()||!document.body.classList.contains('embed'))return;
- const col=tl.parentElement,avail=col.clientHeight-tl.offsetTop-10,n=tl.querySelectorAll('.ten').length,dv=tl.querySelectorAll('.divB').length;if(!n)return;
- let g=8;if(n*c+(n+dv-1)*g>avail)g=4;const need=n*c+(n+dv-1)*g;if(need>avail){tl.style.gap=g+'px';tl.style.setProperty('--th',Math.max(6,(avail-(n+dv-1)*g)/n)+'px')}}
+ const [mr,md]=maxRods(),mh=$('mat').clientHeight-20-40-36,n=mr,dv=md;if(!n||mh<100)return; /* v57 (Laurie): the ten rods keep one size for the whole lesson, sized for the most tens any card needs */
+ let g=8;if(n*c+(n+dv-1)*g+dv*8>mh)g=4;const need=n*c+(n+dv-1)*g+dv*8;if(SZ.th==null)SZ.th=[g,need>mh?Math.max(6,(mh-(n+dv-1)*g-dv*8)/n):c];tl.style.gap=SZ.th[0]+'px';tl.style.setProperty('--th',SZ.th[1]+'px')}
 function ctrls(){
   const st=Math.floor(S/10),k=$('ctrl');let h='';
   const tf=$('strat').value==='tenfirst',so=S%10,cur=ones();
