@@ -36,6 +36,7 @@ button{font:inherit;cursor:pointer}
 .rbset button[aria-pressed=true]{background:var(--navy);color:#fff}
 .embed header,.embed .games,.embed .teacher{display:none!important}
 .embed{overflow:hidden}
+.lesson .games,.lesson .teacher,.lesson header .modes{display:none!important} /* v28 (Laurie): opened from a lesson in the browser (PowerPoint button), only the lesson's activity shows */
 .embed .stage{width:1000px;max-width:none;box-sizing:border-box;transform:scale(var(--fit,1));transform-origin:0 0;margin:0;position:absolute;left:var(--fitL,0px);top:var(--fitT,0px);padding-top:16px} /* v27 (Laurie): scale with transform, not zoom, so rods fly to the cup in the right place */
 header{background:var(--navy);color:#fff;padding:12px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:20px;font-weight:700;flex:1}
@@ -401,7 +402,7 @@ const EMBED=window.parent!==window;let PRESET=null;
 function tellParent(m){try{if(EMBED)parent.postMessage({numericsTool:m},'*');}catch(_){}}
 let fitZ=1;function fitEmbed(){if(!document.body.classList.contains('embed'))return;const st=document.querySelector('.stage'),h=st.getBoundingClientRect().height/fitZ,H=Math.max(600,Math.ceil(h)+8),z=Math.min(innerWidth/1000,innerHeight/H);if(Math.abs(z-fitZ)<.005&&document.body.style.getPropertyValue('--fit'))return;fitZ=z;document.body.style.setProperty('--fit',z);document.body.style.setProperty('--fitTop',Math.max(0,(innerHeight/z-H)/2)+'px');document.body.style.setProperty('--fitL',Math.max(0,(innerWidth-1000*z)/2)+'px');document.body.style.setProperty('--fitT',Math.max(0,(innerHeight-H*z)/2)+'px');}
 function applyHash(){const m=/^#rb-(build|break|mixed)-([1-9]|10|20)$/.exec(location.hash||'');PRESET=m?{m:m[1],r:m[2]}:null;
-  document.body.classList.toggle('embed',!!(PRESET&&EMBED));
+  document.body.classList.toggle('embed',!!(PRESET&&EMBED));document.body.classList.toggle('lesson',!!(PRESET&&!EMBED));
   if(PRESET){mode=PRESET.m;$('range').value=PRESET.r;game='regular';$('optEx').checked=PRESET.m!=='mixed';exOnce=false; /* v26 (Laurie): exchange in Build and in Break, not in Build and Break */found=new Set();syncEx();
     document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));
     document.querySelectorAll('.games button[data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g==='regular'));}
@@ -416,7 +417,7 @@ function nextAction(){
 function nudge(){const b=$('box');b.animate([{outline:'4px solid #F2CC0C'},{outline:'4px solid transparent'}],{duration:700});}
 addEventListener('message',e=>{const d=e.data||{};if(d.numericsTool==='next')nextAction();else if(d.numericsTool==='back')tellParent('back');});
 const NEXTK=['ArrowRight','PageDown','ArrowDown','Enter',' ','N','n','MediaTrackNext','Tab','AudioVolumeDown'],BACKK=['ArrowLeft','PageUp','ArrowUp','Backspace','P','p','MediaTrackPrevious','AudioVolumeUp'];
-document.addEventListener('keydown',e=>{if(!PRESET||!EMBED||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&(t.tagName==='SELECT'||t.tagName==='INPUT'))return;
+document.addEventListener('keydown',e=>{if(!PRESET||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&(t.tagName==='SELECT'||t.tagName==='INPUT'))return;
   if(NEXTK.includes(e.key)){e.preventDefault();e.stopPropagation();nextAction();}else if(BACKK.includes(e.key)){e.preventDefault();tellParent('back');}
   else if(['Escape','F5','.','b','B'].includes(e.key)){e.preventDefault();tellParent('key:'+e.key);}},true);
 addEventListener('hashchange',()=>{applyHash();start();});
